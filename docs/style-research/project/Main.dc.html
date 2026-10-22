@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>數獨風格研究</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen&family=Orbitron:wght@600&family=Share+Tech+Mono&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Caveat+Brush&family=IBM+Plex+Mono:wght@400;500&family=Architects+Daughter&family=Outfit:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@900&display=swap">
+<style>
+
+body{margin:0}
+*{box-sizing:border-box}
+.page{min-height:1120px;background:#F3F2EE;color:#1D1C1A;font-family:'Noto Sans TC',-apple-system,'PingFang TC',system-ui,sans-serif;padding:56px 24px 72px}
+.wrap{max-width:1184px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
+.head{display:flex;flex-direction:column;gap:12px;max-width:760px}
+.kicker{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.08em;color:#5E5A52;margin:0}
+h1{margin:0;font-size:48px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.intro{margin:0;font-size:17px;line-height:1.7;color:#4A4741;text-wrap:pretty}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:24px}
+.sc{background:#FFFFFF;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(30,28,24,.06),0 8px 24px -12px rgba(30,28,24,.18)}
+.stage{position:relative;height:250px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.meta{display:flex;flex-direction:column;gap:10px;padding:20px 22px 22px}
+.nm{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.num{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#6B675F}
+.nm h2{margin:0;font-size:22px;font-weight:700}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#ECEAE4;color:#3D3A34}
+.tag.own{background:#1F1E1B;color:#FFFFFF}
+.mood{margin:0;font-size:15px;line-height:1.6;color:#4A4741;text-wrap:pretty}
+.strip{display:flex;height:16px;border-radius:4px;overflow:hidden;margin-top:4px}
+.strip i{flex:1}
+.mb{position:relative;display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
+.m{position:relative;display:flex;align-items:center;justify-content:center}
+.m.notes{display:grid;grid-template-columns:repeat(3,1fr);padding:3px}
+.m.notes i{font-style:normal;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1}
+.ov{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);pointer-events:none}
+
+/* 8-bit */
+.st-pixel{background-color:#9BBC0F;background-image:linear-gradient(rgba(15,56,15,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(15,56,15,.07) 1px,transparent 1px);background-size:3px 3px}
+.mb-pixel{gap:2px;background:#306230;box-shadow:0 -4px #0F380F,0 4px #0F380F,-4px 0 #0F380F,4px 0 #0F380F,8px 8px 0 4px rgba(48,98,48,.6)}
+.mb-pixel .m{background:#9BBC0F;color:#0F380F;font-family:'Press Start 2P',monospace;font-size:15px}
+.mb-pixel .m.entry::after{content:'';position:absolute;left:14px;right:14px;bottom:7px;height:3px;background:currentColor}
+.mb-pixel .m.sel{background:#0F380F;color:#9BBC0F}
+.mb-pixel .m.sel::before{content:'';position:absolute;inset:-6px;z-index:2;background:linear-gradient(#0F380F,#0F380F) top left/12px 4px no-repeat,linear-gradient(#0F380F,#0F380F) top left/4px 12px no-repeat,linear-gradient(#0F380F,#0F380F) top right/12px 4px no-repeat,linear-gradient(#0F380F,#0F380F) top right/4px 12px no-repeat,linear-gradient(#0F380F,#0F380F) bottom left/12px 4px no-repeat,linear-gradient(#0F380F,#0F380F) bottom left/4px 12px no-repeat,linear-gradient(#0F380F,#0F380F) bottom right/12px 4px no-repeat,linear-gradient(#0F380F,#0F380F) bottom right/4px 12px no-repeat;animation:blink 1s steps(1) infinite}
+.mb-pixel .m.notes i{font-family:'Silkscreen',monospace;font-size:10px}
+@keyframes blink{50%{opacity:0}}
+
+/* cyber */
+.st-cyber{background:#07070D}
+.st-cyber::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);pointer-events:none}
+.st-cyber .frame{padding:2px;background:linear-gradient(135deg,#00F0FF,#FF2BD6);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);filter:drop-shadow(0 0 10px rgba(255,43,214,.45))}
+.mb-cyber{gap:1px;background:rgba(0,240,255,.28);clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px)}
+.mb-cyber .m{background:#0E0F1C;color:#E6F6FF;font-family:'Orbitron',sans-serif;font-weight:600;font-size:19px}
+.mb-cyber .m.entry{color:#00F0FF;text-shadow:0 0 8px rgba(0,240,255,.7)}
+.mb-cyber .m.sel{background:#1E1C10;color:#FCEE0A;text-shadow:0 0 10px rgba(252,238,10,.7),2px 0 rgba(255,43,214,.7),-2px 0 rgba(0,240,255,.7)}
+.mb-cyber .m.sel::after{content:'';position:absolute;inset:3px;background:linear-gradient(#FCEE0A,#FCEE0A) top left/9px 2px no-repeat,linear-gradient(#FCEE0A,#FCEE0A) top left/2px 9px no-repeat,linear-gradient(#FCEE0A,#FCEE0A) bottom right/9px 2px no-repeat,linear-gradient(#FCEE0A,#FCEE0A) bottom right/2px 9px no-repeat}
+.mb-cyber .m.notes i{font-family:'Share Tech Mono',monospace;color:#8EA3BD}
+
+/* ink */
+.st-ink{background-color:#F2ECDF;background-image:radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.7),transparent 55%),repeating-linear-gradient(17deg,rgba(120,95,60,.04) 0 1px,transparent 1px 7px),repeating-linear-gradient(-63deg,rgba(120,95,60,.035) 0 1px,transparent 1px 11px)}
+.mb-ink{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px)}
+.mb-ink .m{color:#1E1B16;font-family:'EB Garamond',serif;font-weight:600;font-size:26px;font-variant-numeric:lining-nums}
+.mb-ink .m.entry{font-style:italic;font-weight:500;color:#2C3E5C}
+.mb-ink .m.sel::after{content:'';position:absolute;inset:5px;border-radius:50%;border:3px solid #B3261E;border-top-color:transparent;border-left-width:1.5px;transform:rotate(-30deg)}
+.mb-ink .m.notes i{font-family:'EB Garamond',serif;font-size:11px;color:#5C554A}
+.seal{position:absolute;right:28px;bottom:24px;width:40px;height:40px;background:#B3261E;color:#FFF8F0;display:grid;place-items:center;font-family:'Noto Serif TC','Songti TC',serif;font-weight:900;font-size:14px;line-height:1;writing-mode:vertical-rl;border-radius:4px;transform:rotate(-4deg)}
+
+/* chalk */
+.st-chalk{background-color:#2E4B3C;background-image:radial-gradient(ellipse 60% 40% at 30% 30%,rgba(255,255,255,.07),transparent 70%),radial-gradient(ellipse 50% 30% at 75% 75%,rgba(255,255,255,.05),transparent 70%)}
+.mb-chalk{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px)}
+.mb-chalk .m{color:#F4F1E8;font-family:'Caveat Brush',cursive;font-size:30px;filter:url(#chalk-main)}
+.mb-chalk .m.entry{color:#A6D8F2}
+.mb-chalk .m.sel{color:#F5DD72}
+.mb-chalk .m.sel::after{content:'';position:absolute;inset:4px;border:2.5px solid #F5DD72;border-radius:48% 52% 45% 55%/55% 45% 52% 48%;transform:rotate(-8deg)}
+.mb-chalk .m.notes i{font-family:'Caveat Brush',cursive;font-size:12px;color:#CFD8CC;filter:none}
+
+/* blueprint */
+.st-blueprint{background-color:#123F78;background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px,40px 40px,8px 8px,8px 8px}
+.bp{display:grid;grid-template-columns:22px auto;grid-template-rows:18px auto;gap:4px;color:#F2F7FF;font-family:'IBM Plex Mono',monospace;font-size:11px}
+.bp .cols{grid-column:2;display:grid;grid-template-columns:repeat(3,46px);text-align:center;color:#C2D4EE}
+.bp .rows{grid-row:2;display:grid;grid-template-rows:repeat(3,46px);align-items:center;color:#C2D4EE}
+.mb-blueprint{border:2px solid #F2F7FF;background-image:linear-gradient(90deg,rgba(242,247,255,.5) 1px,transparent 1px),linear-gradient(rgba(242,247,255,.5) 1px,transparent 1px);background-size:46px 100%,100% 46px;background-position:-1px 0,0 -1px}
+.mb-blueprint .m{color:#F2F7FF;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:19px}
+.mb-blueprint .m.entry{font-family:'Architects Daughter',cursive;font-size:23px;font-weight:400}
+.mb-blueprint .m.sel{color:#FFD166;outline:1.5px dashed #FFD166;outline-offset:-4px;background:rgba(255,209,102,.12)}
+.mb-blueprint .m.sel::after{content:'R2C2';position:absolute;left:100%;bottom:100%;margin:0 0 -4px -4px;padding:1px 5px;font:500 11px/1.4 'IBM Plex Mono',monospace;color:#10325F;background:#FFD166;white-space:nowrap}
+.mb-blueprint .m.notes i{color:#C2D4EE;font-family:'IBM Plex Mono',monospace;font-size:9.5px}
+
+/* aurora */
+.st-aurora{background:#E7EAF5}
+.blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.85}
+.mb-aurora{gap:3px;padding:6px;border-radius:20px;background:rgba(255,255,255,.35);backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(255,255,255,.7),0 12px 30px -10px rgba(50,40,120,.3)}
+.mb-aurora .m{background:rgba(255,255,255,.62);color:#151A2D;font-family:'Outfit',sans-serif;font-weight:500;font-size:21px;border-radius:6px}
+.mb-aurora .m:nth-child(1){border-top-left-radius:14px}.mb-aurora .m:nth-child(3){border-top-right-radius:14px}.mb-aurora .m:nth-child(7){border-bottom-left-radius:14px}.mb-aurora .m:nth-child(9){border-bottom-right-radius:14px}
+.mb-aurora .m.entry{color:#5B3FE0}
+.mb-aurora .m.sel{background:#5B3FE0;color:#FFFFFF;box-shadow:0 0 0 2px rgba(91,63,224,.35),0 0 22px rgba(91,63,224,.55)}
+.mb-aurora .m.notes i{color:#48506A;font-family:'Outfit',sans-serif}
+
+</style>
+</helmet>
+<div class="page">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="inkrough-main" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
+<filter id="chalk-main" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="7" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4 2.9" result="mask"/><feComposite in="SourceGraphic" in2="mask" operator="in" result="grain"/><feDisplacementMap in="grain" in2="noise" scale="1.6"/></filter>
+</svg>
+<div class="wrap">
+<header class="head">
+<p class="kicker">STYLE RESEARCH · 6</p>
+<h1>數獨風格研究</h1>
+<p class="intro">六種風格各推到極限：兩個原構想、四個新提案。下方每支手機都能切換首頁、遊戲、設定與深淺色；在遊戲畫面點數字鍵，就能看到該風格的填入特效。</p>
+</header>
+<div class="grid">
+<article class="sc">
+<div class="stage st-pixel"><div class="mb mb-pixel" role="img" aria-label="3×3 盤面示意"><span class="m clue">5</span><span class="m clue">3</span><span class="m entry">4</span><span class="m clue">6</span><span class="m entry sel">7</span><span class="m notes"><i></i><i>2</i><i></i><i></i><i></i><i>6</i><i></i><i></i><i></i></span><span class="m entry">1</span><span class="m clue">9</span><span class="m clue">8</span></div></div>
+<div class="meta">
+<div class="nm"><span class="num">01</span><h2>8-bit 電玩</h2><span class="tag own">原構想</span></div>
+<p class="mood">掌機的四階綠螢幕與紅白機的黑底亮色，一切一格一格地跳。</p>
+<div class="strip" aria-hidden="true"><i style="background: #0F380F"></i><i style="background: #306230"></i><i style="background: #8BAC0F"></i><i style="background: #9BBC0F"></i><i style="background: #3CBCFC"></i></div>
+</div>
+</article><article class="sc">
+<div class="stage st-cyber"><div class="frame"><div class="mb mb-cyber" role="img" aria-label="3×3 盤面示意"><span class="m clue">5</span><span class="m clue">3</span><span class="m entry">4</span><span class="m clue">6</span><span class="m entry sel">7</span><span class="m notes"><i></i><i>2</i><i></i><i></i><i></i><i>6</i><i></i><i></i><i></i></span><span class="m entry">1</span><span class="m clue">9</span><span class="m clue">8</span></div></div></div>
+<div class="meta">
+<div class="nm"><span class="num">02</span><h2>賽博龐克</h2><span class="tag own">原構想</span></div>
+<p class="mood">霓虹 HUD、切角外框與掃描線，填數字時訊號干擾一閃。</p>
+<div class="strip" aria-hidden="true"><i style="background: #07070D"></i><i style="background: #0E0F1C"></i><i style="background: #FF2BD6"></i><i style="background: #00F0FF"></i><i style="background: #FCEE0A"></i></div>
+</div>
+</article><article class="sc">
+<div class="stage st-ink"><div class="mb mb-ink" role="img" aria-label="3×3 盤面示意"><span class="m clue">5</span><span class="m clue">3</span><span class="m entry">4</span><span class="m clue">6</span><span class="m entry sel">7</span><span class="m notes"><i></i><i>2</i><i></i><i></i><i></i><i>6</i><i></i><i></i><i></i></span><span class="m entry">1</span><span class="m clue">9</span><span class="m clue">8</span><svg class="ov" viewBox="0 0 150 150" aria-hidden="true"><g filter="url(#inkrough-main)"><path d="M2.0 3.4 L12.4 4.0 L22.9 4.2 L33.3 4.2 L43.7 4.9 L54.1 4.5 L64.6 4.7 L75.0 4.9 L85.4 5.3 L95.9 4.8 L106.3 3.9 L116.7 3.6 L127.1 2.6 L137.6 2.6 L148.0 2.9 L148.0 0.9 L137.6 0.8 L127.1 0.7 L116.7 -0.1 L106.3 -0.0 L95.9 -0.4 L85.4 -0.9 L75.0 -1.1 L64.6 -0.3 L54.1 -0.4 L43.7 -0.6 L33.3 -0.2 L22.9 -0.1 L12.4 0.0 L2.0 0.7Z" fill="#1E1B16"/><path d="M146.5 2.0 L146.1 12.4 L145.9 22.9 L145.0 33.3 L144.8 43.7 L145.2 54.1 L145.4 64.6 L145.1 75.0 L145.2 85.4 L145.2 95.9 L146.3 106.3 L146.1 116.7 L146.9 127.1 L147.1 137.6 L147.0 148.0 L149.3 148.0 L148.9 137.6 L149.4 127.1 L150.2 116.7 L150.0 106.3 L150.8 95.9 L151.1 85.4 L151.2 75.0 L150.8 64.6 L150.6 54.1 L150.6 43.7 L150.5 33.3 L150.1 22.9 L149.6 12.4 L149.3 2.0Z" fill="#1E1B16"/><path d="M148.0 146.8 L137.6 145.7 L127.1 146.0 L116.7 145.9 L106.3 145.2 L95.9 145.2 L85.4 145.3 L75.0 145.3 L64.6 145.5 L54.1 145.7 L43.7 145.3 L33.3 145.9 L22.9 146.8 L12.4 146.6 L2.0 146.6 L2.0 148.6 L12.4 149.1 L22.9 149.0 L33.3 149.7 L43.7 150.7 L54.1 150.7 L64.6 150.7 L75.0 150.8 L85.4 151.0 L95.9 151.5 L106.3 151.6 L116.7 150.6 L127.1 150.1 L137.6 150.1 L148.0 149.4Z" fill="#1E1B16"/><path d="M3.1 148.0 L3.7 137.6 L3.6 127.1 L3.9 116.7 L4.3 106.3 L4.6 95.9 L5.2 85.4 L5.0 75.0 L4.3 64.6 L4.8 54.1 L3.9 43.7 L4.1 33.3 L3.3 22.9 L3.5 12.4 L3.1 2.0 L1.1 2.0 L1.2 12.4 L1.3 22.9 L0.2 33.3 L-0.1 43.7 L-0.7 54.1 L-0.5 64.6 L-0.8 75.0 L-1.4 85.4 L-0.8 95.9 L-0.6 106.3 L-0.4 116.7 L-0.3 127.1 L-0.1 137.6 L0.6 148.0Z" fill="#1E1B16"/><path d="M49.4 6.0 L49.2 15.9 L49.0 25.7 L49.0 35.6 L49.0 45.4 L49.1 55.3 L48.8 65.1 L49.0 75.0 L49.1 84.9 L49.5 94.7 L49.7 104.6 L49.8 114.4 L50.1 124.3 L49.9 134.1 L49.7 144.0 L50.4 144.0 L50.5 134.1 L50.8 124.3 L50.9 114.4 L51.0 104.6 L50.8 94.7 L51.0 84.9 L50.9 75.0 L50.7 65.1 L50.7 55.3 L50.5 45.4 L50.6 35.6 L50.3 25.7 L50.2 15.9 L50.2 6.0Z" fill="#1E1B16" opacity=".45"/><path d="M99.5 6.0 L99.7 15.9 L99.4 25.7 L98.9 35.6 L99.0 45.4 L98.8 55.3 L98.6 65.1 L98.8 75.0 L98.5 84.9 L98.6 94.7 L98.6 104.6 L98.9 114.4 L99.0 124.3 L99.0 134.1 L99.1 144.0 L99.8 144.0 L99.7 134.1 L99.7 124.3 L100.0 114.4 L100.1 104.6 L100.3 94.7 L100.4 84.9 L100.4 75.0 L100.4 65.1 L100.6 55.3 L100.5 45.4 L100.6 35.6 L100.5 25.7 L100.7 15.9 L100.4 6.0Z" fill="#1E1B16" opacity=".45"/><path d="M6.0 50.4 L15.9 50.6 L25.7 50.7 L35.6 51.1 L45.4 51.0 L55.3 51.1 L65.1 51.2 L75.0 51.1 L84.9 51.1 L94.7 50.9 L104.6 50.8 L114.4 50.9 L124.3 50.3 L134.1 50.4 L144.0 50.2 L144.0 49.6 L134.1 49.8 L124.3 49.7 L114.4 49.7 L104.6 49.4 L94.7 49.3 L84.9 49.6 L75.0 49.6 L65.1 49.4 L55.3 49.2 L45.4 49.2 L35.6 49.3 L25.7 49.5 L15.9 49.4 L6.0 49.5Z" fill="#1E1B16" opacity=".45"/><path d="M6.0 100.6 L15.9 100.8 L25.7 100.9 L35.6 100.9 L45.4 101.3 L55.3 101.2 L65.1 101.0 L75.0 100.9 L84.9 101.2 L94.7 101.2 L104.6 100.8 L114.4 100.6 L124.3 100.3 L134.1 100.3 L144.0 100.5 L144.0 99.8 L134.1 99.6 L124.3 99.7 L114.4 99.4 L104.6 99.5 L94.7 99.6 L84.9 99.3 L75.0 99.3 L65.1 99.1 L55.3 99.2 L45.4 99.4 L35.6 99.5 L25.7 99.6 L15.9 99.7 L6.0 99.6Z" fill="#1E1B16" opacity=".45"/></g></svg></div><span class="seal" aria-hidden="true">數獨</span></div>
+<div class="meta">
+<div class="nm"><span class="num">03</span><h2>水墨和紙</h2><span class="tag">新提案</span></div>
+<p class="mood">粗細不一的筆刷格線、和紙纖維與朱紅印章，數字像墨一樣暈開。</p>
+<div class="strip" aria-hidden="true"><i style="background: #F2ECDF"></i><i style="background: #1E1B16"></i><i style="background: #5C554A"></i><i style="background: #2C3E5C"></i><i style="background: #B3261E"></i></div>
+</div>
+</article><article class="sc">
+<div class="stage st-chalk"><div class="mb mb-chalk" role="img" aria-label="3×3 盤面示意"><span class="m clue">5</span><span class="m clue">3</span><span class="m entry">4</span><span class="m clue">6</span><span class="m entry sel">7</span><span class="m notes"><i></i><i>2</i><i></i><i></i><i></i><i>6</i><i></i><i></i><i></i></span><span class="m entry">1</span><span class="m clue">9</span><span class="m clue">8</span><svg class="ov" viewBox="0 0 150 150" aria-hidden="true"><g fill="none" stroke="#F4F1E8" stroke-linecap="round" filter="url(#chalk-main)"><path d="M1.1 1.2 Q1.1 1.2 16.2 1.6 Q31.2 1.9 45.9 1.9 Q60.7 1.8 74.8 1.4 Q88.9 0.9 104.6 1.1 Q120.3 1.3 134.8 1.0 T149.4 0.6" stroke-width="3"/><path d="M149.0 0.7 Q149.0 0.7 149.0 15.7 Q149.1 30.7 148.6 45.2 Q148.0 59.6 148.3 75.1 Q148.6 90.6 149.0 104.7 Q149.5 118.7 149.4 133.7 T149.3 148.6" stroke-width="3"/><path d="M1.1 148.6 Q1.1 148.6 15.4 149.2 Q29.6 149.7 44.6 149.1 Q59.6 148.4 75.2 149.1 Q90.8 149.7 104.9 149.8 Q119.0 149.9 134.0 149.6 T149.0 149.2" stroke-width="3"/><path d="M0.7 1.4 Q0.7 1.4 1.0 16.5 Q1.4 31.5 1.6 45.7 Q1.8 59.8 1.3 74.5 Q0.7 89.1 0.5 103.8 Q0.3 118.5 0.5 133.8 T0.8 149.1" stroke-width="3"/><path d="M49.5 4.2 Q49.5 4.2 49.5 21.6 Q49.6 39.1 50.2 57.0 Q50.7 75.0 50.1 92.7 Q49.6 110.5 49.9 128.0 T50.2 145.5" stroke-width="1.6" opacity=".7"/><path d="M100.5 3.5 Q100.5 3.5 100.5 21.9 Q100.5 40.3 99.7 57.9 Q98.9 75.6 99.3 93.2 Q99.7 110.7 99.6 128.1 T99.5 145.5" stroke-width="1.6" opacity=".7"/><path d="M3.6 50.5 Q3.6 50.5 21.2 50.5 Q38.8 50.6 57.4 50.8 Q75.9 51.0 93.1 50.3 Q110.2 49.7 128.1 50.0 T146.0 50.3" stroke-width="1.6" opacity=".7"/><path d="M3.6 100.3 Q3.6 100.3 21.9 100.5 Q40.2 100.8 57.1 100.9 Q74.0 101.0 91.8 100.3 Q109.6 99.6 127.9 100.1 T146.1 100.5" stroke-width="1.6" opacity=".7"/></g></svg></div></div>
+<div class="meta">
+<div class="nm"><span class="num">04</span><h2>黑板粉筆</h2><span class="tag">新提案</span></div>
+<p class="mood">手繪粉筆格線與粉塵，擦掉的數字會留下抹痕；淺色是白板麥克筆。</p>
+<div class="strip" aria-hidden="true"><i style="background: #2E4B3C"></i><i style="background: #F4F1E8"></i><i style="background: #F5DD72"></i><i style="background: #F6A5BC"></i><i style="background: #A6D8F2"></i></div>
+</div>
+</article><article class="sc">
+<div class="stage st-blueprint"><div class="bp"><div class="cols"><span>C1</span><span>C2</span><span>C3</span></div><div class="rows"><span>R1</span><span>R2</span><span>R3</span></div><div class="mb mb-blueprint" role="img" aria-label="3×3 盤面示意"><span class="m clue">5</span><span class="m clue">3</span><span class="m entry">4</span><span class="m clue">6</span><span class="m entry sel">7</span><span class="m notes"><i></i><i>2</i><i></i><i></i><i></i><i>6</i><i></i><i></i><i></i></span><span class="m entry">1</span><span class="m clue">9</span><span class="m clue">8</span></div></div></div>
+<div class="meta">
+<div class="nm"><span class="num">05</span><h2>藍圖工程</h2><span class="tag">新提案</span></div>
+<p class="mood">藍曬圖紙與細格，列欄標註、尺寸線，填入像繪圖機描線。</p>
+<div class="strip" aria-hidden="true"><i style="background: #123F78"></i><i style="background: #F2F7FF"></i><i style="background: #C2D4EE"></i><i style="background: #FFD166"></i><i style="background: #FAFBFC"></i></div>
+</div>
+</article><article class="sc">
+<div class="stage st-aurora"><span class="blob" style="width: 220px; height: 180px; left: 8%; top: 4%; background: #7FE7C9"></span><span class="blob" style="width: 240px; height: 200px; right: 2%; top: 20%; background: #B7A4FF"></span><span class="blob" style="width: 200px; height: 160px; left: 36%; bottom: -14%; background: #8CCBFF"></span><div class="mb mb-aurora" role="img" aria-label="3×3 盤面示意"><span class="m clue">5</span><span class="m clue">3</span><span class="m entry">4</span><span class="m clue">6</span><span class="m entry sel">7</span><span class="m notes"><i></i><i>2</i><i></i><i></i><i></i><i>6</i><i></i><i></i><i></i></span><span class="m entry">1</span><span class="m clue">9</span><span class="m clue">8</span></div></div>
+<div class="meta">
+<div class="nm"><span class="num">06</span><h2>極光玻璃</h2><span class="tag">新提案</span></div>
+<p class="mood">磨砂玻璃浮在緩慢流動的極光上，填入是一圈柔光脈衝。</p>
+<div class="strip" aria-hidden="true"><i style="background: #E7EAF5"></i><i style="background: #7FE7C9"></i><i style="background: #B7A4FF"></i><i style="background: #8CCBFF"></i><i style="background: #5B3FE0"></i></div>
+</div>
+</article>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
