@@ -69,5 +69,7 @@ c['notes']['pickerTitle']={'x':0,'y':PROW-260,'text':'設定頁怎麼選 9 種�
 for i,(key,title) in enumerate([('PickerA.dc.html','A · 九宮格'),('PickerB.dc.html','B · 橫向滑動'),('PickerC.dc.html','C · 另開一頁')]):
     c['boards'][key]={'x':i*510,'y':PROW,'w':430,'h':884,'title':title,'is_interactive':True}
     if key not in c['order']: c['order'].append(key)
+c['boards']['PickerFlow.dc.html']={'x':0,'y':PROW+884+440,'w':1290,'h':924,'title':'C 往下兩層：設定 → 選擇風格 → 風格頁','is_interactive':True}
+if 'PickerFlow.dc.html' not in c['order']: c['order'].append('PickerFlow.dc.html')
 json.dump(c,open('out/project/canvas.json','w'),ensure_ascii=False,indent=1)
 print('ok',len(s))

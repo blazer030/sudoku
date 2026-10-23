@@ -89,6 +89,14 @@
    "h": 884,
    "title": "C · 另開一頁",
    "is_interactive": true
+  },
+  "PickerFlow.dc.html": {
+   "x": 0,
+   "y": 5924,
+   "w": 1290,
+   "h": 924,
+   "title": "C 往下兩層：設定 → 選擇風格 → 風格頁",
+   "is_interactive": true
   }
  },
  "order": [
@@ -101,7 +109,8 @@
   "Aurora.dc.html",
   "PickerA.dc.html",
   "PickerB.dc.html",
-  "PickerC.dc.html"
+  "PickerC.dc.html",
+  "PickerFlow.dc.html"
  ],
  "notes": {
   "rowTitle": {
