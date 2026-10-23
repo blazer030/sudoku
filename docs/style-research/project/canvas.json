@@ -93,9 +93,9 @@
   "PickerFlow.dc.html": {
    "x": 0,
    "y": 5924,
-   "w": 1290,
+   "w": 860,
    "h": 924,
-   "title": "C 往下兩層：設定 → 選擇風格 → 風格頁",
+   "title": "定案方向：設定 → 外觀頁（點了就套用）",
    "is_interactive": true
   }
  },

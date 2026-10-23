@@ -2,13 +2,13 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>風格選擇 C 流程</title>
+<title>外觀頁</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Caveat:wght@700&family=Caveat+Brush&family=IBM+Plex+Mono&family=Outfit:wght@500;700&family=Press+Start+2P&family=Orbitron:wght@600&family=EB+Garamond:ital,wght@1,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Caveat:wght@700&family=Caveat+Brush&family=IBM+Plex+Mono&family=Outfit:wght@700&display=swap">
 <style>
 body{margin:0}
 *{box-sizing:border-box}
@@ -71,32 +71,20 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .segc button{height:44px;border:0;border-radius:9px;background:transparent;cursor:pointer;font-size:14px;color:#5E5A55}
 .segc button.on{background:#FFFFFF;color:#1A1918;font-weight:600;box-shadow:0 1px 3px rgba(26,25,24,.12)}
 
-.flow{display:flex;gap:40px;width:1290px;padding:20px;background:#E8E6E1}
+.flow{display:flex;gap:40px;width:860px;padding:20px;background:#E8E6E1}
 .col{display:flex;flex-direction:column;gap:12px}
 .step{display:flex;align-items:center;gap:8px;height:28px;font:600 14px/1 'Noto Sans TC',sans-serif;color:#3D3A34}
 .step b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#1F1E1B;color:#FFFFFF;font-size:12px}
-.current.flash{border-radius:12px;box-shadow:0 0 0 2px #176037}
-.pcard.viewing{border-color:#176037}
-.usetag{position:absolute;top:10px;right:10px;padding:2px 8px;border-radius:999px;background:#176037;color:#FFFFFF;font-size:11px;font-weight:600}
-.hero{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0 2px;text-align:center}
-.hero .aiw{width:104px;height:104px;border-radius:24%;box-shadow:0 6px 18px rgba(0,0,0,.22)}
-.hname{margin:0;font-size:22px;font-weight:700}
-.hmood{margin:0;font-size:14px;color:#5E5A55}
-.preview{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 16px;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-.pboard{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);border:2px solid;overflow:hidden}
-.pboard span{display:flex;align-items:center;justify-content:center;font-size:24px;border-right:1px solid;border-bottom:1px solid}
-.pboard span:nth-child(3n){border-right:0}
-.pboard span:nth-child(n+7){border-bottom:0}
-.pboard.small span{font-size:15px}
-.pboard .en{font-weight:600}
-.pboard.italic .en{font-style:italic}
-.pkeys{display:flex;gap:8px}
-.pkeys span{display:flex;align-items:center;justify-content:center;width:40px;height:40px;font-size:18px;border:1.5px solid}
-.pkeys.small span{font-size:12px}
-.usebtn{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border:0;border-radius:14px;background:#176037;color:#FFFFFF;font-size:16px;font-weight:600;cursor:pointer}
-.usebtn:disabled{background:#E4E2DC;color:#5E5A55;cursor:default}
-.inote{display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.45;color:#5E5A55}
-.inote .aiw{width:40px;height:40px}
+.toggle{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:transparent;cursor:pointer;text-align:left}
+.toggle .aiw{width:44px;height:44px}
+.ttext{flex:1;display:flex;flex-direction:column;gap:2px}
+.ttext b{font-size:14px;font-weight:600}
+.ttext small{font-size:12px;line-height:1.4;color:#5E5A55}
+.switch{position:relative;flex:none;width:46px;height:28px;border-radius:14px;background:#D6D3CC;transition:background .2s}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.toggle.on .switch{background:#176037}
+.toggle.on .switch::after{transform:translateX(18px)}
+.iconoff{opacity:.35;filter:grayscale(1)}
 </style>
 </helmet>
 <div class="flow">
@@ -106,8 +94,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 <section>
 <h2 class="gh"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M12 21c-1.5 0-2-1-2-2s1-2 2-2h1.5a3.5 3.5 0 0 0 3.5-3.5"/></svg><span>外觀</span></h2>
 <div class="card">
-<span class="lab">風格</span>
-<button type="button" class="{{rowCls}}"><sc-if value="{{usingIs.Minimal}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-tile: #FFFFFF; --ai-bg: {{iconColor.Minimal}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="極簡動態 App 圖示（淺色）">
+<button type="button" class="current"><sc-if value="{{usingIs.Minimal}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-tile: #FFFFFF; --ai-bg: {{iconColor.Minimal}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="極簡動態 App 圖示（淺色）">
 <rect width="108" height="108" style="fill: var(--ai-bg)"/>
 <rect x="21.6" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
 <rect x="45" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
@@ -225,7 +212,6 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 <g style="fill: var(--ai-hot)"><circle cx="54" cy="41" r="4.5"/><circle cx="41" cy="54" r="4.5"/><circle cx="67" cy="54" r="4.5"/><circle cx="54" cy="67" r="4.5"/></g>
 <circle cx="54" cy="54" r="6" fill="#FFFFFF"/>
 </svg></span></sc-if><span class="ctext"><b>{{using.name}}</b><small>{{using.summary}}</small></span><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-<p class="inote mt">深淺色和色彩主題都在風格頁裡選，這裡只顯示目前的設定。</p>
 </div>
 </section>
 <section>
@@ -234,332 +220,294 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 </section>
 </div>
 </div></div></div>
-<div class="col"><span class="step"><b>2</b>選擇風格</span><div class="phone"><div class="scr">
-<div class="shead"><button type="button" class="back"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button><span class="stitle">選擇風格</span><span></span></div>
+<div class="col"><span class="step"><b>2</b>外觀</span><div class="phone"><div class="scr">
+<div class="shead"><button type="button" class="back"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button><span class="stitle">外觀</span><span></span></div>
 <div class="sscroll">
-<p class="grouplab">經典</p>
-<div class="pgrid"><button type="button" class="{{list.Minimal.cls}}" aria-pressed="{{list.Minimal.pressed}}" onClick="{{list.Minimal.pick}}"><span class="aiw" style="--ai-tile: #FFFFFF; --ai-bg: {{iconColor.Minimal}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="極簡動態 App 圖示（淺色）">
-<rect width="108" height="108" style="fill: var(--ai-bg)"/>
-<rect x="21.6" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
-<rect x="45" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
-<rect x="68.4" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
-<rect x="21.6" y="45" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
-<rect x="45" y="45" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
-<rect x="68.4" y="45" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
-<rect x="21.6" y="68.4" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
-<rect x="45" y="68.4" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
-<rect x="68.4" y="68.4" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
-</svg></span><span class="pname">極簡動態</span><span class="pmood">乾淨俐落，動畫輕快</span><span class="pcaps">淺色／深色・6 色</span><sc-if value="{{list.Minimal.inUse}}" hint-placeholder-val="{{false}}"><span class="usetag">使用中</span></sc-if></button><button type="button" class="{{list.Tactile.cls}}" aria-pressed="{{list.Tactile.pressed}}" onClick="{{list.Tactile.pick}}"><span class="aiw" style="--ai-tray: #EBE7E0;--ai-well: #DCD6CB;--ai-tile: #FCFBF8;--ai-edge: #C2BAAD;--ai-hotedge: #123A24;--ai-on: #FFFFFF; --ai-hot: {{iconColor.Tactile}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="實體方塊 App 圖示（淺色）">
-<rect width="108" height="108" style="fill: var(--ai-tray)"/>
-<rect x="15" y="15" width="78" height="78" rx="12" style="fill: var(--ai-well)"/>
-<rect x="21" y="24" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="21" y="21" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="44" y="24" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="44" y="21" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="67" y="24" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="67" y="21" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="21" y="47" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="21" y="44" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="44" y="47" width="20" height="20" rx="5" style="fill: var(--ai-hotedge)"/>
-<rect x="44" y="44" width="20" height="20" rx="5" style="fill: var(--ai-hot)"/>
-<text x="54" y="59.5" text-anchor="middle" font-family="Outfit, Noto Sans TC, sans-serif" font-weight="700" font-size="14" style="fill: var(--ai-on)">5</text>
-<rect x="67" y="47" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="67" y="44" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="21" y="70" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="44" y="70" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="44" y="67" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="67" y="70" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="67" y="67" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-</svg></span><span class="pname">實體方塊</span><span class="pmood">像實體方塊，按下去會陷進去</span><span class="pcaps">淺色／深色・4 色</span><sc-if value="{{list.Tactile.inUse}}" hint-placeholder-val="{{false}}"><span class="usetag">使用中</span></sc-if></button></div>
-<p class="grouplab">特色</p>
-<div class="pgrid"><button type="button" class="{{list.Paper.cls}}" aria-pressed="{{list.Paper.pressed}}" onClick="{{list.Paper.pick}}"><span class="aiw" style="--ai-paper: #F4EDE0;--ai-rule: #CFDCE4;--ai-margin: #E9B9AF;--ai-hole: #E1D6C2;--ai-circle: #A8423A; --ai-ink: {{iconColor.Paper}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="紙本筆記 App 圖示（淺色）">
-<rect width="108" height="108" style="fill: var(--ai-paper)"/>
-<g stroke-width="1.2" style="stroke: var(--ai-rule)"><path d="M0 22H108M0 34H108M0 46H108M0 58H108M0 70H108M0 82H108M0 94H108"/></g>
-<path d="M24 0V108" stroke-width="1.6" style="stroke: var(--ai-margin)"/>
-<g style="fill: var(--ai-hole)"><circle cx="11" cy="28" r="4"/><circle cx="11" cy="54" r="4"/><circle cx="11" cy="80" r="4"/></g>
-<g fill="none" stroke-linecap="round" style="stroke: var(--ai-ink)">
-<path d="M36 29 Q63 27.5 90 29.5 Q91.5 56 89.5 83.5 Q63 85 36.5 83 Q35 56 36 29Z" stroke-width="2.4"/>
-<path d="M54.5 30 Q53.5 56 54.5 82.5 M72 29.5 Q73 56 71.5 83 M37 47.5 Q63 46.5 89.5 48 M36.5 65.5 Q63 66.5 90 65" stroke-width="1.4"/>
-</g>
-<text x="45.5" y="44" text-anchor="middle" font-family="Georgia, Noto Serif TC, serif" font-size="13" style="fill: var(--ai-ink)">3</text>
-<text x="63" y="61.5" text-anchor="middle" font-family="Caveat, LXGW WenKai TC, cursive" font-weight="700" font-size="17" style="fill: var(--ai-ink)">7</text>
-<path d="M63.5 50 Q55 50 55.5 57.5 Q56.5 64.5 64 64 Q71 63 70.5 56.5 Q69.5 50.5 62 51.5" fill="none" stroke-width="1.8" stroke-linecap="round" style="stroke: var(--ai-circle)"/>
-<text x="80.5" y="79" text-anchor="middle" font-family="Caveat, LXGW WenKai TC, cursive" font-weight="700" font-size="15" style="fill: var(--ai-ink)">4</text>
-</svg></span><span class="pname">紙本筆記</span><span class="pmood">橫線筆記本和手寫數字</span><span class="pcaps">淺色／深色・3 色</span><sc-if value="{{list.Paper.inUse}}" hint-placeholder-val="{{false}}"><span class="usetag">使用中</span></sc-if></button><button type="button" class="{{list.Pixel.cls}}" aria-pressed="{{list.Pixel.pressed}}" onClick="{{list.Pixel.pick}}"><span class="aiw" style="--ai-bg: #9BBC0F; --ai-ink: #0F380F; --ai-mid: #8BAC0F; --ai-hot: #0F380F"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="8-bit 電玩 App 圖示（掌機）">
-<rect width="108" height="108" style="fill: var(--ai-bg)"/>
-<g shape-rendering="crispEdges">
-<rect x="22" y="22" width="64" height="64" style="fill: var(--ai-ink)"/>
-<rect x="26" y="26" width="56" height="56" style="fill: var(--ai-bg)"/>
-<rect x="44" y="26" width="4" height="56" style="fill: var(--ai-ink)"/><rect x="60" y="26" width="4" height="56" style="fill: var(--ai-ink)"/>
-<rect x="26" y="44" width="56" height="4" style="fill: var(--ai-ink)"/><rect x="26" y="60" width="56" height="4" style="fill: var(--ai-ink)"/>
-<rect x="30" y="30" width="10" height="10" style="fill: var(--ai-mid)"/>
-<rect x="66" y="66" width="12" height="12" style="fill: var(--ai-mid)"/>
-<rect x="48" y="48" width="12" height="12" style="fill: var(--ai-hot)"/>
-<rect x="44" y="44" width="6" height="2" style="fill: var(--ai-hot)"/><rect x="44" y="44" width="2" height="6" style="fill: var(--ai-hot)"/>
-<rect x="58" y="62" width="6" height="2" style="fill: var(--ai-hot)"/><rect x="62" y="58" width="2" height="6" style="fill: var(--ai-hot)"/>
-<rect x="86" y="26" width="4" height="64" style="fill: var(--ai-mid)"/><rect x="26" y="86" width="64" height="4" style="fill: var(--ai-mid)"/>
-</g>
-</svg></span><span class="pname">8-bit 電玩</span><span class="pmood">掌機綠螢幕，一切一格一格跳</span><span class="pcaps">掌機／紅白機・4 色</span><sc-if value="{{list.Pixel.inUse}}" hint-placeholder-val="{{false}}"><span class="usetag">使用中</span></sc-if></button><button type="button" class="{{list.Cyber.cls}}" aria-pressed="{{list.Cyber.pressed}}" onClick="{{list.Cyber.pick}}"><span class="aiw"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="賽博龐克 App 圖示（只有深色）">
-<defs><linearGradient id="aiCyberEdgeLCyber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00F0FF"/><stop offset="1" stop-color="#FF2BD6"/></linearGradient>
-<filter id="aiCyberGlowLCyber" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<rect width="108" height="108" fill="#07070D"/>
-<path d="M0 78 L108 78" stroke="#FF2BD6" stroke-opacity=".25"/><path d="M0 86 L108 86 M0 96 L108 96 M20 108 L42 78 M54 108 L54 78 M88 108 L66 78" stroke="#FF2BD6" stroke-opacity=".18"/>
-<path d="M32 22 H86 V70 L76 80 H22 V32 Z" fill="none" stroke="url(#aiCyberEdgeLCyber)" stroke-width="2.4" filter="url(#aiCyberGlowLCyber)"/>
-<path d="M40 30 V72 M68 30 V72 M30 44 H78 M30 58 H78" stroke="#00F0FF" stroke-opacity=".45" stroke-width="1.2"/>
-<rect x="44" y="47" width="20" height="8" fill="#FF2BD6" filter="url(#aiCyberGlowLCyber)"/>
-<path d="M44 47 h-4 v4 M64 55 h4 v-4" fill="none" stroke="#FCEE0A" stroke-width="2"/>
-<rect x="31" y="31" width="6" height="6" fill="#00F0FF" filter="url(#aiCyberGlowLCyber)"/>
-<rect x="71" y="61" width="6" height="6" fill="#00F0FF" filter="url(#aiCyberGlowLCyber)"/>
-</svg></span><span class="pname">賽博龐克</span><span class="pmood">霓虹 HUD、切角外框和掃描線</span><span class="pcaps">只有深色・固定配色</span><sc-if value="{{list.Cyber.inUse}}" hint-placeholder-val="{{false}}"><span class="usetag">使用中</span></sc-if></button><button type="button" class="{{list.Ink.cls}}" aria-pressed="{{list.Ink.pressed}}" onClick="{{list.Ink.pick}}"><span class="aiw"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="水墨和紙 App 圖示（只有淺色）">
-<defs><filter id="aiInkRoughLInk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
-<rect width="108" height="108" fill="#F2ECDF"/>
-<path d="M0 84 Q20 72 36 80 T70 76 T108 82 V108 H0 Z" fill="#1E1B16" opacity=".07"/>
-<g filter="url(#aiInkRoughLInk)" fill="none" stroke="#1E1B16" stroke-linecap="round">
-<path d="M63 22 C40 18 22 34 22 54 C22 74 38 88 57 87 C75 86 88 72 87 53 C86 41 79 31 70 27" stroke-width="7"/>
-<path d="M44 38 V70 M64 38 V70 M38 46 H72 M38 62 H72" stroke-width="1.6" opacity=".55"/>
-</g>
-<rect x="69" y="68" width="22" height="22" rx="3" transform="rotate(-5 80 79)" fill="#B3261E"/>
-<text x="80" y="84" transform="rotate(-5 80 79)" text-anchor="middle" font-family="Noto Serif TC, Songti TC, serif" font-weight="900" font-size="15" fill="#FFF8F0">獨</text>
-</svg></span><span class="pname">水墨和紙</span><span class="pmood">筆刷格線、和紙和朱紅印章</span><span class="pcaps">只有淺色・固定配色</span><sc-if value="{{list.Ink.inUse}}" hint-placeholder-val="{{false}}"><span class="usetag">使用中</span></sc-if></button><button type="button" class="{{list.Chalk.cls}}" aria-pressed="{{list.Chalk.pressed}}" onClick="{{list.Chalk.pick}}"><span class="aiw" style="--ai-frame: #8A5A34; --ai-bg: #2E4B3C; --ai-ink: #F4F1E8; --ai-hot: #F7C873; --ai-filter: none"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="黑板粉筆 App 圖示（黑板）">
-<rect width="108" height="108" style="fill: var(--ai-frame)"/>
-<rect x="8" y="8" width="92" height="92" rx="4" style="fill: var(--ai-bg)"/>
-<g fill="none" stroke-linecap="round" style="stroke: var(--ai-ink); filter: var(--ai-filter)">
-<path d="M44 24 Q43 54 45 84 M65 23 Q66 54 64 85 M24 44 Q54 42 84 45 M23 65 Q54 66 85 63" stroke-width="3.4"/>
-</g>
-<path d="M45 38 Q34 36 33 46 Q34 57 46 56 Q56 54 55 45 Q53 37 44 39" fill="none" stroke-width="3" stroke-linecap="round" style="stroke: var(--ai-hot); filter: var(--ai-filter)"/>
-<text x="74" y="83" text-anchor="middle" font-family="Caveat Brush, Bradley Hand, cursive" font-size="22" style="fill: var(--ai-ink); filter: var(--ai-filter)">7</text>
-<rect x="16" y="92" width="22" height="5" rx="2" style="fill: var(--ai-ink)"/><rect x="42" y="92" width="14" height="5" rx="2" style="fill: var(--ai-hot)"/>
-</svg></span><span class="pname">黑板粉筆</span><span class="pmood">粉筆手寫，擦掉會留下抹痕</span><span class="pcaps">黑板／白板・固定配色</span><sc-if value="{{list.Chalk.inUse}}" hint-placeholder-val="{{false}}"><span class="usetag">使用中</span></sc-if></button><button type="button" class="{{list.Blueprint.cls}}" aria-pressed="{{list.Blueprint.pressed}}" onClick="{{list.Blueprint.pick}}"><span class="aiw" style="--ai-bg: #123F78; --ai-ink: #F2F7FF; --ai-minor: rgba(255,255,255,.14); --ai-hot: #FFD166"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="藍圖工程 App 圖示（藍曬圖）">
-<defs><pattern id="aiBpGridLBlueprint" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0 H0 V9" fill="none" stroke-width=".6" style="stroke: var(--ai-minor)"/></pattern></defs>
-<rect width="108" height="108" style="fill: var(--ai-bg)"/>
-<rect width="108" height="108" fill="url(#aiBpGridLBlueprint)"/>
-<g fill="none" style="stroke: var(--ai-ink)">
-<rect x="30" y="34" width="48" height="48" stroke-width="2.2"/>
-<path d="M46 34 V82 M62 34 V82 M30 50 H78 M30 66 H78" stroke-width="1"/>
-<path d="M30 28 V20 M78 28 V20 M30 24 H78" stroke-width="1"/>
-<path d="M84 34 H92 M84 82 H92 M88 34 V82" stroke-width="1"/>
-</g>
-<path d="M30 24 l5 -2 v4z M78 24 l-5 -2 v4z M88 34 l-2 5 h4z M88 82 l-2 -5 h4z" style="fill: var(--ai-ink)"/>
-<rect x="49" y="53" width="10" height="10" fill="none" stroke-width="1.6" stroke-dasharray="3 2" style="stroke: var(--ai-hot)"/>
-<path d="M58 54 L70 44 H82" fill="none" stroke-width="1.4" style="stroke: var(--ai-hot)"/>
-<text x="54" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="1" style="fill: var(--ai-ink)">9×9</text>
-</svg></span><span class="pname">藍圖工程</span><span class="pmood">藍曬圖紙、列欄標註和尺寸線</span><span class="pcaps">藍曬圖／製圖紙・4 色</span><sc-if value="{{list.Blueprint.inUse}}" hint-placeholder-val="{{false}}"><span class="usetag">使用中</span></sc-if></button><button type="button" class="{{list.Aurora.cls}}" aria-pressed="{{list.Aurora.pressed}}" onClick="{{list.Aurora.pick}}"><span class="aiw" style="--ai-bg: #060914; --ai-a1: #19E6A3; --ai-a2: #7C4DFF; --ai-a3: #1FB6FF; --ai-glass: rgba(20,26,52,.55); --ai-edge: rgba(255,255,255,.12); --ai-dot: rgba(242,245,255,.3); --ai-hot: #A897FF"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="極光玻璃 App 圖示（夜空）">
-<defs>
-<radialGradient id="aiAu1LAurora"><stop offset="0" style="stop-color: var(--ai-a1)"/><stop offset="1" style="stop-color: var(--ai-a1)" stop-opacity="0"/></radialGradient>
-<radialGradient id="aiAu2LAurora"><stop offset="0" style="stop-color: var(--ai-a2)"/><stop offset="1" style="stop-color: var(--ai-a2)" stop-opacity="0"/></radialGradient>
-<radialGradient id="aiAu3LAurora"><stop offset="0" style="stop-color: var(--ai-a3)"/><stop offset="1" style="stop-color: var(--ai-a3)" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="108" height="108" style="fill: var(--ai-bg)"/>
-<circle cx="20" cy="18" r="56" fill="url(#aiAu1LAurora)"/>
-<circle cx="96" cy="44" r="58" fill="url(#aiAu2LAurora)"/>
-<circle cx="38" cy="104" r="54" fill="url(#aiAu3LAurora)"/>
-<rect x="26" y="26" width="56" height="56" rx="16" style="fill: var(--ai-glass); stroke: var(--ai-edge)" stroke-width="1.2"/>
-<g style="fill: var(--ai-dot)"><circle cx="41" cy="41" r="4.5"/><circle cx="67" cy="41" r="4.5"/><circle cx="41" cy="67" r="4.5"/><circle cx="67" cy="67" r="4.5"/></g>
-<g style="fill: var(--ai-hot)"><circle cx="54" cy="41" r="4.5"/><circle cx="41" cy="54" r="4.5"/><circle cx="67" cy="54" r="4.5"/><circle cx="54" cy="67" r="4.5"/></g>
-<circle cx="54" cy="54" r="6" fill="#FFFFFF"/>
-</svg></span><span class="pname">極光玻璃</span><span class="pmood">磨砂玻璃浮在流動的極光上</span><span class="pcaps">夜空／晨光・4 色</span><sc-if value="{{list.Aurora.inUse}}" hint-placeholder-val="{{false}}"><span class="usetag">使用中</span></sc-if></button></div>
-</div>
-</div></div></div>
-<div class="col"><span class="step"><b>3</b>風格頁</span><div class="phone"><div class="scr">
-<div class="shead"><button type="button" class="back"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button><span class="stitle">{{detail.name}}</span><span></span></div>
-<div class="sscroll">
-<div class="hero"><sc-if value="{{viewingIs.Minimal}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-tile: #FFFFFF; --ai-bg: {{iconColor.Minimal}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="極簡動態 App 圖示（淺色）">
-<rect width="108" height="108" style="fill: var(--ai-bg)"/>
-<rect x="21.6" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
-<rect x="45" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
-<rect x="68.4" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
-<rect x="21.6" y="45" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
-<rect x="45" y="45" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
-<rect x="68.4" y="45" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
-<rect x="21.6" y="68.4" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
-<rect x="45" y="68.4" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
-<rect x="68.4" y="68.4" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
-</svg></span></sc-if><sc-if value="{{viewingIs.Tactile}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-tray: #EBE7E0;--ai-well: #DCD6CB;--ai-tile: #FCFBF8;--ai-edge: #C2BAAD;--ai-hotedge: #123A24;--ai-on: #FFFFFF; --ai-hot: {{iconColor.Tactile}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="實體方塊 App 圖示（淺色）">
-<rect width="108" height="108" style="fill: var(--ai-tray)"/>
-<rect x="15" y="15" width="78" height="78" rx="12" style="fill: var(--ai-well)"/>
-<rect x="21" y="24" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="21" y="21" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="44" y="24" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="44" y="21" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="67" y="24" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="67" y="21" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="21" y="47" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="21" y="44" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="44" y="47" width="20" height="20" rx="5" style="fill: var(--ai-hotedge)"/>
-<rect x="44" y="44" width="20" height="20" rx="5" style="fill: var(--ai-hot)"/>
-<text x="54" y="59.5" text-anchor="middle" font-family="Outfit, Noto Sans TC, sans-serif" font-weight="700" font-size="14" style="fill: var(--ai-on)">5</text>
-<rect x="67" y="47" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="67" y="44" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="21" y="70" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="44" y="70" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="44" y="67" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-<rect x="67" y="70" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
-<rect x="67" y="67" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
-</svg></span></sc-if><sc-if value="{{viewingIs.Paper}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-paper: #F4EDE0;--ai-rule: #CFDCE4;--ai-margin: #E9B9AF;--ai-hole: #E1D6C2;--ai-circle: #A8423A; --ai-ink: {{iconColor.Paper}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="紙本筆記 App 圖示（淺色）">
-<rect width="108" height="108" style="fill: var(--ai-paper)"/>
-<g stroke-width="1.2" style="stroke: var(--ai-rule)"><path d="M0 22H108M0 34H108M0 46H108M0 58H108M0 70H108M0 82H108M0 94H108"/></g>
-<path d="M24 0V108" stroke-width="1.6" style="stroke: var(--ai-margin)"/>
-<g style="fill: var(--ai-hole)"><circle cx="11" cy="28" r="4"/><circle cx="11" cy="54" r="4"/><circle cx="11" cy="80" r="4"/></g>
-<g fill="none" stroke-linecap="round" style="stroke: var(--ai-ink)">
-<path d="M36 29 Q63 27.5 90 29.5 Q91.5 56 89.5 83.5 Q63 85 36.5 83 Q35 56 36 29Z" stroke-width="2.4"/>
-<path d="M54.5 30 Q53.5 56 54.5 82.5 M72 29.5 Q73 56 71.5 83 M37 47.5 Q63 46.5 89.5 48 M36.5 65.5 Q63 66.5 90 65" stroke-width="1.4"/>
-</g>
-<text x="45.5" y="44" text-anchor="middle" font-family="Georgia, Noto Serif TC, serif" font-size="13" style="fill: var(--ai-ink)">3</text>
-<text x="63" y="61.5" text-anchor="middle" font-family="Caveat, LXGW WenKai TC, cursive" font-weight="700" font-size="17" style="fill: var(--ai-ink)">7</text>
-<path d="M63.5 50 Q55 50 55.5 57.5 Q56.5 64.5 64 64 Q71 63 70.5 56.5 Q69.5 50.5 62 51.5" fill="none" stroke-width="1.8" stroke-linecap="round" style="stroke: var(--ai-circle)"/>
-<text x="80.5" y="79" text-anchor="middle" font-family="Caveat, LXGW WenKai TC, cursive" font-weight="700" font-size="15" style="fill: var(--ai-ink)">4</text>
-</svg></span></sc-if><sc-if value="{{viewingIs.Pixel}}" hint-placeholder-val="{{true}}"><span class="aiw" style="--ai-bg: #9BBC0F; --ai-ink: #0F380F; --ai-mid: #8BAC0F; --ai-hot: #0F380F"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="8-bit 電玩 App 圖示（掌機）">
-<rect width="108" height="108" style="fill: var(--ai-bg)"/>
-<g shape-rendering="crispEdges">
-<rect x="22" y="22" width="64" height="64" style="fill: var(--ai-ink)"/>
-<rect x="26" y="26" width="56" height="56" style="fill: var(--ai-bg)"/>
-<rect x="44" y="26" width="4" height="56" style="fill: var(--ai-ink)"/><rect x="60" y="26" width="4" height="56" style="fill: var(--ai-ink)"/>
-<rect x="26" y="44" width="56" height="4" style="fill: var(--ai-ink)"/><rect x="26" y="60" width="56" height="4" style="fill: var(--ai-ink)"/>
-<rect x="30" y="30" width="10" height="10" style="fill: var(--ai-mid)"/>
-<rect x="66" y="66" width="12" height="12" style="fill: var(--ai-mid)"/>
-<rect x="48" y="48" width="12" height="12" style="fill: var(--ai-hot)"/>
-<rect x="44" y="44" width="6" height="2" style="fill: var(--ai-hot)"/><rect x="44" y="44" width="2" height="6" style="fill: var(--ai-hot)"/>
-<rect x="58" y="62" width="6" height="2" style="fill: var(--ai-hot)"/><rect x="62" y="58" width="2" height="6" style="fill: var(--ai-hot)"/>
-<rect x="86" y="26" width="4" height="64" style="fill: var(--ai-mid)"/><rect x="26" y="86" width="64" height="4" style="fill: var(--ai-mid)"/>
-</g>
-</svg></span></sc-if><sc-if value="{{viewingIs.Cyber}}" hint-placeholder-val="{{false}}"><span class="aiw"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="賽博龐克 App 圖示（只有深色）">
-<defs><linearGradient id="aiCyberEdgeHCyber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00F0FF"/><stop offset="1" stop-color="#FF2BD6"/></linearGradient>
-<filter id="aiCyberGlowHCyber" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<rect width="108" height="108" fill="#07070D"/>
-<path d="M0 78 L108 78" stroke="#FF2BD6" stroke-opacity=".25"/><path d="M0 86 L108 86 M0 96 L108 96 M20 108 L42 78 M54 108 L54 78 M88 108 L66 78" stroke="#FF2BD6" stroke-opacity=".18"/>
-<path d="M32 22 H86 V70 L76 80 H22 V32 Z" fill="none" stroke="url(#aiCyberEdgeHCyber)" stroke-width="2.4" filter="url(#aiCyberGlowHCyber)"/>
-<path d="M40 30 V72 M68 30 V72 M30 44 H78 M30 58 H78" stroke="#00F0FF" stroke-opacity=".45" stroke-width="1.2"/>
-<rect x="44" y="47" width="20" height="8" fill="#FF2BD6" filter="url(#aiCyberGlowHCyber)"/>
-<path d="M44 47 h-4 v4 M64 55 h4 v-4" fill="none" stroke="#FCEE0A" stroke-width="2"/>
-<rect x="31" y="31" width="6" height="6" fill="#00F0FF" filter="url(#aiCyberGlowHCyber)"/>
-<rect x="71" y="61" width="6" height="6" fill="#00F0FF" filter="url(#aiCyberGlowHCyber)"/>
-</svg></span></sc-if><sc-if value="{{viewingIs.Ink}}" hint-placeholder-val="{{false}}"><span class="aiw"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="水墨和紙 App 圖示（只有淺色）">
-<defs><filter id="aiInkRoughHInk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
-<rect width="108" height="108" fill="#F2ECDF"/>
-<path d="M0 84 Q20 72 36 80 T70 76 T108 82 V108 H0 Z" fill="#1E1B16" opacity=".07"/>
-<g filter="url(#aiInkRoughHInk)" fill="none" stroke="#1E1B16" stroke-linecap="round">
-<path d="M63 22 C40 18 22 34 22 54 C22 74 38 88 57 87 C75 86 88 72 87 53 C86 41 79 31 70 27" stroke-width="7"/>
-<path d="M44 38 V70 M64 38 V70 M38 46 H72 M38 62 H72" stroke-width="1.6" opacity=".55"/>
-</g>
-<rect x="69" y="68" width="22" height="22" rx="3" transform="rotate(-5 80 79)" fill="#B3261E"/>
-<text x="80" y="84" transform="rotate(-5 80 79)" text-anchor="middle" font-family="Noto Serif TC, Songti TC, serif" font-weight="900" font-size="15" fill="#FFF8F0">獨</text>
-</svg></span></sc-if><sc-if value="{{viewingIs.Chalk}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-frame: #8A5A34; --ai-bg: #2E4B3C; --ai-ink: #F4F1E8; --ai-hot: #F7C873; --ai-filter: none"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="黑板粉筆 App 圖示（黑板）">
-<rect width="108" height="108" style="fill: var(--ai-frame)"/>
-<rect x="8" y="8" width="92" height="92" rx="4" style="fill: var(--ai-bg)"/>
-<g fill="none" stroke-linecap="round" style="stroke: var(--ai-ink); filter: var(--ai-filter)">
-<path d="M44 24 Q43 54 45 84 M65 23 Q66 54 64 85 M24 44 Q54 42 84 45 M23 65 Q54 66 85 63" stroke-width="3.4"/>
-</g>
-<path d="M45 38 Q34 36 33 46 Q34 57 46 56 Q56 54 55 45 Q53 37 44 39" fill="none" stroke-width="3" stroke-linecap="round" style="stroke: var(--ai-hot); filter: var(--ai-filter)"/>
-<text x="74" y="83" text-anchor="middle" font-family="Caveat Brush, Bradley Hand, cursive" font-size="22" style="fill: var(--ai-ink); filter: var(--ai-filter)">7</text>
-<rect x="16" y="92" width="22" height="5" rx="2" style="fill: var(--ai-ink)"/><rect x="42" y="92" width="14" height="5" rx="2" style="fill: var(--ai-hot)"/>
-</svg></span></sc-if><sc-if value="{{viewingIs.Blueprint}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-bg: #123F78; --ai-ink: #F2F7FF; --ai-minor: rgba(255,255,255,.14); --ai-hot: #FFD166"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="藍圖工程 App 圖示（藍曬圖）">
-<defs><pattern id="aiBpGridHBlueprint" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0 H0 V9" fill="none" stroke-width=".6" style="stroke: var(--ai-minor)"/></pattern></defs>
-<rect width="108" height="108" style="fill: var(--ai-bg)"/>
-<rect width="108" height="108" fill="url(#aiBpGridHBlueprint)"/>
-<g fill="none" style="stroke: var(--ai-ink)">
-<rect x="30" y="34" width="48" height="48" stroke-width="2.2"/>
-<path d="M46 34 V82 M62 34 V82 M30 50 H78 M30 66 H78" stroke-width="1"/>
-<path d="M30 28 V20 M78 28 V20 M30 24 H78" stroke-width="1"/>
-<path d="M84 34 H92 M84 82 H92 M88 34 V82" stroke-width="1"/>
-</g>
-<path d="M30 24 l5 -2 v4z M78 24 l-5 -2 v4z M88 34 l-2 5 h4z M88 82 l-2 -5 h4z" style="fill: var(--ai-ink)"/>
-<rect x="49" y="53" width="10" height="10" fill="none" stroke-width="1.6" stroke-dasharray="3 2" style="stroke: var(--ai-hot)"/>
-<path d="M58 54 L70 44 H82" fill="none" stroke-width="1.4" style="stroke: var(--ai-hot)"/>
-<text x="54" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="1" style="fill: var(--ai-ink)">9×9</text>
-</svg></span></sc-if><sc-if value="{{viewingIs.Aurora}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-bg: #060914; --ai-a1: #19E6A3; --ai-a2: #7C4DFF; --ai-a3: #1FB6FF; --ai-glass: rgba(20,26,52,.55); --ai-edge: rgba(255,255,255,.12); --ai-dot: rgba(242,245,255,.3); --ai-hot: #A897FF"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="極光玻璃 App 圖示（夜空）">
-<defs>
-<radialGradient id="aiAu1HAurora"><stop offset="0" style="stop-color: var(--ai-a1)"/><stop offset="1" style="stop-color: var(--ai-a1)" stop-opacity="0"/></radialGradient>
-<radialGradient id="aiAu2HAurora"><stop offset="0" style="stop-color: var(--ai-a2)"/><stop offset="1" style="stop-color: var(--ai-a2)" stop-opacity="0"/></radialGradient>
-<radialGradient id="aiAu3HAurora"><stop offset="0" style="stop-color: var(--ai-a3)"/><stop offset="1" style="stop-color: var(--ai-a3)" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="108" height="108" style="fill: var(--ai-bg)"/>
-<circle cx="20" cy="18" r="56" fill="url(#aiAu1HAurora)"/>
-<circle cx="96" cy="44" r="58" fill="url(#aiAu2HAurora)"/>
-<circle cx="38" cy="104" r="54" fill="url(#aiAu3HAurora)"/>
-<rect x="26" y="26" width="56" height="56" rx="16" style="fill: var(--ai-glass); stroke: var(--ai-edge)" stroke-width="1.2"/>
-<g style="fill: var(--ai-dot)"><circle cx="41" cy="41" r="4.5"/><circle cx="67" cy="41" r="4.5"/><circle cx="41" cy="67" r="4.5"/><circle cx="67" cy="67" r="4.5"/></g>
-<g style="fill: var(--ai-hot)"><circle cx="54" cy="41" r="4.5"/><circle cx="41" cy="54" r="4.5"/><circle cx="67" cy="54" r="4.5"/><circle cx="54" cy="67" r="4.5"/></g>
-<circle cx="54" cy="54" r="6" fill="#FFFFFF"/>
-</svg></span></sc-if><p class="hname">{{detail.name}}</p><p class="hmood">{{detail.mood}}</p></div>
-<div class="preview" style="background: {{pv.bg}}; color: {{pv.fg}}; font-family: {{pv.font}}"><div class="{{pv.boardCls}}" style="border-color: {{pv.line}}; border-radius: {{pv.radius}}; background: {{pv.board}}"><sc-for list="{{pv.cells}}" as="cell" hint-placeholder-count="9"><span class="{{cell.cls}}" style="border-color: {{pv.line}}; color: {{cell.color}}; background: {{cell.bg}}">{{cell.t}}</span></sc-for></div><div class="{{pv.keysCls}}"><sc-for list="{{pv.keys}}" as="key" hint-placeholder-count="5"><span style="border-color: {{pv.line}}; border-radius: {{pv.radius}}; background: {{key.bg}}; color: {{key.color}}">{{key.t}}</span></sc-for></div></div>
 <div class="card">
-<span class="lab">深淺色</span>
+<span class="lab">風格<small>{{current.caps}}</small></span>
+<div class="sgrid"><button type="button" class="{{cards.Minimal.cls}}" aria-pressed="{{cards.Minimal.pressed}}" onClick="{{cards.Minimal.pick}}"><span class="aiw" style="--ai-tile: #FFFFFF; --ai-bg: {{iconColor.Minimal}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="極簡動態 App 圖示（淺色）">
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<rect x="21.6" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
+<rect x="45" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
+<rect x="68.4" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
+<rect x="21.6" y="45" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
+<rect x="45" y="45" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
+<rect x="68.4" y="45" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
+<rect x="21.6" y="68.4" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
+<rect x="45" y="68.4" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
+<rect x="68.4" y="68.4" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
+</svg></span><span class="sname">極簡動態</span><span class="chk" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="{{cards.Tactile.cls}}" aria-pressed="{{cards.Tactile.pressed}}" onClick="{{cards.Tactile.pick}}"><span class="aiw" style="--ai-tray: #EBE7E0;--ai-well: #DCD6CB;--ai-tile: #FCFBF8;--ai-edge: #C2BAAD;--ai-hotedge: #123A24;--ai-on: #FFFFFF; --ai-hot: {{iconColor.Tactile}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="實體方塊 App 圖示（淺色）">
+<rect width="108" height="108" style="fill: var(--ai-tray)"/>
+<rect x="15" y="15" width="78" height="78" rx="12" style="fill: var(--ai-well)"/>
+<rect x="21" y="24" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="21" y="21" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="44" y="24" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="44" y="21" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="67" y="24" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="67" y="21" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="21" y="47" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="21" y="44" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="44" y="47" width="20" height="20" rx="5" style="fill: var(--ai-hotedge)"/>
+<rect x="44" y="44" width="20" height="20" rx="5" style="fill: var(--ai-hot)"/>
+<text x="54" y="59.5" text-anchor="middle" font-family="Outfit, Noto Sans TC, sans-serif" font-weight="700" font-size="14" style="fill: var(--ai-on)">5</text>
+<rect x="67" y="47" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="67" y="44" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="21" y="70" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="44" y="70" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="44" y="67" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="67" y="70" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="67" y="67" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+</svg></span><span class="sname">實體方塊</span><span class="chk" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="{{cards.Paper.cls}}" aria-pressed="{{cards.Paper.pressed}}" onClick="{{cards.Paper.pick}}"><span class="aiw" style="--ai-paper: #F4EDE0;--ai-rule: #CFDCE4;--ai-margin: #E9B9AF;--ai-hole: #E1D6C2;--ai-circle: #A8423A; --ai-ink: {{iconColor.Paper}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="紙本筆記 App 圖示（淺色）">
+<rect width="108" height="108" style="fill: var(--ai-paper)"/>
+<g stroke-width="1.2" style="stroke: var(--ai-rule)"><path d="M0 22H108M0 34H108M0 46H108M0 58H108M0 70H108M0 82H108M0 94H108"/></g>
+<path d="M24 0V108" stroke-width="1.6" style="stroke: var(--ai-margin)"/>
+<g style="fill: var(--ai-hole)"><circle cx="11" cy="28" r="4"/><circle cx="11" cy="54" r="4"/><circle cx="11" cy="80" r="4"/></g>
+<g fill="none" stroke-linecap="round" style="stroke: var(--ai-ink)">
+<path d="M36 29 Q63 27.5 90 29.5 Q91.5 56 89.5 83.5 Q63 85 36.5 83 Q35 56 36 29Z" stroke-width="2.4"/>
+<path d="M54.5 30 Q53.5 56 54.5 82.5 M72 29.5 Q73 56 71.5 83 M37 47.5 Q63 46.5 89.5 48 M36.5 65.5 Q63 66.5 90 65" stroke-width="1.4"/>
+</g>
+<text x="45.5" y="44" text-anchor="middle" font-family="Georgia, Noto Serif TC, serif" font-size="13" style="fill: var(--ai-ink)">3</text>
+<text x="63" y="61.5" text-anchor="middle" font-family="Caveat, LXGW WenKai TC, cursive" font-weight="700" font-size="17" style="fill: var(--ai-ink)">7</text>
+<path d="M63.5 50 Q55 50 55.5 57.5 Q56.5 64.5 64 64 Q71 63 70.5 56.5 Q69.5 50.5 62 51.5" fill="none" stroke-width="1.8" stroke-linecap="round" style="stroke: var(--ai-circle)"/>
+<text x="80.5" y="79" text-anchor="middle" font-family="Caveat, LXGW WenKai TC, cursive" font-weight="700" font-size="15" style="fill: var(--ai-ink)">4</text>
+</svg></span><span class="sname">紙本筆記</span><span class="chk" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="{{cards.Pixel.cls}}" aria-pressed="{{cards.Pixel.pressed}}" onClick="{{cards.Pixel.pick}}"><span class="aiw" style="--ai-bg: #9BBC0F; --ai-ink: #0F380F; --ai-mid: #8BAC0F; --ai-hot: #0F380F"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="8-bit 電玩 App 圖示（掌機）">
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<g shape-rendering="crispEdges">
+<rect x="22" y="22" width="64" height="64" style="fill: var(--ai-ink)"/>
+<rect x="26" y="26" width="56" height="56" style="fill: var(--ai-bg)"/>
+<rect x="44" y="26" width="4" height="56" style="fill: var(--ai-ink)"/><rect x="60" y="26" width="4" height="56" style="fill: var(--ai-ink)"/>
+<rect x="26" y="44" width="56" height="4" style="fill: var(--ai-ink)"/><rect x="26" y="60" width="56" height="4" style="fill: var(--ai-ink)"/>
+<rect x="30" y="30" width="10" height="10" style="fill: var(--ai-mid)"/>
+<rect x="66" y="66" width="12" height="12" style="fill: var(--ai-mid)"/>
+<rect x="48" y="48" width="12" height="12" style="fill: var(--ai-hot)"/>
+<rect x="44" y="44" width="6" height="2" style="fill: var(--ai-hot)"/><rect x="44" y="44" width="2" height="6" style="fill: var(--ai-hot)"/>
+<rect x="58" y="62" width="6" height="2" style="fill: var(--ai-hot)"/><rect x="62" y="58" width="2" height="6" style="fill: var(--ai-hot)"/>
+<rect x="86" y="26" width="4" height="64" style="fill: var(--ai-mid)"/><rect x="26" y="86" width="64" height="4" style="fill: var(--ai-mid)"/>
+</g>
+</svg></span><span class="sname">8-bit 電玩</span><span class="chk" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="{{cards.Cyber.cls}}" aria-pressed="{{cards.Cyber.pressed}}" onClick="{{cards.Cyber.pick}}"><span class="aiw"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="賽博龐克 App 圖示（只有深色）">
+<defs><linearGradient id="aiCyberEdgePCyber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00F0FF"/><stop offset="1" stop-color="#FF2BD6"/></linearGradient>
+<filter id="aiCyberGlowPCyber" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="108" height="108" fill="#07070D"/>
+<path d="M0 78 L108 78" stroke="#FF2BD6" stroke-opacity=".25"/><path d="M0 86 L108 86 M0 96 L108 96 M20 108 L42 78 M54 108 L54 78 M88 108 L66 78" stroke="#FF2BD6" stroke-opacity=".18"/>
+<path d="M32 22 H86 V70 L76 80 H22 V32 Z" fill="none" stroke="url(#aiCyberEdgePCyber)" stroke-width="2.4" filter="url(#aiCyberGlowPCyber)"/>
+<path d="M40 30 V72 M68 30 V72 M30 44 H78 M30 58 H78" stroke="#00F0FF" stroke-opacity=".45" stroke-width="1.2"/>
+<rect x="44" y="47" width="20" height="8" fill="#FF2BD6" filter="url(#aiCyberGlowPCyber)"/>
+<path d="M44 47 h-4 v4 M64 55 h4 v-4" fill="none" stroke="#FCEE0A" stroke-width="2"/>
+<rect x="31" y="31" width="6" height="6" fill="#00F0FF" filter="url(#aiCyberGlowPCyber)"/>
+<rect x="71" y="61" width="6" height="6" fill="#00F0FF" filter="url(#aiCyberGlowPCyber)"/>
+</svg></span><span class="sname">賽博龐克</span><span class="chk" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="{{cards.Ink.cls}}" aria-pressed="{{cards.Ink.pressed}}" onClick="{{cards.Ink.pick}}"><span class="aiw"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="水墨和紙 App 圖示（只有淺色）">
+<defs><filter id="aiInkRoughPInk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
+<rect width="108" height="108" fill="#F2ECDF"/>
+<path d="M0 84 Q20 72 36 80 T70 76 T108 82 V108 H0 Z" fill="#1E1B16" opacity=".07"/>
+<g filter="url(#aiInkRoughPInk)" fill="none" stroke="#1E1B16" stroke-linecap="round">
+<path d="M63 22 C40 18 22 34 22 54 C22 74 38 88 57 87 C75 86 88 72 87 53 C86 41 79 31 70 27" stroke-width="7"/>
+<path d="M44 38 V70 M64 38 V70 M38 46 H72 M38 62 H72" stroke-width="1.6" opacity=".55"/>
+</g>
+<rect x="69" y="68" width="22" height="22" rx="3" transform="rotate(-5 80 79)" fill="#B3261E"/>
+<text x="80" y="84" transform="rotate(-5 80 79)" text-anchor="middle" font-family="Noto Serif TC, Songti TC, serif" font-weight="900" font-size="15" fill="#FFF8F0">獨</text>
+</svg></span><span class="sname">水墨和紙</span><span class="chk" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="{{cards.Chalk.cls}}" aria-pressed="{{cards.Chalk.pressed}}" onClick="{{cards.Chalk.pick}}"><span class="aiw" style="--ai-frame: #8A5A34; --ai-bg: #2E4B3C; --ai-ink: #F4F1E8; --ai-hot: #F7C873; --ai-filter: none"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="黑板粉筆 App 圖示（黑板）">
+<rect width="108" height="108" style="fill: var(--ai-frame)"/>
+<rect x="8" y="8" width="92" height="92" rx="4" style="fill: var(--ai-bg)"/>
+<g fill="none" stroke-linecap="round" style="stroke: var(--ai-ink); filter: var(--ai-filter)">
+<path d="M44 24 Q43 54 45 84 M65 23 Q66 54 64 85 M24 44 Q54 42 84 45 M23 65 Q54 66 85 63" stroke-width="3.4"/>
+</g>
+<path d="M45 38 Q34 36 33 46 Q34 57 46 56 Q56 54 55 45 Q53 37 44 39" fill="none" stroke-width="3" stroke-linecap="round" style="stroke: var(--ai-hot); filter: var(--ai-filter)"/>
+<text x="74" y="83" text-anchor="middle" font-family="Caveat Brush, Bradley Hand, cursive" font-size="22" style="fill: var(--ai-ink); filter: var(--ai-filter)">7</text>
+<rect x="16" y="92" width="22" height="5" rx="2" style="fill: var(--ai-ink)"/><rect x="42" y="92" width="14" height="5" rx="2" style="fill: var(--ai-hot)"/>
+</svg></span><span class="sname">黑板粉筆</span><span class="chk" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="{{cards.Blueprint.cls}}" aria-pressed="{{cards.Blueprint.pressed}}" onClick="{{cards.Blueprint.pick}}"><span class="aiw" style="--ai-bg: #123F78; --ai-ink: #F2F7FF; --ai-minor: rgba(255,255,255,.14); --ai-hot: #FFD166"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="藍圖工程 App 圖示（藍曬圖）">
+<defs><pattern id="aiBpGridPBlueprint" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0 H0 V9" fill="none" stroke-width=".6" style="stroke: var(--ai-minor)"/></pattern></defs>
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<rect width="108" height="108" fill="url(#aiBpGridPBlueprint)"/>
+<g fill="none" style="stroke: var(--ai-ink)">
+<rect x="30" y="34" width="48" height="48" stroke-width="2.2"/>
+<path d="M46 34 V82 M62 34 V82 M30 50 H78 M30 66 H78" stroke-width="1"/>
+<path d="M30 28 V20 M78 28 V20 M30 24 H78" stroke-width="1"/>
+<path d="M84 34 H92 M84 82 H92 M88 34 V82" stroke-width="1"/>
+</g>
+<path d="M30 24 l5 -2 v4z M78 24 l-5 -2 v4z M88 34 l-2 5 h4z M88 82 l-2 -5 h4z" style="fill: var(--ai-ink)"/>
+<rect x="49" y="53" width="10" height="10" fill="none" stroke-width="1.6" stroke-dasharray="3 2" style="stroke: var(--ai-hot)"/>
+<path d="M58 54 L70 44 H82" fill="none" stroke-width="1.4" style="stroke: var(--ai-hot)"/>
+<text x="54" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="1" style="fill: var(--ai-ink)">9×9</text>
+</svg></span><span class="sname">藍圖工程</span><span class="chk" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="{{cards.Aurora.cls}}" aria-pressed="{{cards.Aurora.pressed}}" onClick="{{cards.Aurora.pick}}"><span class="aiw" style="--ai-bg: #060914; --ai-a1: #19E6A3; --ai-a2: #7C4DFF; --ai-a3: #1FB6FF; --ai-glass: rgba(20,26,52,.55); --ai-edge: rgba(255,255,255,.12); --ai-dot: rgba(242,245,255,.3); --ai-hot: #A897FF"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="極光玻璃 App 圖示（夜空）">
+<defs>
+<radialGradient id="aiAu1PAurora"><stop offset="0" style="stop-color: var(--ai-a1)"/><stop offset="1" style="stop-color: var(--ai-a1)" stop-opacity="0"/></radialGradient>
+<radialGradient id="aiAu2PAurora"><stop offset="0" style="stop-color: var(--ai-a2)"/><stop offset="1" style="stop-color: var(--ai-a2)" stop-opacity="0"/></radialGradient>
+<radialGradient id="aiAu3PAurora"><stop offset="0" style="stop-color: var(--ai-a3)"/><stop offset="1" style="stop-color: var(--ai-a3)" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<circle cx="20" cy="18" r="56" fill="url(#aiAu1PAurora)"/>
+<circle cx="96" cy="44" r="58" fill="url(#aiAu2PAurora)"/>
+<circle cx="38" cy="104" r="54" fill="url(#aiAu3PAurora)"/>
+<rect x="26" y="26" width="56" height="56" rx="16" style="fill: var(--ai-glass); stroke: var(--ai-edge)" stroke-width="1.2"/>
+<g style="fill: var(--ai-dot)"><circle cx="41" cy="41" r="4.5"/><circle cx="67" cy="41" r="4.5"/><circle cx="41" cy="67" r="4.5"/><circle cx="67" cy="67" r="4.5"/></g>
+<g style="fill: var(--ai-hot)"><circle cx="54" cy="41" r="4.5"/><circle cx="41" cy="54" r="4.5"/><circle cx="67" cy="54" r="4.5"/><circle cx="54" cy="67" r="4.5"/></g>
+<circle cx="54" cy="54" r="6" fill="#FFFFFF"/>
+</svg></span><span class="sname">極光玻璃</span><span class="chk" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div>
+<span class="lab mt">色彩主題</span>
+<sc-if value="{{hasThemes}}" hint-placeholder-val="{{true}}"><div class="swatches"><sc-for list="{{themes}}" as="theme" hint-placeholder-count="6"><button type="button" class="{{theme.cls}}" aria-label="{{theme.label}}" aria-pressed="{{theme.pressed}}" style="background: {{theme.color}}" onClick="{{theme.pick}}"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></sc-for></div></sc-if>
+<sc-if value="{{isFixed}}" hint-placeholder-val="{{false}}"><div class="fixed"><span class="strip" aria-hidden="true"><sc-for list="{{fixedColors}}" as="chip" hint-placeholder-count="5"><i style="background: {{chip.color}}"></i></sc-for></span><span>這個風格的配色是固定的</span></div></sc-if>
+<span class="lab mt">深淺色</span>
 <sc-if value="{{hasTwoModes}}" hint-placeholder-val="{{true}}"><div class="segc" role="group" aria-label="深淺色"><sc-for list="{{modes}}" as="mode" hint-placeholder-count="2"><button type="button" class="{{mode.cls}}" aria-pressed="{{mode.pressed}}" onClick="{{mode.pick}}">{{mode.label}}</button></sc-for></div></sc-if>
 <sc-if value="{{hasOneMode}}" hint-placeholder-val="{{false}}"><p class="fixed">{{oneModeNote}}</p></sc-if>
-<span class="lab mt">色彩主題</span>
-<sc-if value="{{hasThemes}}" hint-placeholder-val="{{true}}"><div class="swatches"><sc-for list="{{themes}}" as="theme" hint-placeholder-count="4"><button type="button" class="{{theme.cls}}" aria-label="{{theme.label}}" aria-pressed="{{theme.pressed}}" style="background: {{theme.color}}" onClick="{{theme.pick}}"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></sc-for></div></sc-if>
-<sc-if value="{{isFixed}}" hint-placeholder-val="{{false}}"><div class="fixed"><span class="strip" aria-hidden="true"><sc-for list="{{fixedColors}}" as="chip" hint-placeholder-count="5"><i style="background: {{chip.color}}"></i></sc-for></span><span>這個風格的配色是固定的</span></div></sc-if>
-<span class="lab mt">App 圖示</span>
-<p class="inote">{{detail.iconNote}}</p>
 </div>
-<button type="button" class="usebtn" disabled="{{detail.inUse}}" onClick="{{detail.use}}">{{detail.useLabel}}</button>
+<div class="card"><button type="button" class="{{iconToggle.cls}}" aria-pressed="{{iconToggle.on}}" onClick="{{iconToggle.flip}}"><span class="{{iconToggle.iconCls}}"><sc-if value="{{usingIs.Minimal}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-tile: #FFFFFF; --ai-bg: {{iconColor.Minimal}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="極簡動態 App 圖示（淺色）">
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<rect x="21.6" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
+<rect x="45" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
+<rect x="68.4" y="21.6" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
+<rect x="21.6" y="45" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
+<rect x="45" y="45" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
+<rect x="68.4" y="45" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
+<rect x="21.6" y="68.4" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
+<rect x="45" y="68.4" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"/>
+<rect x="68.4" y="68.4" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)" fill-opacity=".25"/>
+</svg></span></sc-if><sc-if value="{{usingIs.Tactile}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-tray: #EBE7E0;--ai-well: #DCD6CB;--ai-tile: #FCFBF8;--ai-edge: #C2BAAD;--ai-hotedge: #123A24;--ai-on: #FFFFFF; --ai-hot: {{iconColor.Tactile}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="實體方塊 App 圖示（淺色）">
+<rect width="108" height="108" style="fill: var(--ai-tray)"/>
+<rect x="15" y="15" width="78" height="78" rx="12" style="fill: var(--ai-well)"/>
+<rect x="21" y="24" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="21" y="21" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="44" y="24" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="44" y="21" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="67" y="24" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="67" y="21" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="21" y="47" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="21" y="44" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="44" y="47" width="20" height="20" rx="5" style="fill: var(--ai-hotedge)"/>
+<rect x="44" y="44" width="20" height="20" rx="5" style="fill: var(--ai-hot)"/>
+<text x="54" y="59.5" text-anchor="middle" font-family="Outfit, Noto Sans TC, sans-serif" font-weight="700" font-size="14" style="fill: var(--ai-on)">5</text>
+<rect x="67" y="47" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="67" y="44" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="21" y="70" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="44" y="70" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="44" y="67" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+<rect x="67" y="70" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>
+<rect x="67" y="67" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>
+</svg></span></sc-if><sc-if value="{{usingIs.Paper}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-paper: #F4EDE0;--ai-rule: #CFDCE4;--ai-margin: #E9B9AF;--ai-hole: #E1D6C2;--ai-circle: #A8423A; --ai-ink: {{iconColor.Paper}}"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="紙本筆記 App 圖示（淺色）">
+<rect width="108" height="108" style="fill: var(--ai-paper)"/>
+<g stroke-width="1.2" style="stroke: var(--ai-rule)"><path d="M0 22H108M0 34H108M0 46H108M0 58H108M0 70H108M0 82H108M0 94H108"/></g>
+<path d="M24 0V108" stroke-width="1.6" style="stroke: var(--ai-margin)"/>
+<g style="fill: var(--ai-hole)"><circle cx="11" cy="28" r="4"/><circle cx="11" cy="54" r="4"/><circle cx="11" cy="80" r="4"/></g>
+<g fill="none" stroke-linecap="round" style="stroke: var(--ai-ink)">
+<path d="M36 29 Q63 27.5 90 29.5 Q91.5 56 89.5 83.5 Q63 85 36.5 83 Q35 56 36 29Z" stroke-width="2.4"/>
+<path d="M54.5 30 Q53.5 56 54.5 82.5 M72 29.5 Q73 56 71.5 83 M37 47.5 Q63 46.5 89.5 48 M36.5 65.5 Q63 66.5 90 65" stroke-width="1.4"/>
+</g>
+<text x="45.5" y="44" text-anchor="middle" font-family="Georgia, Noto Serif TC, serif" font-size="13" style="fill: var(--ai-ink)">3</text>
+<text x="63" y="61.5" text-anchor="middle" font-family="Caveat, LXGW WenKai TC, cursive" font-weight="700" font-size="17" style="fill: var(--ai-ink)">7</text>
+<path d="M63.5 50 Q55 50 55.5 57.5 Q56.5 64.5 64 64 Q71 63 70.5 56.5 Q69.5 50.5 62 51.5" fill="none" stroke-width="1.8" stroke-linecap="round" style="stroke: var(--ai-circle)"/>
+<text x="80.5" y="79" text-anchor="middle" font-family="Caveat, LXGW WenKai TC, cursive" font-weight="700" font-size="15" style="fill: var(--ai-ink)">4</text>
+</svg></span></sc-if><sc-if value="{{usingIs.Pixel}}" hint-placeholder-val="{{true}}"><span class="aiw" style="--ai-bg: #9BBC0F; --ai-ink: #0F380F; --ai-mid: #8BAC0F; --ai-hot: #0F380F"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="8-bit 電玩 App 圖示（掌機）">
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<g shape-rendering="crispEdges">
+<rect x="22" y="22" width="64" height="64" style="fill: var(--ai-ink)"/>
+<rect x="26" y="26" width="56" height="56" style="fill: var(--ai-bg)"/>
+<rect x="44" y="26" width="4" height="56" style="fill: var(--ai-ink)"/><rect x="60" y="26" width="4" height="56" style="fill: var(--ai-ink)"/>
+<rect x="26" y="44" width="56" height="4" style="fill: var(--ai-ink)"/><rect x="26" y="60" width="56" height="4" style="fill: var(--ai-ink)"/>
+<rect x="30" y="30" width="10" height="10" style="fill: var(--ai-mid)"/>
+<rect x="66" y="66" width="12" height="12" style="fill: var(--ai-mid)"/>
+<rect x="48" y="48" width="12" height="12" style="fill: var(--ai-hot)"/>
+<rect x="44" y="44" width="6" height="2" style="fill: var(--ai-hot)"/><rect x="44" y="44" width="2" height="6" style="fill: var(--ai-hot)"/>
+<rect x="58" y="62" width="6" height="2" style="fill: var(--ai-hot)"/><rect x="62" y="58" width="2" height="6" style="fill: var(--ai-hot)"/>
+<rect x="86" y="26" width="4" height="64" style="fill: var(--ai-mid)"/><rect x="26" y="86" width="64" height="4" style="fill: var(--ai-mid)"/>
+</g>
+</svg></span></sc-if><sc-if value="{{usingIs.Cyber}}" hint-placeholder-val="{{false}}"><span class="aiw"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="賽博龐克 App 圖示（只有深色）">
+<defs><linearGradient id="aiCyberEdgeTCyber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00F0FF"/><stop offset="1" stop-color="#FF2BD6"/></linearGradient>
+<filter id="aiCyberGlowTCyber" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="108" height="108" fill="#07070D"/>
+<path d="M0 78 L108 78" stroke="#FF2BD6" stroke-opacity=".25"/><path d="M0 86 L108 86 M0 96 L108 96 M20 108 L42 78 M54 108 L54 78 M88 108 L66 78" stroke="#FF2BD6" stroke-opacity=".18"/>
+<path d="M32 22 H86 V70 L76 80 H22 V32 Z" fill="none" stroke="url(#aiCyberEdgeTCyber)" stroke-width="2.4" filter="url(#aiCyberGlowTCyber)"/>
+<path d="M40 30 V72 M68 30 V72 M30 44 H78 M30 58 H78" stroke="#00F0FF" stroke-opacity=".45" stroke-width="1.2"/>
+<rect x="44" y="47" width="20" height="8" fill="#FF2BD6" filter="url(#aiCyberGlowTCyber)"/>
+<path d="M44 47 h-4 v4 M64 55 h4 v-4" fill="none" stroke="#FCEE0A" stroke-width="2"/>
+<rect x="31" y="31" width="6" height="6" fill="#00F0FF" filter="url(#aiCyberGlowTCyber)"/>
+<rect x="71" y="61" width="6" height="6" fill="#00F0FF" filter="url(#aiCyberGlowTCyber)"/>
+</svg></span></sc-if><sc-if value="{{usingIs.Ink}}" hint-placeholder-val="{{false}}"><span class="aiw"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="水墨和紙 App 圖示（只有淺色）">
+<defs><filter id="aiInkRoughTInk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
+<rect width="108" height="108" fill="#F2ECDF"/>
+<path d="M0 84 Q20 72 36 80 T70 76 T108 82 V108 H0 Z" fill="#1E1B16" opacity=".07"/>
+<g filter="url(#aiInkRoughTInk)" fill="none" stroke="#1E1B16" stroke-linecap="round">
+<path d="M63 22 C40 18 22 34 22 54 C22 74 38 88 57 87 C75 86 88 72 87 53 C86 41 79 31 70 27" stroke-width="7"/>
+<path d="M44 38 V70 M64 38 V70 M38 46 H72 M38 62 H72" stroke-width="1.6" opacity=".55"/>
+</g>
+<rect x="69" y="68" width="22" height="22" rx="3" transform="rotate(-5 80 79)" fill="#B3261E"/>
+<text x="80" y="84" transform="rotate(-5 80 79)" text-anchor="middle" font-family="Noto Serif TC, Songti TC, serif" font-weight="900" font-size="15" fill="#FFF8F0">獨</text>
+</svg></span></sc-if><sc-if value="{{usingIs.Chalk}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-frame: #8A5A34; --ai-bg: #2E4B3C; --ai-ink: #F4F1E8; --ai-hot: #F7C873; --ai-filter: none"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="黑板粉筆 App 圖示（黑板）">
+<rect width="108" height="108" style="fill: var(--ai-frame)"/>
+<rect x="8" y="8" width="92" height="92" rx="4" style="fill: var(--ai-bg)"/>
+<g fill="none" stroke-linecap="round" style="stroke: var(--ai-ink); filter: var(--ai-filter)">
+<path d="M44 24 Q43 54 45 84 M65 23 Q66 54 64 85 M24 44 Q54 42 84 45 M23 65 Q54 66 85 63" stroke-width="3.4"/>
+</g>
+<path d="M45 38 Q34 36 33 46 Q34 57 46 56 Q56 54 55 45 Q53 37 44 39" fill="none" stroke-width="3" stroke-linecap="round" style="stroke: var(--ai-hot); filter: var(--ai-filter)"/>
+<text x="74" y="83" text-anchor="middle" font-family="Caveat Brush, Bradley Hand, cursive" font-size="22" style="fill: var(--ai-ink); filter: var(--ai-filter)">7</text>
+<rect x="16" y="92" width="22" height="5" rx="2" style="fill: var(--ai-ink)"/><rect x="42" y="92" width="14" height="5" rx="2" style="fill: var(--ai-hot)"/>
+</svg></span></sc-if><sc-if value="{{usingIs.Blueprint}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-bg: #123F78; --ai-ink: #F2F7FF; --ai-minor: rgba(255,255,255,.14); --ai-hot: #FFD166"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="藍圖工程 App 圖示（藍曬圖）">
+<defs><pattern id="aiBpGridTBlueprint" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0 H0 V9" fill="none" stroke-width=".6" style="stroke: var(--ai-minor)"/></pattern></defs>
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<rect width="108" height="108" fill="url(#aiBpGridTBlueprint)"/>
+<g fill="none" style="stroke: var(--ai-ink)">
+<rect x="30" y="34" width="48" height="48" stroke-width="2.2"/>
+<path d="M46 34 V82 M62 34 V82 M30 50 H78 M30 66 H78" stroke-width="1"/>
+<path d="M30 28 V20 M78 28 V20 M30 24 H78" stroke-width="1"/>
+<path d="M84 34 H92 M84 82 H92 M88 34 V82" stroke-width="1"/>
+</g>
+<path d="M30 24 l5 -2 v4z M78 24 l-5 -2 v4z M88 34 l-2 5 h4z M88 82 l-2 -5 h4z" style="fill: var(--ai-ink)"/>
+<rect x="49" y="53" width="10" height="10" fill="none" stroke-width="1.6" stroke-dasharray="3 2" style="stroke: var(--ai-hot)"/>
+<path d="M58 54 L70 44 H82" fill="none" stroke-width="1.4" style="stroke: var(--ai-hot)"/>
+<text x="54" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="1" style="fill: var(--ai-ink)">9×9</text>
+</svg></span></sc-if><sc-if value="{{usingIs.Aurora}}" hint-placeholder-val="{{false}}"><span class="aiw" style="--ai-bg: #060914; --ai-a1: #19E6A3; --ai-a2: #7C4DFF; --ai-a3: #1FB6FF; --ai-glass: rgba(20,26,52,.55); --ai-edge: rgba(255,255,255,.12); --ai-dot: rgba(242,245,255,.3); --ai-hot: #A897FF"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="極光玻璃 App 圖示（夜空）">
+<defs>
+<radialGradient id="aiAu1TAurora"><stop offset="0" style="stop-color: var(--ai-a1)"/><stop offset="1" style="stop-color: var(--ai-a1)" stop-opacity="0"/></radialGradient>
+<radialGradient id="aiAu2TAurora"><stop offset="0" style="stop-color: var(--ai-a2)"/><stop offset="1" style="stop-color: var(--ai-a2)" stop-opacity="0"/></radialGradient>
+<radialGradient id="aiAu3TAurora"><stop offset="0" style="stop-color: var(--ai-a3)"/><stop offset="1" style="stop-color: var(--ai-a3)" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<circle cx="20" cy="18" r="56" fill="url(#aiAu1TAurora)"/>
+<circle cx="96" cy="44" r="58" fill="url(#aiAu2TAurora)"/>
+<circle cx="38" cy="104" r="54" fill="url(#aiAu3TAurora)"/>
+<rect x="26" y="26" width="56" height="56" rx="16" style="fill: var(--ai-glass); stroke: var(--ai-edge)" stroke-width="1.2"/>
+<g style="fill: var(--ai-dot)"><circle cx="41" cy="41" r="4.5"/><circle cx="67" cy="41" r="4.5"/><circle cx="41" cy="67" r="4.5"/><circle cx="67" cy="67" r="4.5"/></g>
+<g style="fill: var(--ai-hot)"><circle cx="54" cy="41" r="4.5"/><circle cx="41" cy="54" r="4.5"/><circle cx="67" cy="54" r="4.5"/><circle cx="54" cy="67" r="4.5"/></g>
+<circle cx="54" cy="54" r="6" fill="#FFFFFF"/>
+</svg></span></sc-if></span><span class="ttext"><b>App 圖示配合風格</b><small>{{iconToggle.note}}</small></span><span class="switch" aria-hidden="true"></span></button></div>
 </div>
 </div></div></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1290,"height":924}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":860,"height":924}}'>
 
 const STYLES = [{"key": "Minimal", "group": "經典", "mood": "乾淨俐落，動畫輕快", "modes": ["淺色", "深色"], "themes": [["綠", "#176037"], ["藍", "#2C5689"], ["紫", "#614887"], ["橘", "#7D4800"], ["粉紅", "#863C55"], ["青綠", "#0A5E5F"]], "name": "極簡動態", "caps": "淺色／深色・6 色"}, {"key": "Tactile", "group": "經典", "mood": "像實體方塊，按下去會陷進去", "modes": ["淺色", "深色"], "themes": [["綠", "#1F5C3A"], ["藍", "#24508A"], ["紅褐", "#782F16"], ["灰藍", "#34506E"]], "name": "實體方塊", "caps": "淺色／深色・4 色"}, {"key": "Paper", "group": "特色", "mood": "橫線筆記本和手寫數字", "modes": ["淺色", "深色"], "themes": [["藍墨", "#2B4A7A"], ["綠墨", "#235A3C"], ["紅墨", "#8E2533"]], "name": "紙本筆記", "caps": "淺色／深色・3 色"}, {"key": "Pixel", "group": "特色", "mood": "掌機綠螢幕，一切一格一格跳", "modes": ["掌機", "紅白機"], "themes": [["綠", "#8BAC0F"], ["灰藍", "#8B956D"], ["紅褐", "#D9A066"], ["紫", "#A894D6"]], "name": "8-bit 電玩", "caps": "掌機／紅白機・4 色"}, {"key": "Cyber", "group": "特色", "mood": "霓虹 HUD、切角外框和掃描線", "modes": ["深色"], "fixed": ["#07070D", "#0E0F1C", "#FF2BD6", "#00F0FF", "#FCEE0A"], "name": "賽博龐克", "caps": "只有深色・固定配色"}, {"key": "Ink", "group": "特色", "mood": "筆刷格線、和紙和朱紅印章", "modes": ["淺色"], "fixed": ["#F2ECDF", "#1E1B16", "#5C554A", "#2C3E5C", "#B3261E"], "name": "水墨和紙", "caps": "只有淺色・固定配色"}, {"key": "Chalk", "group": "特色", "mood": "粉筆手寫，擦掉會留下抹痕", "modes": ["黑板", "白板"], "fixed": ["#2E4B3C", "#F4F1E8", "#F7C873", "#F6A5BC", "#A6D8F2"], "name": "黑板粉筆", "caps": "黑板／白板・固定配色"}, {"key": "Blueprint", "group": "特色", "mood": "藍曬圖紙、列欄標註和尺寸線", "modes": ["藍曬圖", "製圖紙"], "themes": [["藍", "#123F78"], ["青綠", "#0E4D5C"], ["灰藍", "#2B3A4E"], ["紅褐", "#5A3A22"]], "name": "藍圖工程", "caps": "藍曬圖／製圖紙・4 色"}, {"key": "Aurora", "group": "特色", "mood": "磨砂玻璃浮在流動的極光上", "modes": ["夜空", "晨光"], "themes": [["紫", "#7C5CFF"], ["青綠", "#14B8A6"], ["粉紅", "#EC4899"], ["橘", "#F59E0B"]], "name": "極光玻璃", "caps": "夜空／晨光・4 色"}];
-const PREVIEW = {"Minimal": {"font": "'Noto Sans TC', sans-serif", "radius": "10px", "modes": [{"bg": "#F5F4F1", "board": "#FFFFFF", "line": "#D9D6CF", "fg": "#1A1918", "sel": "rgba(23,96,55,.14)"}, {"bg": "#111110", "board": "#1D1D1B", "line": "#3A3936", "fg": "#F3F2EE", "sel": "rgba(122,193,146,.18)"}], "dark": ["#7AC192", "#85B5EE", "#C1A5EE", "#E1A66C", "#ED9AB1", "#75BEBE"]}, "Tactile": {"font": "'Noto Sans TC', sans-serif", "radius": "8px", "modes": [{"bg": "#EBE7E0", "board": "#FCFBF8", "line": "#D0C9BD", "fg": "#2A2724", "sel": "rgba(31,92,58,.14)"}, {"bg": "#1A1C1F", "board": "#282B30", "line": "#3C4046", "fg": "#EDEAE5", "sel": "rgba(156,222,180,.16)"}], "dark": ["#9CDEB4", "#ADCDF5", "#F7B89D", "#B7CBE5"]}, "Paper": {"font": "'Caveat', 'LXGW WenKai TC', cursive", "radius": "2px", "modes": [{"bg": "#F4EDE0", "board": "#FBF7EF", "line": "#CFDCE4", "fg": "#2F2C35", "sel": "rgba(43,74,122,.10)"}, {"bg": "#201D19", "board": "#2A2621", "line": "#2B343B", "fg": "#F9F3E8", "sel": "rgba(191,211,244,.12)"}], "dark": ["#BFD3F4", "#ADDFBF", "#F8C3CA"]}, "Pixel": {"font": "'Press Start 2P', monospace", "radius": "0px", "small": true, "modes": [{"bg": "#9BBC0F", "board": "#9BBC0F", "line": "#0F380F", "fg": "#0F380F", "sel": "#8BAC0F"}, {"bg": "#000000", "board": "#000000", "line": "#FCFCFC", "fg": "#FCFCFC", "sel": "#1E1E3C"}], "light": ["#0F380F", "#1F1F1F", "#3B1F14", "#241640"], "lightBg": ["#9BBC0F", "#C4CFA1", "#F2E3C6", "#E4DCF5"], "dark": ["#F8B800", "#3CBCFC", "#F87858", "#B8B8F8"]}, "Cyber": {"font": "'Orbitron', sans-serif", "radius": "0px", "modes": [{"bg": "#07070D", "board": "#0E0F1C", "line": "#FF2BD6", "fg": "#E6F6FF", "sel": "rgba(252,238,10,.12)"}], "fixedAccent": "#00F0FF"}, "Ink": {"font": "'EB Garamond', 'Times New Roman', serif", "radius": "4px", "italic": true, "modes": [{"bg": "#F2ECDF", "board": "#F7F2E7", "line": "#1E1B16", "fg": "#1E1B16", "sel": "rgba(179,38,30,.10)"}], "fixedAccent": "#2C3E5C"}, "Chalk": {"font": "'Caveat Brush', cursive", "radius": "10px", "modes": [{"bg": "#2E4B3C", "board": "#2E4B3C", "line": "rgba(244,241,232,.65)", "fg": "#F4F1E8", "sel": "rgba(247,200,115,.16)", "acc": "#F7C873"}, {"bg": "#F5F6F3", "board": "#FFFFFF", "line": "rgba(31,35,40,.6)", "fg": "#1F2328", "sel": "rgba(29,95,194,.10)", "acc": "#1D5FC2"}]}, "Blueprint": {"font": "'IBM Plex Mono', monospace", "radius": "0px", "modes": [{"bg": "#123F78", "board": "#123F78", "line": "#F2F7FF", "fg": "#F2F7FF", "sel": "rgba(255,209,102,.16)"}, {"bg": "#FAFBFC", "board": "#FFFFFF", "line": "#0F3A73", "fg": "#0F3A73", "sel": "rgba(192,57,43,.10)"}], "darkBg": ["#123F78", "#0E4D5C", "#2B3A4E", "#5A3A22"], "lightFg": ["#0F3A73", "#0B5563", "#2B3A4E", "#6B3A1E"], "darkAcc": "#FFD166", "lightAcc": "#C0392B"}, "Aurora": {"font": "'Outfit', sans-serif", "radius": "12px", "modes": [{"bg": "#060914", "board": "rgba(255,255,255,.07)", "line": "rgba(255,255,255,.12)", "fg": "#F2F5FF", "sel": "rgba(168,151,255,.22)"}, {"bg": "#EEF0F7", "board": "rgba(255,255,255,.7)", "line": "rgba(21,26,45,.12)", "fg": "#151A2D", "sel": "rgba(91,63,224,.14)"}], "dark": ["#A897FF", "#4FE3C1", "#FF8CC6", "#FFB86B"], "light": ["#5B3FE0", "#0A6F61", "#C2185B", "#A84808"]}};
-const ICON_NOTES = { Minimal: '沿用現在的棋盤格圖示，跟著主題色換顏色', Tactile: '凸起的方塊盤，中間那顆是主題色', Paper: '活頁紙上手畫的九宮格，跟著墨水色換顏色',
-  Pixel: '像素九宮格，跟著卡匣配色和模式換', Cyber: '固定一款霓虹圖示', Ink: '固定一款：圓相加朱紅印章', Chalk: '黑板和白板各一款',
-  Blueprint: '製圖九宮格，跟著紙色和模式換', Aurora: '極光上的玻璃圓角方塊，跟著主題色換' };
-const GIVEN = ['5', '3', '', '6', '', '', '', '9', '8'];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { using: 'Pixel', viewing: 'Pixel', theme: {}, mode: {} };
-  }
-  accent(key, themeIndex, modeIndex) {
-    const look = PREVIEW[key];
-    const style = STYLES.filter((item) => item.key === key)[0];
-    if (look.fixedAccent) return look.fixedAccent;
-    if (look.modes[modeIndex].acc) return look.modes[modeIndex].acc;
-    if (key === 'Blueprint') return modeIndex === 0 ? look.darkAcc : look.lightAcc;
-    const darkIndex = key === 'Pixel' || key === 'Minimal' || key === 'Tactile' || key === 'Paper' ? 1 : 0;
-    if (modeIndex === darkIndex && look.dark) return look.dark[themeIndex];
-    if (look.light) return look.light[themeIndex];
-    return style.themes[themeIndex][1];
+    this.state = { style: 'Pixel', theme: {}, mode: {}, iconFollows: true };
   }
   renderVals() {
     const state = this.state;
-    const using = STYLES.filter((style) => style.key === state.using)[0];
-    const detail = STYLES.filter((style) => style.key === state.viewing)[0];
-    const themeIndex = state.theme[detail.key] || 0;
-    const modeIndex = Math.min(state.mode[detail.key] || 0, detail.modes.length - 1);
-    const list = {}, usingIs = {}, viewingIs = {}, iconColor = {};
+    const current = STYLES.filter((style) => style.key === state.style)[0];
+    const themeIndex = state.theme[current.key] || 0;
+    const modeIndex = Math.min(state.mode[current.key] || 0, current.modes.length - 1);
+    const cards = {}, usingIs = {}, iconColor = {};
     STYLES.forEach((style) => {
-      list[style.key] = { cls: 'pcard' + (style.key === state.viewing ? ' viewing' : ''), pressed: style.key === state.viewing, inUse: style.key === state.using,
-        pick: () => this.setState({ viewing: style.key }) };
-      usingIs[style.key] = style.key === state.using;
-      viewingIs[style.key] = style.key === state.viewing;
+      const selected = style.key === state.style;
+      cards[style.key] = { cls: 'scard' + (selected ? ' on' : ''), pressed: selected, pick: () => this.setState({ style: style.key }) };
+      usingIs[style.key] = selected;
       if (style.themes) iconColor[style.key] = style.themes[state.theme[style.key] || 0][1];
     });
-    const usingTheme = state.theme[using.key] || 0, usingMode = state.mode[using.key] || 0;
-    const summary = (using.modes.length === 1 ? '只有' + using.modes[0] : using.modes[usingMode]) + '・' + (using.themes ? using.themes[usingTheme][0] : '固定配色');
-    const look = PREVIEW[detail.key];
-    const palette = Object.assign({}, look.modes[modeIndex]);
-    if (detail.key === 'Pixel' && modeIndex === 0) { palette.bg = look.lightBg[themeIndex]; palette.board = palette.bg; palette.fg = look.light[themeIndex]; palette.line = palette.fg; }
-    if (detail.key === 'Blueprint') { if (modeIndex === 0) { palette.bg = look.darkBg[themeIndex]; palette.board = palette.bg; } else { palette.fg = look.lightFg[themeIndex]; palette.line = palette.fg; } }
-    const accent = this.accent(detail.key, themeIndex, modeIndex);
-    const cells = GIVEN.map((digit, index) => {
-      if (index === 4) return { t: '7', cls: 'en', color: accent, bg: palette.sel };
-      return { t: digit, cls: '', color: palette.fg, bg: 'transparent' };
-    });
-    const keys = ['1', '2', '7', '8', '9'].map((digit) => ({ t: digit, bg: digit === '7' ? accent : 'transparent', color: digit === '7' ? palette.bg : palette.fg }));
+    const summary = (current.modes.length === 1 ? '只有' + current.modes[0] : current.modes[modeIndex]) + '・' + (current.themes ? current.themes[themeIndex][0] : '固定配色');
     return {
-      rowCls: 'current', using: { name: using.name, summary: summary }, usingIs: usingIs, viewingIs: viewingIs, list: list, iconColor: iconColor,
-      detail: { name: detail.name, mood: detail.mood, iconNote: ICON_NOTES[detail.key], inUse: detail.key === state.using,
-        useLabel: detail.key === state.using ? '目前使用中' : '使用這個風格', use: () => this.setState({ using: detail.key }) },
-      pv: { bg: palette.bg, fg: palette.fg, line: palette.line, board: palette.board, radius: look.radius, font: look.font,
-        boardCls: 'pboard' + (look.small ? ' small' : '') + (look.italic ? ' italic' : ''), keysCls: 'pkeys' + (look.small ? ' small' : ''), cells: cells, keys: keys },
-      hasTwoModes: detail.modes.length === 2, hasOneMode: detail.modes.length === 1, oneModeNote: '這個風格只有' + detail.modes[0],
-      modes: detail.modes.map((label, index) => ({ label: label, cls: index === modeIndex ? 'on' : '', pressed: index === modeIndex,
-        pick: () => { const mode = Object.assign({}, state.mode); mode[detail.key] = index; this.setState({ mode: mode }); } })),
-      hasThemes: !!detail.themes, isFixed: !detail.themes,
-      themes: (detail.themes || []).map((pair, index) => ({ label: pair[0], color: pair[1], cls: 'sw' + (index === themeIndex ? ' on' : ''), pressed: index === themeIndex,
-        pick: () => { const theme = Object.assign({}, state.theme); theme[detail.key] = index; this.setState({ theme: theme }); } })),
-      fixedColors: (detail.fixed || []).map((color) => ({ color: color }))
+      cards: cards, usingIs: usingIs, iconColor: iconColor,
+      using: { name: current.name, summary: summary },
+      current: { caps: current.caps },
+      hasThemes: !!current.themes, isFixed: !current.themes,
+      themes: (current.themes || []).map((pair, index) => ({ label: pair[0], color: pair[1], cls: 'sw' + (index === themeIndex ? ' on' : ''), pressed: index === themeIndex,
+        pick: () => { const theme = Object.assign({}, state.theme); theme[current.key] = index; this.setState({ theme: theme }); } })),
+      fixedColors: (current.fixed || []).map((color) => ({ color: color })),
+      hasTwoModes: current.modes.length === 2, hasOneMode: current.modes.length === 1,
+      oneModeNote: '這個風格只有' + current.modes[0],
+      modes: current.modes.map((label, index) => ({ label: label, cls: index === modeIndex ? 'on' : '', pressed: index === modeIndex,
+        pick: () => { const mode = Object.assign({}, state.mode); mode[current.key] = index; this.setState({ mode: mode }); } })),
+      iconToggle: { on: state.iconFollows, cls: 'toggle' + (state.iconFollows ? ' on' : ''), iconCls: state.iconFollows ? '' : 'iconoff',
+        note: state.iconFollows ? '桌面圖示會換成這個風格的；離開 App 後才更新' : '桌面圖示維持原本的極簡動態',
+        flip: () => this.setState({ iconFollows: !state.iconFollows }) }
     };
   }
 }
