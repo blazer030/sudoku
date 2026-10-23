@@ -14,7 +14,7 @@
 
 body{margin:0}
 *{box-sizing:border-box}
-.page{min-height:1120px;background:#F3F2EE;color:#1D1C1A;font-family:'Noto Sans TC',-apple-system,'PingFang TC',system-ui,sans-serif;padding:56px 24px 72px}
+.page{min-height:1480px;background:#F3F2EE;color:#1D1C1A;font-family:'Noto Sans TC',-apple-system,'PingFang TC',system-ui,sans-serif;padding:56px 24px 72px}
 .wrap{max-width:1184px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
 .head{display:flex;flex-direction:column;gap:12px;max-width:760px}
 .kicker{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.08em;color:#5E5A52;margin:0}
@@ -99,6 +99,18 @@ h1{margin:0;font-size:48px;line-height:1.1;font-weight:700;letter-spacing:-.01em
 .mb-aurora .m.sel{background:#5B3FE0;color:#FFFFFF;box-shadow:0 0 0 2px rgba(91,63,224,.35),0 0 22px rgba(91,63,224,.55)}
 .mb-aurora .m.notes i{color:#48506A;font-family:'Outfit',sans-serif}
 
+
+.modeline{margin:0;font-size:13px;font-weight:600;color:#3D3A34}
+.icons{display:flex;flex-direction:column;gap:14px}
+.sh{margin:0;font-size:28px;font-weight:700}
+.aigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:16px}
+.aicard{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 12px 16px;background:#FFFFFF;border-radius:20px;box-shadow:0 1px 2px rgba(30,28,24,.06),0 8px 24px -12px rgba(30,28,24,.18)}
+.aipair{display:flex;gap:14px;justify-content:center}
+.ai{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ai .aiw{display:block;width:72px;height:72px;border-radius:18px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.ai svg{display:block;width:100%;height:100%}
+.ai figcaption{font-size:12px;color:#5E5A52}
+.ainame{margin:0;font-size:15px;font-weight:700}
 </style>
 </helmet>
 <div class="page">
@@ -108,9 +120,9 @@ h1{margin:0;font-size:48px;line-height:1.1;font-weight:700;letter-spacing:-.01em
 </svg>
 <div class="wrap">
 <header class="head">
-<p class="kicker">STYLE RESEARCH · 6</p>
+<p class="kicker">STYLE RESEARCH · 6 · 第二輪</p>
 <h1>數獨風格研究</h1>
-<p class="intro">六種風格各推到極限：兩個原構想、四個新提案。下方每支手機都能切換首頁、遊戲、設定與深淺色；在遊戲畫面點數字鍵，就能看到該風格的填入特效。</p>
+<p class="intro">六種風格各推到極限：兩個原構想、四個新提案。第二輪照目前 App 的版面重畫，每支手機都能切換首頁、遊戲、提示步驟、過關、統計、遊戲回顧、解題演示與設定。風格不一定要有深淺兩種：賽博龐克只做深色、水墨只做淺色，黑板的淺色是白板；配色固定的風格改成各有一款專屬 App 圖示。</p>
 </header>
 <div class="grid">
 <article class="sc">
@@ -118,6 +130,7 @@ h1{margin:0;font-size:48px;line-height:1.1;font-weight:700;letter-spacing:-.01em
 <div class="meta">
 <div class="nm"><span class="num">01</span><h2>8-bit 電玩</h2><span class="tag own">原構想</span></div>
 <p class="mood">掌機的四階綠螢幕與紅白機的黑底亮色，一切一格一格地跳。</p>
+<p class="modeline">掌機（淺）／紅白機（深）・4 種卡匣配色</p>
 <div class="strip" aria-hidden="true"><i style="background: #0F380F"></i><i style="background: #306230"></i><i style="background: #8BAC0F"></i><i style="background: #9BBC0F"></i><i style="background: #3CBCFC"></i></div>
 </div>
 </article><article class="sc">
@@ -125,6 +138,7 @@ h1{margin:0;font-size:48px;line-height:1.1;font-weight:700;letter-spacing:-.01em
 <div class="meta">
 <div class="nm"><span class="num">02</span><h2>賽博龐克</h2><span class="tag own">原構想</span></div>
 <p class="mood">霓虹 HUD、切角外框與掃描線，填數字時訊號干擾一閃。</p>
+<p class="modeline">只有深色・配色固定</p>
 <div class="strip" aria-hidden="true"><i style="background: #07070D"></i><i style="background: #0E0F1C"></i><i style="background: #FF2BD6"></i><i style="background: #00F0FF"></i><i style="background: #FCEE0A"></i></div>
 </div>
 </article><article class="sc">
@@ -132,6 +146,7 @@ h1{margin:0;font-size:48px;line-height:1.1;font-weight:700;letter-spacing:-.01em
 <div class="meta">
 <div class="nm"><span class="num">03</span><h2>水墨和紙</h2><span class="tag">新提案</span></div>
 <p class="mood">粗細不一的筆刷格線、和紙纖維與朱紅印章，數字像墨一樣暈開。</p>
+<p class="modeline">只有淺色・配色固定</p>
 <div class="strip" aria-hidden="true"><i style="background: #F2ECDF"></i><i style="background: #1E1B16"></i><i style="background: #5C554A"></i><i style="background: #2C3E5C"></i><i style="background: #B3261E"></i></div>
 </div>
 </article><article class="sc">
@@ -139,6 +154,7 @@ h1{margin:0;font-size:48px;line-height:1.1;font-weight:700;letter-spacing:-.01em
 <div class="meta">
 <div class="nm"><span class="num">04</span><h2>黑板粉筆</h2><span class="tag">新提案</span></div>
 <p class="mood">手繪粉筆格線與粉塵，擦掉的數字會留下抹痕；淺色是白板麥克筆。</p>
+<p class="modeline">黑板（深）／白板（淺）・粉筆色固定</p>
 <div class="strip" aria-hidden="true"><i style="background: #2E4B3C"></i><i style="background: #F4F1E8"></i><i style="background: #F5DD72"></i><i style="background: #F6A5BC"></i><i style="background: #A6D8F2"></i></div>
 </div>
 </article><article class="sc">
@@ -146,6 +162,7 @@ h1{margin:0;font-size:48px;line-height:1.1;font-weight:700;letter-spacing:-.01em
 <div class="meta">
 <div class="nm"><span class="num">05</span><h2>藍圖工程</h2><span class="tag">新提案</span></div>
 <p class="mood">藍曬圖紙與細格，列欄標註、尺寸線，填入像繪圖機描線。</p>
+<p class="modeline">藍曬圖（深）／製圖紙（淺）・4 種紙色</p>
 <div class="strip" aria-hidden="true"><i style="background: #123F78"></i><i style="background: #F2F7FF"></i><i style="background: #C2D4EE"></i><i style="background: #FFD166"></i><i style="background: #FAFBFC"></i></div>
 </div>
 </article><article class="sc">
@@ -153,14 +170,150 @@ h1{margin:0;font-size:48px;line-height:1.1;font-weight:700;letter-spacing:-.01em
 <div class="meta">
 <div class="nm"><span class="num">06</span><h2>極光玻璃</h2><span class="tag">新提案</span></div>
 <p class="mood">磨砂玻璃浮在緩慢流動的極光上，填入是一圈柔光脈衝。</p>
+<p class="modeline">夜空（深）／晨光（淺）・4 種主題色</p>
 <div class="strip" aria-hidden="true"><i style="background: #E7EAF5"></i><i style="background: #7FE7C9"></i><i style="background: #B7A4FF"></i><i style="background: #8CCBFF"></i><i style="background: #5B3FE0"></i></div>
 </div>
 </article>
 </div>
+<section class="icons">
+<h2 class="sh">App 圖示</h2>
+<p class="intro">每個風格一款專屬圖示。有深淺兩種的風格，圖示也有兩款；有主題色的風格，圖示再跟著主題色換顏色。</p>
+<div class="aigrid">
+<div class="aicard"><div class="aipair"><figure class="ai"><span class="aiw" style="--ai-bg: #9BBC0F; --ai-ink: #0F380F; --ai-mid: #8BAC0F; --ai-hot: #0F380F"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="8-bit 電玩 App 圖示（掌機）">
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<g shape-rendering="crispEdges">
+<rect x="22" y="22" width="64" height="64" style="fill: var(--ai-ink)"/>
+<rect x="26" y="26" width="56" height="56" style="fill: var(--ai-bg)"/>
+<rect x="44" y="26" width="4" height="56" style="fill: var(--ai-ink)"/><rect x="60" y="26" width="4" height="56" style="fill: var(--ai-ink)"/>
+<rect x="26" y="44" width="56" height="4" style="fill: var(--ai-ink)"/><rect x="26" y="60" width="56" height="4" style="fill: var(--ai-ink)"/>
+<rect x="30" y="30" width="10" height="10" style="fill: var(--ai-mid)"/>
+<rect x="66" y="66" width="12" height="12" style="fill: var(--ai-mid)"/>
+<rect x="48" y="48" width="12" height="12" style="fill: var(--ai-hot)"/>
+<rect x="44" y="44" width="6" height="2" style="fill: var(--ai-hot)"/><rect x="44" y="44" width="2" height="6" style="fill: var(--ai-hot)"/>
+<rect x="58" y="62" width="6" height="2" style="fill: var(--ai-hot)"/><rect x="62" y="58" width="2" height="6" style="fill: var(--ai-hot)"/>
+<rect x="86" y="26" width="4" height="64" style="fill: var(--ai-mid)"/><rect x="26" y="86" width="64" height="4" style="fill: var(--ai-mid)"/>
+</g>
+</svg></span><figcaption>掌機</figcaption></figure><figure class="ai"><span class="aiw" style="--ai-bg: #000000; --ai-ink: #FCFCFC; --ai-mid: #1E1E3C; --ai-hot: #F8B800"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="8-bit 電玩 App 圖示（紅白機）">
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<g shape-rendering="crispEdges">
+<rect x="22" y="22" width="64" height="64" style="fill: var(--ai-ink)"/>
+<rect x="26" y="26" width="56" height="56" style="fill: var(--ai-bg)"/>
+<rect x="44" y="26" width="4" height="56" style="fill: var(--ai-ink)"/><rect x="60" y="26" width="4" height="56" style="fill: var(--ai-ink)"/>
+<rect x="26" y="44" width="56" height="4" style="fill: var(--ai-ink)"/><rect x="26" y="60" width="56" height="4" style="fill: var(--ai-ink)"/>
+<rect x="30" y="30" width="10" height="10" style="fill: var(--ai-mid)"/>
+<rect x="66" y="66" width="12" height="12" style="fill: var(--ai-mid)"/>
+<rect x="48" y="48" width="12" height="12" style="fill: var(--ai-hot)"/>
+<rect x="44" y="44" width="6" height="2" style="fill: var(--ai-hot)"/><rect x="44" y="44" width="2" height="6" style="fill: var(--ai-hot)"/>
+<rect x="58" y="62" width="6" height="2" style="fill: var(--ai-hot)"/><rect x="62" y="58" width="2" height="6" style="fill: var(--ai-hot)"/>
+<rect x="86" y="26" width="4" height="64" style="fill: var(--ai-mid)"/><rect x="26" y="86" width="64" height="4" style="fill: var(--ai-mid)"/>
+</g>
+</svg></span><figcaption>紅白機</figcaption></figure></div><p class="ainame">8-bit 電玩</p></div>
+<div class="aicard"><div class="aipair"><figure class="ai"><span class="aiw"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="賽博龐克 App 圖示（固定）">
+<defs><linearGradient id="aiCyberEdgeM0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00F0FF"/><stop offset="1" stop-color="#FF2BD6"/></linearGradient>
+<filter id="aiCyberGlowM0" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="108" height="108" fill="#07070D"/>
+<path d="M0 78 L108 78" stroke="#FF2BD6" stroke-opacity=".25"/><path d="M0 86 L108 86 M0 96 L108 96 M20 108 L42 78 M54 108 L54 78 M88 108 L66 78" stroke="#FF2BD6" stroke-opacity=".18"/>
+<path d="M32 22 H86 V70 L76 80 H22 V32 Z" fill="none" stroke="url(#aiCyberEdgeM0)" stroke-width="2.4" filter="url(#aiCyberGlowM0)"/>
+<path d="M40 30 V72 M68 30 V72 M30 44 H78 M30 58 H78" stroke="#00F0FF" stroke-opacity=".45" stroke-width="1.2"/>
+<rect x="44" y="47" width="20" height="8" fill="#FF2BD6" filter="url(#aiCyberGlowM0)"/>
+<path d="M44 47 h-4 v4 M64 55 h4 v-4" fill="none" stroke="#FCEE0A" stroke-width="2"/>
+<rect x="31" y="31" width="6" height="6" fill="#00F0FF" filter="url(#aiCyberGlowM0)"/>
+<rect x="71" y="61" width="6" height="6" fill="#00F0FF" filter="url(#aiCyberGlowM0)"/>
+</svg></span><figcaption>固定</figcaption></figure></div><p class="ainame">賽博龐克</p></div>
+<div class="aicard"><div class="aipair"><figure class="ai"><span class="aiw"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="水墨和紙 App 圖示（固定）">
+<defs><filter id="aiInkRoughM0" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
+<rect width="108" height="108" fill="#F2ECDF"/>
+<path d="M0 84 Q20 72 36 80 T70 76 T108 82 V108 H0 Z" fill="#1E1B16" opacity=".07"/>
+<g filter="url(#aiInkRoughM0)" fill="none" stroke="#1E1B16" stroke-linecap="round">
+<path d="M63 22 C40 18 22 34 22 54 C22 74 38 88 57 87 C75 86 88 72 87 53 C86 41 79 31 70 27" stroke-width="7"/>
+<path d="M44 38 V70 M64 38 V70 M38 46 H72 M38 62 H72" stroke-width="1.6" opacity=".55"/>
+</g>
+<rect x="69" y="68" width="22" height="22" rx="3" transform="rotate(-5 80 79)" fill="#B3261E"/>
+<text x="80" y="84" transform="rotate(-5 80 79)" text-anchor="middle" font-family="Noto Serif TC, Songti TC, serif" font-weight="900" font-size="15" fill="#FFF8F0">獨</text>
+</svg></span><figcaption>固定</figcaption></figure></div><p class="ainame">水墨和紙</p></div>
+<div class="aicard"><div class="aipair"><figure class="ai"><span class="aiw" style="--ai-frame: #8A5A34; --ai-bg: #2E4B3C; --ai-ink: #F4F1E8; --ai-hot: #F7C873; --ai-filter: url(#chalk-main)"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="黑板粉筆 App 圖示（黑板）">
+<rect width="108" height="108" style="fill: var(--ai-frame)"/>
+<rect x="8" y="8" width="92" height="92" rx="4" style="fill: var(--ai-bg)"/>
+<g fill="none" stroke-linecap="round" style="stroke: var(--ai-ink); filter: var(--ai-filter)">
+<path d="M44 24 Q43 54 45 84 M65 23 Q66 54 64 85 M24 44 Q54 42 84 45 M23 65 Q54 66 85 63" stroke-width="3.4"/>
+</g>
+<path d="M45 38 Q34 36 33 46 Q34 57 46 56 Q56 54 55 45 Q53 37 44 39" fill="none" stroke-width="3" stroke-linecap="round" style="stroke: var(--ai-hot); filter: var(--ai-filter)"/>
+<text x="74" y="83" text-anchor="middle" font-family="Caveat Brush, Bradley Hand, cursive" font-size="22" style="fill: var(--ai-ink); filter: var(--ai-filter)">7</text>
+<rect x="16" y="92" width="22" height="5" rx="2" style="fill: var(--ai-ink)"/><rect x="42" y="92" width="14" height="5" rx="2" style="fill: var(--ai-hot)"/>
+</svg></span><figcaption>黑板</figcaption></figure><figure class="ai"><span class="aiw" style="--ai-frame: #C9CDD3; --ai-bg: #FFFFFF; --ai-ink: #1F2328; --ai-hot: #1D5FC2; --ai-filter: none"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="黑板粉筆 App 圖示（白板）">
+<rect width="108" height="108" style="fill: var(--ai-frame)"/>
+<rect x="8" y="8" width="92" height="92" rx="4" style="fill: var(--ai-bg)"/>
+<g fill="none" stroke-linecap="round" style="stroke: var(--ai-ink); filter: var(--ai-filter)">
+<path d="M44 24 Q43 54 45 84 M65 23 Q66 54 64 85 M24 44 Q54 42 84 45 M23 65 Q54 66 85 63" stroke-width="3.4"/>
+</g>
+<path d="M45 38 Q34 36 33 46 Q34 57 46 56 Q56 54 55 45 Q53 37 44 39" fill="none" stroke-width="3" stroke-linecap="round" style="stroke: var(--ai-hot); filter: var(--ai-filter)"/>
+<text x="74" y="83" text-anchor="middle" font-family="Caveat Brush, Bradley Hand, cursive" font-size="22" style="fill: var(--ai-ink); filter: var(--ai-filter)">7</text>
+<rect x="16" y="92" width="22" height="5" rx="2" style="fill: var(--ai-ink)"/><rect x="42" y="92" width="14" height="5" rx="2" style="fill: var(--ai-hot)"/>
+</svg></span><figcaption>白板</figcaption></figure></div><p class="ainame">黑板粉筆</p></div>
+<div class="aicard"><div class="aipair"><figure class="ai"><span class="aiw" style="--ai-bg: #123F78; --ai-ink: #F2F7FF; --ai-minor: rgba(255,255,255,.14); --ai-hot: #FFD166"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="藍圖工程 App 圖示（藍曬圖）">
+<defs><pattern id="aiBpGridM0" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0 H0 V9" fill="none" stroke-width=".6" style="stroke: var(--ai-minor)"/></pattern></defs>
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<rect width="108" height="108" fill="url(#aiBpGridM0)"/>
+<g fill="none" style="stroke: var(--ai-ink)">
+<rect x="30" y="34" width="48" height="48" stroke-width="2.2"/>
+<path d="M46 34 V82 M62 34 V82 M30 50 H78 M30 66 H78" stroke-width="1"/>
+<path d="M30 28 V20 M78 28 V20 M30 24 H78" stroke-width="1"/>
+<path d="M84 34 H92 M84 82 H92 M88 34 V82" stroke-width="1"/>
+</g>
+<path d="M30 24 l5 -2 v4z M78 24 l-5 -2 v4z M88 34 l-2 5 h4z M88 82 l-2 -5 h4z" style="fill: var(--ai-ink)"/>
+<rect x="49" y="53" width="10" height="10" fill="none" stroke-width="1.6" stroke-dasharray="3 2" style="stroke: var(--ai-hot)"/>
+<path d="M58 54 L70 44 H82" fill="none" stroke-width="1.4" style="stroke: var(--ai-hot)"/>
+<text x="54" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="1" style="fill: var(--ai-ink)">9×9</text>
+</svg></span><figcaption>藍曬圖</figcaption></figure><figure class="ai"><span class="aiw" style="--ai-bg: #FAFBFC; --ai-ink: #0F3A73; --ai-minor: #CFDCEC; --ai-hot: #C0392B"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="藍圖工程 App 圖示（製圖紙）">
+<defs><pattern id="aiBpGridM1" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0 H0 V9" fill="none" stroke-width=".6" style="stroke: var(--ai-minor)"/></pattern></defs>
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<rect width="108" height="108" fill="url(#aiBpGridM1)"/>
+<g fill="none" style="stroke: var(--ai-ink)">
+<rect x="30" y="34" width="48" height="48" stroke-width="2.2"/>
+<path d="M46 34 V82 M62 34 V82 M30 50 H78 M30 66 H78" stroke-width="1"/>
+<path d="M30 28 V20 M78 28 V20 M30 24 H78" stroke-width="1"/>
+<path d="M84 34 H92 M84 82 H92 M88 34 V82" stroke-width="1"/>
+</g>
+<path d="M30 24 l5 -2 v4z M78 24 l-5 -2 v4z M88 34 l-2 5 h4z M88 82 l-2 -5 h4z" style="fill: var(--ai-ink)"/>
+<rect x="49" y="53" width="10" height="10" fill="none" stroke-width="1.6" stroke-dasharray="3 2" style="stroke: var(--ai-hot)"/>
+<path d="M58 54 L70 44 H82" fill="none" stroke-width="1.4" style="stroke: var(--ai-hot)"/>
+<text x="54" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" letter-spacing="1" style="fill: var(--ai-ink)">9×9</text>
+</svg></span><figcaption>製圖紙</figcaption></figure></div><p class="ainame">藍圖工程</p></div>
+<div class="aicard"><div class="aipair"><figure class="ai"><span class="aiw" style="--ai-bg: #060914; --ai-a1: #19E6A3; --ai-a2: #7C4DFF; --ai-a3: #1FB6FF; --ai-glass: rgba(20,26,52,.55); --ai-edge: rgba(255,255,255,.12); --ai-dot: rgba(242,245,255,.3); --ai-hot: #A897FF"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="極光玻璃 App 圖示（夜空）">
+<defs>
+<radialGradient id="aiAu1M0"><stop offset="0" style="stop-color: var(--ai-a1)"/><stop offset="1" style="stop-color: var(--ai-a1)" stop-opacity="0"/></radialGradient>
+<radialGradient id="aiAu2M0"><stop offset="0" style="stop-color: var(--ai-a2)"/><stop offset="1" style="stop-color: var(--ai-a2)" stop-opacity="0"/></radialGradient>
+<radialGradient id="aiAu3M0"><stop offset="0" style="stop-color: var(--ai-a3)"/><stop offset="1" style="stop-color: var(--ai-a3)" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<circle cx="20" cy="18" r="56" fill="url(#aiAu1M0)"/>
+<circle cx="96" cy="44" r="58" fill="url(#aiAu2M0)"/>
+<circle cx="38" cy="104" r="54" fill="url(#aiAu3M0)"/>
+<rect x="26" y="26" width="56" height="56" rx="16" style="fill: var(--ai-glass); stroke: var(--ai-edge)" stroke-width="1.2"/>
+<g style="fill: var(--ai-dot)"><circle cx="41" cy="41" r="4.5"/><circle cx="67" cy="41" r="4.5"/><circle cx="41" cy="67" r="4.5"/><circle cx="67" cy="67" r="4.5"/></g>
+<g style="fill: var(--ai-hot)"><circle cx="54" cy="41" r="4.5"/><circle cx="41" cy="54" r="4.5"/><circle cx="67" cy="54" r="4.5"/><circle cx="54" cy="67" r="4.5"/></g>
+<circle cx="54" cy="54" r="6" fill="#FFFFFF"/>
+</svg></span><figcaption>夜空</figcaption></figure><figure class="ai"><span class="aiw" style="--ai-bg: #EEF0F7; --ai-a1: #7FE7C9; --ai-a2: #B7A4FF; --ai-a3: #8CCBFF; --ai-glass: rgba(255,255,255,.6); --ai-edge: rgba(255,255,255,.85); --ai-dot: rgba(21,26,45,.3); --ai-hot: #5B3FE0"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="極光玻璃 App 圖示（晨光）">
+<defs>
+<radialGradient id="aiAu1M1"><stop offset="0" style="stop-color: var(--ai-a1)"/><stop offset="1" style="stop-color: var(--ai-a1)" stop-opacity="0"/></radialGradient>
+<radialGradient id="aiAu2M1"><stop offset="0" style="stop-color: var(--ai-a2)"/><stop offset="1" style="stop-color: var(--ai-a2)" stop-opacity="0"/></radialGradient>
+<radialGradient id="aiAu3M1"><stop offset="0" style="stop-color: var(--ai-a3)"/><stop offset="1" style="stop-color: var(--ai-a3)" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="108" height="108" style="fill: var(--ai-bg)"/>
+<circle cx="20" cy="18" r="56" fill="url(#aiAu1M1)"/>
+<circle cx="96" cy="44" r="58" fill="url(#aiAu2M1)"/>
+<circle cx="38" cy="104" r="54" fill="url(#aiAu3M1)"/>
+<rect x="26" y="26" width="56" height="56" rx="16" style="fill: var(--ai-glass); stroke: var(--ai-edge)" stroke-width="1.2"/>
+<g style="fill: var(--ai-dot)"><circle cx="41" cy="41" r="4.5"/><circle cx="67" cy="41" r="4.5"/><circle cx="41" cy="67" r="4.5"/><circle cx="67" cy="67" r="4.5"/></g>
+<g style="fill: var(--ai-hot)"><circle cx="54" cy="41" r="4.5"/><circle cx="41" cy="54" r="4.5"/><circle cx="67" cy="54" r="4.5"/><circle cx="54" cy="67" r="4.5"/></g>
+<circle cx="54" cy="54" r="6" fill="#FFFFFF"/>
+</svg></span><figcaption>晨光</figcaption></figure></div><p class="ainame">極光玻璃</p></div>
+</div>
+</section>
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1120}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1480}}'>
 class Component extends DCLogic {
   renderVals() {
     return {};
