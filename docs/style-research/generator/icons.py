@@ -153,7 +153,7 @@ ICONS.update({'Minimal': MINIMAL, 'Tactile': TACTILE, 'Paper': PAPER})
 VARIANTS = {
  'Minimal':[('淺色',{'--ai-bg':'#176037','--ai-tile':'#FFFFFF'}),('深色',{'--ai-bg':'#7AC192','--ai-tile':'#111110'})],
  'Tactile':[('淺色',{'--ai-tray':'#EBE7E0','--ai-well':'#DCD6CB','--ai-tile':'#FCFBF8','--ai-edge':'#C2BAAD','--ai-hot':'#1F5C3A','--ai-hotedge':'#123A24','--ai-on':'#FFFFFF'}),('深色',{'--ai-tray':'#1A1C1F','--ai-well':'#111214','--ai-tile':'#3B3F45','--ai-edge':'#000000','--ai-hot':'#9CDEB4','--ai-hotedge':'#5E9A75','--ai-on':'#1A1C1F'})],
- 'Paper':[('淺色',{'--ai-paper':'#F4EDE0','--ai-rule':'#CFDCE4','--ai-margin':'#E9B9AF','--ai-hole':'#E1D6C2','--ai-ink':'#2B4A7A','--ai-circle':'#A8423A'}),('深色',{'--ai-paper':'#201D19','--ai-rule':'#2B343B','--ai-margin':'#583833','--ai-hole':'#14120F','--ai-ink':'#BFD3F4','--ai-circle':'#E8846F'})],
+ 'Paper':[('只有淺色',{'--ai-paper':'#F4EDE0','--ai-rule':'#CFDCE4','--ai-margin':'#E9B9AF','--ai-hole':'#E1D6C2','--ai-ink':'#2B4A7A','--ai-circle':'#A8423A'})],
  'Pixel':[('掌機',{'--ai-bg':'#9BBC0F','--ai-ink':'#0F380F','--ai-mid':'#8BAC0F','--ai-hot':'#0F380F'}),('紅白機',{'--ai-bg':'#000000','--ai-ink':'#FCFCFC','--ai-mid':'#1E1E3C','--ai-hot':'#F8B800'})],
  'Cyber':[('只有深色',{})],
  'Ink':[('只有淺色',{})],
