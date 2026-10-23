@@ -8,7 +8,7 @@ CONFIG = {
         'key': 'pixel', 'name': '8-bit 電玩',
         'modes': [('light', '掌機'), ('dark', '紅白機')], 'defaultMode': 'light',
         'themes': True,
-        'iconNote': '一款像素圖示，跟著卡匣配色和掌機／紅白機換顏色',
+        'iconNote': '掌機是像素掌上機、紅白機是紅白手把，各一款；掌機跟著卡匣配色換',
         'tip': '點數字鍵看填入特效',
     },
     'Cyber': {

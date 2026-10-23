@@ -17,7 +17,7 @@ start = pixel_source.index('<div class="styles">')
 STYLES_BLOCK = pixel_source[start:pixel_source.index('</div>', start) + 6]
 
 HEIGHT = 1040
-ICON_CSS['Pixel'] = '.art{--ai-bg:var(--s3);--ai-ink:var(--s0);--ai-mid:var(--s2);--ai-hot:var(--hi)}'
+ICON_CSS['Pixel'] = '.art{--ai-s0:var(--s0);--ai-s1:var(--s1);--ai-s2:var(--s2);--ai-s3:var(--s3);--ai-hot:var(--hi)}.m-light .appicon .pv-dark,.m-dark .appicon .pv-light{display:none}'
 
 
 def build(name):
