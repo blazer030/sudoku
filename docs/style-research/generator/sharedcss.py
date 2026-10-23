@@ -110,6 +110,7 @@ SHARED = r'''
 .dst b{font-family:var(--font-num);font-size:15px;font-weight:700}
 .dst small{font-size:11px;color:var(--fg2)}
 .segc.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.segc.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lrows{display:flex;flex-direction:column;gap:8px}
 .group.lrow{flex-direction:row;align-items:center;gap:12px;padding:12px 14px;width:100%;border:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
 .lchip{flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--soft);color:var(--acc-ink)}

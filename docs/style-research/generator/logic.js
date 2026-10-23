@@ -79,7 +79,7 @@ class Component extends DCLogic {
     for (let index = 0; index < 81; index++) typed.push(0);
     this.timer = null;
     this.state = {
-      tab: 'game', mode: STYLE.defaultMode, followSystem: false, selected: 40,
+      tab: 'game', mode: STYLE.defaultMode, selected: 40,
       entries: entries, notes: notes, noteMode: false, history: [],
       effect: null, tick: 0, difficulty: 'medium', theme: 0, language: 'zh',
       toggles: { same: true, scope: true, flash: true, autoNotes: true, remain: true, icon: true },
@@ -433,11 +433,9 @@ class Component extends DCLogic {
     styleKeys.forEach((key) => { styleClasses[key] = on(STYLE.key === key, 'opt'); stylePressed[key] = STYLE.key === key; pickStyle[key] = () => this.say('這張畫布只示範「' + STYLE.name + '」'); });
     const themeClasses = {}, themePressed = {}, pickTheme = {};
     [0, 1, 2, 3].forEach((theme) => { themeClasses['t' + theme] = on(state.theme === theme, 'sw'); themePressed['t' + theme] = state.theme === theme; pickTheme['t' + theme] = () => this.setState({ theme: theme }); });
-    const colorMode = state.followSystem ? 'system' : state.mode;
-    const pickMode = (mode) => () => this.setState({ mode: mode, followSystem: false });
+    const pickMode = (mode) => () => this.setState({ mode: mode });
     const modeOptions = STYLE.modes.map((pair) => ({ label: pair[1], cls: on(state.mode === pair[0]), pressed: state.mode === pair[0], pick: pickMode(pair[0]) }));
-    const colorModeOptions = [{ label: '跟隨系統', cls: on(colorMode === 'system'), pick: () => this.setState({ followSystem: true }) }].concat(
-      STYLE.modes.map((pair) => ({ label: pair[1], cls: on(colorMode === pair[0]), pick: pickMode(pair[0]) })));
+    const colorModeOptions = modeOptions;
     const dialogs = { newGame: state.dialog === 'newGame', menu: state.dialog === 'menu', clear: state.dialog === 'clear', reset: state.dialog === 'reset', unknown: state.dialog === 'unknown', done: tab === 'done' };
     const openDialog = {};
     ['newGame', 'menu', 'clear', 'reset', 'unknown'].forEach((name) => { openDialog[name] = () => this.setState({ dialog: name, toast: '' }); });

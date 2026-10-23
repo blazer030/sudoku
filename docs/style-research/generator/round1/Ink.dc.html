@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>水墨和紙</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap">
+<style>
+
+body{margin:0}
+*{box-sizing:border-box}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seg{display:flex;gap:2px;padding:3px;background:#FFFFFF;border-radius:999px;box-shadow:0 1px 3px rgba(20,20,20,.14)}
+.seg button{height:44px;min-width:58px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#34322D;font:500 14px/1 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;cursor:pointer}
+.seg button.on{background:#1F1E1B;color:#FFFFFF}
+.phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;flex:none;box-shadow:0 0 0 7px #161618,0 30px 60px -18px rgba(0,0,0,.45)}
+.scr{position:absolute;inset:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);overflow:hidden}
+.bgfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.overlay{position:absolute;inset:0;pointer-events:none;z-index:20}
+.screen{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.ic{flex:none;display:block}
+.grow{flex:1}
+.home{padding:72px 24px 44px}
+.brand{display:flex;flex-direction:column;align-items:center;gap:8px}
+.title{margin:0;font-family:var(--font-display);font-size:36px;line-height:1.1;font-weight:700}
+.sub{margin:0;font-size:14px;color:var(--fg2)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:var(--radius)}
+.continue{display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%;padding:16px 20px;border:0;cursor:pointer;text-align:left;background:var(--feat);color:var(--on-feat);border-radius:var(--radius)}
+.ctop{display:flex;align-items:center;gap:8px}
+.ctitle{font-size:18px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;padding:2px 10px;border-radius:999px;background:var(--chip)}
+.newgame{display:flex;flex-direction:column;gap:12px;padding:12px}
+.diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:calc(var(--radius) - 4px);background:var(--well)}
+.dopt{height:44px;border:0;background:transparent;border-radius:calc(var(--radius) - 7px);cursor:pointer;font-size:15px;color:var(--fg2)}
+.dopt.on{background:var(--card);color:var(--fg);font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;width:100%;border:0;border-radius:var(--radius);cursor:pointer;font-size:16px;font-weight:600}
+.primary{background:var(--acc);color:var(--on-acc)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:88px;padding:12px 8px;border:0;cursor:pointer;background:var(--card);border-radius:var(--radius)}
+.tile .ic{color:var(--acc-ink)}
+.tlabel{font-size:14px;font-weight:600}
+.tsub{font-size:11px;line-height:1.3;color:var(--fg2);text-align:center}
+.game{padding:16px 16px 26px;gap:0}
+.ghead{display:flex;align-items:center;justify-content:space-between;height:48px;flex:none}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;padding:0;background:transparent;cursor:pointer;border-radius:12px}
+.pill{font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;background:var(--soft);color:var(--acc-ink)}
+.timer{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:88px;font-family:var(--font-num);font-size:16px;font-variant-numeric:tabular-nums}
+.boardwrap{position:relative;align-self:center;flex:none}
+.board{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
+.cell{position:relative;aspect-ratio:1;border:0;padding:0;margin:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:22px;color:var(--entry);border-radius:0}
+.cell.clue{color:var(--clue)}
+.cell.peer{background:var(--peer)}
+.cell.same{background:var(--same)}
+.cell.sel{background:var(--sel)}
+.dg{position:relative;z-index:2;line-height:1;display:block}
+.notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));z-index:2}
+.nt{display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:var(--note);font-family:var(--font-num)}
+.nt.hl{color:var(--acc-ink);font-weight:700}
+.fxl{position:absolute;pointer-events:none;z-index:5;font-size:0;opacity:0}
+.gap20{height:20px;flex:none}.gap14{height:14px;flex:none}
+.ctrls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:312px;align-self:center;flex:none}
+.ctl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:56px;border:0;background:transparent;cursor:pointer;border-radius:16px;color:var(--fg2)}
+.clabel{font-size:12px;font-weight:500}
+.ctl.on{color:var(--acc-ink);background:var(--soft)}
+.pad{display:grid;grid-template-columns:repeat(5,56px);justify-content:center;gap:8px;flex:none}
+.kwrap{position:relative}
+.key{width:56px;height:56px;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:var(--card);border-radius:14px;font-family:var(--font-num);font-size:24px;color:var(--fg)}
+.key.on{background:var(--acc);color:var(--on-acc)}
+.key.done{opacity:.35;cursor:default}
+.badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;font-size:10px;line-height:17px;text-align:center;background:var(--badge);color:var(--on-badge);font-weight:700;pointer-events:none;font-family:var(--font-num)}
+.kl{font-size:10px;font-family:var(--font-body);font-weight:500}
+.settings{padding:0 20px}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:18px 0 12px;flex:none}
+.back{display:flex;align-items:center;gap:4px;height:44px;border:0;background:transparent;cursor:pointer;font-size:16px;font-weight:500;padding:0 8px 0 0}
+.stitle{font-size:18px;font-weight:600}
+.sp60{width:64px}
+.sscroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding-bottom:28px;scrollbar-width:none}
+.group{background:var(--card);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column}
+.gh{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:15px;font-weight:600}
+.gh .ic{color:var(--acc-ink)}
+.lab{font-size:15px;font-weight:500;margin:0 0 10px}
+.mt{margin-top:18px}
+.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 6px 8px;border:2px solid var(--line);border-radius:12px;background:transparent;cursor:pointer}
+.opt.on{border-color:var(--acc-ink)}
+.thumb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:100%;height:34px;padding:7px;border-radius:7px;align-content:center}
+.thumb i{display:block;height:14px;border-radius:2px}
+.oname{font-size:12px;font-weight:500}
+.swatches{display:flex;gap:14px;flex-wrap:wrap}
+.sw{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--acc-ink)}
+.segc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:var(--well);border-radius:12px}
+.segc button{height:44px;border:0;background:transparent;border-radius:9px;cursor:pointer;font-size:14px;color:var(--fg2)}
+.segc button.on{background:var(--card);color:var(--fg);font-weight:600}
+.toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tg{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border:2px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;text-align:left}
+.tg.wide{grid-column:span 2}
+.tg.on{border-color:var(--acc-ink)}
+.tgl{font-size:14px;font-weight:600;padding-right:26px}
+.tgd{font-size:12px;color:var(--fg2)}
+.ind{position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line2)}
+.tg.on .ind{background:var(--acc);border-color:var(--acc)}
+.rowlink{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:transparent;cursor:pointer;font-size:15px;padding:0;text-align:left}
+.rowlink.first{border-top:0}
+.rv{display:flex;align-items:center;gap:4px;color:var(--fg2);font-size:14px}
+
+.m-light{--bg:#F2ECDF;--fg:#1E1B16;--fg2:#5C554A;--entry:#2C3E5C;--card:rgba(255,252,245,.62);--line:rgba(30,27,22,.22);--line2:rgba(30,27,22,.4);--fibre:rgba(120,95,60,.16);--wash:rgba(30,27,22,.16);--peer:rgba(30,27,22,.05);--seal:#B3261E;--seal-ink:#B3261E;--on-seal:#FFF8F0}
+.m-light.t1{--seal:#24456E;--seal-ink:#24456E}
+.m-light.t2{--seal:#2F5D46;--seal-ink:#2F5D46}
+.m-light.t3{--seal:#5B3A7A;--seal-ink:#5B3A7A}
+.m-dark{--bg:#17150F;--fg:#ECE4D3;--fg2:#A89E8B;--entry:#A9C0DE;--card:rgba(255,248,230,.04);--line:rgba(236,228,211,.2);--line2:rgba(236,228,211,.4);--fibre:rgba(236,228,211,.07);--wash:rgba(236,228,211,.14);--peer:rgba(236,228,211,.05);--seal:#B8372B;--seal-ink:#E8796C;--on-seal:#FFF5EA}
+.m-dark.t1{--seal:#2F5A8F;--seal-ink:#8FB2DE}
+.m-dark.t2{--seal:#2E6B50;--seal-ink:#8CC7A6}
+.m-dark.t3{--seal:#6A4790;--seal-ink:#BFA2E0}
+.art{--acc:var(--seal);--on-acc:var(--on-seal);--acc-ink:var(--seal-ink);--soft:color-mix(in srgb,var(--seal) 12%,transparent);--feat:var(--card);--on-feat:var(--fg);--chip:transparent;--well:color-mix(in srgb,var(--fg) 6%,transparent);--same:color-mix(in srgb,var(--seal) 11%,transparent);--sel:transparent;--clue:var(--fg);--note:var(--fg2);--badge:var(--bg);--on-badge:var(--seal-ink);--radius:5px;--font-body:'Noto Serif TC','Songti TC','PMingLiU',serif;--font-num:'EB Garamond','Times New Roman',serif;--font-display:'Yuji Boku','Xingkai TC','LXGW WenKai TC','Kaiti TC','STKaiti',serif}
+.m-light .scr{background-color:#F2ECDF;background-image:radial-gradient(ellipse 80% 45% at 10% 0%,rgba(255,255,255,.7),transparent 60%),radial-gradient(ellipse 70% 50% at 100% 100%,rgba(150,120,80,.11),transparent 60%),repeating-linear-gradient(17deg,rgba(120,95,60,.035) 0 1px,transparent 1px 7px),repeating-linear-gradient(-63deg,rgba(120,95,60,.03) 0 1px,transparent 1px 11px),radial-gradient(rgba(110,85,50,.09) .7px,transparent 1.1px);background-size:auto,auto,auto,auto,6px 6px}
+.m-dark .scr{background-color:#17150F;background-image:radial-gradient(ellipse 80% 45% at 10% 0%,rgba(255,240,210,.05),transparent 60%),repeating-linear-gradient(17deg,rgba(255,240,210,.02) 0 1px,transparent 1px 7px),repeating-linear-gradient(-63deg,rgba(255,240,210,.018) 0 1px,transparent 1px 11px),radial-gradient(rgba(255,240,210,.05) .7px,transparent 1.1px);background-size:auto,auto,auto,6px 6px}
+.fibres{position:absolute;inset:0;width:100%;height:100%;color:var(--fibre)}
+.ic{stroke-width:1.6}
+
+.home{padding:52px 26px 40px;position:relative}
+.home > :not(.mountains){position:relative;z-index:1}
+.mountains{position:absolute;left:0;right:0;bottom:0;width:100%;height:260px;color:var(--fg);pointer-events:none}
+.brand{display:grid;grid-template-columns:auto auto;grid-template-areas:"sub title" "sub mark";justify-content:end;align-items:start;gap:14px 12px;margin-right:4px}
+.title{grid-area:title;writing-mode:vertical-rl;font-size:78px;font-weight:400;line-height:1;letter-spacing:.06em}
+.mark{grid-area:mark;justify-self:center}
+.seal{display:grid;place-items:center;width:42px;height:42px;background:var(--seal);color:var(--on-seal);font-family:'Noto Serif TC','Songti TC',serif;font-weight:900;font-size:15px;line-height:1.05;writing-mode:vertical-rl;border-radius:5px 3px 6px 4px;transform:rotate(-4deg);box-shadow:inset 0 0 0 2px var(--seal),inset 0 0 0 3.5px var(--on-seal)}
+.sub{grid-area:sub;writing-mode:vertical-rl;font-size:15px;letter-spacing:.35em;padding-top:30px}
+.stack{gap:14px}
+.continue{border:1px solid var(--line);padding:16px 20px;gap:8px}
+.continue .ic{color:var(--seal-ink)}
+.ctitle{font-size:20px;font-weight:600;letter-spacing:.1em}
+.chips{gap:0}
+.chip{background:none;padding:0;border-radius:0;font-size:15px;color:var(--fg2);font-family:var(--font-body)}
+.chip + .chip::before{content:'・';color:var(--seal-ink);padding:0 4px}
+.newgame{border:1px solid var(--line);padding:12px}
+.dopt{position:relative;border-radius:3px;font-size:16px;letter-spacing:.2em}
+.dopt.on{background:transparent;color:var(--fg)}
+.dopt.on::after{content:'';position:absolute;left:30%;right:30%;bottom:8px;height:3px;background:var(--seal);border-radius:2px 1px 3px 1px;transform:rotate(-2deg)}
+.btn{border-radius:6px 3px 7px 4px;letter-spacing:.4em;font-size:17px;box-shadow:inset 0 0 0 2px var(--seal),inset 0 0 0 3.5px color-mix(in srgb,var(--on-seal) 55%,transparent)}
+.tiles{gap:10px}
+.tile{border:1px solid var(--line)}
+.tile .ic{color:var(--seal-ink)}
+.tlabel{letter-spacing:.1em}
+
+.game{padding:14px 18px 24px}
+.pill{background:none;border:1.5px solid var(--seal-ink);color:var(--seal-ink);border-radius:4px 2px 5px 3px;letter-spacing:.2em;padding:4px 10px 4px 14px}
+.timer{font-size:19px}
+.board{width:351px}
+.inkgrid{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);pointer-events:none;z-index:3;color:var(--fg);overflow:visible}
+.inkgrid{inset:0;width:100%;height:100%}
+.cell{font-weight:600;font-size:25px;font-variant-numeric:lining-nums}
+.cell.entry{font-style:italic;font-weight:500}
+.cell.same{color:var(--seal-ink)}
+.cell.sel::after{content:'';position:absolute;inset:3px;z-index:4;border-radius:50%;border:2.6px solid var(--seal);border-top-color:transparent;border-left-width:1.2px;border-bottom-width:3.2px;transform:rotate(-28deg);pointer-events:none}
+.nt{font-size:11.5px;font-variant-numeric:lining-nums}
+.nt.hl{color:var(--seal-ink)}
+.fxl{inset:-8px;border-radius:50%;background:radial-gradient(circle,var(--wash) 0 32%,transparent 68%);font-family:var(--font-num);font-style:italic;color:var(--entry);display:flex;align-items:center;justify-content:center}
+@keyframes bleedA{0%{opacity:0;filter:blur(7px);transform:scale(1.45)}55%{opacity:.85;filter:blur(1.5px);transform:scale(1.05)}100%{opacity:1;filter:blur(0);transform:scale(1)}}
+@keyframes bleedB{0%{opacity:0;filter:blur(7px);transform:scale(1.45)}55%{opacity:.85;filter:blur(1.5px);transform:scale(1.05)}100%{opacity:1;filter:blur(0);transform:scale(1)}}
+@keyframes blotA{0%{opacity:.95;transform:scale(.2)}60%{opacity:.6}100%{opacity:0;transform:scale(1.4)}}
+@keyframes blotB{0%{opacity:.95;transform:scale(.2)}60%{opacity:.6}100%{opacity:0;transform:scale(1.4)}}
+@keyframes washA{0%{opacity:1;filter:blur(0);transform:none}100%{opacity:0;filter:blur(6px);transform:translateY(5px) scale(1.25)}}
+@keyframes washB{0%{opacity:1;filter:blur(0);transform:none}100%{opacity:0;filter:blur(6px);transform:translateY(5px) scale(1.25)}}
+.fx-fill-a .dg{animation:bleedA .9s cubic-bezier(.2,.7,.2,1) both}
+.fx-fill-b .dg{animation:bleedB .9s cubic-bezier(.2,.7,.2,1) both}
+.fx-fill-a .fxl{animation:blotA 1.1s ease-out forwards}
+.fx-fill-b .fxl{animation:blotB 1.1s ease-out forwards}
+.fx-erase-a .fxl,.fx-erase-b .fxl{inset:0;background:none;font-size:25px;font-weight:500}
+.fx-erase-a .fxl{animation:washA .8s ease-out forwards}
+.fx-erase-b .fxl{animation:washB .8s ease-out forwards}
+.clabel{font-size:13px;letter-spacing:.1em}
+.ctl.on{background:var(--soft);color:var(--seal-ink)}
+.key{background:var(--card);border:1px solid var(--line);border-radius:4px 3px 5px 3px;font-weight:600;font-size:28px;font-variant-numeric:lining-nums}
+.key.on{background:var(--seal);border-color:var(--seal);color:var(--on-seal);transform:rotate(-3deg);border-radius:6px 3px 7px 4px}
+.key.done{opacity:.3}
+.badge{top:-7px;right:-6px;min-width:19px;height:19px;line-height:17px;border:1px solid var(--seal-ink);font-family:var(--font-num);font-size:12px;font-weight:600}
+.kl{letter-spacing:.1em}
+
+.group{border:1px solid var(--line)}
+.gh{font-size:16px;letter-spacing:.15em}
+.gh .ic{color:var(--seal-ink)}
+.lab{letter-spacing:.08em}
+.opt{border-width:1px}
+.opt.on{border:1.5px solid var(--seal-ink);box-shadow:inset 0 0 0 1px var(--seal-ink)}
+.thumb{border-radius:3px}
+.sw{border-radius:48% 52% 55% 45%/50% 46% 54% 50%}
+.sw.on{box-shadow:0 0 0 3px var(--bg),0 0 0 4.5px var(--seal-ink)}
+.segc button{letter-spacing:.06em}
+.segc button.on{background:var(--card);box-shadow:inset 0 -2px 0 var(--seal)}
+.tg{border-width:1px}
+.tg.on{border-color:var(--seal-ink);box-shadow:inset 0 0 0 .5px var(--seal-ink)}
+.ind{border-radius:3px;border-width:1.5px}
+.tg.on .ind{background:var(--seal);border-color:var(--seal);transform:rotate(-8deg)}
+.rowlink{border-top:1px dotted var(--line2)}
+
+</style>
+</helmet>
+<div class="{{rootCls}}" style="width: 430px; height: 960px; padding: 20px; display: flex; flex-direction: column; gap: 18px; background: #E8E6E1; font-family: -apple-system, 'PingFang TC', 'Noto Sans TC', system-ui, sans-serif">
+<div class="bar">
+<div class="seg" role="group" aria-label="畫面">
+<button type="button" class="{{tabClasses.home}}" aria-pressed="{{tabPressed.home}}" onClick="{{goTo.home}}">首頁</button>
+<button type="button" class="{{tabClasses.game}}" aria-pressed="{{tabPressed.game}}" onClick="{{goTo.game}}">遊戲</button>
+<button type="button" class="{{tabClasses.settings}}" aria-pressed="{{tabPressed.settings}}" onClick="{{goTo.settings}}">設定</button>
+</div>
+<div class="seg" role="group" aria-label="深淺色">
+<button type="button" class="{{modeClasses.light}}" aria-pressed="{{modePressed.light}}" onClick="{{setMode.light}}">淺色</button>
+<button type="button" class="{{modeClasses.dark}}" aria-pressed="{{modePressed.dark}}" onClick="{{setMode.dark}}">深色</button>
+</div>
+</div>
+<div class="phone">
+<div class="scr">
+<div class="bgfx" aria-hidden="true"><svg class="fibres" viewBox="0 0 390 844" preserveAspectRatio="none"><g fill="none" stroke="currentColor"><path d="M75 827 Q91 849 136 888" stroke-width="0.90"/><path d="M68 545 Q36 542 4 562" stroke-width="0.82"/><path d="M18 186 Q40 204 69 193" stroke-width="0.59"/><path d="M28 207 Q50 202 63 205" stroke-width="0.73"/><path d="M122 588 Q96 592 40 590" stroke-width="0.47"/><path d="M7 813 Q0 817 -38 816" stroke-width="0.76"/><path d="M350 231 Q306 280 288 310" stroke-width="0.45"/><path d="M270 598 Q316 572 362 567" stroke-width="0.48"/><path d="M202 429 Q248 458 294 473" stroke-width="0.51"/><path d="M82 -10 Q66 7 54 33" stroke-width="0.82"/><path d="M354 134 Q343 164 320 161" stroke-width="0.50"/><path d="M302 244 Q342 236 393 252" stroke-width="0.62"/><path d="M77 341 Q51 344 18 362" stroke-width="0.45"/><path d="M16 74 Q-2 70 -43 66" stroke-width="0.75"/><path d="M392 35 Q408 40 433 40" stroke-width="0.77"/><path d="M128 829 Q166 844 224 831" stroke-width="0.42"/><path d="M385 648 Q412 663 462 643" stroke-width="0.62"/><path d="M15 513 Q-31 500 -53 514" stroke-width="0.69"/><path d="M170 91 Q137 107 88 124" stroke-width="0.60"/><path d="M132 178 Q128 218 153 241" stroke-width="0.75"/><path d="M237 -0 Q201 41 194 49" stroke-width="0.78"/><path d="M191 601 Q199 632 206 647" stroke-width="0.72"/><path d="M-17 520 Q36 513 58 471" stroke-width="0.51"/><path d="M104 462 Q150 470 163 453" stroke-width="0.66"/><path d="M243 822 Q260 785 254 770" stroke-width="0.58"/><path d="M383 725 Q377 762 362 775" stroke-width="0.74"/><path d="M373 621 Q385 583 407 550" stroke-width="0.64"/><path d="M202 718 Q208 727 198 753" stroke-width="0.61"/><path d="M29 710 Q36 736 21 763" stroke-width="0.54"/><path d="M353 342 Q329 392 284 425" stroke-width="0.52"/><path d="M322 505 Q346 489 350 453" stroke-width="0.59"/><path d="M255 667 Q317 651 358 662" stroke-width="0.71"/><path d="M268 57 Q234 84 171 80" stroke-width="0.45"/><path d="M235 741 Q202 734 203 696" stroke-width="0.83"/></g></svg></div>
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{false}}">
+<div class="screen home">
+<svg class="mountains" viewBox="0 0 390 260" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="mistblur" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter><linearGradient id="mistfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g fill="currentColor"><path d="M-10 260 L-10 149 L11 142 L45 122 L66 106 L102 86 L138 94 L159 95 L188 89 L230 66 L248 89 L276 72 L302 63 L343 60 L366 64 L397 87 L400 78 L400 260Z" opacity="0.08" filter="url(#mistblur)"/><path d="M-10 260 L-10 171 L28 195 L47 195 L86 195 L109 195 L144 177 L178 161 L197 151 L223 145 L256 162 L297 187 L339 195 L365 177 L398 178 L400 155 L400 260Z" opacity="0.12" filter="url(#mistblur)"/><path d="M-10 260 L-10 216 L30 221 L65 198 L92 219 L126 235 L149 232 L186 228 L223 230 L244 207 L285 186 L308 180 L343 198 L372 197 L400 184 L400 260Z" opacity="0.16" filter="url(#mistblur)"/></g></svg>
+<div class="brand">
+<div class="mark" aria-hidden="true"><span class="seal">數獨</span></div>
+<h1 class="title">數獨</h1>
+<p class="sub">動動腦，練練推理</p>
+</div>
+<div class="grow"></div>
+<div class="stack">
+<button type="button" class="continue" onClick="{{goTo.game}}">
+<span class="ctop"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span class="ctitle">繼續遊戲</span></span>
+<span class="chips"><span class="chip">中等</span><span class="chip">08:42</span><span class="chip">已填 46%</span></span>
+</button>
+<div class="card newgame">
+<div class="diff" role="group" aria-label="難度">
+<sc-for list="{{difficulties}}" as="level" hint-placeholder-count="3"><button type="button" class="{{level.cls}}" aria-pressed="{{level.pressed}}" onClick="{{level.pick}}">{{level.label}}</button></sc-for>
+</div>
+<button type="button" class="btn primary" onClick="{{goTo.game}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新遊戲</span></button>
+</div>
+</div>
+<div class="grow"></div>
+<div class="tiles">
+<button type="button" class="tile"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17v-6M11 17V5M16 17v-9"/></svg><span class="tlabel">統計</span><span class="tsub">勝率 62%</span></button>
+<button type="button" class="tile"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L15 9"/><path d="M15 3v3M19.5 4.5l-2 2M21 9h-3"/></svg><span class="tlabel">解題演示</span><span class="tsub">輸入題目看解法</span></button>
+<button type="button" class="tile" onClick="{{goTo.settings}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg><span class="tlabel">設定</span><span class="tsub">主題、深淺色、語言</span></button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isGame}}" hint-placeholder-val="{{true}}">
+<div class="screen game">
+<div class="ghead">
+<button type="button" class="iconbtn" aria-label="返回" onClick="{{goTo.home}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+<span class="pill">{{difficultyLabel}}</span>
+<span class="timer"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>08:42</span></span>
+</div>
+<div class="grow"></div>
+<div class="boardwrap">
+
+<div class="board">
+<sc-for list="{{cells}}" as="cell" hint-placeholder-count="81"><button type="button" class="{{cell.cls}}" aria-label="{{cell.label}}" onClick="{{cell.pick}}"><sc-if value="{{cell.hasNotes}}" hint-placeholder-val="{{false}}"><span class="notes" aria-hidden="true"><sc-for list="{{cell.notes}}" as="note" hint-placeholder-count="9"><span class="{{note.cls}}">{{note.t}}</span></sc-for></span></sc-if><span class="dg">{{cell.digit}}</span><span class="fxl" aria-hidden="true">{{cell.ghost}}</span></button></sc-for>
+<svg class="inkgrid" viewBox="0 0 351 351" aria-hidden="true"><defs><filter id="inkrough" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs><g filter="url(#inkrough)" fill="currentColor"><path d="M38.8 6.0 L38.7 39.9 L38.4 73.8 L38.5 107.7 L38.4 141.6 L38.5 175.5 L38.4 209.4 L38.4 243.3 L38.6 277.2 L38.6 311.1 L38.6 345.0 L39.2 345.0 L39.2 311.1 L39.6 277.2 L39.7 243.3 L39.9 209.4 L39.9 175.5 L39.8 141.6 L39.9 107.7 L39.8 73.8 L39.6 39.9 L39.5 6.0Z" opacity=".32"/><path d="M6.0 39.2 L39.9 39.4 L73.8 39.3 L107.7 39.3 L141.6 39.7 L175.5 39.7 L209.4 39.5 L243.3 39.3 L277.2 39.2 L311.1 38.9 L345.0 38.9 L345.0 38.5 L311.1 38.4 L277.2 38.3 L243.3 38.1 L209.4 38.2 L175.5 38.2 L141.6 38.0 L107.7 38.1 L73.8 38.1 L39.9 38.3 L6.0 38.5Z" opacity=".32"/><path d="M77.6 6.0 L77.4 39.9 L77.2 73.8 L77.3 107.7 L77.1 141.6 L77.3 175.5 L77.3 209.4 L77.4 243.3 L77.7 277.2 L77.9 311.1 L78.0 345.0 L78.6 345.0 L78.4 311.1 L78.7 277.2 L78.7 243.3 L78.6 209.4 L78.6 175.5 L78.5 141.6 L78.7 107.7 L78.5 73.8 L78.4 39.9 L78.3 6.0Z" opacity=".32"/><path d="M6.0 78.6 L39.9 78.5 L73.8 78.9 L107.7 78.9 L141.6 78.7 L175.5 78.9 L209.4 78.9 L243.3 78.6 L277.2 78.7 L311.1 78.6 L345.0 78.6 L345.0 78.1 L311.1 78.0 L277.2 77.8 L243.3 77.4 L209.4 77.4 L175.5 77.3 L141.6 77.4 L107.7 77.7 L73.8 77.5 L39.9 77.5 L6.0 77.8Z" opacity=".32"/><path d="M155.8 6.0 L155.7 39.9 L155.8 73.8 L155.7 107.7 L155.7 141.6 L155.5 175.5 L155.6 209.4 L155.5 243.3 L155.6 277.2 L155.7 311.1 L155.5 345.0 L156.1 345.0 L156.2 311.1 L156.4 277.2 L156.8 243.3 L156.9 209.4 L157.2 175.5 L157.4 141.6 L157.2 107.7 L157.0 73.8 L156.8 39.9 L156.6 6.0Z" opacity=".32"/><path d="M6.0 156.5 L39.9 156.5 L73.8 156.7 L107.7 156.7 L141.6 156.9 L175.5 156.6 L209.4 156.8 L243.3 156.7 L277.2 156.6 L311.1 156.4 L345.0 156.6 L345.0 156.0 L311.1 155.9 L277.2 155.7 L243.3 155.5 L209.4 155.4 L175.5 155.3 L141.6 155.3 L107.7 155.2 L73.8 155.4 L39.9 155.6 L6.0 155.8Z" opacity=".32"/><path d="M194.5 6.0 L194.4 39.9 L194.1 73.8 L193.9 107.7 L194.1 141.6 L194.2 175.5 L194.0 209.4 L194.3 243.3 L194.6 277.2 L194.7 311.1 L194.8 345.0 L195.2 345.0 L195.3 311.1 L195.4 277.2 L195.6 243.3 L195.4 209.4 L195.6 175.5 L195.4 141.6 L195.5 107.7 L195.5 73.8 L195.3 39.9 L195.3 6.0Z" opacity=".32"/><path d="M6.0 195.1 L39.9 195.6 L73.8 195.8 L107.7 195.8 L141.6 196.0 L175.5 195.7 L209.4 195.7 L243.3 195.5 L277.2 195.4 L311.1 195.1 L345.0 195.3 L345.0 194.7 L311.1 194.6 L277.2 194.4 L243.3 194.3 L209.4 194.1 L175.5 194.3 L141.6 194.4 L107.7 194.5 L73.8 194.5 L39.9 194.5 L6.0 194.5Z" opacity=".32"/><path d="M272.6 6.0 L272.4 39.9 L272.2 73.8 L272.2 107.7 L272.0 141.6 L272.3 175.5 L272.2 209.4 L272.2 243.3 L272.2 277.2 L272.6 311.1 L272.7 345.0 L273.2 345.0 L273.2 311.1 L273.3 277.2 L273.4 243.3 L273.7 209.4 L273.8 175.5 L273.7 141.6 L273.8 107.7 L273.3 73.8 L273.3 39.9 L273.3 6.0Z" opacity=".32"/><path d="M6.0 273.5 L39.9 273.7 L73.8 274.0 L107.7 274.0 L141.6 274.0 L175.5 273.8 L209.4 273.6 L243.3 273.4 L277.2 273.2 L311.1 273.3 L345.0 273.4 L345.0 272.8 L311.1 272.6 L277.2 272.3 L243.3 272.3 L209.4 272.4 L175.5 272.4 L141.6 272.5 L107.7 272.7 L73.8 272.7 L39.9 272.7 L6.0 272.8Z" opacity=".32"/><path d="M311.8 6.0 L311.7 39.9 L311.5 73.8 L311.5 107.7 L311.5 141.6 L311.5 175.5 L311.2 209.4 L311.2 243.3 L311.5 277.2 L311.6 311.1 L311.7 345.0 L312.3 345.0 L312.2 311.1 L312.5 277.2 L312.4 243.3 L312.8 209.4 L313.0 175.5 L312.8 141.6 L313.1 107.7 L312.9 73.8 L312.7 39.9 L312.5 6.0Z" opacity=".32"/><path d="M6.0 312.4 L39.9 312.4 L73.8 312.4 L107.7 312.5 L141.6 312.2 L175.5 312.3 L209.4 312.4 L243.3 312.3 L277.2 312.3 L311.1 312.2 L345.0 312.2 L345.0 311.7 L311.1 311.6 L277.2 311.4 L243.3 311.3 L209.4 310.9 L175.5 311.0 L141.6 311.0 L107.7 310.9 L73.8 311.2 L39.9 311.3 L6.0 311.7Z" opacity=".32"/><path d="M116.0 4.0 L115.8 28.5 L115.6 53.0 L115.7 77.5 L115.5 102.0 L115.3 126.5 L115.2 151.0 L115.4 175.5 L115.7 200.0 L115.8 224.5 L116.0 249.0 L116.3 273.5 L116.7 298.0 L116.6 322.5 L116.6 347.0 L118.2 347.0 L117.9 322.5 L118.2 298.0 L119.0 273.5 L119.3 249.0 L119.5 224.5 L119.5 200.0 L119.0 175.5 L118.9 151.0 L118.9 126.5 L119.1 102.0 L119.4 77.5 L118.6 53.0 L118.2 28.5 L118.0 4.0Z" opacity=".9"/><path d="M4.0 118.2 L28.5 118.2 L53.0 118.2 L77.5 118.7 L102.0 118.7 L126.5 119.1 L151.0 119.1 L175.5 118.7 L200.0 118.2 L224.5 118.4 L249.0 118.0 L273.5 117.4 L298.0 116.9 L322.5 116.8 L347.0 116.7 L347.0 115.0 L322.5 115.1 L298.0 115.3 L273.5 114.8 L249.0 114.8 L224.5 115.1 L200.0 114.8 L175.5 114.9 L151.0 115.0 L126.5 115.1 L102.0 115.1 L77.5 115.4 L53.0 115.3 L28.5 115.6 L4.0 116.1Z" opacity=".9"/><path d="M232.8 4.0 L232.7 28.5 L232.6 53.0 L232.3 77.5 L232.1 102.0 L231.8 126.5 L232.3 151.0 L231.9 175.5 L232.2 200.0 L232.4 224.5 L233.0 249.0 L233.1 273.5 L233.5 298.0 L233.5 322.5 L233.5 347.0 L235.1 347.0 L235.0 322.5 L235.0 298.0 L235.5 273.5 L235.7 249.0 L236.3 224.5 L235.7 200.0 L236.5 175.5 L236.2 151.0 L235.8 126.5 L235.5 102.0 L235.4 77.5 L235.4 53.0 L234.9 28.5 L235.0 4.0Z" opacity=".9"/><path d="M4.0 234.9 L28.5 234.7 L53.0 235.1 L77.5 235.0 L102.0 235.4 L126.5 235.7 L151.0 235.5 L175.5 236.0 L200.0 235.9 L224.5 236.3 L249.0 235.4 L273.5 235.5 L298.0 234.6 L322.5 234.7 L347.0 234.3 L347.0 232.8 L322.5 233.2 L298.0 233.2 L273.5 232.7 L249.0 232.6 L224.5 232.2 L200.0 232.2 L175.5 231.7 L151.0 231.6 L126.5 231.2 L102.0 231.4 L77.5 231.6 L53.0 231.7 L28.5 232.4 L4.0 232.9Z" opacity=".9"/><path d="M1.0 3.9 L25.9 4.1 L50.9 4.3 L75.8 4.4 L100.7 4.3 L125.6 4.5 L150.6 4.1 L175.5 4.7 L200.4 4.6 L225.4 4.0 L250.3 4.0 L275.2 3.6 L300.1 2.8 L325.1 2.6 L350.0 2.6 L350.0 0.3 L325.1 0.1 L300.1 0.1 L275.2 -0.6 L250.3 -1.2 L225.4 -1.2 L200.4 -1.4 L175.5 -1.9 L150.6 -1.3 L125.6 -1.2 L100.7 -1.0 L75.8 -1.0 L50.9 -0.5 L25.9 -0.2 L1.0 0.5Z"/><path d="M347.8 1.0 L347.2 25.9 L346.8 50.9 L346.5 75.8 L346.7 100.7 L346.1 125.6 L346.9 150.6 L347.0 175.5 L346.5 200.4 L347.0 225.4 L347.4 250.3 L347.4 275.2 L348.7 300.1 L348.4 325.1 L348.5 350.0 L351.0 350.0 L350.9 325.1 L350.9 300.1 L351.8 275.2 L351.9 250.3 L352.2 225.4 L352.5 200.4 L352.4 175.5 L352.5 150.6 L352.9 125.6 L352.0 100.7 L352.1 75.8 L351.5 50.9 L351.0 25.9 L350.6 1.0Z"/><path d="M350.0 347.1 L325.1 346.5 L300.1 346.3 L275.2 346.2 L250.3 346.0 L225.4 345.0 L200.4 344.8 L175.5 345.0 L150.6 345.3 L125.6 345.6 L100.7 346.9 L75.8 347.3 L50.9 347.8 L25.9 348.4 L1.0 348.5 L1.0 351.0 L25.9 350.7 L50.9 350.7 L75.8 351.6 L100.7 351.6 L125.6 352.3 L150.6 352.2 L175.5 351.9 L200.4 352.3 L225.4 352.2 L250.3 351.4 L275.2 351.2 L300.1 350.8 L325.1 350.8 L350.0 350.5Z"/><path d="M3.7 350.0 L3.8 325.1 L4.6 300.1 L4.7 275.2 L5.4 250.3 L5.3 225.4 L5.5 200.4 L5.2 175.5 L4.6 150.6 L4.7 125.6 L4.3 100.7 L3.6 75.8 L2.9 50.9 L2.8 25.9 L2.6 1.0 L0.1 1.0 L0.3 25.9 L0.7 50.9 L0.1 75.8 L-0.5 100.7 L-1.2 125.6 L-1.0 150.6 L-1.3 175.5 L-1.2 200.4 L-1.2 225.4 L-1.0 250.3 L-0.4 275.2 L-0.6 300.1 L0.3 325.1 L0.6 350.0Z"/></g></svg>
+</div>
+
+</div>
+<div class="gap20"></div>
+<div class="ctrls">
+<button type="button" class="ctl" onClick="{{undo}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span class="clabel">復原</span></button>
+<button type="button" class="{{noteCls}}" aria-pressed="{{notePressed}}" onClick="{{toggleNote}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5l4.5 4.5L8 20.5H3.5V16z"/><path d="M13.5 6l4.5 4.5"/></svg><span class="clabel">{{noteLabel}}</span></button>
+<button type="button" class="ctl" onClick="{{hint}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span class="clabel">提示</span></button>
+</div>
+<div class="gap14"></div>
+<div class="pad">
+<sc-for list="{{digits}}" as="key" hint-placeholder-count="9"><span class="kwrap"><button type="button" class="{{key.cls}}" aria-label="{{key.label}}" disabled="{{key.disabled}}" onClick="{{key.pick}}"><span class="kd">{{key.d}}</span></button><sc-if value="{{key.showBadge}}" hint-placeholder-val="{{true}}"><span class="badge" aria-hidden="true">{{key.remain}}</span></sc-if></span></sc-for>
+<span class="kwrap"><button type="button" class="key erase" aria-label="擦除" onClick="{{erase}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h13"/><path d="M5.6 15.4l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L13 18H8.2z"/><path d="M10 11l5 5"/></svg><span class="kl">擦除</span></button></span>
+</div>
+<div class="grow"></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSettings}}" hint-placeholder-val="{{false}}">
+<div class="screen settings">
+<div class="shead">
+<button type="button" class="back" onClick="{{goTo.home}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>
+<span class="stitle">設定</span>
+<span class="sp60"></span>
+</div>
+<div class="sscroll">
+<section class="group">
+<h2 class="gh"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M12 21c-1.5-1.5-1-4 1-4h3"/></svg><span>外觀</span></h2>
+<span class="lab">風格</span>
+<div class="styles">
+<button type="button" class="{{styleClasses.pixel}}" onClick="{{pickStyle.pixel}}" aria-pressed="{{stylePressed.pixel}}"><span class="thumb" style="background: #9BBC0F"><i style="background: #306230"></i><i style="background: #0F380F"></i><i style="background: #306230"></i></span><span class="oname">8-bit 電玩</span></button>
+<button type="button" class="{{styleClasses.cyber}}" onClick="{{pickStyle.cyber}}" aria-pressed="{{stylePressed.cyber}}"><span class="thumb" style="background: #0A0A12"><i style="background: #FF2BD6"></i><i style="background: #00F0FF"></i><i style="background: #FF2BD6"></i></span><span class="oname">賽博龐克</span></button>
+<button type="button" class="{{styleClasses.ink}}" onClick="{{pickStyle.ink}}" aria-pressed="{{stylePressed.ink}}"><span class="thumb" style="background: #F2ECDF"><i style="background: #1E1B16"></i><i style="background: #B3261E"></i><i style="background: #1E1B16"></i></span><span class="oname">水墨和紙</span></button>
+<button type="button" class="{{styleClasses.chalk}}" onClick="{{pickStyle.chalk}}" aria-pressed="{{stylePressed.chalk}}"><span class="thumb" style="background: #2E4B3C"><i style="background: #F4F1E8"></i><i style="background: #F5DD72"></i><i style="background: #F4F1E8"></i></span><span class="oname">黑板粉筆</span></button>
+<button type="button" class="{{styleClasses.blueprint}}" onClick="{{pickStyle.blueprint}}" aria-pressed="{{stylePressed.blueprint}}"><span class="thumb" style="background: #123F78"><i style="background: #F2F7FF"></i><i style="background: #FFD166"></i><i style="background: #F2F7FF"></i></span><span class="oname">藍圖工程</span></button>
+<button type="button" class="{{styleClasses.aurora}}" onClick="{{pickStyle.aurora}}" aria-pressed="{{stylePressed.aurora}}"><span class="thumb" style="background: #E3E6F5"><i style="background: #7FE7C9"></i><i style="background: #B7A4FF"></i><i style="background: #7FE7C9"></i></span><span class="oname">極光玻璃</span></button>
+</div>
+<span class="lab mt">色彩主題</span>
+<div class="swatches">
+<button type="button" class="{{themeClasses.t0}}" onClick="{{pickTheme.t0}}" aria-pressed="{{themePressed.t0}}" aria-label="紅墨" title="紅墨" style="background: #B3261E"></button>
+<button type="button" class="{{themeClasses.t1}}" onClick="{{pickTheme.t1}}" aria-pressed="{{themePressed.t1}}" aria-label="藍墨" title="藍墨" style="background: #24456E"></button>
+<button type="button" class="{{themeClasses.t2}}" onClick="{{pickTheme.t2}}" aria-pressed="{{themePressed.t2}}" aria-label="綠墨" title="綠墨" style="background: #2F5D46"></button>
+<button type="button" class="{{themeClasses.t3}}" onClick="{{pickTheme.t3}}" aria-pressed="{{themePressed.t3}}" aria-label="紫" title="紫" style="background: #5B3A7A"></button>
+</div>
+<span class="lab mt">深淺色</span>
+<div class="segc" role="group" aria-label="深淺色">
+<button type="button" class="{{colorModeClasses.system}}" onClick="{{pickColorMode.system}}">跟隨系統</button>
+<button type="button" class="{{colorModeClasses.light}}" onClick="{{pickColorMode.light}}">淺色</button>
+<button type="button" class="{{colorModeClasses.dark}}" onClick="{{pickColorMode.dark}}">深色</button>
+</div>
+</section>
+<section class="group">
+<h2 class="gh"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg><span>遊戲</span></h2>
+<div class="toggles">
+<button type="button" class="{{toggleClasses.same}}" onClick="{{flip.same}}" aria-pressed="{{togglePressed.same}}"><span class="ind" aria-hidden="true"></span><span class="tgl">標示相同數字</span><span class="tgd">同樣數字一起亮</span></button>
+<button type="button" class="{{toggleClasses.scope}}" onClick="{{flip.scope}}" aria-pressed="{{togglePressed.scope}}"><span class="ind" aria-hidden="true"></span><span class="tgl">標示同列、欄、宮</span><span class="tgd">淡淡標出所在範圍</span></button>
+<button type="button" class="{{toggleClasses.flash}}" onClick="{{flip.flash}}" aria-pressed="{{togglePressed.flash}}"><span class="ind" aria-hidden="true"></span><span class="tgl">完成動畫</span><span class="tgd">完成一組時閃一下</span></button>
+<button type="button" class="{{toggleClasses.autoNotes}}" onClick="{{flip.autoNotes}}" aria-pressed="{{togglePressed.autoNotes}}"><span class="ind" aria-hidden="true"></span><span class="tgl">自動移除筆記</span><span class="tgd">填入後清掉不可能的筆記</span></button>
+<button type="button" class="{{toggleClasses.remain}} wide" onClick="{{flip.remain}}" aria-pressed="{{togglePressed.remain}}"><span class="ind" aria-hidden="true"></span><span class="tgl">剩餘數量</span><span class="tgd">數字鍵上顯示還差幾個</span></button>
+</div>
+</section>
+<section class="group">
+<h2 class="gh"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.6 3 2.5 5.5 5 7M11 5c-.8 3.3-3 6-6 7.5"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg><span>語言</span></h2>
+<div class="segc" role="group" aria-label="語言">
+<button type="button" class="{{languageClasses.system}}" onClick="{{pickLanguage.system}}">跟隨系統</button>
+<button type="button" class="{{languageClasses.en}}" onClick="{{pickLanguage.en}}">English</button>
+<button type="button" class="{{languageClasses.zh}}" onClick="{{pickLanguage.zh}}">繁體中文</button>
+</div>
+</section>
+<section class="group">
+<h2 class="gh"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>關於</span></h2>
+<button type="button" class="rowlink first"><span>版本與更新日誌</span><span class="rv">2.1.1<svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+<button type="button" class="rowlink"><span>隱私權政策</span><span class="rv"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+</section>
+</div>
+</div>
+</sc-if>
+<div class="overlay" aria-hidden="true"></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":430,"height":960}}'>
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const entries = [];
+    const notes = [];
+    for (let index = 0; index < 81; index++) { entries.push(0); notes.push([]); }
+    const seeded = { 2: 4, 10: 7, 18: 1, 21: 3, 28: 5, 40: 5, 54: 9, 70: 3, 74: 5 };
+    Object.keys(seeded).forEach((key) => { entries[Number(key)] = seeded[key]; });
+    notes[3] = [2, 6]; notes[5] = [2, 6, 8]; notes[38] = [2, 6, 9]; notes[56] = [1, 3, 7];
+    this.state = {
+      tab: 'game', mode: 'light', followSystem: false, selected: 40,
+      entries: entries, notes: notes, noteMode: false, history: [],
+      effect: null, tick: 0, difficulty: 'medium', theme: 0, styleChoice: 'ink', language: 'zh',
+      toggles: { same: true, scope: true, flash: true, autoNotes: true, remain: true }
+    };
+  }
+  given(index) { return '530070000600195000098000060800060003400803001700020006060000280000419005000080079'.charCodeAt(index) - 48; }
+  valueAt(index) { return this.given(index) || this.state.entries[index]; }
+  related(first, second) {
+    const rowA = Math.floor(first / 9), columnA = first % 9, rowB = Math.floor(second / 9), columnB = second % 9;
+    return rowA === rowB || columnA === columnB ||
+      (Math.floor(rowA / 3) === Math.floor(rowB / 3) && Math.floor(columnA / 3) === Math.floor(columnB / 3));
+  }
+  remember() {
+    const history = this.state.history.slice(-30);
+    history.push({ entries: this.state.entries.slice(), notes: this.state.notes.map((list) => list.slice()) });
+    return history;
+  }
+  place(digit, ignoreNoteMode) {
+    const selected = this.state.selected;
+    if (this.given(selected)) return;
+    const notes = this.state.notes.map((list) => list.slice());
+    if (this.state.noteMode && !ignoreNoteMode && !this.state.entries[selected]) {
+      const history = this.remember();
+      const list = notes[selected];
+      const position = list.indexOf(digit);
+      if (position >= 0) list.splice(position, 1); else { list.push(digit); list.sort(); }
+      this.setState({ notes: notes, history: history, effect: null });
+      return;
+    }
+    const history = this.remember();
+    const entries = this.state.entries.slice();
+    entries[selected] = digit;
+    notes[selected] = [];
+    if (this.state.toggles.autoNotes) {
+      for (let index = 0; index < 81; index++) {
+        if (index !== selected && this.related(index, selected)) notes[index] = notes[index].filter((note) => note !== digit);
+      }
+    }
+    this.setState({ entries: entries, notes: notes, history: history, effect: { cell: selected, kind: 'fill', ghost: '' }, tick: this.state.tick + 1 });
+  }
+  erase() {
+    const selected = this.state.selected;
+    if (this.given(selected)) return;
+    const previous = this.state.entries[selected];
+    if (!previous && !this.state.notes[selected].length) return;
+    const history = this.remember();
+    const entries = this.state.entries.slice();
+    const notes = this.state.notes.map((list) => list.slice());
+    entries[selected] = 0;
+    notes[selected] = [];
+    this.setState({ entries: entries, notes: notes, history: history, effect: { cell: selected, kind: 'erase', ghost: previous ? String(previous) : '' }, tick: this.state.tick + 1 });
+  }
+  undo() {
+    const history = this.state.history.slice();
+    const last = history.pop();
+    if (!last) return;
+    this.setState({ entries: last.entries, notes: last.notes, history: history, effect: null });
+  }
+  hint() {
+    const selected = this.state.selected;
+    const answer = '534678912672195348198342567859761423426853791713924856961537284287419635345286179'.charCodeAt(selected) - 48;
+    if (this.given(selected) || this.state.entries[selected] === answer) return;
+    this.place(answer, true);
+  }
+  renderVals() {
+    const state = this.state;
+    const selected = state.selected;
+    const selectedValue = this.valueAt(selected);
+    const highlight = state.toggles.same ? selectedValue : 0;
+    const counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (let index = 0; index < 81; index++) counts[this.valueAt(index)]++;
+    const effectClass = state.effect ? ' fx-' + state.effect.kind + '-' + (state.tick % 2 ? 'a' : 'b') : '';
+    const cells = [];
+    for (let index = 0; index < 81; index++) {
+      const row = Math.floor(index / 9), column = index % 9;
+      const isClue = this.given(index) > 0;
+      const value = this.valueAt(index);
+      const cellNotes = value ? [] : state.notes[index];
+      let classes = 'cell r' + row + ' c' + column + (isClue ? ' clue' : value ? ' entry' : ' empty');
+      if (column === 2 || column === 5) classes += ' bx';
+      if (row === 2 || row === 5) classes += ' by';
+      if (index === selected) classes += ' sel';
+      else if (highlight && value === highlight) classes += ' same';
+      else if (state.toggles.scope && this.related(index, selected)) classes += ' peer';
+      const hasEffect = state.effect && state.effect.cell === index;
+      if (hasEffect) classes += effectClass;
+      const where = '第 ' + (row + 1) + ' 列第 ' + (column + 1) + ' 欄，';
+      cells.push({
+        cls: classes,
+        label: where + (value ? String(value) : cellNotes.length ? '筆記 ' + cellNotes.join('、') : '空白'),
+        digit: value ? String(value) : '',
+        hasNotes: cellNotes.length > 0,
+        notes: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((note) => {
+          const present = cellNotes.indexOf(note) >= 0;
+          return { t: present ? String(note) : '', cls: 'nt' + (present && note === highlight ? ' hl' : '') };
+        }),
+        ghost: hasEffect ? state.effect.ghost : '',
+        pick: () => this.setState({ selected: index, effect: null })
+      });
+    }
+    const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((digit) => {
+      const remain = Math.max(0, 9 - counts[digit]);
+      return {
+        d: String(digit), remain: String(remain),
+        showBadge: state.toggles.remain && remain > 0 && !state.noteMode,
+        disabled: remain === 0,
+        cls: 'key' + (highlight === digit ? ' on' : '') + (remain === 0 ? ' done' : ''),
+        label: (state.noteMode ? '筆記 ' : '填入 ') + digit + '，還剩 ' + remain + ' 個',
+        pick: () => this.place(digit, false)
+      };
+    });
+    const row = Math.floor(selected / 9), column = selected % 9;
+    const flip = (key) => () => { const toggles = Object.assign({}, state.toggles); toggles[key] = !toggles[key]; this.setState({ toggles: toggles }); };
+    const on = (condition, base) => (base || '') + (condition ? (base ? ' on' : 'on') : '');
+    const colorMode = state.followSystem ? 'system' : state.mode;
+    const labels = { easy: '簡單', medium: '中等', hard: '困難' };
+    const styleKeys = ['pixel', 'cyber', 'ink', 'chalk', 'blueprint', 'aurora'];
+    const styleClasses = {}, pickStyle = {}, stylePressed = {};
+    styleKeys.forEach((key) => { styleClasses[key] = on(state.styleChoice === key, 'opt'); stylePressed[key] = state.styleChoice === key; pickStyle[key] = () => this.setState({ styleChoice: key }); });
+    const themeClasses = {}, pickTheme = {}, themePressed = {};
+    [0, 1, 2, 3].forEach((theme) => { themeClasses['t' + theme] = on(state.theme === theme, 'sw'); themePressed['t' + theme] = state.theme === theme; pickTheme['t' + theme] = () => this.setState({ theme: theme }); });
+    const toggleKeys = ['same', 'scope', 'flash', 'autoNotes', 'remain'];
+    const toggleClasses = {}, togglePressed = {}, flips = {};
+    toggleKeys.forEach((key) => { toggleClasses[key] = on(state.toggles[key], 'tg'); togglePressed[key] = state.toggles[key]; flips[key] = flip(key); });
+    const go = (tab) => () => this.setState({ tab: tab, effect: null });
+    return {
+      rootCls: 'art m-' + state.mode + ' t' + state.theme + (state.noteMode ? ' noting' : ''),
+      isHome: state.tab === 'home', isGame: state.tab === 'game', isSettings: state.tab === 'settings',
+      tabClasses: { home: on(state.tab === 'home'), game: on(state.tab === 'game'), settings: on(state.tab === 'settings') },
+      tabPressed: { home: state.tab === 'home', game: state.tab === 'game', settings: state.tab === 'settings' },
+      goTo: { home: go('home'), game: go('game'), settings: go('settings') },
+      modeClasses: { light: on(state.mode === 'light'), dark: on(state.mode === 'dark') },
+      modePressed: { light: state.mode === 'light', dark: state.mode === 'dark' },
+      setMode: { light: () => this.setState({ mode: 'light', followSystem: false }), dark: () => this.setState({ mode: 'dark', followSystem: false }) },
+      difficulties: ['easy', 'medium', 'hard'].map((key) => ({ label: labels[key], cls: on(state.difficulty === key, 'dopt'), pressed: state.difficulty === key, pick: () => this.setState({ difficulty: key }) })),
+      difficultyLabel: labels[state.difficulty],
+      cells: cells, digits: digits,
+      callout: { left: ((column >= 6 ? column : column + 1) / 9 * 100).toFixed(3) + '%', top: (row / 9 * 100).toFixed(3) + '%', name: 'R' + (row + 1) + 'C' + (column + 1), side: column >= 6 ? 'callout to-left' : 'callout' },
+      noteLabel: state.noteMode ? '筆記 開' : '筆記', noteCls: on(state.noteMode, 'ctl'), notePressed: state.noteMode,
+      toggleNote: () => this.setState({ noteMode: !state.noteMode }),
+      undo: () => this.undo(), erase: () => this.erase(), hint: () => this.hint(),
+      styleClasses: styleClasses, stylePressed: stylePressed, pickStyle: pickStyle, themeClasses: themeClasses, themePressed: themePressed, pickTheme: pickTheme,
+      colorModeClasses: { system: on(colorMode === 'system'), light: on(colorMode === 'light'), dark: on(colorMode === 'dark') },
+      pickColorMode: {
+        system: () => this.setState({ followSystem: true, mode: 'light' }),
+        light: () => this.setState({ followSystem: false, mode: 'light' }),
+        dark: () => this.setState({ followSystem: false, mode: 'dark' })
+      },
+      toggleClasses: toggleClasses, togglePressed: togglePressed, flip: flips,
+      languageClasses: { system: on(state.language === 'system'), en: on(state.language === 'en'), zh: on(state.language === 'zh') },
+      pickLanguage: { system: () => this.setState({ language: 'system' }), en: () => this.setState({ language: 'en' }), zh: () => this.setState({ language: 'zh' }) }
+    };
+  }
+}
+
+</script>
+</body>
+</html>

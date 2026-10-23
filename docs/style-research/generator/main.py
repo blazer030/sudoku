@@ -1,7 +1,7 @@
 import json, re, sys, os
 sys.path.insert(0,'.')
 from icons import ICONS
-SRC='/Users/ethan/Project/sudoku/.worktrees/style-research/docs/style-research/project/'
+SRC=os.path.join(os.path.dirname(os.path.abspath(__file__)),'round1')+'/'
 s=open(SRC+'Main.dc.html').read()
 s=s.replace('六種風格各推到極限：兩個原構想、四個新提案。下方每支手機都能切換首頁、遊戲、設定與深淺色；在遊戲畫面點數字鍵，就能看到該風格的填入特效。',
  '六種風格各推到極限：兩個原構想、四個新提案。第二輪照目前 App 的版面重畫，每支手機都能切換首頁、遊戲、提示步驟、過關、統計、遊戲回顧、解題演示與設定。風格不一定要有深淺兩種：賽博龐克只做深色、水墨只做淺色，黑板的淺色是白板；配色固定的風格改成各有一款專屬 App 圖示。')

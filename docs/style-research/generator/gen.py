@@ -7,7 +7,7 @@ from skins import CONFIG, CELEBRATE, ADDON
 from icons import ICONS, ICON_CSS
 import markup as M
 
-SRC = '/Users/ethan/Project/sudoku/.worktrees/style-research/docs/style-research/project/'
+SRC = os.path.join(HERE, 'round1') + '/'
 OUT = os.path.join(HERE, 'out', 'project')
 os.makedirs(OUT, exist_ok=True)
 parts = json.load(open(os.path.join(HERE, 'parts.json')))
@@ -42,7 +42,7 @@ def build(name):
     two_modes = len(config['modes']) == 2
     if two_modes:
         modes = M.MODE_SEG
-        color_mode = '<div class="segc" role="group" aria-label="深淺色"><sc-for list="{{colorModeOptions}}" as="mode" hint-placeholder-count="3"><button type="button" class="{{mode.cls}}" onClick="{{mode.pick}}">{{mode.label}}</button></sc-for></div>'
+        color_mode = '<div class="segc two" role="group" aria-label="深淺色"><sc-for list="{{colorModeOptions}}" as="mode" hint-placeholder-count="2"><button type="button" class="{{mode.cls}}" onClick="{{mode.pick}}">{{mode.label}}</button></sc-for></div>'
     else:
         dot = config['strip'][0]
         modes = M.MODE_FIXED.replace('@@DOT@@', dot).replace('@@LABEL@@', config['fixedNote'].split('：')[0])

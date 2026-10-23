@@ -220,6 +220,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .dst b{font-family:var(--font-num);font-size:15px;font-weight:700}
 .dst small{font-size:11px;color:var(--fg2)}
 .segc.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.segc.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lrows{display:flex;flex-direction:column;gap:8px}
 .group.lrow{flex-direction:row;align-items:center;gap:12px;padding:12px 14px;width:100%;border:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
 .lchip{flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--soft);color:var(--acc-ink)}
@@ -449,6 +450,25 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 
 <div class="brand">
 <div class="mark" aria-hidden="true"><svg class="drawing" viewBox="0 0 170 104" width="170" height="104" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-width="1.2">
+<rect x="55" y="30" width="60" height="60"/>
+<path d="M75 30v60M95 30v60M55 50h60M55 70h60" stroke-width=".6"/>
+<path d="M55 24V10M115 24V10" stroke-width=".6"/>
+<path d="M55 15h60" stroke-width=".8"/>
+<path d="M55 15l6-2.5v5zM115 15l-6-2.5v5z" fill="currentColor" stroke="none"/>
+<path d="M121 30h14M121 90h14" stroke-width=".6"/>
+<path d="M130 30v60" stroke-width=".8"/>
+<path d="M130 30l-2.5 6h5zM130 90l-2.5-6h5z" fill="currentColor" stroke="none"/>
+<circle cx="85" cy="60" r="4" stroke-width=".8"/>
+<path d="M89 57l18-14h22" stroke-width=".8"/>
+<path d="M40 60h8M44 56v8M122 101h8" stroke-width=".6"/>
+</g>
+<g fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="10">
+<text x="85" y="10" text-anchor="middle">3 欄</text>
+<text x="146" y="64" text-anchor="middle">3 列</text>
+<text x="132" y="40">宮</text>
+</g>
+</svg></div>
 <h1 class="title">數獨</h1>
 <p class="sub">動動腦，練練推理</p>
 </div>
@@ -690,7 +710,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 <button type="button" class="{{themeClasses.t3}}" onClick="{{pickTheme.t3}}" aria-pressed="{{themePressed.t3}}" aria-label="紅褐" title="紅褐" style="background: #5A3A22"></button>
 </div>
 <span class="lab mt">深淺色</span>
-<div class="segc" role="group" aria-label="深淺色"><sc-for list="{{colorModeOptions}}" as="mode" hint-placeholder-count="3"><button type="button" class="{{mode.cls}}" onClick="{{mode.pick}}">{{mode.label}}</button></sc-for></div>
+<div class="segc two" role="group" aria-label="深淺色"><sc-for list="{{colorModeOptions}}" as="mode" hint-placeholder-count="2"><button type="button" class="{{mode.cls}}" onClick="{{mode.pick}}">{{mode.label}}</button></sc-for></div>
 <span class="lab mt">App 圖示</span>
 <div class="aiblock"><span class="aiw"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="藍圖工程 App 圖示">
 <defs><pattern id="aiBpGrid" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0 H0 V9" fill="none" stroke-width=".6" style="stroke: var(--ai-minor)"/></pattern></defs>
@@ -925,7 +945,7 @@ class Component extends DCLogic {
     for (let index = 0; index < 81; index++) typed.push(0);
     this.timer = null;
     this.state = {
-      tab: 'game', mode: STYLE.defaultMode, followSystem: false, selected: 40,
+      tab: 'game', mode: STYLE.defaultMode, selected: 40,
       entries: entries, notes: notes, noteMode: false, history: [],
       effect: null, tick: 0, difficulty: 'medium', theme: 0, language: 'zh',
       toggles: { same: true, scope: true, flash: true, autoNotes: true, remain: true, icon: true },
@@ -1279,11 +1299,9 @@ class Component extends DCLogic {
     styleKeys.forEach((key) => { styleClasses[key] = on(STYLE.key === key, 'opt'); stylePressed[key] = STYLE.key === key; pickStyle[key] = () => this.say('這張畫布只示範「' + STYLE.name + '」'); });
     const themeClasses = {}, themePressed = {}, pickTheme = {};
     [0, 1, 2, 3].forEach((theme) => { themeClasses['t' + theme] = on(state.theme === theme, 'sw'); themePressed['t' + theme] = state.theme === theme; pickTheme['t' + theme] = () => this.setState({ theme: theme }); });
-    const colorMode = state.followSystem ? 'system' : state.mode;
-    const pickMode = (mode) => () => this.setState({ mode: mode, followSystem: false });
+    const pickMode = (mode) => () => this.setState({ mode: mode });
     const modeOptions = STYLE.modes.map((pair) => ({ label: pair[1], cls: on(state.mode === pair[0]), pressed: state.mode === pair[0], pick: pickMode(pair[0]) }));
-    const colorModeOptions = [{ label: '跟隨系統', cls: on(colorMode === 'system'), pick: () => this.setState({ followSystem: true }) }].concat(
-      STYLE.modes.map((pair) => ({ label: pair[1], cls: on(colorMode === pair[0]), pick: pickMode(pair[0]) })));
+    const colorModeOptions = modeOptions;
     const dialogs = { newGame: state.dialog === 'newGame', menu: state.dialog === 'menu', clear: state.dialog === 'clear', reset: state.dialog === 'reset', unknown: state.dialog === 'unknown', done: tab === 'done' };
     const openDialog = {};
     ['newGame', 'menu', 'clear', 'reset', 'unknown'].forEach((name) => { openDialog[name] = () => this.setState({ dialog: name, toast: '' }); });
