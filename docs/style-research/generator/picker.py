@@ -13,7 +13,7 @@ THEMED_VAR = {'Minimal': '--ai-bg', 'Tactile': '--ai-hot', 'Paper': '--ai-ink'}
 STYLES = [
     {'key': 'Minimal', 'group': '經典', 'mood': '乾淨俐落，動畫輕快', 'modes': ['淺色', '深色'], 'themes': [['綠', '#176037'], ['藍', '#2C5689'], ['紫', '#614887'], ['橘', '#7D4800'], ['粉紅', '#863C55'], ['青綠', '#0A5E5F']]},
     {'key': 'Tactile', 'group': '經典', 'mood': '像實體方塊，按下去會陷進去', 'modes': ['淺色', '深色'], 'themes': [['綠', '#1F5C3A'], ['藍', '#24508A'], ['紅褐', '#782F16'], ['灰藍', '#34506E']]},
-    {'key': 'Paper', 'group': '經典', 'mood': '橫線筆記本和手寫數字', 'modes': ['淺色', '深色'], 'themes': [['藍墨', '#2B4A7A'], ['綠墨', '#235A3C'], ['紅墨', '#8E2533']]},
+    {'key': 'Paper', 'group': '特色', 'mood': '橫線筆記本和手寫數字', 'modes': ['淺色', '深色'], 'themes': [['藍墨', '#2B4A7A'], ['綠墨', '#235A3C'], ['紅墨', '#8E2533']]},
     {'key': 'Pixel', 'group': '特色', 'mood': '掌機綠螢幕，一切一格一格跳', 'modes': ['掌機', '紅白機'], 'themes': [['綠', '#8BAC0F'], ['灰藍', '#8B956D'], ['紅褐', '#D9A066'], ['紫', '#A894D6']]},
     {'key': 'Cyber', 'group': '特色', 'mood': '霓虹 HUD、切角外框和掃描線', 'modes': ['深色'], 'fixed': ['#07070D', '#0E0F1C', '#FF2BD6', '#00F0FF', '#FCEE0A']},
     {'key': 'Ink', 'group': '特色', 'mood': '筆刷格線、和紙和朱紅印章', 'modes': ['淺色'], 'fixed': ['#F2ECDF', '#1E1B16', '#5C554A', '#2C3E5C', '#B3261E']},
@@ -143,8 +143,9 @@ def settings_page(picker):
 
 
 def option_a():
-    parts = grouped('grid', 'sgrid')
-    picker = '<span class="lab">風格<small>{{current.caps}}</small></span>\n' + parts[0] + '\n<div class="mt"></div>\n' + parts[1]
+    # Two classic and seven featured styles would leave ragged rows, so A keeps one 3×3 grid, classic first.
+    cards = ''.join(card(style, 'grid') for style in STYLES)
+    picker = '<span class="lab">風格<small>{{current.caps}}</small></span>\n<div class="sgrid">' + cards + '</div>'
     return settings_page(picker)
 
 

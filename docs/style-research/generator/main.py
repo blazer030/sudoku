@@ -14,7 +14,7 @@ for num,line in modes.items():
 from icons import VARIANTS, static_icon, NAMES
 VARIANTS['Chalk'][0][1]['--ai-filter']='url(#chalk-main)'
 cards=[]
-for group,styles in [('經典',['Minimal','Tactile','Paper']),('特色',['Pixel','Cyber','Ink','Chalk','Blueprint','Aurora'])]:
+for group,styles in [('經典',['Minimal','Tactile']),('特色',['Paper','Pixel','Cyber','Ink','Chalk','Blueprint','Aurora'])]:
     for style in styles:
         tiles=[]
         for n,(label,_) in enumerate(VARIANTS[style]):
