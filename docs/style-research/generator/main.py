@@ -11,26 +11,17 @@ for num,line in modes.items():
     pat='<span class="num">'+num+'</span>'
     i=s.index(pat); j=s.index('<p class="mood">',i); k=s.index('</p>',j)+4
     s=s[:k]+'\n<p class="modeline">'+line+'</p>'+s[k:]
-V={
- 'Pixel':[('掌機',{'--ai-bg':'#9BBC0F','--ai-ink':'#0F380F','--ai-mid':'#8BAC0F','--ai-hot':'#0F380F'}),('紅白機',{'--ai-bg':'#000000','--ai-ink':'#FCFCFC','--ai-mid':'#1E1E3C','--ai-hot':'#F8B800'})],
- 'Cyber':[('固定',{})],
- 'Ink':[('固定',{})],
- 'Chalk':[('黑板',{'--ai-frame':'#8A5A34','--ai-bg':'#2E4B3C','--ai-ink':'#F4F1E8','--ai-hot':'#F7C873','--ai-filter':'url(#chalk-main)'}),('白板',{'--ai-frame':'#C9CDD3','--ai-bg':'#FFFFFF','--ai-ink':'#1F2328','--ai-hot':'#1D5FC2','--ai-filter':'none'})],
- 'Blueprint':[('藍曬圖',{'--ai-bg':'#123F78','--ai-ink':'#F2F7FF','--ai-minor':'rgba(255,255,255,.14)','--ai-hot':'#FFD166'}),('製圖紙',{'--ai-bg':'#FAFBFC','--ai-ink':'#0F3A73','--ai-minor':'#CFDCEC','--ai-hot':'#C0392B'})],
- 'Aurora':[('夜空',{'--ai-bg':'#060914','--ai-a1':'#19E6A3','--ai-a2':'#7C4DFF','--ai-a3':'#1FB6FF','--ai-glass':'rgba(20,26,52,.55)','--ai-edge':'rgba(255,255,255,.12)','--ai-dot':'rgba(242,245,255,.3)','--ai-hot':'#A897FF'}),('晨光',{'--ai-bg':'#EEF0F7','--ai-a1':'#7FE7C9','--ai-a2':'#B7A4FF','--ai-a3':'#8CCBFF','--ai-glass':'rgba(255,255,255,.6)','--ai-edge':'rgba(255,255,255,.85)','--ai-dot':'rgba(21,26,45,.3)','--ai-hot':'#5B3FE0'})],
-}
-NAMES={'Pixel':'8-bit 電玩','Cyber':'賽博龐克','Ink':'水墨和紙','Chalk':'黑板粉筆','Blueprint':'藍圖工程','Aurora':'極光玻璃'}
+from icons import VARIANTS, static_icon, NAMES
+VARIANTS['Chalk'][0][1]['--ai-filter']='url(#chalk-main)'
 cards=[]
-for style,variants in V.items():
-    tiles=[]
-    for n,(label,vars_) in enumerate(variants):
-        svg=ICONS[style].replace('{label}',NAMES[style]+' App 圖示（'+label+'）')
-        for ident in set(re.findall(r'id="(\w+)"',svg)):
-            svg=svg.replace('id="'+ident+'"','id="'+ident+'M'+str(n)+'"').replace('url(#'+ident+')','url(#'+ident+'M'+str(n)+')')
-        style_attr='; '.join(k+': '+v for k,v in vars_.items())
-        tiles.append('<figure class="ai"><span class="aiw"'+(' style="'+style_attr+'"' if style_attr else '')+'>'+svg+'</span><figcaption>'+label+'</figcaption></figure>')
-    cards.append('<div class="aicard"><div class="aipair">'+''.join(tiles)+'</div><p class="ainame">'+NAMES[style]+'</p></div>')
-section=('<section class="icons">\n<h2 class="sh">App 圖示</h2>\n<p class="intro">每個風格一款專屬圖示。有深淺兩種的風格，圖示也有兩款；有主題色的風格，圖示再跟著主題色換顏色。</p>\n<div class="aigrid">\n'+'\n'.join(cards)+'\n</div>\n</section>\n')
+for group,styles in [('經典',['Minimal','Tactile','Paper']),('特色',['Pixel','Cyber','Ink','Chalk','Blueprint','Aurora'])]:
+    for style in styles:
+        tiles=[]
+        for n,(label,_) in enumerate(VARIANTS[style]):
+            svg,style_attr=static_icon(style,n,'M'+style+str(n))
+            tiles.append('<figure class="ai"><span class="aiw"'+(' style="'+style_attr+'"' if style_attr else '')+'>'+svg+'</span><figcaption>'+label+'</figcaption></figure>')
+        cards.append('<div class="aicard"><div class="aipair">'+''.join(tiles)+'</div><p class="ainame">'+NAMES[style]+'<span class="aigroup">'+group+'</span></p></div>')
+section=('<section class="icons">\n<h2 class="sh">App 圖示</h2>\n<p class="intro">九個風格各一款專屬圖示，也可以直接拿來當設定頁選風格時的圖片。極簡動態沿用現在的圖示；實體方塊是一盤凸起的方塊、中間那顆被按下；紙本筆記是活頁紙上手畫的九宮格。有深淺兩種的風格圖示也有兩款，有主題色的風格再跟著主題色換顏色。</p>\n<div class="aigrid">\n'+'\n'.join(cards)+'\n</div>\n</section>\n')
 anchor='</article>\n</div>\n'
 i=s.rindex(anchor)+len(anchor)
 s=s[:i]+section+s[i:]
@@ -45,10 +36,10 @@ css='''
 .ai .aiw{display:block;width:72px;height:72px;border-radius:18px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.22)}
 .ai svg{display:block;width:100%;height:100%}
 .ai figcaption{font-size:12px;color:#5E5A52}
-.ainame{margin:0;font-size:15px;font-weight:700}
+.ainame{margin:0;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700}\n.aigroup{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:#ECEAE4;color:#3D3A34}
 '''
 s=s.replace('</style>',css+'</style>',1)
-H=1480
+H=1760
 s=s.replace('min-height:1120px','min-height:'+str(H)+'px').replace('"height":1120','"height":'+str(H))
 os.makedirs('out/project',exist_ok=True)
 open('out/project/Main.dc.html','w').write(s)
@@ -73,5 +64,10 @@ for k,(old,new) in extra.items():
     n['text']=n['text'].replace(old,new)
     n['y']=ROW+1040+80
     n['maxH']=900
+PROW=ROW+1040+80+900+380
+c['notes']['pickerTitle']={'x':0,'y':PROW-260,'text':'設定頁怎麼選 9 種風格：A 九宮格・B 橫向滑動・C 另開一頁','kind':'title1','maxW':1450}
+for i,(key,title) in enumerate([('PickerA.dc.html','A · 九宮格'),('PickerB.dc.html','B · 橫向滑動'),('PickerC.dc.html','C · 另開一頁')]):
+    c['boards'][key]={'x':i*510,'y':PROW,'w':430,'h':884,'title':title,'is_interactive':True}
+    if key not in c['order']: c['order'].append(key)
 json.dump(c,open('out/project/canvas.json','w'),ensure_ascii=False,indent=1)
 print('ok',len(s))

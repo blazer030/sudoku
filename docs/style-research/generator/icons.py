@@ -96,3 +96,78 @@ ICON_CSS = {
     'Blueprint': '.art{--ai-bg:var(--bg);--ai-ink:var(--fg);--ai-minor:var(--major);--ai-hot:var(--acc)}',
     'Aurora': '.art{--ai-bg:var(--bg);--ai-a1:var(--a1);--ai-a2:var(--a2);--ai-a3:var(--a3);--ai-glass:var(--glass);--ai-edge:var(--glass-edge);--ai-dot:color-mix(in srgb,var(--fg) 30%,transparent);--ai-hot:var(--acc)}',
 }
+
+# The three styles the app already ships. Minimal keeps today's icon so existing home screens stay
+# familiar; tactile and paper get drawings of their own.
+def _minimal():
+    tiles = []
+    origins = [21.6, 45, 68.4]
+    for row, y in enumerate(origins):
+        for column, x in enumerate(origins):
+            solid = (row + column) % 2 == 1
+            tiles.append(f'<rect x="{x}" y="{y}" width="18" height="18" rx="5.4" style="fill: var(--ai-tile)"' + ('' if solid else ' fill-opacity=".25"') + '/>')
+    return ('<svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="{label}">\n<rect width="108" height="108" style="fill: var(--ai-bg)"/>\n'
+            + '\n'.join(tiles) + '\n</svg>')
+
+MINIMAL = _minimal()
+
+def _tactile():
+    out = ['<svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="{label}">',
+           '<rect width="108" height="108" style="fill: var(--ai-tray)"/>',
+           '<rect x="15" y="15" width="78" height="78" rx="12" style="fill: var(--ai-well)"/>']
+    origins = [21, 44, 67]
+    for row, y in enumerate(origins):
+        for column, x in enumerate(origins):
+            if (row, column) == (1, 1):
+                out.append(f'<rect x="{x}" y="{y + 3}" width="20" height="20" rx="5" style="fill: var(--ai-hotedge)"/>')
+                out.append(f'<rect x="{x}" y="{y}" width="20" height="20" rx="5" style="fill: var(--ai-hot)"/>')
+                out.append(f'<text x="{x + 10}" y="{y + 15.5}" text-anchor="middle" font-family="Outfit, Noto Sans TC, sans-serif" font-weight="700" font-size="14" style="fill: var(--ai-on)">5</text>')
+            elif (row, column) == (2, 0):
+                out.append(f'<rect x="{x}" y="{y + 3}" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>')
+            else:
+                out.append(f'<rect x="{x}" y="{y + 3}" width="20" height="20" rx="5" style="fill: var(--ai-edge)"/>')
+                out.append(f'<rect x="{x}" y="{y}" width="20" height="20" rx="5" style="fill: var(--ai-tile)"/>')
+    out.append('</svg>')
+    return '\n'.join(out)
+
+TACTILE = _tactile()
+
+PAPER = '''<svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="{label}">
+<rect width="108" height="108" style="fill: var(--ai-paper)"/>
+<g stroke-width="1.2" style="stroke: var(--ai-rule)"><path d="M0 22H108M0 34H108M0 46H108M0 58H108M0 70H108M0 82H108M0 94H108"/></g>
+<path d="M24 0V108" stroke-width="1.6" style="stroke: var(--ai-margin)"/>
+<g style="fill: var(--ai-hole)"><circle cx="11" cy="28" r="4"/><circle cx="11" cy="54" r="4"/><circle cx="11" cy="80" r="4"/></g>
+<g fill="none" stroke-linecap="round" style="stroke: var(--ai-ink)">
+<path d="M36 29 Q63 27.5 90 29.5 Q91.5 56 89.5 83.5 Q63 85 36.5 83 Q35 56 36 29Z" stroke-width="2.4"/>
+<path d="M54.5 30 Q53.5 56 54.5 82.5 M72 29.5 Q73 56 71.5 83 M37 47.5 Q63 46.5 89.5 48 M36.5 65.5 Q63 66.5 90 65" stroke-width="1.4"/>
+</g>
+<text x="45.5" y="44" text-anchor="middle" font-family="Georgia, Noto Serif TC, serif" font-size="13" style="fill: var(--ai-ink)">3</text>
+<text x="63" y="61.5" text-anchor="middle" font-family="Caveat, LXGW WenKai TC, cursive" font-weight="700" font-size="17" style="fill: var(--ai-ink)">7</text>
+<path d="M63.5 50 Q55 50 55.5 57.5 Q56.5 64.5 64 64 Q71 63 70.5 56.5 Q69.5 50.5 62 51.5" fill="none" stroke-width="1.8" stroke-linecap="round" style="stroke: var(--ai-circle)"/>
+<text x="80.5" y="79" text-anchor="middle" font-family="Caveat, LXGW WenKai TC, cursive" font-weight="700" font-size="15" style="fill: var(--ai-ink)">4</text>
+</svg>'''
+
+ICONS.update({'Minimal': MINIMAL, 'Tactile': TACTILE, 'Paper': PAPER})
+
+# Static colours per style variant, for pages that show icons outside their own style.
+VARIANTS = {
+ 'Minimal':[('淺色',{'--ai-bg':'#176037','--ai-tile':'#FFFFFF'}),('深色',{'--ai-bg':'#7AC192','--ai-tile':'#111110'})],
+ 'Tactile':[('淺色',{'--ai-tray':'#EBE7E0','--ai-well':'#DCD6CB','--ai-tile':'#FCFBF8','--ai-edge':'#C2BAAD','--ai-hot':'#1F5C3A','--ai-hotedge':'#123A24','--ai-on':'#FFFFFF'}),('深色',{'--ai-tray':'#1A1C1F','--ai-well':'#111214','--ai-tile':'#3B3F45','--ai-edge':'#000000','--ai-hot':'#9CDEB4','--ai-hotedge':'#5E9A75','--ai-on':'#1A1C1F'})],
+ 'Paper':[('淺色',{'--ai-paper':'#F4EDE0','--ai-rule':'#CFDCE4','--ai-margin':'#E9B9AF','--ai-hole':'#E1D6C2','--ai-ink':'#2B4A7A','--ai-circle':'#A8423A'}),('深色',{'--ai-paper':'#201D19','--ai-rule':'#2B343B','--ai-margin':'#583833','--ai-hole':'#14120F','--ai-ink':'#BFD3F4','--ai-circle':'#E8846F'})],
+ 'Pixel':[('掌機',{'--ai-bg':'#9BBC0F','--ai-ink':'#0F380F','--ai-mid':'#8BAC0F','--ai-hot':'#0F380F'}),('紅白機',{'--ai-bg':'#000000','--ai-ink':'#FCFCFC','--ai-mid':'#1E1E3C','--ai-hot':'#F8B800'})],
+ 'Cyber':[('只有深色',{})],
+ 'Ink':[('只有淺色',{})],
+ 'Chalk':[('黑板',{'--ai-frame':'#8A5A34','--ai-bg':'#2E4B3C','--ai-ink':'#F4F1E8','--ai-hot':'#F7C873','--ai-filter':'none'}),('白板',{'--ai-frame':'#C9CDD3','--ai-bg':'#FFFFFF','--ai-ink':'#1F2328','--ai-hot':'#1D5FC2','--ai-filter':'none'})],
+ 'Blueprint':[('藍曬圖',{'--ai-bg':'#123F78','--ai-ink':'#F2F7FF','--ai-minor':'rgba(255,255,255,.14)','--ai-hot':'#FFD166'}),('製圖紙',{'--ai-bg':'#FAFBFC','--ai-ink':'#0F3A73','--ai-minor':'#CFDCEC','--ai-hot':'#C0392B'})],
+ 'Aurora':[('夜空',{'--ai-bg':'#060914','--ai-a1':'#19E6A3','--ai-a2':'#7C4DFF','--ai-a3':'#1FB6FF','--ai-glass':'rgba(20,26,52,.55)','--ai-edge':'rgba(255,255,255,.12)','--ai-dot':'rgba(242,245,255,.3)','--ai-hot':'#A897FF'}),('晨光',{'--ai-bg':'#EEF0F7','--ai-a1':'#7FE7C9','--ai-a2':'#B7A4FF','--ai-a3':'#8CCBFF','--ai-glass':'rgba(255,255,255,.6)','--ai-edge':'rgba(255,255,255,.85)','--ai-dot':'rgba(21,26,45,.3)','--ai-hot':'#5B3FE0'})],
+}
+NAMES = {'Minimal':'極簡動態','Tactile':'實體方塊','Paper':'紙本筆記','Pixel':'8-bit 電玩','Cyber':'賽博龐克','Ink':'水墨和紙','Chalk':'黑板粉筆','Blueprint':'藍圖工程','Aurora':'極光玻璃'}
+
+import re as _re
+def static_icon(style, variant_index, suffix):
+    label, values = VARIANTS[style][variant_index]
+    svg = ICONS[style].replace('{label}', NAMES[style] + ' App 圖示（' + label + '）')
+    for ident in set(_re.findall(r'id="(\w+)"', svg)):
+        svg = svg.replace('id="' + ident + '"', 'id="' + ident + suffix + '"').replace('url(#' + ident + ')', 'url(#' + ident + suffix + ')')
+    style_attr = '; '.join(key + ': ' + value for key, value in values.items())
+    return svg, style_attr
