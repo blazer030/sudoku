@@ -7,8 +7,8 @@ CONFIG = {
     'Pixel': {
         'key': 'pixel', 'name': '8-bit 電玩',
         'modes': [('light', '掌機'), ('dark', '紅白機')], 'defaultMode': 'light',
-        'themes': True,
-        'iconNote': '掌機是像素掌上機、紅白機是紅白手把，各一款；掌機跟著卡匣配色換',
+        'themes': False,
+        'iconNote': '數獨盤當遊戲畫面：淺色是經典掌機的黃綠色，深色是 NES 配色加星空',
         'tip': '點數字鍵看填入特效',
     },
     'Cyber': {

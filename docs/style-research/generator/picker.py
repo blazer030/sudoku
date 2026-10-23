@@ -14,7 +14,7 @@ STYLES = [
     {'key': 'Minimal', 'group': '經典', 'mood': '乾淨俐落，動畫輕快', 'modes': ['淺色', '深色'], 'themes': [['綠', '#176037'], ['藍', '#2C5689'], ['紫', '#614887'], ['橘', '#7D4800'], ['粉紅', '#863C55'], ['青綠', '#0A5E5F']]},
     {'key': 'Tactile', 'group': '經典', 'mood': '像實體方塊，按下去會陷進去', 'modes': ['淺色', '深色'], 'themes': [['綠', '#1F5C3A'], ['藍', '#24508A'], ['紅褐', '#782F16'], ['灰藍', '#34506E']]},
     {'key': 'Paper', 'group': '特色', 'mood': '橫線筆記本和手寫數字', 'modes': ['淺色'], 'themes': [['藍墨', '#2B4A7A'], ['綠墨', '#235A3C'], ['紅墨', '#8E2533']]},
-    {'key': 'Pixel', 'group': '特色', 'mood': '掌機綠螢幕，一切一格一格跳', 'modes': ['掌機', '紅白機'], 'themes': [['綠', '#8BAC0F'], ['灰藍', '#8B956D'], ['紅褐', '#D9A066'], ['紫', '#A894D6']]},
+    {'key': 'Pixel', 'group': '特色', 'mood': '掌機綠螢幕，一切一格一格跳', 'modes': ['掌機', '紅白機'], 'fixed': ['#9BBC0F', '#8BAC0F', '#306230', '#0F380F', '#F8B800']},
     {'key': 'Cyber', 'group': '特色', 'mood': '霓虹 HUD、切角外框和掃描線', 'modes': ['深色'], 'fixed': ['#07070D', '#0E0F1C', '#FF2BD6', '#00F0FF', '#FCEE0A']},
     {'key': 'Ink', 'group': '特色', 'mood': '筆刷格線、和紙和朱紅印章', 'modes': ['淺色'], 'fixed': ['#F2ECDF', '#1E1B16', '#5C554A', '#2C3E5C', '#B3261E']},
     {'key': 'Chalk', 'group': '特色', 'mood': '粉筆手寫，擦掉會留下抹痕', 'modes': ['黑板', '白板'], 'fixed': ['#2E4B3C', '#F4F1E8', '#F7C873', '#F6A5BC', '#A6D8F2']},
@@ -116,12 +116,9 @@ def card(style, kind):
     return head + icon(key) + '<span class="pname">' + style['name'] + '</span><span class="pmood">' + style['mood'] + '</span><span class="pcaps">' + style['caps'] + '</span>' + check + '</button>'
 
 
-THEME_AND_MODE = '''<span class="lab mt">色彩主題</span>
-<sc-if value="{{hasThemes}}" hint-placeholder-val="{{true}}"><div class="swatches"><sc-for list="{{themes}}" as="theme" hint-placeholder-count="6"><button type="button" class="{{theme.cls}}" aria-label="{{theme.label}}" aria-pressed="{{theme.pressed}}" style="background: {{theme.color}}" onClick="{{theme.pick}}">''' + ICON_CHECK + '''</button></sc-for></div></sc-if>
-<sc-if value="{{isFixed}}" hint-placeholder-val="{{false}}"><div class="fixed"><span class="strip" aria-hidden="true"><sc-for list="{{fixedColors}}" as="chip" hint-placeholder-count="5"><i style="background: {{chip.color}}"></i></sc-for></span><span>這個風格的配色是固定的</span></div></sc-if>
-<span class="lab mt">深淺色</span>
-<sc-if value="{{hasTwoModes}}" hint-placeholder-val="{{true}}"><div class="segc" role="group" aria-label="深淺色"><sc-for list="{{modes}}" as="mode" hint-placeholder-count="2"><button type="button" class="{{mode.cls}}" aria-pressed="{{mode.pressed}}" onClick="{{mode.pick}}">{{mode.label}}</button></sc-for></div></sc-if>
-<sc-if value="{{hasOneMode}}" hint-placeholder-val="{{false}}"><p class="fixed">{{oneModeNote}}</p></sc-if>'''
+# A fixed palette or a single mode leaves its section out, like the app's 外觀 page
+THEME_AND_MODE = '''<sc-if value="{{hasThemes}}" hint-placeholder-val="{{true}}"><span class="lab mt">色彩主題</span><div class="swatches"><sc-for list="{{themes}}" as="theme" hint-placeholder-count="6"><button type="button" class="{{theme.cls}}" aria-label="{{theme.label}}" aria-pressed="{{theme.pressed}}" style="background: {{theme.color}}" onClick="{{theme.pick}}">''' + ICON_CHECK + '''</button></sc-for></div></sc-if>
+<sc-if value="{{hasTwoModes}}" hint-placeholder-val="{{true}}"><span class="lab mt">深淺色</span><div class="segc" role="group" aria-label="深淺色"><sc-for list="{{modes}}" as="mode" hint-placeholder-count="2"><button type="button" class="{{mode.cls}}" aria-pressed="{{mode.pressed}}" onClick="{{mode.pick}}">{{mode.label}}</button></sc-for></div></sc-if>'''
 
 LANGUAGE = '''<section>
 <h2 class="gh">''' + ICON_LANG + '''<span>語言</span></h2>

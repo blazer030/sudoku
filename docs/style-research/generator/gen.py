@@ -39,19 +39,16 @@ def build(name):
     if name == 'Cyber':
         board = board.replace('class="hudtag br"', 'class="hudtag br {{callout.side}}"')
 
+    # A style with nothing to choose leaves the section out, like the app's 外觀 page
     two_modes = len(config['modes']) == 2
     if two_modes:
         modes = M.MODE_SEG
-        color_mode = '<div class="segc two" role="group" aria-label="深淺色"><sc-for list="{{colorModeOptions}}" as="mode" hint-placeholder-count="2"><button type="button" class="{{mode.cls}}" onClick="{{mode.pick}}">{{mode.label}}</button></sc-for></div>'
+        color_mode = '<span class="lab mt">深淺色</span>\n<div class="segc two" role="group" aria-label="深淺色"><sc-for list="{{colorModeOptions}}" as="mode" hint-placeholder-count="2"><button type="button" class="{{mode.cls}}" onClick="{{mode.pick}}">{{mode.label}}</button></sc-for></div>\n'
     else:
         dot = config['strip'][0]
         modes = M.MODE_FIXED.replace('@@DOT@@', dot).replace('@@LABEL@@', config['fixedNote'].split('：')[0])
-        color_mode = '<p class="fixedrow">' + config['fixedNote'] + '</p>'
-    if config['themes']:
-        themes = '<div class="swatches">\n' + part['swatches'] + '\n</div>'
-    else:
-        strip = ''.join(f'<i style="background: {color}"></i>' for color in config['strip'])
-        themes = '<div class="fixedrow"><span class="strip" aria-hidden="true">' + strip + '</span><span>這個風格的配色是固定的，不能換主題色</span></div>'
+        color_mode = ''
+    themes = '<span class="lab mt">色彩主題</span>\n<div class="swatches">\n' + part['swatches'] + '\n</div>\n' if config['themes'] else ''
 
     settings = (M.SETTINGS.replace('@@STYLES@@', STYLES_BLOCK).replace('@@THEMES@@', themes)
                 .replace('@@COLORMODE@@', color_mode).replace('@@APPICON@@', ICONS[name].replace('{label}', config['name'] + ' App 圖示'))
@@ -69,9 +66,16 @@ def build(name):
     leftover = re.findall(r'@@[^@]*@@', body)
     assert not leftover, leftover
 
-    css = '\n' + part['base'] + '\n\n' + SHARED.strip() + '\n\n' + part['css'] + '\n\n' + ADDON[name].strip() + '\n' + ICON_CSS[name] + '\n'
+    style_css = part['css']
+    if name == 'Pixel':
+        # The cartridge palettes are gone: the classic green and NES colours are the only ones
+        style_css = re.sub(r'\.m-(?:light|dark)\.t[1-3]\{[^}]*\}\n', '', style_css)
+    css = '\n' + part['base'] + '\n\n' + SHARED.strip() + '\n\n' + style_css + '\n\n' + ADDON[name].strip() + '\n' + ICON_CSS[name] + '\n'
     style_json = json.dumps({'key': config['key'], 'name': config['name'], 'modes': config['modes'], 'defaultMode': config['defaultMode']}, ensure_ascii=False)
     logic = open(os.path.join(HERE, 'logic.js')).read().replace('__SOLVE_ORDER__', json.dumps(solve)).replace('__STYLE__', style_json)
+    if name == 'Pixel':
+        logic = re.sub(r'    const themeClasses = \{\}, themePressed = \{\}, pickTheme = \{\};\n    \[0, 1, 2, 3\]\.forEach[^\n]*\n', '', logic)
+        logic = logic.replace('      themeClasses: themeClasses, themePressed: themePressed, pickTheme: pickTheme,\n', '')
     html = ('<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<title>' + config['name'] + '</title>\n<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n<helmet>\n'
             + part['links'] + '\n<style>\n' + css + '</style>\n</helmet>\n' + body + '\n</x-dc>\n'
             + '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":430,"height":' + str(HEIGHT) + '}}\'>\n' + logic + '\n</script>\n</body>\n</html>\n')

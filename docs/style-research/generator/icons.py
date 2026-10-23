@@ -85,7 +85,7 @@ AURORA = '''<svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="{l
 <circle cx="54" cy="54" r="6" fill="#FFFFFF"/>
 </svg>'''
 
-from pixelicon import PIXEL_ICON
+from pixelicon import PIXEL_ICON, PIXEL_DARK_STANDALONE
 ICONS = {'Pixel': PIXEL_ICON, 'Cyber': CYBER, 'Ink': INK, 'Chalk': CHALK, 'Blueprint': BLUEPRINT, 'Aurora': AURORA}
 
 # Each style maps the icon's --ai-* properties to its own palette, per mode and theme.
@@ -155,7 +155,7 @@ VARIANTS = {
  'Minimal':[('淺色',{'--ai-bg':'#176037','--ai-tile':'#FFFFFF'}),('深色',{'--ai-bg':'#7AC192','--ai-tile':'#111110'})],
  'Tactile':[('淺色',{'--ai-tray':'#EBE7E0','--ai-well':'#DCD6CB','--ai-tile':'#FCFBF8','--ai-edge':'#C2BAAD','--ai-hot':'#1F5C3A','--ai-hotedge':'#123A24','--ai-on':'#FFFFFF'}),('深色',{'--ai-tray':'#1A1C1F','--ai-well':'#111214','--ai-tile':'#3B3F45','--ai-edge':'#000000','--ai-hot':'#9CDEB4','--ai-hotedge':'#5E9A75','--ai-on':'#1A1C1F'})],
  'Paper':[('只有淺色',{'--ai-paper':'#F4EDE0','--ai-rule':'#CFDCE4','--ai-margin':'#E9B9AF','--ai-hole':'#E1D6C2','--ai-ink':'#2B4A7A','--ai-circle':'#A8423A'})],
- 'Pixel':[('掌機',{'--ai-s0':'#0F380F','--ai-s1':'#306230','--ai-s2':'#8BAC0F','--ai-s3':'#9BBC0F'}),('紅白機',{'--ai-hot':'#F8B800'})],
+ 'Pixel':[('淺色',{'--ai-s0':'#0F380F','--ai-s1':'#306230','--ai-s2':'#8BAC0F','--ai-s3':'#9BBC0F'}),('深色',{'--ai-hot':'#F8B800'})],
  'Cyber':[('只有深色',{})],
  'Ink':[('只有淺色',{})],
  'Chalk':[('黑板',{'--ai-frame':'#8A5A34','--ai-bg':'#2E4B3C','--ai-ink':'#F4F1E8','--ai-hot':'#F7C873','--ai-filter':'none'}),('白板',{'--ai-frame':'#C9CDD3','--ai-bg':'#FFFFFF','--ai-ink':'#1F2328','--ai-hot':'#1D5FC2','--ai-filter':'none'})],
@@ -171,6 +171,9 @@ def static_icon(style, variant_index, suffix):
     if style == 'Pixel':
         drop = 'pv-dark' if variant_index == 0 else 'pv-light'
         svg = _re.sub(r'<g class="' + drop + r'">.*?</g>', '', svg, flags=_re.S)
+        # Outside its own artboard the dark icon has no theme to read its shades from
+        if variant_index == 1:
+            svg = _re.sub(r'<g class="pv-dark">.*?</g>', lambda _: PIXEL_DARK_STANDALONE, svg, flags=_re.S)
     for ident in set(_re.findall(r'id="(\w+)"', svg)):
         svg = svg.replace('id="' + ident + '"', 'id="' + ident + suffix + '"').replace('url(#' + ident + ')', 'url(#' + ident + suffix + ')')
     style_attr = '; '.join(key + ': ' + value for key, value in values.items())

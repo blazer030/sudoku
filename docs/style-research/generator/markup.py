@@ -224,11 +224,7 @@ SETTINGS = '''<sc-if value="{{isSettings}}" hint-placeholder-val="{{false}}">
 <h2 class="gh">@@palette@@<span>外觀</span></h2>
 <span class="lab">風格</span>
 @@STYLES@@
-<span class="lab mt">色彩主題</span>
-@@THEMES@@
-<span class="lab mt">深淺色</span>
-@@COLORMODE@@
-<span class="lab mt">App 圖示</span>
+@@THEMES@@@@COLORMODE@@<span class="lab mt">App 圖示</span>
 <div class="aiblock"><span class="aiw">@@APPICON@@</span><span class="aitext"><b>@@STYLENAME@@專屬圖示</b><small>@@ICONNOTE@@</small></span></div>
 <div class="toggles mt"><button type="button" class="{{toggleClasses.icon}} wide" onClick="{{flip.icon}}" aria-pressed="{{togglePressed.icon}}"><span class="ind" aria-hidden="true"></span><span class="tgl">App 圖示配合風格</span><span class="tgd">離開 App 後圖示才會更新</span></button></div>
 </section>
