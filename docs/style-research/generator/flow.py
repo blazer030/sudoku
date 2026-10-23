@@ -11,16 +11,17 @@ CSS = P.CSS.replace('.frame{width:430px;padding:20px;background:#E8E6E1}', '') +
 .col{display:flex;flex-direction:column;gap:12px}
 .step{display:flex;align-items:center;gap:8px;height:28px;font:600 14px/1 'Noto Sans TC',sans-serif;color:#3D3A34}
 .step b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#1F1E1B;color:#FFFFFF;font-size:12px}
-.toggle{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:transparent;cursor:pointer;text-align:left}
-.toggle .aiw{width:44px;height:44px}
-.ttext{flex:1;display:flex;flex-direction:column;gap:2px}
-.ttext b{font-size:14px;font-weight:600}
-.ttext small{font-size:12px;line-height:1.4;color:#5E5A55}
-.switch{position:relative;flex:none;width:46px;height:28px;border-radius:14px;background:#D6D3CC;transition:background .2s}
-.switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
-.toggle.on .switch{background:#176037}
-.toggle.on .switch::after{transform:translateX(18px)}
-.iconoff{opacity:.35;filter:grayscale(1)}
+.otile{display:flex;align-items:center;gap:12px;width:100%;margin-top:20px;padding:12px;border:2px solid #E4E2DC;border-radius:16px;background:#FFFFFF;color:#1A1918;cursor:pointer;text-align:left;transition:background-color .2s,border-color .2s}
+.otile > .ic{color:#176037}
+.otile .ttext{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.otile .ttext b{font-size:14px;font-weight:600}
+.otile .ttext small{font-size:12px;color:#5E5A55}
+.omark{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #E4E2DC;display:flex;align-items:center;justify-content:center}
+.omark .ic{display:none}
+.otile.on{background:#176037;border-color:#176037;color:#FFFFFF}
+.otile.on > .ic,.otile.on .ttext small{color:#FFFFFF}
+.otile.on .omark{border:0;background:#FFFFFF;color:#176037}
+.otile.on .omark .ic{display:block}
 '''
 
 
@@ -45,10 +46,9 @@ SETTINGS = ('<div class="shead"><button type="button" class="back">' + P.ICON_BA
 GRID = '<div class="sgrid">' + ''.join(P.card(style, 'grid') for style in P.STYLES) + '</div>'
 
 APPEARANCE = ('<div class="shead"><button type="button" class="back">' + P.ICON_BACK + '<span>返回</span></button><span class="stitle">外觀</span><span></span></div>\n<div class="sscroll">\n<div class="card">\n'
-              '<span class="lab">風格<small>{{current.caps}}</small></span>\n' + GRID + '\n' + P.THEME_AND_MODE + '\n</div>\n'
-              '<div class="card"><button type="button" class="{{iconToggle.cls}}" aria-pressed="{{iconToggle.on}}" onClick="{{iconToggle.flip}}"><span class="{{iconToggle.iconCls}}">' + switch('usingIs', 'T')
-              + '</span><span class="ttext"><b>App 圖示配合風格</b><small>{{iconToggle.note}}</small></span><span class="switch" aria-hidden="true"></span></button></div>\n'
-              '</div>')
+              '<span class="lab">風格<small>{{current.caps}}</small></span>\n' + GRID + '\n' + P.THEME_AND_MODE + '\n'
+              '<button type="button" class="{{iconToggle.cls}}" aria-pressed="{{iconToggle.on}}" onClick="{{iconToggle.flip}}"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="ttext"><b>App 圖示配合主題</b><small>離開 App 後圖示才會更新</small></span><span class="omark" aria-hidden="true">' + P.ICON_CHECK + '</span></button>\n'
+              '</div>\n</div>')
 
 LOGIC = r'''
 const STYLES = __STYLES__;
@@ -82,9 +82,7 @@ class Component extends DCLogic {
       oneModeNote: '這個風格只有' + current.modes[0],
       modes: current.modes.map((label, index) => ({ label: label, cls: index === modeIndex ? 'on' : '', pressed: index === modeIndex,
         pick: () => { const mode = Object.assign({}, state.mode); mode[current.key] = index; this.setState({ mode: mode }); } })),
-      iconToggle: { on: state.iconFollows, cls: 'toggle' + (state.iconFollows ? ' on' : ''), iconCls: state.iconFollows ? '' : 'iconoff',
-        note: state.iconFollows ? '桌面圖示會換成這個風格的；離開 App 後才更新' : '桌面圖示維持原本的極簡動態',
-        flip: () => this.setState({ iconFollows: !state.iconFollows }) }
+      iconToggle: { on: state.iconFollows, cls: 'otile' + (state.iconFollows ? ' on' : ''), flip: () => this.setState({ iconFollows: !state.iconFollows }) }
     };
   }
 }
