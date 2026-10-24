@@ -25,6 +25,9 @@ body{margin:0}
 .knob::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
 .tool.on .knob{background:#1F1E1B}
 .tool.on .knob::after{transform:translateX(12px)}
+.swset{display:flex;gap:6px;padding:6px 8px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14)}
+.swb{width:28px;height:28px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.swb.on{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #1F1E1B}
 .tiphint{font:12.5px/1.35 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#5F5B53;text-align:right}
 .phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;flex:none;box-shadow:0 0 0 7px #161618,0 30px 60px -18px rgba(0,0,0,.45)}
 .scr{position:absolute;inset:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);overflow:hidden}
@@ -104,8 +107,11 @@ body{margin:0}
 .load .scrim{background:rgba(0,0,0,.5)}
 .mload{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;padding:26px 34px 22px;border-radius:24px;background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(8px) saturate(160%);backdrop-filter:blur(8px) saturate(160%);box-shadow:0 20px 40px -12px rgba(0,0,0,.4);color:#FFFFFF}
 .mgrid{display:grid;grid-template-columns:repeat(3,18px);gap:7px;padding:6px}
-.mgrid i{display:block;width:18px;height:18px;border-radius:6px;background:rgba(255,255,255,.16);animation:min-place 2.4s cubic-bezier(.34,1.4,.64,1) infinite both}
-@keyframes min-place{0%{transform:scale(.55);background:rgba(255,255,255,.16)}10%{transform:scale(1.1);background:var(--hl)}16%,64%{transform:scale(1);background:var(--hl)}76%,100%{transform:scale(.55);background:rgba(255,255,255,.16)}}
+.mgrid i{display:block;width:18px;height:18px;border-radius:6px;background:var(--unlit);animation:min-place 2.4s cubic-bezier(.34,1.4,.64,1) infinite both}
+@keyframes min-place{0%{transform:scale(.55);background:var(--unlit)}10%{transform:scale(1.1);background:var(--lit)}16%,64%{transform:scale(1);background:var(--lit)}76%,100%{transform:scale(.55);background:var(--unlit)}}
+.mload{--unlit:rgba(255,255,255,.16);--lit:var(--hl)}
+.m-dark .mload{--unlit:rgba(243,242,238,.2);--lit:#A6E3BC;background:rgba(48,48,44,.78);box-shadow:inset 0 0 0 1px rgba(243,242,238,.14),0 20px 40px -12px rgba(0,0,0,.7)}
+.m-dark .load .scrim{background:rgba(0,0,0,.42)}
 .mgrid i:nth-child(1){animation-delay:0ms}.mgrid i:nth-child(5){animation-delay:90ms}.mgrid i:nth-child(9){animation-delay:180ms}
 .mgrid i:nth-child(3){animation-delay:270ms}.mgrid i:nth-child(7){animation-delay:360ms}.mgrid i:nth-child(2){animation-delay:450ms}
 .mgrid i:nth-child(6){animation-delay:540ms}.mgrid i:nth-child(8){animation-delay:630ms}.mgrid i:nth-child(4){animation-delay:720ms}
@@ -131,7 +137,7 @@ body{margin:0}
 
 /* Reduced motion: no wash, lift, rise or bounce. The entries rest on a soft tint and the ring is already drawn; only fades remain */
 .rm .mgrid i{animation:none}
-.rm .mgrid i:nth-child(odd){background:var(--hl)}
+.rm .mgrid i:nth-child(odd){background:var(--lit)}
 .rm.s-done.live .cell,.rm.s-done.live .cell .dg,.rm .done .trophy .ic,.rm .done .tag.rec{animation:none}
 .rm.s-done .cell.entry{background-color:color-mix(in srgb,var(--primary-light) 70%,transparent)}
 .rm .done .scrim{animation:fadein 200ms both}
@@ -292,11 +298,12 @@ body{margin:0}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":430,"height":1010}}'>
 const MODES = [{"label": "淺色", "cls": "m-light"}, {"label": "深色", "cls": "m-dark"}];
+const THEMES = [];
 const SCENES = [{ id: 'load', label: '載入中' }, { id: 'done', label: '過關' }];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { scene: 'done', mode: 0, reduced: false, live: true };
+    this.state = { scene: 'done', mode: 0, theme: 0, reduced: false, live: true };
     this.timer = null;
   }
   componentWillUnmount() {
@@ -311,9 +318,10 @@ class Component extends DCLogic {
     const state = this.state;
     const mode = MODES[state.mode] || MODES[0];
     return {
-      rootCls: 'art ' + mode.cls + ' s-' + state.scene + (state.live ? ' live' : '') + (state.reduced ? ' rm' : ''),
+      rootCls: 'art ' + mode.cls + ' t' + state.theme + ' s-' + state.scene + (state.live ? ' live' : '') + (state.reduced ? ' rm' : ''),
       scenes: SCENES.map((scene) => ({ label: scene.label, cls: scene.id === state.scene ? 'on' : '', pressed: scene.id === state.scene, pick: () => this.restart({ scene: scene.id }) })),
       modes: MODES.map((item, index) => ({ label: item.label, cls: index === state.mode ? 'on' : '', pressed: index === state.mode, pick: () => this.restart({ mode: index }) })),
+      themes: THEMES.map((item, index) => ({ label: item.label, color: item.color, cls: 'swb' + (index === state.theme ? ' on' : ''), pressed: index === state.theme, pick: () => this.restart({ theme: index }) })),
       showLoad: state.scene === 'load' && state.live,
       showDone: state.scene === 'done' && state.live,
       replay: () => this.restart(),
