@@ -385,7 +385,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .btn.sec,.btn.ghost{--edgex:var(--edge);--fill:var(--panel);color:var(--fg);letter-spacing:.15em;font-weight:700}
 .btn.danger{--edgex:var(--err);--fill:var(--err);color:#07070D}
 .pill.hintpill{--edgex:var(--yel);--fill:var(--deep-yel);color:var(--yel)}
-.dicon,.trophy,.lchip,.ichip,.exb,.steptag,.playb,.newrec,.dchip,.aiw{border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.dicon,.trophy,.lchip,.ichip,.exb,.steptag,.playb,.dchip,.aiw{border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 .trophy{background:rgba(252,238,10,.12);color:var(--yel);filter:drop-shadow(0 0 12px rgba(252,238,10,.45))}
 .dtitle{letter-spacing:.12em;text-shadow:2px 0 var(--mag),-2px 0 var(--cyan)}
 .sec{font-family:var(--mono);font-weight:400;letter-spacing:.3em;color:var(--cyan)}
@@ -404,7 +404,10 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .nt.cand{color:var(--cyan)}.nt.emph{background:var(--mag);color:#07070D;border-radius:0}.nt.elim{color:var(--err)}
 .mopt{border-radius:0;font-family:var(--font-body)}.mopt.reveal{color:var(--mag-ink)}
 .mdiv{background:var(--edge)}
-.newrec{background:var(--yel);color:#07070D;letter-spacing:.15em}
+/* Same look as the hint-mode pill: yellow edge, deep yellow fill */
+.newrec{position:relative;isolation:isolate;--cut:6px;background:transparent;border-radius:0;color:var(--yel);font-size:14px;letter-spacing:.15em;padding:6px 16px}
+.newrec::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--yel);clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.newrec::after{content:'';position:absolute;inset:1px;z-index:-1;background:var(--deep-yel);clip-path:polygon(calc(var(--cut) - .5px) 0,100% 0,100% calc(100% - calc(var(--cut) - .5px)),calc(100% - calc(var(--cut) - .5px)) 100%,0 100%,0 calc(var(--cut) - .5px))}
 .drow,.centry + .centry{border-top:1px dashed var(--edge)}
 .statnum{font-weight:900;letter-spacing:.04em}
 .statnum.acc,.lside b{color:var(--mag-ink);text-shadow:0 0 10px rgba(255,43,214,.5)}
