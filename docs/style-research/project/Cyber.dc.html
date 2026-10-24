@@ -291,7 +291,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 
 .floor{position:absolute;left:-60%;right:-60%;bottom:-6%;height:46%;background-image:linear-gradient(var(--gridc) 1px,transparent 1px),linear-gradient(90deg,var(--gridc) 1px,transparent 1px);background-size:44px 44px;transform:perspective(300px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);mask-image:linear-gradient(to top,#000 10%,transparent 85%);animation:floor 2.4s linear infinite}
 @keyframes floor{to{background-position:0 44px,0 0}}
-.horizon{position:absolute;left:0;right:0;top:50%;height:200px;background:radial-gradient(ellipse 60% 50% at 50% 100%,var(--soft),transparent 70%)}
+.horizon{position:absolute;left:0;right:0;top:calc(50% + 100px);height:200px;background:radial-gradient(ellipse 60% 50% at 50% 50%,var(--soft),transparent 70%)}
 .scanlines{position:absolute;inset:0;background:repeating-linear-gradient(180deg,var(--scan) 0 1px,transparent 1px 3px)}
 .sweep{position:absolute;left:0;right:0;height:140px;background:linear-gradient(transparent,var(--beam),transparent);animation:sweep 7s linear infinite}
 @keyframes sweep{from{top:-140px}to{top:100%}}
