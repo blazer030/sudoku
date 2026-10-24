@@ -129,7 +129,7 @@ body{margin:0}
 .load .scrim{background:var(--scrimc)}
 .cload{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 34px 18px;background:var(--dlg);border:2px solid var(--line);border-radius:var(--wob);overflow:hidden}
 .board-mini{position:relative;width:120px;height:120px}
-.cdraw{position:absolute;inset:0;filter:var(--chalkf);animation:ch-ghost 4.4s linear infinite both}
+.cdraw{position:absolute;inset:0;filter:var(--chalkf);animation:ch-ghost 5.2s linear infinite both}
 .cdraw svg{position:absolute;inset:0;overflow:visible}
 .cdraw path{fill:none;stroke:var(--fg);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .cdraw .fr{stroke-dasharray:420;stroke-dashoffset:420}
@@ -137,46 +137,46 @@ body{margin:0}
 .cdraw .rg{stroke:var(--acc);stroke-width:2.6;stroke-dasharray:90;stroke-dashoffset:90}
 .cdraw b{position:absolute;display:flex;align-items:center;justify-content:center;width:32px;height:32px;font:400 27px/1 'Caveat Brush','Bradley Hand',cursive;color:var(--fg);opacity:0;clip-path:inset(0 100% 0 0)}
 .cdust i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--dustc);opacity:0;box-shadow:5px 3px 0 -.5px var(--dustc),-4px 6px 0 -.5px var(--dustc)}
-.wiper{position:absolute;top:-6px;left:0;width:40px;height:132px;opacity:0;animation:ch-wipe 4.4s linear infinite both}
+.wiper{position:absolute;top:-6px;left:0;width:40px;height:132px;opacity:0;animation:ch-wipe 5.2s linear infinite both}
 .wiper::before{content:'';position:absolute;inset:0 -30px;background:linear-gradient(90deg,transparent,var(--smudge),transparent);filter:blur(6px)}
 .wiper::after{content:'';position:absolute;left:4px;top:52px;width:32px;height:28px;border-radius:3px;background:linear-gradient(90deg,#5B5F66 0 58%,#C9B79C 58%)}
-@keyframes ch-ghost{0%,70%{opacity:1}84%,94%{opacity:.14}100%{opacity:0}}
-@keyframes ch-wipe{0%,68%{opacity:0;transform:translateX(-60px)}70%{opacity:1;transform:translateX(-60px)}84%{opacity:1;transform:translateX(150px)}86%,100%{opacity:0;transform:translateX(150px)}}
-@keyframes ch-fr{0%,2%{stroke-dashoffset:420;opacity:0}2.3%{stroke-dashoffset:416;opacity:1}18%,100%{stroke-dashoffset:0;opacity:1}}
-.cdraw .fr{animation:ch-fr 4.4s linear infinite both}
+@keyframes ch-ghost{0%,68.5%{opacity:1}83%,94%{opacity:.14}100%{opacity:0}}
+@keyframes ch-wipe{0%,67.5%{opacity:0;transform:translateX(-60px)}68.5%{opacity:1;transform:translateX(-60px)}83%{opacity:1;transform:translateX(150px)}84.5%,100%{opacity:0;transform:translateX(150px)}}
+@keyframes ch-fr{0%,1.69%{stroke-dashoffset:420;opacity:0}1.95%{stroke-dashoffset:416;opacity:1}15.23%,100%{stroke-dashoffset:0;opacity:1}}
+.cdraw .fr{animation:ch-fr 5.2s linear infinite both}
 .lcap{color:var(--fg);font-size:15px}
-@keyframes ch-ln0{0%,19%{stroke-dashoffset:110;opacity:0}19.3%{stroke-dashoffset:108;opacity:1}23.5%,100%{stroke-dashoffset:0;opacity:1}}
-.cdraw .ln0{animation:ch-ln0 4.4s linear infinite both}
-@keyframes ch-ln1{0%,24%{stroke-dashoffset:110;opacity:0}24.3%{stroke-dashoffset:108;opacity:1}28.5%,100%{stroke-dashoffset:0;opacity:1}}
-.cdraw .ln1{animation:ch-ln1 4.4s linear infinite both}
-@keyframes ch-ln2{0%,29%{stroke-dashoffset:110;opacity:0}29.3%{stroke-dashoffset:108;opacity:1}33.5%,100%{stroke-dashoffset:0;opacity:1}}
-.cdraw .ln2{animation:ch-ln2 4.4s linear infinite both}
-@keyframes ch-ln3{0%,34%{stroke-dashoffset:110;opacity:0}34.3%{stroke-dashoffset:108;opacity:1}38.5%,100%{stroke-dashoffset:0;opacity:1}}
-.cdraw .ln3{animation:ch-ln3 4.4s linear infinite both}
-@keyframes ch-rg0{0%,40%{stroke-dashoffset:90;opacity:0}40.3%{stroke-dashoffset:88;opacity:1}42.5%,46.5%{stroke-dashoffset:0;opacity:1}47%,100%{stroke-dashoffset:0;opacity:0}}
-.cdraw .rg0{animation:ch-rg0 4.4s ease-out infinite both}
-@keyframes ch-cd0{0%,42.5%{opacity:0;clip-path:inset(0 100% 0 0)}42.8%{opacity:1;clip-path:inset(0 92% 0 0)}46%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
-.cdraw .cd0{animation:ch-cd0 4.4s steps(5,end) infinite both}
-@keyframes ch-cu0{0%,45%{opacity:0;transform:translateY(0)}45.3%{opacity:1}52%,100%{opacity:0;transform:translateY(14px)}}
-.cdust .cu0{animation:ch-cu0 4.4s ease-in infinite both}
-@keyframes ch-rg1{0%,47%{stroke-dashoffset:90;opacity:0}47.3%{stroke-dashoffset:88;opacity:1}49.5%,53.5%{stroke-dashoffset:0;opacity:1}54%,100%{stroke-dashoffset:0;opacity:0}}
-.cdraw .rg1{animation:ch-rg1 4.4s ease-out infinite both}
-@keyframes ch-cd1{0%,49.5%{opacity:0;clip-path:inset(0 100% 0 0)}49.8%{opacity:1;clip-path:inset(0 92% 0 0)}53%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
-.cdraw .cd1{animation:ch-cd1 4.4s steps(5,end) infinite both}
-@keyframes ch-cu1{0%,52%{opacity:0;transform:translateY(0)}52.3%{opacity:1}59%,100%{opacity:0;transform:translateY(14px)}}
-.cdust .cu1{animation:ch-cu1 4.4s ease-in infinite both}
-@keyframes ch-rg2{0%,54%{stroke-dashoffset:90;opacity:0}54.3%{stroke-dashoffset:88;opacity:1}56.5%,60.5%{stroke-dashoffset:0;opacity:1}61%,100%{stroke-dashoffset:0;opacity:0}}
-.cdraw .rg2{animation:ch-rg2 4.4s ease-out infinite both}
-@keyframes ch-cd2{0%,56.5%{opacity:0;clip-path:inset(0 100% 0 0)}56.8%{opacity:1;clip-path:inset(0 92% 0 0)}60%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
-.cdraw .cd2{animation:ch-cd2 4.4s steps(5,end) infinite both}
-@keyframes ch-cu2{0%,59%{opacity:0;transform:translateY(0)}59.3%{opacity:1}66%,100%{opacity:0;transform:translateY(14px)}}
-.cdust .cu2{animation:ch-cu2 4.4s ease-in infinite both}
-@keyframes ch-rg3{0%,61%{stroke-dashoffset:90;opacity:0}61.3%{stroke-dashoffset:88;opacity:1}63.5%,69.5%{stroke-dashoffset:0;opacity:1}70%,100%{stroke-dashoffset:0;opacity:0}}
-.cdraw .rg3{animation:ch-rg3 4.4s ease-out infinite both}
-@keyframes ch-cd3{0%,63.5%{opacity:0;clip-path:inset(0 100% 0 0)}63.8%{opacity:1;clip-path:inset(0 92% 0 0)}67%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
-.cdraw .cd3{animation:ch-cd3 4.4s steps(5,end) infinite both}
-@keyframes ch-cu3{0%,66%{opacity:0;transform:translateY(0)}66.3%{opacity:1}73%,100%{opacity:0;transform:translateY(14px)}}
-.cdust .cu3{animation:ch-cu3 4.4s ease-in infinite both}
+@keyframes ch-ln0{0%,16.08%{stroke-dashoffset:110;opacity:0}16.38%{stroke-dashoffset:108;opacity:1}19.88%,100%{stroke-dashoffset:0;opacity:1}}
+.cdraw .ln0{animation:ch-ln0 5.2s linear infinite both}
+@keyframes ch-ln1{0%,20.31%{stroke-dashoffset:110;opacity:0}20.61%{stroke-dashoffset:108;opacity:1}24.12%,100%{stroke-dashoffset:0;opacity:1}}
+.cdraw .ln1{animation:ch-ln1 5.2s linear infinite both}
+@keyframes ch-ln2{0%,24.54%{stroke-dashoffset:110;opacity:0}24.84%{stroke-dashoffset:108;opacity:1}28.35%,100%{stroke-dashoffset:0;opacity:1}}
+.cdraw .ln2{animation:ch-ln2 5.2s linear infinite both}
+@keyframes ch-ln3{0%,28.77%{stroke-dashoffset:110;opacity:0}29.07%{stroke-dashoffset:108;opacity:1}32.58%,100%{stroke-dashoffset:0;opacity:1}}
+.cdraw .ln3{animation:ch-ln3 5.2s linear infinite both}
+@keyframes ch-rg0{0%,33.85%{stroke-dashoffset:90;opacity:0}34.15%{stroke-dashoffset:88;opacity:1}35.96%,39.27%{stroke-dashoffset:0;opacity:1}39.77%,100%{stroke-dashoffset:0;opacity:0}}
+.cdraw .rg0{animation:ch-rg0 5.2s ease-out infinite both}
+@keyframes ch-cd0{0%,35.96%{opacity:0;clip-path:inset(0 100% 0 0)}36.22%{opacity:1;clip-path:inset(0 92% 0 0)}38.92%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
+.cdraw .cd0{animation:ch-cd0 5.2s steps(5,end) infinite both}
+@keyframes ch-cu0{0%,38.08%{opacity:0;transform:translateY(0)}38.33%{opacity:1}44.00%,100%{opacity:0;transform:translateY(14px)}}
+.cdust .cu0{animation:ch-cu0 5.2s ease-in infinite both}
+@keyframes ch-rg1{0%,39.77%{stroke-dashoffset:90;opacity:0}40.07%{stroke-dashoffset:88;opacity:1}41.88%,45.19%{stroke-dashoffset:0;opacity:1}45.69%,100%{stroke-dashoffset:0;opacity:0}}
+.cdraw .rg1{animation:ch-rg1 5.2s ease-out infinite both}
+@keyframes ch-cd1{0%,41.88%{opacity:0;clip-path:inset(0 100% 0 0)}42.14%{opacity:1;clip-path:inset(0 92% 0 0)}44.85%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
+.cdraw .cd1{animation:ch-cd1 5.2s steps(5,end) infinite both}
+@keyframes ch-cu1{0%,44.00%{opacity:0;transform:translateY(0)}44.25%{opacity:1}49.92%,100%{opacity:0;transform:translateY(14px)}}
+.cdust .cu1{animation:ch-cu1 5.2s ease-in infinite both}
+@keyframes ch-rg2{0%,45.69%{stroke-dashoffset:90;opacity:0}45.99%{stroke-dashoffset:88;opacity:1}47.81%,51.12%{stroke-dashoffset:0;opacity:1}51.62%,100%{stroke-dashoffset:0;opacity:0}}
+.cdraw .rg2{animation:ch-rg2 5.2s ease-out infinite both}
+@keyframes ch-cd2{0%,47.81%{opacity:0;clip-path:inset(0 100% 0 0)}48.06%{opacity:1;clip-path:inset(0 92% 0 0)}50.77%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
+.cdraw .cd2{animation:ch-cd2 5.2s steps(5,end) infinite both}
+@keyframes ch-cu2{0%,49.92%{opacity:0;transform:translateY(0)}50.18%{opacity:1}55.85%,100%{opacity:0;transform:translateY(14px)}}
+.cdust .cu2{animation:ch-cu2 5.2s ease-in infinite both}
+@keyframes ch-rg3{0%,51.62%{stroke-dashoffset:90;opacity:0}51.92%{stroke-dashoffset:88;opacity:1}53.73%,66.50%{stroke-dashoffset:0;opacity:1}67.00%,100%{stroke-dashoffset:0;opacity:0}}
+.cdraw .rg3{animation:ch-rg3 5.2s ease-out infinite both}
+@keyframes ch-cd3{0%,53.73%{opacity:0;clip-path:inset(0 100% 0 0)}53.98%{opacity:1;clip-path:inset(0 92% 0 0)}56.69%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
+.cdraw .cd3{animation:ch-cd3 5.2s steps(5,end) infinite both}
+@keyframes ch-cu3{0%,55.85%{opacity:0;transform:translateY(0)}56.10%{opacity:1}61.77%,100%{opacity:0;transform:translateY(14px)}}
+.cdust .cu3{animation:ch-cu3 5.2s ease-in infinite both}
 
 /* Complete: the teacher circles the whole board, 好棒！ is written left to right with dust falling off it, stars and squiggles are doodled around, the card is up on the board */
 .loop{position:absolute;inset:0;overflow:visible;filter:var(--chalkf)}
