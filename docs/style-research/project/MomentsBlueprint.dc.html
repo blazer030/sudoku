@@ -138,20 +138,20 @@ body{margin:0}
 .bload{position:relative;display:flex;flex-direction:column;width:276px;background:var(--bg);box-shadow:0 0 0 1.5px var(--fg),0 0 0 5px var(--bg),0 0 0 5.75px var(--line),0 24px 40px -18px rgba(0,0,0,.45)}
 .plot{position:relative;align-self:center;width:120px;height:140px;margin:18px 0 6px}
 .plot svg{position:absolute;left:0;top:0;overflow:visible}
-.plot path{fill:none;stroke:var(--fg);stroke-width:1.5;stroke-dasharray:800;stroke-dashoffset:800;animation:bp-plot 3.8s linear infinite}
-@keyframes bp-plot{0%{stroke-dashoffset:800;opacity:1}68%{stroke-dashoffset:0}86%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
-.pen{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;offset-path:path('M10 10 H110 V110 H10 Z M43 10 V110 M77 10 V110 M10 43 H110 M10 77 H110');offset-rotate:0deg;background:linear-gradient(var(--acc),var(--acc)) center/14px 1px no-repeat,linear-gradient(var(--acc),var(--acc)) center/1px 14px no-repeat;animation:bp-pen 3.8s linear infinite}
+.plot path{fill:none;stroke:var(--fg);stroke-width:1.5;stroke-linejoin:miter;stroke-dasharray:967;stroke-dashoffset:967;animation:bp-plot 3.8s linear infinite both}
+@keyframes bp-plot{0%{stroke-dashoffset:967;opacity:1}68%{stroke-dashoffset:0}86%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+.pen{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;offset-path:path('M10 10 H110 V110 H10 V10 H43 V110 H77 V10 H110 V43 H10 V77 H110');offset-rotate:0deg;background:linear-gradient(var(--acc),var(--acc)) center/14px 1px no-repeat,linear-gradient(var(--acc),var(--acc)) center/1px 14px no-repeat;animation:bp-pen 3.8s linear infinite}
 .pen::after{content:'';position:absolute;inset:4px;border:1px solid var(--acc);border-radius:50%}
 @keyframes bp-pen{0%{offset-distance:0%;opacity:1}68%{offset-distance:100%;opacity:1}72%,100%{offset-distance:100%;opacity:0}}
-.pdim{position:absolute;left:10px;right:10px;top:122px;height:10px;opacity:0;animation:bp-dim 3.8s linear infinite}
+.pdim{position:absolute;left:10px;right:10px;top:120px;height:16px;opacity:0;animation:bp-dim 3.8s linear infinite both}
 .pdim::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--fg2)}
 .pdim::after{content:'';position:absolute;inset:0;background:linear-gradient(var(--fg2),var(--fg2)) left/1px 100% no-repeat,linear-gradient(var(--fg2),var(--fg2)) right/1px 100% no-repeat}
-.pdim span{position:absolute;left:50%;top:-4px;transform:translateX(-50%);background:var(--bg);padding:0 6px;font-size:10px;line-height:1;color:var(--fg2);letter-spacing:.1em}
-@keyframes bp-dim{0%,68%{opacity:0;clip-path:inset(0 50% 0 50%)}76%,86%{opacity:1;clip-path:inset(0 0 0 0)}96%,100%{opacity:0}}
+.pdim span{position:absolute;left:50%;top:0;transform:translateX(-50%);background:var(--bg);padding:0 6px;font-size:11px;line-height:16px;height:16px;white-space:nowrap;color:var(--fg2);letter-spacing:.1em}
+@keyframes bp-dim{0%,68%{opacity:0;clip-path:inset(-8px 50% -8px 50%)}76%,86%{opacity:1;clip-path:inset(-8px 0 -8px 0)}96%,100%{opacity:0;clip-path:inset(-8px 0 -8px 0)}}
 .tblock{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--fg)}
 .tblock > *{padding:8px 10px}
 .tblock .lcap{color:var(--fg);font-size:13px;letter-spacing:.06em}
-.readout{border-left:1px solid var(--fg);font:500 10px/14px 'IBM Plex Mono',monospace;color:var(--fg2);height:44px;overflow:hidden}
+.tblock .readout{align-self:center;height:28px;padding:0 10px;margin:8px 0;border-left:1px solid var(--fg);font:500 10px/14px 'IBM Plex Mono',monospace;color:var(--fg2);overflow:hidden}
 .readout span{display:block;animation:bp-tick 3.8s steps(6,end) infinite}
 .readout b{display:block;height:14px;font-weight:500}
 @keyframes bp-tick{0%{transform:translateY(0)}100%{transform:translateY(-168px)}}
@@ -178,13 +178,20 @@ body{margin:0}
 .done .trophy{animation:bp-spin 1s 1880ms ease-out both}
 @keyframes bp-spin{0%{border-color:transparent}100%{border-color:var(--acc)}}
 
+/* Final beat: the amber 核可 approval stamp from the research board is pressed on over the header, with its own page-coloured ground so the header under it does not show through its letters */
+.celebrate{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.stamp{position:absolute;right:10px;top:60px;display:flex;flex-direction:column;align-items:center;padding:6px 12px;border:3px double var(--acc);background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--acc);font-size:24px;font-weight:700;letter-spacing:.3em;line-height:1.1;transform:rotate(-12deg);animation:bp-stamp 460ms 2000ms cubic-bezier(.2,.8,.2,1) both}
+.stamp small{font-family:var(--font-num);font-size:9px;font-weight:500;letter-spacing:.12em}
+@keyframes bp-stamp{0%{opacity:0;transform:rotate(-6deg) scale(1.6)}70%{opacity:1;transform:rotate(-12deg) scale(.95)}100%{opacity:1;transform:rotate(-12deg) scale(1)}}
+
 /* Reduced motion: no sweep, no marching ants, no plotting. The amber frame and its callout stand still around the board and the card is already drawn */
 .rm .plot path,.rm .pen,.rm .pdim,.rm .readout span{animation:none}
-.rm .plot path{stroke-dashoffset:0}.rm .pen{display:none}.rm .pdim{opacity:1}
+.rm .plot path{stroke-dashoffset:0}.rm .pen{visibility:hidden}.rm .pdim{opacity:1;clip-path:none}
 .rm .xv,.rm .xh{display:none}
 .rm.s-done.live .cell,.rm .aframe rect,.rm .callout::before,.rm .callout span,.rm .done .dialog,.rm .done .trophy{animation:none}
 .rm .aframe rect,.rm .callout span{opacity:1}
 .rm .callout::before{transform:rotate(-140deg)}
+.rm .stamp{animation:none}
 .rm .done .scrim{animation:fadein 200ms both}
 .onboard.bp{left:38px;top:152px;width:324px;height:324px}
 </style>
@@ -309,7 +316,7 @@ body{margin:0}
 <div class="layer load" role="status" aria-label="正在產生題目">
 <span class="scrim" aria-hidden="true"></span>
 <div class="bload">
-<div class="plot" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120"><path d="M10 10 H110 V110 H10 Z M43 10 V110 M77 10 V110 M10 43 H110 M10 77 H110"/></svg><span class="pen"></span><span class="pdim"><span>3 欄</span></span></div>
+<div class="plot" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120"><path d="M10 10 H110 V110 H10 V10 H43 V110 H77 V10 H110 V43 H10 V77 H110"/></svg><span class="pen"></span><span class="pdim"><span>3 欄</span></span></div>
 <div class="tblock"><p class="lcap">正在產生題目…</p><span class="readout" aria-hidden="true"><span><b>X 010.0</b><b>Y 010.0</b><b>X 110.0</b><b>Y 110.0</b><b>X 043.0</b><b>Y 110.0</b><b>X 077.0</b><b>Y 010.0</b><b>X 110.0</b><b>Y 043.0</b><b>X 010.0</b><b>Y 077.0</b><b>X 010.0</b><b>Y 010.0</b></span></span><span class="sht" aria-hidden="true">SDK-09 · SHT 01/01 · 1:1</span></div>
 </div>
 </div>
@@ -318,7 +325,7 @@ body{margin:0}
 <div class="layer done">
 <div class="onboard bp" aria-hidden="true"><span class="xv"></span><span class="xh"></span><svg class="aframe" viewBox="0 0 342 342" width="342" height="342"><rect x="0.75" y="0.75" width="340.5" height="340.5"/></svg><span class="callout"><span>R1–R9 · C1–C9 OK</span></span></div>
 <span class="scrim" aria-hidden="true"></span>
-
+<div class="celebrate" aria-hidden="true"><span class="stamp">核可<small>APPROVED · REV 2.2</small></span></div>
 <div class="dialog" role="dialog" aria-label="恭喜過關">
 <span class="trophy"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span>
 <div class="dhead">

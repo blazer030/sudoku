@@ -25,6 +25,9 @@ body{margin:0}
 .knob::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
 .tool.on .knob{background:#1F1E1B}
 .tool.on .knob::after{transform:translateX(12px)}
+.swset{display:flex;gap:6px;padding:6px 8px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14)}
+.swb{width:28px;height:28px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.swb.on{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #1F1E1B}
 .tiphint{font:12.5px/1.35 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#5F5B53;text-align:right}
 .phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;flex:none;box-shadow:0 0 0 7px #161618,0 30px 60px -18px rgba(0,0,0,.45)}
 .scr{position:absolute;inset:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);overflow:hidden}
@@ -112,25 +115,25 @@ body{margin:0}
 .pnote::before{content:'';position:absolute;top:-11px;left:50%;width:76px;height:22px;margin-left:-38px;background:rgba(255,255,255,.5);box-shadow:0 1px 2px rgba(0,0,0,.08);transform:rotate(3deg)}
 .sketch{position:relative;width:96px;height:96px}
 .sketch svg{position:absolute;inset:0;overflow:visible}
-.sketch path{fill:none;stroke:var(--primary);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
-.sketch b{position:absolute;display:flex;align-items:center;justify-content:center;width:32px;height:32px;font:700 30px/1 'Caveat','LXGW WenKai TC',sans-serif;color:var(--primary);clip-path:inset(0 100% 0 0)}
+.sketch path{fill:none;stroke:var(--primary);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
+.sketch b{position:absolute;display:flex;align-items:center;justify-content:center;width:32px;height:32px;font:700 30px/1 'Caveat','LXGW WenKai TC',sans-serif;color:var(--primary);clip-path:inset(0 100% 0 0);opacity:0}
 .lcap{color:var(--on-featured);font-size:15px}
-@keyframes pap-l0{0%,4%{stroke-dashoffset:100;opacity:1}13%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
-.sketch path:nth-child(1){animation:pap-l0 3.4s ease-out infinite}
-@keyframes pap-l1{0%,12%{stroke-dashoffset:100;opacity:1}21%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
-.sketch path:nth-child(2){animation:pap-l1 3.4s ease-out infinite}
-@keyframes pap-l2{0%,20%{stroke-dashoffset:100;opacity:1}29%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
-.sketch path:nth-child(3){animation:pap-l2 3.4s ease-out infinite}
-@keyframes pap-l3{0%,28%{stroke-dashoffset:100;opacity:1}37%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
-.sketch path:nth-child(4){animation:pap-l3 3.4s ease-out infinite}
-@keyframes pap-d0{0%,42%{clip-path:inset(0 100% 0 0);opacity:1}48%,82%{clip-path:inset(0 0 0 0);opacity:1}92%,100%{clip-path:inset(0 0 0 0);opacity:0}}
-.sketch b:nth-of-type(1){animation:pap-d0 3.4s linear infinite}
-@keyframes pap-d1{0%,50%{clip-path:inset(0 100% 0 0);opacity:1}56%,82%{clip-path:inset(0 0 0 0);opacity:1}92%,100%{clip-path:inset(0 0 0 0);opacity:0}}
-.sketch b:nth-of-type(2){animation:pap-d1 3.4s linear infinite}
-@keyframes pap-d2{0%,58%{clip-path:inset(0 100% 0 0);opacity:1}64%,82%{clip-path:inset(0 0 0 0);opacity:1}92%,100%{clip-path:inset(0 0 0 0);opacity:0}}
-.sketch b:nth-of-type(3){animation:pap-d2 3.4s linear infinite}
-@keyframes pap-d3{0%,66%{clip-path:inset(0 100% 0 0);opacity:1}72%,82%{clip-path:inset(0 0 0 0);opacity:1}92%,100%{clip-path:inset(0 0 0 0);opacity:0}}
-.sketch b:nth-of-type(4){animation:pap-d3 3.4s linear infinite}
+@keyframes pap-l0{0%,4%{stroke-dashoffset:100;opacity:0}4.5%{stroke-dashoffset:99;opacity:1}13%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
+.sketch path:nth-child(1){animation:pap-l0 3.4s linear infinite both}
+@keyframes pap-l1{0%,12%{stroke-dashoffset:100;opacity:0}12.5%{stroke-dashoffset:99;opacity:1}21%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
+.sketch path:nth-child(2){animation:pap-l1 3.4s linear infinite both}
+@keyframes pap-l2{0%,20%{stroke-dashoffset:100;opacity:0}20.5%{stroke-dashoffset:99;opacity:1}29%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
+.sketch path:nth-child(3){animation:pap-l2 3.4s linear infinite both}
+@keyframes pap-l3{0%,28%{stroke-dashoffset:100;opacity:0}28.5%{stroke-dashoffset:99;opacity:1}37%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
+.sketch path:nth-child(4){animation:pap-l3 3.4s linear infinite both}
+@keyframes pap-d0{0%,42%{clip-path:inset(0 100% 0 0);opacity:0}42.5%{clip-path:inset(0 96% 0 0);opacity:1}48%,82%{clip-path:inset(0 0 0 0);opacity:1}92%,100%{clip-path:inset(0 0 0 0);opacity:0}}
+.sketch b:nth-of-type(1){animation:pap-d0 3.4s linear infinite both}
+@keyframes pap-d1{0%,50%{clip-path:inset(0 100% 0 0);opacity:0}50.5%{clip-path:inset(0 96% 0 0);opacity:1}56%,82%{clip-path:inset(0 0 0 0);opacity:1}92%,100%{clip-path:inset(0 0 0 0);opacity:0}}
+.sketch b:nth-of-type(2){animation:pap-d1 3.4s linear infinite both}
+@keyframes pap-d2{0%,58%{clip-path:inset(0 100% 0 0);opacity:0}58.5%{clip-path:inset(0 96% 0 0);opacity:1}64%,82%{clip-path:inset(0 0 0 0);opacity:1}92%,100%{clip-path:inset(0 0 0 0);opacity:0}}
+.sketch b:nth-of-type(3){animation:pap-d2 3.4s linear infinite both}
+@keyframes pap-d3{0%,66%{clip-path:inset(0 100% 0 0);opacity:0}66.5%{clip-path:inset(0 96% 0 0);opacity:1}72%,82%{clip-path:inset(0 0 0 0);opacity:1}92%,100%{clip-path:inset(0 0 0 0);opacity:0}}
+.sketch b:nth-of-type(4){animation:pap-d3 3.4s linear infinite both}
 
 /* Complete: a red-pen check sweeps over the board, the card lands on the page, the title gets a hand underline and a round 完成 stamp thuds into the corner */
 .check{position:absolute;inset:0;overflow:visible;mix-blend-mode:multiply}
@@ -151,8 +154,8 @@ body{margin:0}
 
 /* Reduced motion: no drawing, landing or thud; the check, underline and stamp are already on the page, which is the cue */
 .rm .sketch path,.rm .sketch b{animation:none}
-.rm .sketch path{stroke-dashoffset:0}
-.rm .sketch b{clip-path:none}
+.rm .sketch path{stroke-dashoffset:0;opacity:1}
+.rm .sketch b{clip-path:none;opacity:1}
 .rm .check path,.rm .flourish path{animation:none;stroke-dashoffset:0}
 .rm .done .dialog,.rm .stamp{animation:none}
 .rm .splat{display:none}
@@ -315,11 +318,12 @@ body{margin:0}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":430,"height":1010}}'>
 const MODES = [{"label": "淺色", "cls": "m-light"}];
+const THEMES = [];
 const SCENES = [{ id: 'load', label: '載入中' }, { id: 'done', label: '過關' }];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { scene: 'done', mode: 0, reduced: false, live: true };
+    this.state = { scene: 'done', mode: 0, theme: 0, reduced: false, live: true };
     this.timer = null;
   }
   componentWillUnmount() {
@@ -334,9 +338,10 @@ class Component extends DCLogic {
     const state = this.state;
     const mode = MODES[state.mode] || MODES[0];
     return {
-      rootCls: 'art ' + mode.cls + ' s-' + state.scene + (state.live ? ' live' : '') + (state.reduced ? ' rm' : ''),
+      rootCls: 'art ' + mode.cls + ' t' + state.theme + ' s-' + state.scene + (state.live ? ' live' : '') + (state.reduced ? ' rm' : ''),
       scenes: SCENES.map((scene) => ({ label: scene.label, cls: scene.id === state.scene ? 'on' : '', pressed: scene.id === state.scene, pick: () => this.restart({ scene: scene.id }) })),
       modes: MODES.map((item, index) => ({ label: item.label, cls: index === state.mode ? 'on' : '', pressed: index === state.mode, pick: () => this.restart({ mode: index }) })),
+      themes: THEMES.map((item, index) => ({ label: item.label, color: item.color, cls: 'swb' + (index === state.theme ? ' on' : ''), pressed: index === state.theme, pick: () => this.restart({ theme: index }) })),
       showLoad: state.scene === 'load' && state.live,
       showDone: state.scene === 'done' && state.live,
       replay: () => this.restart(),

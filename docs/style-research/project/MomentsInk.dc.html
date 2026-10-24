@@ -117,11 +117,11 @@ body{margin:0}
 .enso{position:relative;width:124px;height:124px}
 .enso svg{position:absolute;inset:0;overflow:visible}
 .enso .bleed{position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,transparent 46%,var(--wash) 58%,transparent 72%);filter:blur(3px);opacity:0;animation:ink-bleed 3.4s ease-out infinite}
-.enso path{fill:none;stroke:var(--fg);stroke-linecap:round;stroke-dasharray:330;stroke-dashoffset:330}
+.enso path{fill:none;stroke:var(--fg);stroke-linecap:round;stroke-dasharray:330;stroke-dashoffset:330;opacity:0;animation-fill-mode:both !important}
 .enso .p1{stroke-width:7;animation:ink-enso 3.4s cubic-bezier(.55,0,.3,1) infinite}
 .enso .p2{stroke-width:2.4;opacity:.5;transform:translate(2px,-1.5px);animation:ink-enso2 3.4s cubic-bezier(.55,0,.3,1) infinite}
-@keyframes ink-enso{0%{stroke-dashoffset:330;opacity:1}44%{stroke-dashoffset:22}74%{stroke-dashoffset:22;opacity:1}90%,100%{stroke-dashoffset:22;opacity:0}}
-@keyframes ink-enso2{0%,4%{stroke-dashoffset:330;opacity:.5}46%{stroke-dashoffset:40}74%{stroke-dashoffset:40;opacity:.5}90%,100%{stroke-dashoffset:40;opacity:0}}
+@keyframes ink-enso{0%{stroke-dashoffset:330;opacity:0}1%{stroke-dashoffset:325;opacity:1}44%{stroke-dashoffset:22}74%{stroke-dashoffset:22;opacity:1}90%,100%{stroke-dashoffset:22;opacity:0}}
+@keyframes ink-enso2{0%,4%{stroke-dashoffset:330;opacity:0}5%{stroke-dashoffset:325;opacity:.5}46%{stroke-dashoffset:40}74%{stroke-dashoffset:40;opacity:.5}90%,100%{stroke-dashoffset:40;opacity:0}}
 @keyframes ink-bleed{0%,30%{opacity:0;transform:scale(.85)}52%{opacity:1;transform:scale(1)}74%{opacity:.8;transform:scale(1.04)}90%,100%{opacity:0;transform:scale(1.06)}}
 .iseal{position:absolute;right:-14px;bottom:2px;display:grid;place-items:center;width:28px;height:28px;background:var(--seal);color:var(--on-seal);font:900 15px/1 'Noto Serif TC','Songti TC',serif;border-radius:4px 2px 5px 3px;box-shadow:inset 0 0 0 1.5px var(--seal),inset 0 0 0 2.5px var(--on-seal);transform:rotate(-6deg);opacity:0;animation:ink-iseal 3.4s ease-out infinite}
 @keyframes ink-iseal{0%,50%{opacity:0;transform:rotate(-6deg) scale(1.5)}55%{opacity:1;transform:rotate(-6deg) scale(.95)}58%,74%{opacity:1;transform:rotate(-6deg) scale(1)}90%,100%{opacity:0;transform:rotate(-6deg) scale(1)}}
@@ -148,7 +148,7 @@ body{margin:0}
 
 /* Reduced motion: no blooming, unrolling or pressing; the scroll hangs open, the title is written and the seal is already on it, over one faint still wash */
 .rm .enso .p1,.rm .enso .p2,.rm .enso .bleed,.rm .iseal{animation:none}
-.rm .enso .p1{stroke-dashoffset:22}.rm .enso .p2{stroke-dashoffset:40}.rm .enso .bleed,.rm .iseal{opacity:1}
+.rm .enso .p1{stroke-dashoffset:22;opacity:1}.rm .enso .p2{stroke-dashoffset:40;opacity:.5}.rm .enso .bleed,.rm .iseal{opacity:1}
 .rm .wash{animation:none;opacity:.35}.rm .wash.w2{display:none}
 .rm.s-done.live .cell .dg,.rm .done .dialog,.rm .rod.bot,.rm .done .dtitle,.rm .bigseal{animation:none}
 .rm .done .scrim{animation:fadein 200ms both}

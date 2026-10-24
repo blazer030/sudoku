@@ -140,23 +140,23 @@ body{margin:0}
 .wiper::after{content:'';position:absolute;left:4px;top:52px;width:32px;height:28px;border-radius:3px;background:linear-gradient(90deg,#5B5F66 0 58%,#C9B79C 58%)}
 @keyframes ch-wipe{0%,64%{opacity:0;transform:translateX(-60px)}66%{opacity:1;transform:translateX(-60px)}82%{opacity:1;transform:translateX(150px)}84%,100%{opacity:0;transform:translateX(150px)}}
 .lcap{color:var(--fg);font-size:15px}
-@keyframes ch-s0{0%,3%{stroke-dashoffset:110}11%,100%{stroke-dashoffset:0}}
+@keyframes ch-s0{0%,3%{stroke-dashoffset:110;opacity:0}3.5%{stroke-dashoffset:108;opacity:1}11%,100%{stroke-dashoffset:0;opacity:1}}
 .cdraw path:nth-child(1){animation:ch-s0 3.8s linear infinite}
 @keyframes ch-dust0{0%,10%{opacity:0;transform:translateY(0)}11%{opacity:1}19%,100%{opacity:0;transform:translateY(16px)}}
 .cdust i:nth-child(1){animation:ch-dust0 3.8s ease-in infinite}
-@keyframes ch-s1{0%,12%{stroke-dashoffset:110}20%,100%{stroke-dashoffset:0}}
+@keyframes ch-s1{0%,12%{stroke-dashoffset:110;opacity:0}12.5%{stroke-dashoffset:108;opacity:1}20%,100%{stroke-dashoffset:0;opacity:1}}
 .cdraw path:nth-child(2){animation:ch-s1 3.8s linear infinite}
 @keyframes ch-dust1{0%,19%{opacity:0;transform:translateY(0)}20%{opacity:1}28%,100%{opacity:0;transform:translateY(16px)}}
 .cdust i:nth-child(2){animation:ch-dust1 3.8s ease-in infinite}
-@keyframes ch-s2{0%,21%{stroke-dashoffset:110}29%,100%{stroke-dashoffset:0}}
+@keyframes ch-s2{0%,21%{stroke-dashoffset:110;opacity:0}21.5%{stroke-dashoffset:108;opacity:1}29%,100%{stroke-dashoffset:0;opacity:1}}
 .cdraw path:nth-child(3){animation:ch-s2 3.8s linear infinite}
 @keyframes ch-dust2{0%,28%{opacity:0;transform:translateY(0)}29%{opacity:1}37%,100%{opacity:0;transform:translateY(16px)}}
 .cdust i:nth-child(3){animation:ch-dust2 3.8s ease-in infinite}
-@keyframes ch-s3{0%,30%{stroke-dashoffset:110}38%,100%{stroke-dashoffset:0}}
+@keyframes ch-s3{0%,30%{stroke-dashoffset:110;opacity:0}30.5%{stroke-dashoffset:108;opacity:1}38%,100%{stroke-dashoffset:0;opacity:1}}
 .cdraw path:nth-child(4){animation:ch-s3 3.8s linear infinite}
 @keyframes ch-dust3{0%,37%{opacity:0;transform:translateY(0)}38%{opacity:1}46%,100%{opacity:0;transform:translateY(16px)}}
 .cdust i:nth-child(4){animation:ch-dust3 3.8s ease-in infinite}
-@keyframes ch-ring{0%,40%{stroke-dashoffset:90}50%,100%{stroke-dashoffset:0}}
+@keyframes ch-ring{0%,40%{stroke-dashoffset:90;opacity:0}40.5%{stroke-dashoffset:88;opacity:1}50%,100%{stroke-dashoffset:0;opacity:1}}
 .cdraw .ring{animation:ch-ring 3.8s ease-out infinite}
 
 /* Complete: the teacher circles the whole board, 好棒！ is written left to right with dust falling off it, stars and squiggles are doodled around, the card is up on the board */
@@ -179,7 +179,7 @@ body{margin:0}
 
 /* Reduced motion: nothing is drawn live. The circle, 好棒！ and the doodles are already on the board; the loader shows the finished sketch with its smudge */
 .rm .cdraw,.rm .cdraw path,.rm .cdraw .ring,.rm .cdust i,.rm .wiper{animation:none}
-.rm .cdraw path{stroke-dashoffset:0}
+.rm .cdraw path{stroke-dashoffset:0;opacity:1}
 .rm .wiper{opacity:1;transform:translateX(80px)}.rm .wiper::after{display:none}
 .rm .loop path,.rm .doodles path{animation:none;stroke-dashoffset:0}
 .rm .clear,.rm .cfall i,.rm .done .dialog{animation:none}
