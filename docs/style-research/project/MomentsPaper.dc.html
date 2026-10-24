@@ -145,12 +145,12 @@ body{margin:0}
 .done .dialog{animation:pap-land 480ms 780ms ease-out both,pap-thud 180ms 1800ms ease-out}
 .flourish{position:absolute;left:50%;bottom:-11px;width:184px;height:14px;margin-left:-92px;overflow:visible}
 .flourish path{fill:none;stroke:var(--primary);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:pap-draw 480ms 1200ms ease-out forwards}
-.stamp{position:absolute;z-index:6;top:-20px;right:-12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:96px;height:96px;border-radius:50%;border:3px solid var(--red);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4.5px var(--red);color:var(--red);opacity:.92;transform:rotate(-14deg);-webkit-mask-image:repeating-radial-gradient(circle at 38% 62%,#000 0 2px,rgba(0,0,0,.78) 2px 3px);mask-image:repeating-radial-gradient(circle at 38% 62%,#000 0 2px,rgba(0,0,0,.78) 2px 3px);animation:pap-stamp 420ms 1580ms cubic-bezier(.5,0,.6,1.3) both}
+.stamp{position:absolute;z-index:6;top:-20px;right:-12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:96px;height:96px;border-radius:50%;border:3px solid var(--red);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4.5px var(--red);color:var(--red);opacity:0;transform:rotate(-14deg);-webkit-mask-image:repeating-radial-gradient(circle at 38% 62%,#000 0 2px,rgba(0,0,0,.78) 2px 3px);mask-image:repeating-radial-gradient(circle at 38% 62%,#000 0 2px,rgba(0,0,0,.78) 2px 3px);animation:pap-stamp 420ms 1580ms cubic-bezier(.5,0,.6,1.3) both}
 .stamp b{font:700 26px/1 'LXGW WenKai TC','PingFang TC',sans-serif;letter-spacing:.06em}
 .stamp small{font:500 10px/1 'Roboto Mono',monospace;letter-spacing:.08em}
 @keyframes pap-stamp{0%{opacity:0;transform:scale(1.9) rotate(-4deg)}55%{opacity:.92;transform:scale(.93) rotate(-14deg)}100%{opacity:.92;transform:scale(1) rotate(-14deg)}}
 .splat{position:absolute;z-index:5;top:-26px;right:-18px;width:108px;height:108px;border-radius:50%;border:2px solid var(--red);opacity:0;animation:pap-splat 460ms 1800ms ease-out both}
-@keyframes pap-splat{0%{opacity:.45;transform:scale(.88)}100%{opacity:0;transform:scale(1.3)}}
+@keyframes pap-splat{0%{opacity:0;transform:scale(.88)}1%{opacity:.45;transform:scale(.88)}100%{opacity:0;transform:scale(1.3)}}
 
 /* Reduced motion: no drawing, landing or thud; the check, underline and stamp are already on the page, which is the cue */
 .rm .sketch path,.rm .sketch b{animation:none}
@@ -158,6 +158,7 @@ body{margin:0}
 .rm .sketch b{clip-path:none;opacity:1}
 .rm .check path,.rm .flourish path{animation:none;stroke-dashoffset:0}
 .rm .done .dialog,.rm .stamp{animation:none}
+.rm .stamp{opacity:.92}
 .rm .splat{display:none}
 .rm .done .scrim{animation:fadein 200ms both}
 
