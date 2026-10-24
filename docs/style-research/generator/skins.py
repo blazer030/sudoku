@@ -112,7 +112,7 @@ ADDON = {
 .btn.sec,.btn.ghost,.btn.danger,.pill.hintpill{background:transparent;box-shadow:none;filter:none}
 .btn.sec,.btn.ghost{--edgex:var(--edge);--fill:var(--panel);color:var(--fg);letter-spacing:.15em;font-weight:700}
 .btn.danger{--edgex:var(--err);--fill:var(--err);color:#07070D}
-.pill.hintpill{--edgex:var(--yel);--fill:rgba(252,238,10,.12);color:var(--yel)}
+.pill.hintpill{--edgex:var(--yel);--fill:var(--deep-yel);color:var(--yel)}
 .dicon,.trophy,.lchip,.ichip,.exb,.steptag,.playb,.newrec,.dchip,.aiw{border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 .trophy{background:rgba(252,238,10,.12);color:var(--yel);filter:drop-shadow(0 0 12px rgba(252,238,10,.45))}
 .dtitle{letter-spacing:.12em;text-shadow:2px 0 var(--mag),-2px 0 var(--cyan)}
