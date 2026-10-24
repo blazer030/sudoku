@@ -129,26 +129,20 @@ body{margin:0}
 
 .cell.sel::after{content:'';position:absolute;inset:3px;z-index:4;border-radius:50%;border:2.6px solid var(--seal);border-top-color:transparent;border-left-width:1.2px;border-bottom-width:3.2px;transform:rotate(-28deg);pointer-events:none}
 /* An ink wash spreads along the finished line from the cell just filled while the digits take ink; a finished box blooms and gets a 朱紅 圓相 */
-.gl .band{position:absolute;inset:-6px 0;border-radius:50%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(30,27,22,.24) 0,rgba(30,27,22,.12) 45%,transparent 72%);filter:blur(3px);opacity:0}
-.gc .band{inset:0 -6px}
-.gb .band{inset:-10px}
-@keyframes ik-row{0%{opacity:0;transform:scaleX(.08)}35%{opacity:1}100%{opacity:0;transform:scaleX(1.1)}}
-@keyframes ik-col{0%{opacity:0;transform:scaleY(.08)}35%{opacity:1}100%{opacity:0;transform:scaleY(1.1)}}
-@keyframes ik-bloom{0%{opacity:0;transform:scale(.2)}35%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
-.live.g-row .gr .band{animation:ik-row 820ms 80ms ease-out}
-.live.g-col .gc .band{animation:ik-col 820ms 80ms ease-out}
-.live.g-box .gb .band{animation:ik-bloom 820ms 80ms ease-out}
+.gl .band{position:absolute;inset:-5px -4px;border-radius:18px;background:linear-gradient(90deg,transparent 0,rgba(30,27,22,.3) 5%,rgba(30,27,22,.36) 50%,rgba(30,27,22,.3) 95%,transparent 100%);filter:blur(2.5px);opacity:0}
+.gc .band{inset:-4px -5px;background:linear-gradient(180deg,transparent 0,rgba(30,27,22,.3) 5%,rgba(30,27,22,.36) 50%,rgba(30,27,22,.3) 95%,transparent 100%)}
+.gb .band{inset:-6px;border-radius:22px;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(30,27,22,.36) 0,rgba(30,27,22,.3) 70%,transparent 100%)}
+@keyframes ik-row{0%{opacity:.9;transform:scaleX(.1)}55%{opacity:1;transform:scaleX(1)}72%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
+@keyframes ik-col{0%{opacity:.9;transform:scaleY(.1)}55%{opacity:1;transform:scaleY(1)}72%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(1)}}
+@keyframes ik-bloom{0%{opacity:.9;transform:scale(.3)}55%{opacity:1;transform:scale(1)}72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.live.g-row .gr .band{animation:ik-row 900ms 80ms ease-out}
+.live.g-col .gc .band{animation:ik-col 900ms 80ms ease-out}
+.live.g-box .gb .band{animation:ik-bloom 900ms 80ms ease-out}
 .gb path{fill:none;stroke:var(--seal);stroke-width:3;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;opacity:0}
 @keyframes ik-circle{0%{stroke-dashoffset:420;opacity:.85}55%{stroke-dashoffset:30;opacity:.85}80%{stroke-dashoffset:30;opacity:.85}100%{stroke-dashoffset:30;opacity:0}}
 .live.g-box .gb path{animation:ik-circle 860ms 160ms cubic-bezier(.55,0,.3,1)}
-@keyframes ik-take{0%,100%{opacity:1;transform:none}35%{opacity:.3;transform:scale(1.1)}}
-.live.g-row .cell.r4 .dg,.live.g-col .cell.c4 .dg,.live.g-box .cell.b4 .dg{animation:ik-take 520ms ease-out;animation-delay:calc(100ms + (var(--dr) + var(--dc)) * 45ms)}
-/* Reduced motion: a faint still wash lies on the line (and the 圓相 on the box), then lifts */
-@keyframes ik-still{0%,100%{opacity:.7;transform:none}}
-@keyframes ik-cstill{0%,100%{stroke-dashoffset:30;opacity:.6}}
-.rm.live.g-row .gr .band,.rm.live.g-col .gc .band,.rm.live.g-box .gb .band{animation:ik-still 1200ms linear}
-.rm.live.g-box .gb path{animation:ik-cstill 1200ms linear}
-.rm.live.g-row .cell.r4 .dg,.rm.live.g-col .cell.c4 .dg,.rm.live.g-box .cell.b4 .dg{animation:none}
+@keyframes ik-take{0%,100%{opacity:1;transform:none}35%{opacity:.55;transform:scale(1.1)}}
+.live.g-row .cell.r4 .dg,.live.g-col .cell.c4 .dg,.live.g-box .cell.b4 .dg{animation:ik-take 520ms ease-out;animation-delay:calc(80ms + (var(--dr) + var(--dc)) * 110ms)}
 
 </style>
 </helmet>
@@ -159,7 +153,7 @@ body{margin:0}
 </div>
 <div class="groups" role="group" aria-label="完成哪一組"><sc-for list="{{groups}}" as="group" hint-placeholder-count="4"><button type="button" class="{{group.cls}}" aria-pressed="{{group.pressed}}" onClick="{{group.pick}}">{{group.label}}</button></sc-for></div>
 <div class="bar">
-<button type="button" class="{{rmCls}}" aria-pressed="{{rmPressed}}" onClick="{{toggleRm}}"><span class="knob" aria-hidden="true"></span><span>減少動態</span></button>
+<span></span>
 <span class="tiphint">剛填入第 5 列第 5 欄的 5<br>再點一次按鈕即重播</span>
 </div>
 <div class="phone">
@@ -278,7 +272,7 @@ const GROUPS = [{ id: 'row', label: '完成一列', cls: 'g-row' }, { id: 'col',
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { group: 'row', mode: 0, theme: 0, reduced: false, live: true };
+    this.state = { group: 'row', mode: 0, theme: 0, live: true };
     this.timer = null;
   }
   componentWillUnmount() {
@@ -294,13 +288,10 @@ class Component extends DCLogic {
     const mode = MODES[state.mode] || MODES[0];
     const group = GROUPS.filter((item) => item.id === state.group)[0] || GROUPS[0];
     return {
-      rootCls: 'art ' + mode.cls + ' t' + state.theme + ' ' + group.cls + (state.live ? ' live' : '') + (state.reduced ? ' rm' : ''),
+      rootCls: 'art ' + mode.cls + ' t' + state.theme + ' ' + group.cls + (state.live ? ' live' : ''),
       groups: GROUPS.map((item) => ({ label: item.label, cls: 'tool' + (item.id === state.group ? ' on' : ''), pressed: item.id === state.group, pick: () => this.restart({ group: item.id }) })),
       modes: MODES.map((item, index) => ({ label: item.label, cls: index === state.mode ? 'on' : '', pressed: index === state.mode, pick: () => this.restart({ mode: index }) })),
-      themes: THEMES.map((item, index) => ({ label: item.label, color: item.color, cls: 'swb' + (index === state.theme ? ' on' : ''), pressed: index === state.theme, pick: () => this.restart({ theme: index }) })),
-      rmCls: 'tool' + (state.reduced ? ' on' : ''),
-      rmPressed: state.reduced,
-      toggleRm: () => this.restart({ reduced: !state.reduced })
+      themes: THEMES.map((item, index) => ({ label: item.label, color: item.color, cls: 'swb' + (index === state.theme ? ' on' : ''), pressed: index === state.theme, pick: () => this.restart({ theme: index }) }))
     };
   }
 }

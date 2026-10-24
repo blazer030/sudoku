@@ -156,11 +156,6 @@ body{margin:0}
 .live .gl i:nth-of-type(1){animation-delay:200ms}.live .gl i:nth-of-type(2){animation-delay:300ms}.live .gl i:nth-of-type(3){animation-delay:400ms}
 @keyframes ck-dg{35%{color:var(--acc)}}
 .live.g-row .cell.r4 .dg,.live.g-col .cell.c4 .dg,.live.g-box .cell.b4 .dg{animation:ck-dg 520ms ease-out;animation-delay:calc(100ms + (var(--dr) + var(--dc)) * 45ms)}
-/* Reduced motion: the underline or ring is simply on the board, no dust, then wiped */
-@keyframes ck-still{0%,100%{stroke-dashoffset:0;opacity:.85}}
-.rm.live.g-row .gr path,.rm.live.g-col .gc path,.rm.live.g-box .gb path{animation:ck-still 1200ms linear}
-.rm .gl i{display:none}
-.rm.live.g-row .cell.r4 .dg,.rm.live.g-col .cell.c4 .dg,.rm.live.g-box .cell.b4 .dg{animation:none}
 
 </style>
 </helmet>
@@ -171,7 +166,7 @@ body{margin:0}
 </div>
 <div class="groups" role="group" aria-label="完成哪一組"><sc-for list="{{groups}}" as="group" hint-placeholder-count="4"><button type="button" class="{{group.cls}}" aria-pressed="{{group.pressed}}" onClick="{{group.pick}}">{{group.label}}</button></sc-for></div>
 <div class="bar">
-<button type="button" class="{{rmCls}}" aria-pressed="{{rmPressed}}" onClick="{{toggleRm}}"><span class="knob" aria-hidden="true"></span><span>減少動態</span></button>
+<span></span>
 <span class="tiphint">剛填入第 5 列第 5 欄的 5<br>再點一次按鈕即重播</span>
 </div>
 <div class="phone">
@@ -290,7 +285,7 @@ const GROUPS = [{ id: 'row', label: '完成一列', cls: 'g-row' }, { id: 'col',
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { group: 'row', mode: 0, theme: 0, reduced: false, live: true };
+    this.state = { group: 'row', mode: 0, theme: 0, live: true };
     this.timer = null;
   }
   componentWillUnmount() {
@@ -306,13 +301,10 @@ class Component extends DCLogic {
     const mode = MODES[state.mode] || MODES[0];
     const group = GROUPS.filter((item) => item.id === state.group)[0] || GROUPS[0];
     return {
-      rootCls: 'art ' + mode.cls + ' t' + state.theme + ' ' + group.cls + (state.live ? ' live' : '') + (state.reduced ? ' rm' : ''),
+      rootCls: 'art ' + mode.cls + ' t' + state.theme + ' ' + group.cls + (state.live ? ' live' : ''),
       groups: GROUPS.map((item) => ({ label: item.label, cls: 'tool' + (item.id === state.group ? ' on' : ''), pressed: item.id === state.group, pick: () => this.restart({ group: item.id }) })),
       modes: MODES.map((item, index) => ({ label: item.label, cls: index === state.mode ? 'on' : '', pressed: index === state.mode, pick: () => this.restart({ mode: index }) })),
-      themes: THEMES.map((item, index) => ({ label: item.label, color: item.color, cls: 'swb' + (index === state.theme ? ' on' : ''), pressed: index === state.theme, pick: () => this.restart({ theme: index }) })),
-      rmCls: 'tool' + (state.reduced ? ' on' : ''),
-      rmPressed: state.reduced,
-      toggleRm: () => this.restart({ reduced: !state.reduced })
+      themes: THEMES.map((item, index) => ({ label: item.label, color: item.color, cls: 'swb' + (index === state.theme ? ' on' : ''), pressed: index === state.theme, pick: () => this.restart({ theme: index }) }))
     };
   }
 }
