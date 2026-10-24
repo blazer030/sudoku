@@ -97,6 +97,46 @@
    "h": 924,
    "title": "定案方向：設定 → 外觀頁（點了就套用）",
    "is_interactive": true
+  },
+  "MomentsMinimal.dc.html": {
+   "x": 0,
+   "y": 7410,
+   "w": 430,
+   "h": 1010,
+   "title": "極簡動態・載入與過關",
+   "is_interactive": true
+  },
+  "MomentsTactile.dc.html": {
+   "x": 510,
+   "y": 7410,
+   "w": 430,
+   "h": 1010,
+   "title": "實體方塊・載入與過關",
+   "is_interactive": true
+  },
+  "MomentsPaper.dc.html": {
+   "x": 1020,
+   "y": 7410,
+   "w": 430,
+   "h": 1010,
+   "title": "紙本筆記・載入與過關",
+   "is_interactive": true
+  },
+  "MomentsPixel.dc.html": {
+   "x": 1530,
+   "y": 7410,
+   "w": 430,
+   "h": 1010,
+   "title": "8-bit 電玩・載入與過關",
+   "is_interactive": true
+  },
+  "MomentsCyber.dc.html": {
+   "x": 2040,
+   "y": 7410,
+   "w": 430,
+   "h": 1010,
+   "title": "賽博龐克・載入與過關",
+   "is_interactive": true
   }
  },
  "order": [
@@ -110,7 +150,12 @@
   "PickerA.dc.html",
   "PickerB.dc.html",
   "PickerC.dc.html",
-  "PickerFlow.dc.html"
+  "PickerFlow.dc.html",
+  "MomentsMinimal.dc.html",
+  "MomentsTactile.dc.html",
+  "MomentsPaper.dc.html",
+  "MomentsPixel.dc.html",
+  "MomentsCyber.dc.html"
  ],
  "notes": {
   "rowTitle": {
@@ -174,6 +219,53 @@
    "text": "設定頁怎麼選 9 種風格：A 九宮格・B 橫向滑動・C 另開一頁",
    "kind": "title1",
    "maxW": 1450
+  },
+  "momentsNote1": {
+   "x": 15,
+   "y": 8500,
+   "text": "極簡動態・載入與過關\n載入：沿用現在的毛玻璃卡片和「正在產生題目…」，Lottie 換成 3×3 小方格：像解題一樣照 1→5→9→3… 的順序一格格亮起（主題色、極簡的彈性曲線），停一下再全部收回，2.4 秒一輪。\n過關：不放煙火。盤面從左上到右下掃過一道淡淡的主題色（每格延遲 38ms），數字跟著輕輕放大回彈；0.7 秒後卡片以彈性曲線浮上來，獎盃外圈畫出一圈細線，最後獎盃彈一下，「新紀錄！」跳出。\n減少動態：不掃、不彈、不浮；玩家填的格子留一層淡主題色，外圈直接畫好，卡片只淡入。五個風格共通：「完成動畫」設定關閉時也走減少動態這一版。\n難度：低。全是 CSS keyframes（transform、opacity、background-color）＋一個 SVG 圓，不需新字型。App 要加的掛勾：每個風格提供「載入動畫元件」和「過關動畫」兩個 slot，盤面加一個過關狀態屬性，讓格子依列、欄、宮（--r／--c／--b）套延遲。效能：81 格同時動 background-color 在低階機可接受；吃緊時改成疊一層漸層遮罩，只動 transform。",
+   "w": 400,
+   "maxH": 900,
+   "size": "s"
+  },
+  "momentsNote2": {
+   "x": 525,
+   "y": 8500,
+   "text": "實體方塊・載入與過關\n載入：卡片本身是一塊有厚度的板子，中間凹下去的托盤裡，九塊方塊照蛇行順序一塊塊掉進來（沿用 tactile-drop 的落下回彈），排滿後一起按下去，再浮起消失，2.8 秒一輪。\n過關：第 1 宮到第 9 宮依序整宮彈起再落回（每宮延遲 72ms，像手指刷過一排鍵）；接著卡片像方塊一樣從上方掉下來、觸底回彈，獎盃是一顆實心按鍵，落定後被「按下去」一次，「新紀錄！」小牌從上方掉進來。\n減少動態：什麼都不動。玩家填的棋子邊緣加厚，獎盃停在按下去的狀態，用「按下的鍵」當完成的靜態暗示。\n難度：低到中。只用 transform 和 box-shadow，沿用現有 --tactile-* 變數和彈簧曲線；81 格同時動 box-shadow 較吃效能，正式版可把凸起的厚度預先畫在偽元素上，只動 transform。不需新字型。",
+   "w": 400,
+   "maxH": 900,
+   "size": "s"
+  },
+  "momentsNote3": {
+   "x": 1035,
+   "y": 8500,
+   "text": "紙本筆記・載入與過關\n載入：一張貼著膠帶的黃色便利貼（featured 色），筆先畫出井字格，再用 Caveat 一筆一筆寫下幾個數字，接著整張被擦淡，重來一輪（3.4 秒）。說明文字用霞鶩文楷。\n過關：紅筆在盤面上打一個大勾（SVG 描線）；卡片像紙片一樣微微歪著落到紙上，標題下補一條手寫波浪底線，最後一枚圓形「完成」印章（附日期 10/24）蓋在卡片右上角，卡片被蓋得往下一沉，周圍暈開一圈淡紅。\n減少動態：勾、底線、印章直接畫好，卡片不落、不沉；它們本身就是清楚的完成記號。\n難度：中。勾和底線用 SVG stroke-dashoffset，印章是 CSS＋文字；Caveat 和霞鶩文楷 TC 已打包，但「完成」兩字要確認在文楷子集裡（generate:fonts）。紅色用 paper 的 danger 墨色，paletteContrast 要加印章顏色的檢查。",
+   "w": 400,
+   "maxH": 900,
+   "size": "s"
+  },
+  "momentsNote4": {
+   "x": 1545,
+   "y": 8500,
+   "text": "8-bit 電玩・載入與過關\n載入：RPG 對話框。上方是首頁那個 3×3 標誌，亮格像貪食蛇一樣一步步移動；下面「NOW LOADING」的點逐格增加、▶ 游標閃爍，進度條一格一格填滿。全部 steps()，沒有補間。\n過關：盤面像方塊遊戲消行，從第 1 列到第 9 列依序反白閃兩下；畫面蓋上網點變暗後，「STAGE CLEAR」一個字母一個字母掉下來，星星閃爍，像素煙火（box-shadow 八顆方塊）在空白處輪流爆開；對話框像 RPG 視窗分四格展開，獎盃和「新紀錄！」閃爍。掌機用綠色四階，紅白機用 NES 配色。\n減少動態：不閃列、不掉字、不爆、不閃爍；STAGE CLEAR 和一片靜止的星星直接出現。\n難度：低到中。全是 CSS steps()＋box-shadow 像素，沒有 canvas；Press Start 2P、俐方體 11 號已打包。注意閃爍：每列只閃兩下、每下約 100ms，整體不超過每秒三次，避免光敏問題。之後可接 8-bit 音效構想。",
+   "w": 400,
+   "maxH": 900,
+   "size": "s"
+  },
+  "momentsNote5": {
+   "x": 2055,
+   "y": 8500,
+   "text": "賽博龐克・載入與過關\n載入：HUD 面板。兩圈光環反向旋轉，中間 3×3 小格隨機亮洋紅；下方像產生器的紀錄一行行打出（SEED、CARVE CLUES 32/81、VERIFY UNIQUE .. OK），漸層進度條偶爾往回跳一下再衝上去。背景照舊是掃描線和緩慢下移的光帶。\n過關：一條青色掃描光從盤面頂端掃到底，經過的列亮一下；四個黃色角括號從外面鎖定盤面；畫面變暗後 HUD 圓環轉進來，「// MISSION COMPLETE」以 RGB 錯位切片故障出現，之後每 2.6 秒再故障一次；卡片像 CRT 開機，從中間一條線打開、閃兩下。\n減少動態：沒有掃描、故障、旋轉、閃爍；角括號、圓環和 MISSION COMPLETE 靜止在位，標題保留固定的 RGB 錯位。\n難度：中。現有 skin 的 celebration 已有 ::before 圓環和 ::after 文字，可以延伸；掃描光和列亮只動 transform、background-color。clip-path 動畫要在 Android WebView 實測；glow（drop-shadow、text-shadow）在低階機最耗，過關時可先暫停背景光帶。Orbitron、Share Tech Mono 已打包。",
+   "w": 400,
+   "maxH": 900,
+   "size": "s"
+  },
+  "momentsTitle": {
+   "x": 0,
+   "y": 7150,
+   "text": "載入與過關效果・五種現有風格",
+   "kind": "title1",
+   "maxW": 2470
   }
  },
  "designSystems": []
