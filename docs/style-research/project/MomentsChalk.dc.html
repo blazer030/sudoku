@@ -169,10 +169,10 @@ body{margin:0}
 .doodles path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:3;stroke-dasharray:240;stroke-dashoffset:240;animation:ch-draw 520ms forwards}
 .doodles .d1{stroke:var(--d1)}.doodles .d2{stroke:var(--d2)}.doodles .d3{stroke:var(--d3)}
 .doodles path:nth-child(1){animation-delay:1500ms}.doodles path:nth-child(2){animation-delay:1700ms}.doodles path:nth-child(3){animation-delay:1900ms}.doodles path:nth-child(4){animation-delay:2100ms}
-.clear{position:absolute;left:0;right:0;top:58px;text-align:center;font:700 40px/1.1 'LXGW WenKai TC','Kaiti TC',cursive;color:var(--fg);transform:rotate(-4deg);filter:var(--chalkf);animation:ch-write 700ms 1000ms steps(8,end) both}
-@keyframes ch-write{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
-.cfall i{position:absolute;top:104px;width:3px;height:3px;border-radius:50%;background:var(--dustc);opacity:0;animation:ch-fall 900ms ease-in both;box-shadow:6px 2px 0 -.5px var(--dustc),-5px 5px 0 -.5px var(--dustc)}
-.cfall i:nth-child(1){left:140px;animation-delay:1150ms}.cfall i:nth-child(2){left:190px;animation-delay:1330ms}.cfall i:nth-child(3){left:240px;animation-delay:1500ms}
+.dialog .clear{position:relative;display:block;margin:-10px 0 -6px;text-align:center;font:700 36px/1.15 'LXGW WenKai TC','Kaiti TC',cursive;color:var(--acc);text-shadow:0 0 6px var(--dlg),0 0 2px var(--dlg);transform:rotate(-4deg);filter:var(--chalkf);animation:ch-write 700ms 1300ms steps(8,end) both}
+@keyframes ch-write{0%{clip-path:inset(-6px 100% -40px -6px)}100%{clip-path:inset(-6px -6px -40px -6px)}}
+.cfall i{position:absolute;top:100%;width:3px;height:3px;border-radius:50%;background:var(--dustc);opacity:0;animation:ch-fall 900ms ease-in both;box-shadow:6px 2px 0 -.5px var(--dustc),-5px 5px 0 -.5px var(--dustc)}
+.cfall i:nth-child(1){left:25%;animation-delay:1450ms}.cfall i:nth-child(2){left:50%;animation-delay:1630ms}.cfall i:nth-child(3){left:75%;animation-delay:1800ms}
 @keyframes ch-fall{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(26px)}}
 @keyframes ch-up{0%{opacity:0;transform:scale(.96) rotate(-1deg)}100%{opacity:1;transform:none}}
 .done .dialog{animation:ch-up 380ms 980ms ease-out both}
@@ -320,8 +320,8 @@ body{margin:0}
 <div class="layer done">
 <div class="onboard" aria-hidden="true"><svg class="loop" viewBox="0 0 351 351" width="351" height="351"><path d="M178 -14 C 332 -16, 372 40, 366 180 C 360 330, 300 370, 170 366 C 40 362, -16 320, -12 172 C -8 40, 52 -12, 196 -8"/></svg></div>
 <span class="scrim" aria-hidden="true"></span>
-<div class="celebrate" aria-hidden="true"><svg class="doodles" viewBox="0 0 390 844" preserveAspectRatio="none"><path class="d1" d="M54 120 l8 22 22 2 -18 14 7 22 -19 -13 -19 13 7 -22 -18 -14 22 -2z"/><path class="d2" d="M318 96 l6 16 17 1 -13 11 5 16 -15 -10 -14 10 5 -16 -13 -11 17 -1z"/><path class="d3" d="M40 730 q30 -40 60 0 t60 0"/><path class="d1" d="M296 740 l40 -30 M306 760 l46 -10 M314 780 l40 12"/></svg><span class="clear">好棒！</span><span class="cfall"><i></i><i></i><i></i></span></div>
-<div class="dialog" role="dialog" aria-label="恭喜過關">
+<div class="celebrate" aria-hidden="true"><svg class="doodles" viewBox="0 0 390 844" preserveAspectRatio="none"><path class="d1" d="M54 120 l8 22 22 2 -18 14 7 22 -19 -13 -19 13 7 -22 -18 -14 22 -2z"/><path class="d2" d="M318 96 l6 16 17 1 -13 11 5 16 -15 -10 -14 10 5 -16 -13 -11 17 -1z"/><path class="d3" d="M40 730 q30 -40 60 0 t60 0"/><path class="d1" d="M296 740 l40 -30 M306 760 l46 -10 M314 780 l40 12"/></svg></div>
+<div class="dialog" role="dialog" aria-label="恭喜過關"><span class="clear" aria-hidden="true">好棒！<span class="cfall"><i></i><i></i><i></i></span></span>
 <span class="trophy"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span>
 <div class="dhead">
 <h2 class="dtitle">恭喜過關！</h2>
