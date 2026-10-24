@@ -111,7 +111,7 @@ ADDON = {
 .m-dark{--err:#FF4D6D}.m-light{--err:#C2002F}
 .btn.sec,.btn.ghost,.btn.danger,.pill.hintpill{background:transparent;box-shadow:none;filter:none}
 .btn.sec,.btn.ghost{--edgex:var(--edge);--fill:var(--panel);color:var(--fg);letter-spacing:.15em;font-weight:700}
-.btn.danger{--edgex:var(--err);--fill:var(--err);color:#07070D}
+.btn.danger{--edgex:var(--err);--fill:var(--deep-err);color:var(--err)}
 .pill.hintpill{--edgex:var(--yel);--fill:var(--deep-yel);color:var(--yel)}
 .dicon,.trophy,.lchip,.ichip,.exb,.steptag,.playb,.dchip,.aiw{border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 .trophy{background:rgba(252,238,10,.12);color:var(--yel);filter:drop-shadow(0 0 12px rgba(252,238,10,.45))}
@@ -119,7 +119,8 @@ ADDON = {
 .sec{font-family:var(--mono);font-weight:400;letter-spacing:.3em;color:var(--cyan)}
 .sec::before{content:'// '}
 .steptag{letter-spacing:.1em}
-.steptag.final{box-shadow:none;filter:drop-shadow(0 0 8px var(--acc))}
+.steptag.final{background:var(--deep);color:var(--mag-ink);box-shadow:none;filter:drop-shadow(0 0 8px var(--acc))}
+.playb{background:var(--deep);color:var(--mag-ink);filter:drop-shadow(0 0 8px var(--soft))}
 .dots i{border-radius:0;transform:skewX(-20deg)}.dots i.now{box-shadow:0 0 8px var(--acc)}
 .prog{border-radius:0;height:6px;background:rgba(0,240,255,.15)}
 .prog i{background:linear-gradient(90deg,var(--cyan),var(--mag));box-shadow:0 0 10px var(--mag)}
@@ -129,7 +130,7 @@ ADDON = {
 .cell.hscope{background:rgba(0,240,255,.08)}
 .cell.hpat{background:rgba(255,43,214,.18)}
 .cell.hans{background:rgba(252,238,10,.12);box-shadow:inset 0 0 0 1.5px var(--yel)}
-.nt.cand{color:var(--cyan)}.nt.emph{background:var(--mag);color:#07070D;border-radius:0}.nt.elim{color:var(--err)}
+.nt.cand{color:var(--cyan)}.nt.emph{background:var(--deep);color:var(--mag-ink);border-radius:0}.nt.elim{color:var(--err)}
 .mopt{border-radius:0;font-family:var(--font-body)}.mopt.reveal{color:var(--mag-ink)}
 .mdiv{background:var(--edge)}
 /* Same look as the hint-mode pill: yellow edge, deep yellow fill */
