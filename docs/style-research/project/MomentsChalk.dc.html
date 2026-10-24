@@ -125,39 +125,58 @@ body{margin:0}
 .btn{font-weight:700;letter-spacing:.2em}
 .btn.ghost{background:transparent;box-shadow:none;border:2px solid var(--line);color:var(--fg)}
 
-/* Loading: chalk scratches a # grid stroke by stroke with dust dropping off each one, rings the centre in colour, then the duster drags across and leaves a smudged ghost */
+/* Loading: chalk draws a closed 3x3 box (frame, then the inner lines), the yellow ring circles the cell being solved and a digit is written into it with a puff of dust, four cells in turn; then the duster drags across and leaves a smudged ghost. 白板 is the same in marker, with no dust. Every piece starts each round hidden, so the loop has no seam */
 .load .scrim{background:var(--scrimc)}
 .cload{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 34px 18px;background:var(--dlg);border:2px solid var(--line);border-radius:var(--wob);overflow:hidden}
 .board-mini{position:relative;width:120px;height:120px}
-.cdraw{position:absolute;inset:0;overflow:visible;filter:var(--chalkf);animation:ch-ghost 3.8s linear infinite}
-.cdraw path{fill:none;stroke:var(--fg);stroke-width:3.4;stroke-linecap:round;stroke-dasharray:110;stroke-dashoffset:110}
-.cdraw .ring{stroke:var(--acc);stroke-width:3;stroke-dasharray:90;stroke-dashoffset:90}
-@keyframes ch-ghost{0%,66%{opacity:1}80%,94%{opacity:.14}100%{opacity:0}}
+.cdraw{position:absolute;inset:0;filter:var(--chalkf);animation:ch-ghost 4.4s linear infinite both}
+.cdraw svg{position:absolute;inset:0;overflow:visible}
+.cdraw path{fill:none;stroke:var(--fg);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.cdraw .fr{stroke-dasharray:420;stroke-dashoffset:420}
+.cdraw .ln{stroke-dasharray:110;stroke-dashoffset:110}
+.cdraw .rg{stroke:var(--acc);stroke-width:2.6;stroke-dasharray:90;stroke-dashoffset:90}
+.cdraw b{position:absolute;display:flex;align-items:center;justify-content:center;width:32px;height:32px;font:400 27px/1 'Caveat Brush','Bradley Hand',cursive;color:var(--fg);opacity:0;clip-path:inset(0 100% 0 0)}
 .cdust i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--dustc);opacity:0;box-shadow:5px 3px 0 -.5px var(--dustc),-4px 6px 0 -.5px var(--dustc)}
-.cdust i:nth-child(1){left:44px;top:108px}.cdust i:nth-child(2){left:76px;top:110px}.cdust i:nth-child(3){left:104px;top:48px}.cdust i:nth-child(4){left:106px;top:80px}
-.wiper{position:absolute;top:-6px;left:0;width:40px;height:132px;opacity:0;animation:ch-wipe 3.8s linear infinite}
+.wiper{position:absolute;top:-6px;left:0;width:40px;height:132px;opacity:0;animation:ch-wipe 4.4s linear infinite both}
 .wiper::before{content:'';position:absolute;inset:0 -30px;background:linear-gradient(90deg,transparent,var(--smudge),transparent);filter:blur(6px)}
 .wiper::after{content:'';position:absolute;left:4px;top:52px;width:32px;height:28px;border-radius:3px;background:linear-gradient(90deg,#5B5F66 0 58%,#C9B79C 58%)}
-@keyframes ch-wipe{0%,64%{opacity:0;transform:translateX(-60px)}66%{opacity:1;transform:translateX(-60px)}82%{opacity:1;transform:translateX(150px)}84%,100%{opacity:0;transform:translateX(150px)}}
+@keyframes ch-ghost{0%,70%{opacity:1}84%,94%{opacity:.14}100%{opacity:0}}
+@keyframes ch-wipe{0%,68%{opacity:0;transform:translateX(-60px)}70%{opacity:1;transform:translateX(-60px)}84%{opacity:1;transform:translateX(150px)}86%,100%{opacity:0;transform:translateX(150px)}}
+@keyframes ch-fr{0%,2%{stroke-dashoffset:420;opacity:0}2.3%{stroke-dashoffset:416;opacity:1}18%,100%{stroke-dashoffset:0;opacity:1}}
+.cdraw .fr{animation:ch-fr 4.4s linear infinite both}
 .lcap{color:var(--fg);font-size:15px}
-@keyframes ch-s0{0%,3%{stroke-dashoffset:110;opacity:0}3.5%{stroke-dashoffset:108;opacity:1}11%,100%{stroke-dashoffset:0;opacity:1}}
-.cdraw path:nth-child(1){animation:ch-s0 3.8s linear infinite}
-@keyframes ch-dust0{0%,10%{opacity:0;transform:translateY(0)}11%{opacity:1}19%,100%{opacity:0;transform:translateY(16px)}}
-.cdust i:nth-child(1){animation:ch-dust0 3.8s ease-in infinite}
-@keyframes ch-s1{0%,12%{stroke-dashoffset:110;opacity:0}12.5%{stroke-dashoffset:108;opacity:1}20%,100%{stroke-dashoffset:0;opacity:1}}
-.cdraw path:nth-child(2){animation:ch-s1 3.8s linear infinite}
-@keyframes ch-dust1{0%,19%{opacity:0;transform:translateY(0)}20%{opacity:1}28%,100%{opacity:0;transform:translateY(16px)}}
-.cdust i:nth-child(2){animation:ch-dust1 3.8s ease-in infinite}
-@keyframes ch-s2{0%,21%{stroke-dashoffset:110;opacity:0}21.5%{stroke-dashoffset:108;opacity:1}29%,100%{stroke-dashoffset:0;opacity:1}}
-.cdraw path:nth-child(3){animation:ch-s2 3.8s linear infinite}
-@keyframes ch-dust2{0%,28%{opacity:0;transform:translateY(0)}29%{opacity:1}37%,100%{opacity:0;transform:translateY(16px)}}
-.cdust i:nth-child(3){animation:ch-dust2 3.8s ease-in infinite}
-@keyframes ch-s3{0%,30%{stroke-dashoffset:110;opacity:0}30.5%{stroke-dashoffset:108;opacity:1}38%,100%{stroke-dashoffset:0;opacity:1}}
-.cdraw path:nth-child(4){animation:ch-s3 3.8s linear infinite}
-@keyframes ch-dust3{0%,37%{opacity:0;transform:translateY(0)}38%{opacity:1}46%,100%{opacity:0;transform:translateY(16px)}}
-.cdust i:nth-child(4){animation:ch-dust3 3.8s ease-in infinite}
-@keyframes ch-ring{0%,40%{stroke-dashoffset:90;opacity:0}40.5%{stroke-dashoffset:88;opacity:1}50%,100%{stroke-dashoffset:0;opacity:1}}
-.cdraw .ring{animation:ch-ring 3.8s ease-out infinite}
+@keyframes ch-ln0{0%,19%{stroke-dashoffset:110;opacity:0}19.3%{stroke-dashoffset:108;opacity:1}23.5%,100%{stroke-dashoffset:0;opacity:1}}
+.cdraw .ln0{animation:ch-ln0 4.4s linear infinite both}
+@keyframes ch-ln1{0%,24%{stroke-dashoffset:110;opacity:0}24.3%{stroke-dashoffset:108;opacity:1}28.5%,100%{stroke-dashoffset:0;opacity:1}}
+.cdraw .ln1{animation:ch-ln1 4.4s linear infinite both}
+@keyframes ch-ln2{0%,29%{stroke-dashoffset:110;opacity:0}29.3%{stroke-dashoffset:108;opacity:1}33.5%,100%{stroke-dashoffset:0;opacity:1}}
+.cdraw .ln2{animation:ch-ln2 4.4s linear infinite both}
+@keyframes ch-ln3{0%,34%{stroke-dashoffset:110;opacity:0}34.3%{stroke-dashoffset:108;opacity:1}38.5%,100%{stroke-dashoffset:0;opacity:1}}
+.cdraw .ln3{animation:ch-ln3 4.4s linear infinite both}
+@keyframes ch-rg0{0%,40%{stroke-dashoffset:90;opacity:0}40.3%{stroke-dashoffset:88;opacity:1}42.5%,46.5%{stroke-dashoffset:0;opacity:1}47%,100%{stroke-dashoffset:0;opacity:0}}
+.cdraw .rg0{animation:ch-rg0 4.4s ease-out infinite both}
+@keyframes ch-cd0{0%,42.5%{opacity:0;clip-path:inset(0 100% 0 0)}42.8%{opacity:1;clip-path:inset(0 92% 0 0)}46%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
+.cdraw .cd0{animation:ch-cd0 4.4s steps(5,end) infinite both}
+@keyframes ch-cu0{0%,45%{opacity:0;transform:translateY(0)}45.3%{opacity:1}52%,100%{opacity:0;transform:translateY(14px)}}
+.cdust .cu0{animation:ch-cu0 4.4s ease-in infinite both}
+@keyframes ch-rg1{0%,47%{stroke-dashoffset:90;opacity:0}47.3%{stroke-dashoffset:88;opacity:1}49.5%,53.5%{stroke-dashoffset:0;opacity:1}54%,100%{stroke-dashoffset:0;opacity:0}}
+.cdraw .rg1{animation:ch-rg1 4.4s ease-out infinite both}
+@keyframes ch-cd1{0%,49.5%{opacity:0;clip-path:inset(0 100% 0 0)}49.8%{opacity:1;clip-path:inset(0 92% 0 0)}53%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
+.cdraw .cd1{animation:ch-cd1 4.4s steps(5,end) infinite both}
+@keyframes ch-cu1{0%,52%{opacity:0;transform:translateY(0)}52.3%{opacity:1}59%,100%{opacity:0;transform:translateY(14px)}}
+.cdust .cu1{animation:ch-cu1 4.4s ease-in infinite both}
+@keyframes ch-rg2{0%,54%{stroke-dashoffset:90;opacity:0}54.3%{stroke-dashoffset:88;opacity:1}56.5%,60.5%{stroke-dashoffset:0;opacity:1}61%,100%{stroke-dashoffset:0;opacity:0}}
+.cdraw .rg2{animation:ch-rg2 4.4s ease-out infinite both}
+@keyframes ch-cd2{0%,56.5%{opacity:0;clip-path:inset(0 100% 0 0)}56.8%{opacity:1;clip-path:inset(0 92% 0 0)}60%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
+.cdraw .cd2{animation:ch-cd2 4.4s steps(5,end) infinite both}
+@keyframes ch-cu2{0%,59%{opacity:0;transform:translateY(0)}59.3%{opacity:1}66%,100%{opacity:0;transform:translateY(14px)}}
+.cdust .cu2{animation:ch-cu2 4.4s ease-in infinite both}
+@keyframes ch-rg3{0%,61%{stroke-dashoffset:90;opacity:0}61.3%{stroke-dashoffset:88;opacity:1}63.5%,69.5%{stroke-dashoffset:0;opacity:1}70%,100%{stroke-dashoffset:0;opacity:0}}
+.cdraw .rg3{animation:ch-rg3 4.4s ease-out infinite both}
+@keyframes ch-cd3{0%,63.5%{opacity:0;clip-path:inset(0 100% 0 0)}63.8%{opacity:1;clip-path:inset(0 92% 0 0)}67%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
+.cdraw .cd3{animation:ch-cd3 4.4s steps(5,end) infinite both}
+@keyframes ch-cu3{0%,66%{opacity:0;transform:translateY(0)}66.3%{opacity:1}73%,100%{opacity:0;transform:translateY(14px)}}
+.cdust .cu3{animation:ch-cu3 4.4s ease-in infinite both}
 
 /* Complete: the teacher circles the whole board, 好棒！ is written left to right with dust falling off it, stars and squiggles are doodled around, the card is up on the board */
 .loop{position:absolute;inset:0;overflow:visible;filter:var(--chalkf)}
@@ -178,8 +197,8 @@ body{margin:0}
 .done .dialog{animation:ch-up 380ms 980ms ease-out both}
 
 /* Reduced motion: nothing is drawn live. The circle, 好棒！ and the doodles are already on the board; the loader shows the finished sketch with its smudge */
-.rm .cdraw,.rm .cdraw path,.rm .cdraw .ring,.rm .cdust i,.rm .wiper{animation:none}
-.rm .cdraw path{stroke-dashoffset:0;opacity:1}
+.rm .cdraw,.rm .cdraw path,.rm .cdraw b,.rm .cdust i,.rm .wiper{animation:none}
+.rm .cdraw path{stroke-dashoffset:0;opacity:1}.rm .cdraw .rg{opacity:0}.rm .cdraw .rg3{opacity:1}.rm .cdraw b{opacity:1;clip-path:none}
 .rm .wiper{opacity:1;transform:translateX(80px)}.rm .wiper::after{display:none}
 .rm .loop path,.rm .doodles path{animation:none;stroke-dashoffset:0}
 .rm .clear,.rm .cfall i,.rm .done .dialog{animation:none}
@@ -308,8 +327,8 @@ body{margin:0}
 <span class="scrim" aria-hidden="true"></span>
 <div class="cload">
 <div class="board-mini" aria-hidden="true">
-<svg class="cdraw" viewBox="0 0 120 120" width="120" height="120"><path d="M44 10 Q41 60 45 110"/><path d="M78 8 Q81 58 76 110"/><path d="M10 44 Q60 40 110 46"/><path d="M8 78 Q62 81 110 75"/><path class="ring" d="M64 50 C 78 49, 76 72, 60 72 C 46 72, 45 52, 66 48"/></svg>
-<span class="cdust"><i></i><i></i><i></i><i></i></span>
+<div class="cdraw"><svg viewBox="0 0 120 120" width="120" height="120"><path class="fr" d="M12 13 C 45 11, 78 13.5, 108 11.5 C 109.5 45, 107.5 78, 109 108.5 C 76 110, 44 107.5, 11.5 109 C 13 76, 10.5 44, 12 13"/><path class="ln ln0" d="M44 11 Q 42.5 60 45 110"/><path class="ln ln1" d="M76 10 Q 77.5 58 75 110"/><path class="ln ln2" d="M10 44 Q 60 42 110 45.5"/><path class="ln ln3" d="M10 76 Q 62 78 110 75"/><path class="rg rg0" d="M31 16 C 43 17, 42 40, 28 40 C 15 40, 14 18, 33 15.5"/><path class="rg rg1" d="M63 80 C 75 81, 74 104, 60 104 C 47 104, 46 82, 65 79.5"/><path class="rg rg2" d="M95 16 C 107 17, 106 40, 92 40 C 79 40, 78 18, 97 15.5"/><path class="rg rg3" d="M63 48 C 75 49, 74 72, 60 72 C 47 72, 46 50, 65 47.5"/></svg><b class="cd0" style="left: 12px; top: 12px">5</b><b class="cd1" style="left: 44px; top: 76px">9</b><b class="cd2" style="left: 76px; top: 12px">1</b><b class="cd3" style="left: 44px; top: 44px">7</b></div>
+<span class="cdust"><i class="cu0" style="left: 20px; top: 38px"></i><i class="cu1" style="left: 52px; top: 102px"></i><i class="cu2" style="left: 84px; top: 38px"></i><i class="cu3" style="left: 52px; top: 70px"></i></span>
 <span class="wiper"></span>
 </div>
 <p class="lcap">正在產生題目…</p>

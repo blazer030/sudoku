@@ -111,21 +111,50 @@ body{margin:0}
 .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--line2);letter-spacing:.2em}
 .tbtn{letter-spacing:.2em}
 
-/* Loading: on a washi slip a brush draws one 圓相 with a dry second stroke, the ink bleeds into the paper, a small 朱紅 seal is pressed beside it, then it all fades */
+/* Loading: the brush paints a sudoku box, frame first then the inner lines, each stroke heavy to light with a dry tail, then inks a few digits in a solving order, presses a small 朱紅 「題」 seal, and the slip fades for the next round. Every piece starts each round hidden, so the loop has no seam */
 .load .scrim{background:rgba(242,236,223,.66)}
 .iload{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 40px 20px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 40px -20px rgba(60,40,10,.45)}
-.enso{position:relative;width:124px;height:124px}
-.enso svg{position:absolute;inset:0;overflow:visible}
-.enso .bleed{position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,transparent 46%,var(--wash) 58%,transparent 72%);filter:blur(3px);opacity:0;animation:ink-bleed 3.4s ease-out infinite}
-.enso path{fill:none;stroke:var(--fg);stroke-linecap:round;stroke-dasharray:330;stroke-dashoffset:330;opacity:0;animation-fill-mode:both !important}
-.enso .p1{stroke-width:7;animation:ink-enso 3.4s cubic-bezier(.55,0,.3,1) infinite}
-.enso .p2{stroke-width:2.4;opacity:.5;transform:translate(2px,-1.5px);animation:ink-enso2 3.4s cubic-bezier(.55,0,.3,1) infinite}
-@keyframes ink-enso{0%{stroke-dashoffset:330;opacity:0}1%{stroke-dashoffset:325;opacity:1}44%{stroke-dashoffset:22}74%{stroke-dashoffset:22;opacity:1}90%,100%{stroke-dashoffset:22;opacity:0}}
-@keyframes ink-enso2{0%,4%{stroke-dashoffset:330;opacity:0}5%{stroke-dashoffset:325;opacity:.5}46%{stroke-dashoffset:40}74%{stroke-dashoffset:40;opacity:.5}90%,100%{stroke-dashoffset:40;opacity:0}}
-@keyframes ink-bleed{0%,30%{opacity:0;transform:scale(.85)}52%{opacity:1;transform:scale(1)}74%{opacity:.8;transform:scale(1.04)}90%,100%{opacity:0;transform:scale(1.06)}}
-.iseal{position:absolute;right:-14px;bottom:2px;display:grid;place-items:center;width:28px;height:28px;background:var(--seal);color:var(--on-seal);font:900 15px/1 'Noto Serif TC','Songti TC',serif;border-radius:4px 2px 5px 3px;box-shadow:inset 0 0 0 1.5px var(--seal),inset 0 0 0 2.5px var(--on-seal);transform:rotate(-6deg);opacity:0;animation:ink-iseal 3.4s ease-out infinite}
-@keyframes ink-iseal{0%,50%{opacity:0;transform:rotate(-6deg) scale(1.5)}55%{opacity:1;transform:rotate(-6deg) scale(.95)}58%,74%{opacity:1;transform:rotate(-6deg) scale(1)}90%,100%{opacity:0;transform:rotate(-6deg) scale(1)}}
+.isketch{position:relative;width:120px;height:120px}
+.isketch svg{position:absolute;inset:0;overflow:visible}
+.isketch .st{opacity:0}
+.isketch .rv{stroke-dasharray:120;stroke-dashoffset:120}
+.isketch b{position:absolute;display:flex;align-items:center;justify-content:center;width:32px;height:32px;font:500 23px/1 'EB Garamond','Times New Roman',serif;font-variant-numeric:lining-nums;color:var(--fg);opacity:0}
+.iseal{position:absolute;right:-16px;bottom:-6px;display:grid;place-items:center;width:28px;height:28px;background:var(--seal);color:var(--on-seal);font:900 15px/1 'Noto Serif TC','Songti TC',serif;border-radius:4px 2px 5px 3px;box-shadow:inset 0 0 0 1.5px var(--seal),inset 0 0 0 2.5px var(--on-seal);transform:rotate(-6deg);opacity:0}
 .lcap{color:var(--fg2);letter-spacing:.2em}
+@keyframes ink-st0{0%,3%{opacity:0}3.3%,84%{opacity:.85}94%,100%{opacity:0}}
+@keyframes ink-rv0{0%,3%{stroke-dashoffset:120}9.5%,100%{stroke-dashoffset:0}}
+.isketch .st0{animation:ink-st0 4.2s linear infinite both}.isketch .rv0{animation:ink-rv0 4.2s linear infinite both}
+@keyframes ink-st1{0%,8.5%{opacity:0}8.8%,84%{opacity:.85}94%,100%{opacity:0}}
+@keyframes ink-rv1{0%,8.5%{stroke-dashoffset:120}15%,100%{stroke-dashoffset:0}}
+.isketch .st1{animation:ink-st1 4.2s linear infinite both}.isketch .rv1{animation:ink-rv1 4.2s linear infinite both}
+@keyframes ink-st2{0%,14%{opacity:0}14.3%,84%{opacity:.85}94%,100%{opacity:0}}
+@keyframes ink-rv2{0%,14%{stroke-dashoffset:120}20.5%,100%{stroke-dashoffset:0}}
+.isketch .st2{animation:ink-st2 4.2s linear infinite both}.isketch .rv2{animation:ink-rv2 4.2s linear infinite both}
+@keyframes ink-st3{0%,19.5%{opacity:0}19.8%,84%{opacity:.85}94%,100%{opacity:0}}
+@keyframes ink-rv3{0%,19.5%{stroke-dashoffset:120}26%,100%{stroke-dashoffset:0}}
+.isketch .st3{animation:ink-st3 4.2s linear infinite both}.isketch .rv3{animation:ink-rv3 4.2s linear infinite both}
+@keyframes ink-st4{0%,25%{opacity:0}25.3%,84%{opacity:.85}94%,100%{opacity:0}}
+@keyframes ink-rv4{0%,25%{stroke-dashoffset:120}31.5%,100%{stroke-dashoffset:0}}
+.isketch .st4{animation:ink-st4 4.2s linear infinite both}.isketch .rv4{animation:ink-rv4 4.2s linear infinite both}
+@keyframes ink-st5{0%,30.5%{opacity:0}30.8%,84%{opacity:.85}94%,100%{opacity:0}}
+@keyframes ink-rv5{0%,30.5%{stroke-dashoffset:120}37%,100%{stroke-dashoffset:0}}
+.isketch .st5{animation:ink-st5 4.2s linear infinite both}.isketch .rv5{animation:ink-rv5 4.2s linear infinite both}
+@keyframes ink-st6{0%,36%{opacity:0}36.3%,84%{opacity:.85}94%,100%{opacity:0}}
+@keyframes ink-rv6{0%,36%{stroke-dashoffset:120}42.5%,100%{stroke-dashoffset:0}}
+.isketch .st6{animation:ink-st6 4.2s linear infinite both}.isketch .rv6{animation:ink-rv6 4.2s linear infinite both}
+@keyframes ink-st7{0%,41.5%{opacity:0}41.8%,84%{opacity:.85}94%,100%{opacity:0}}
+@keyframes ink-rv7{0%,41.5%{stroke-dashoffset:120}48%,100%{stroke-dashoffset:0}}
+.isketch .st7{animation:ink-st7 4.2s linear infinite both}.isketch .rv7{animation:ink-rv7 4.2s linear infinite both}
+@keyframes ink-dg0{0%,50%{opacity:0;transform:scale(1.35)}54%,84%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
+.isketch .dg0{animation:ink-dg0 4.2s ease-out infinite both}
+@keyframes ink-dg1{0%,56%{opacity:0;transform:scale(1.35)}60%,84%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
+.isketch .dg1{animation:ink-dg1 4.2s ease-out infinite both}
+@keyframes ink-dg2{0%,62%{opacity:0;transform:scale(1.35)}66%,84%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
+.isketch .dg2{animation:ink-dg2 4.2s ease-out infinite both}
+@keyframes ink-dg3{0%,68%{opacity:0;transform:scale(1.35)}72%,84%{opacity:1;transform:none}94%,100%{opacity:0;transform:none}}
+.isketch .dg3{animation:ink-dg3 4.2s ease-out infinite both}
+@keyframes ink-seal{0%,75%{opacity:0;transform:rotate(-6deg) scale(1.5)}78%{opacity:1;transform:rotate(-6deg) scale(.95)}80%,84%{opacity:1;transform:rotate(-6deg) scale(1)}94%,100%{opacity:0;transform:rotate(-6deg) scale(1)}}
+.iseal{animation:ink-seal 4.2s ease-out infinite both}
 
 /* Complete: ink washes bloom out of the board while the digits take ink from the centre outward, the card unrolls like a hanging scroll, the title is brushed in and a 過關 seal is pressed */
 .wash{position:absolute;border-radius:50%;background:radial-gradient(circle,var(--wash) 0 30%,transparent 66%);filter:blur(6px);opacity:0;animation:ink-wash 1.6s ease-out both}
@@ -147,8 +176,8 @@ body{margin:0}
 @keyframes ink-press{0%{opacity:0;transform:rotate(-2deg) scale(1.7)}60%{opacity:1;transform:rotate(-8deg) scale(.94)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
 
 /* Reduced motion: no blooming, unrolling or pressing; the scroll hangs open, the title is written and the seal is already on it, over one faint still wash */
-.rm .enso .p1,.rm .enso .p2,.rm .enso .bleed,.rm .iseal{animation:none}
-.rm .enso .p1{stroke-dashoffset:22;opacity:1}.rm .enso .p2{stroke-dashoffset:40;opacity:.5}.rm .enso .bleed,.rm .iseal{opacity:1}
+.rm .isketch .st,.rm .isketch .rv,.rm .isketch b,.rm .iseal{animation:none}
+.rm .isketch .st{opacity:.85}.rm .isketch .rv{stroke-dashoffset:0}.rm .isketch b{opacity:1}.rm .iseal{opacity:1}
 .rm .wash{animation:none;opacity:.35}.rm .wash.w2{display:none}
 .rm.s-done.live .cell .dg,.rm .done .dialog,.rm .rod.bot,.rm .done .dtitle,.rm .bigseal{animation:none}
 .rm .done .scrim{animation:fadein 200ms both}
@@ -275,7 +304,7 @@ body{margin:0}
 <div class="layer load" role="status" aria-label="正在產生題目">
 <span class="scrim" aria-hidden="true"></span>
 <div class="iload">
-<div class="enso" aria-hidden="true"><span class="bleed"></span><svg viewBox="0 0 124 124" width="124" height="124"><path class="p1" d="M40 100 C 16 82, 14 40, 46 22 C 78 6, 112 26, 110 62 C 108 94, 80 112, 52 106"/><path class="p2" d="M40 100 C 16 82, 14 40, 46 22 C 78 6, 112 26, 110 62 C 108 94, 80 112, 52 106"/></svg><span class="iseal">題</span></div>
+<div class="isketch" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120"><defs><mask id="inkLd0" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><path class="rv rv0" transform="translate(10 12)" d="M-4 0 L 106 0" fill="none" stroke="#FFFFFF" stroke-width="11"/></mask><mask id="inkLd1" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><path class="rv rv1" transform="translate(12 10) rotate(90)" d="M-4 0 L 106 0" fill="none" stroke="#FFFFFF" stroke-width="11"/></mask><mask id="inkLd2" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><path class="rv rv2" transform="translate(108 10) rotate(90)" d="M-4 0 L 106 0" fill="none" stroke="#FFFFFF" stroke-width="11"/></mask><mask id="inkLd3" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><path class="rv rv3" transform="translate(10 108)" d="M-4 0 L 106 0" fill="none" stroke="#FFFFFF" stroke-width="11"/></mask><mask id="inkLd4" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><path class="rv rv4" transform="translate(44 10) rotate(90)" d="M-4 0 L 106 0" fill="none" stroke="#FFFFFF" stroke-width="11"/></mask><mask id="inkLd5" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><path class="rv rv5" transform="translate(76 10) rotate(90)" d="M-4 0 L 106 0" fill="none" stroke="#FFFFFF" stroke-width="11"/></mask><mask id="inkLd6" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><path class="rv rv6" transform="translate(10 44)" d="M-4 0 L 106 0" fill="none" stroke="#FFFFFF" stroke-width="11"/></mask><mask id="inkLd7" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160"><path class="rv rv7" transform="translate(10 76)" d="M-4 0 L 106 0" fill="none" stroke="#FFFFFF" stroke-width="11"/></mask></defs><g class="st st0" mask="url(#inkLd0)"><g transform="translate(10 12)" fill="#1E1B16" stroke="#1E1B16"><path d="M2 -3 C 30 -2.9, 60 -1.9, 88 -1.2 L 101 0 L 88 1.3 C 60 2, 30 3.1, 2 3.2 C -1.4 2.6, -1.8 -2.4, 2 -3 Z" stroke="none"/><ellipse cx="3.2" cy="0" rx="3.4" ry="3.6" stroke="none"/><path d="M78 -0.9 C 88 -1, 96 -1.2, 104 -1.5" fill="none" stroke-width=".7" stroke-dasharray="7 2 5 3 4"/><path d="M78 1 C 88 1.1, 96 1.4, 103 1.8" fill="none" stroke-width=".6" stroke-dasharray="5 3 6 2 3"/></g></g><g class="st st1" mask="url(#inkLd1)"><g transform="translate(12 10) rotate(90)" fill="#1E1B16" stroke="#1E1B16"><path d="M2 -3 C 30 -2.9, 60 -1.9, 88 -1.2 L 101 0 L 88 1.3 C 60 2, 30 3.1, 2 3.2 C -1.4 2.6, -1.8 -2.4, 2 -3 Z" stroke="none"/><ellipse cx="3.2" cy="0" rx="3.4" ry="3.6" stroke="none"/><path d="M78 -0.9 C 88 -1, 96 -1.2, 104 -1.5" fill="none" stroke-width=".7" stroke-dasharray="7 2 5 3 4"/><path d="M78 1 C 88 1.1, 96 1.4, 103 1.8" fill="none" stroke-width=".6" stroke-dasharray="5 3 6 2 3"/></g></g><g class="st st2" mask="url(#inkLd2)"><g transform="translate(108 10) rotate(90)" fill="#1E1B16" stroke="#1E1B16"><path d="M2 -3 C 30 -2.9, 60 -1.9, 88 -1.2 L 101 0 L 88 1.3 C 60 2, 30 3.1, 2 3.2 C -1.4 2.6, -1.8 -2.4, 2 -3 Z" stroke="none"/><ellipse cx="3.2" cy="0" rx="3.4" ry="3.6" stroke="none"/><path d="M78 -0.9 C 88 -1, 96 -1.2, 104 -1.5" fill="none" stroke-width=".7" stroke-dasharray="7 2 5 3 4"/><path d="M78 1 C 88 1.1, 96 1.4, 103 1.8" fill="none" stroke-width=".6" stroke-dasharray="5 3 6 2 3"/></g></g><g class="st st3" mask="url(#inkLd3)"><g transform="translate(10 108)" fill="#1E1B16" stroke="#1E1B16"><path d="M2 -3 C 30 -2.9, 60 -1.9, 88 -1.2 L 101 0 L 88 1.3 C 60 2, 30 3.1, 2 3.2 C -1.4 2.6, -1.8 -2.4, 2 -3 Z" stroke="none"/><ellipse cx="3.2" cy="0" rx="3.4" ry="3.6" stroke="none"/><path d="M78 -0.9 C 88 -1, 96 -1.2, 104 -1.5" fill="none" stroke-width=".7" stroke-dasharray="7 2 5 3 4"/><path d="M78 1 C 88 1.1, 96 1.4, 103 1.8" fill="none" stroke-width=".6" stroke-dasharray="5 3 6 2 3"/></g></g><g class="st st4" mask="url(#inkLd4)"><g transform="translate(44 10) rotate(90)" fill="#1E1B16" stroke="#1E1B16"><path d="M2 -3 C 30 -2.9, 60 -1.9, 88 -1.2 L 101 0 L 88 1.3 C 60 2, 30 3.1, 2 3.2 C -1.4 2.6, -1.8 -2.4, 2 -3 Z" stroke="none"/><ellipse cx="3.2" cy="0" rx="3.4" ry="3.6" stroke="none"/><path d="M78 -0.9 C 88 -1, 96 -1.2, 104 -1.5" fill="none" stroke-width=".7" stroke-dasharray="7 2 5 3 4"/><path d="M78 1 C 88 1.1, 96 1.4, 103 1.8" fill="none" stroke-width=".6" stroke-dasharray="5 3 6 2 3"/></g></g><g class="st st5" mask="url(#inkLd5)"><g transform="translate(76 10) rotate(90)" fill="#1E1B16" stroke="#1E1B16"><path d="M2 -3 C 30 -2.9, 60 -1.9, 88 -1.2 L 101 0 L 88 1.3 C 60 2, 30 3.1, 2 3.2 C -1.4 2.6, -1.8 -2.4, 2 -3 Z" stroke="none"/><ellipse cx="3.2" cy="0" rx="3.4" ry="3.6" stroke="none"/><path d="M78 -0.9 C 88 -1, 96 -1.2, 104 -1.5" fill="none" stroke-width=".7" stroke-dasharray="7 2 5 3 4"/><path d="M78 1 C 88 1.1, 96 1.4, 103 1.8" fill="none" stroke-width=".6" stroke-dasharray="5 3 6 2 3"/></g></g><g class="st st6" mask="url(#inkLd6)"><g transform="translate(10 44)" fill="#1E1B16" stroke="#1E1B16"><path d="M2 -3 C 30 -2.9, 60 -1.9, 88 -1.2 L 101 0 L 88 1.3 C 60 2, 30 3.1, 2 3.2 C -1.4 2.6, -1.8 -2.4, 2 -3 Z" stroke="none"/><ellipse cx="3.2" cy="0" rx="3.4" ry="3.6" stroke="none"/><path d="M78 -0.9 C 88 -1, 96 -1.2, 104 -1.5" fill="none" stroke-width=".7" stroke-dasharray="7 2 5 3 4"/><path d="M78 1 C 88 1.1, 96 1.4, 103 1.8" fill="none" stroke-width=".6" stroke-dasharray="5 3 6 2 3"/></g></g><g class="st st7" mask="url(#inkLd7)"><g transform="translate(10 76)" fill="#1E1B16" stroke="#1E1B16"><path d="M2 -3 C 30 -2.9, 60 -1.9, 88 -1.2 L 101 0 L 88 1.3 C 60 2, 30 3.1, 2 3.2 C -1.4 2.6, -1.8 -2.4, 2 -3 Z" stroke="none"/><ellipse cx="3.2" cy="0" rx="3.4" ry="3.6" stroke="none"/><path d="M78 -0.9 C 88 -1, 96 -1.2, 104 -1.5" fill="none" stroke-width=".7" stroke-dasharray="7 2 5 3 4"/><path d="M78 1 C 88 1.1, 96 1.4, 103 1.8" fill="none" stroke-width=".6" stroke-dasharray="5 3 6 2 3"/></g></g></svg><b class="dg0" style="left: 12px; top: 12px">5</b><b class="dg1" style="left: 44px; top: 76px">9</b><b class="dg2" style="left: 76px; top: 12px">1</b><b class="dg3" style="left: 44px; top: 44px">7</b><span class="iseal">題</span></div>
 <p class="lcap">正在產生題目…</p>
 </div>
 </div>
