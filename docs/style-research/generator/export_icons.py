@@ -29,6 +29,14 @@ AURORA_DEFS = (
     '</linearGradient>'
     '</defs>')
 
+CYBER_DEFS = (
+    '<defs>'
+    '<linearGradient id="{id}-line" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21">'
+    '<stop offset=".3" stop-color="currentColor" style="stop-color:var(--cyber-icon-start)"/>'
+    '<stop offset=".7" stop-color="currentColor" style="stop-color:var(--cyber-icon-end)"/>'
+    '</linearGradient>'
+    '</defs>')
+
 PIXEL_SNAP = '''// Dots stay square only at whole multiples of the 8×8 grid
 const snapSize = (size: number): number => (size <= 18 ? 16 : Math.ceil(size / 8) * 8);
 
@@ -77,7 +85,7 @@ def adapted(style, body):
     if style == 'tactile':
         body = re.sub(r'tactile-[a-z]+', '{id}', body).replace(' id="band"', '')
     if style == 'cyber':
-        body = body.replace('stroke="#22E6FF"', 'style="stroke:var(--color-accent)"')
+        body = body.replace('url(#cyber-line)', 'url(#{id}-line)')
     if style == 'chalkboard':
         # The skin breaks the line, on the blackboard only
         body = re.sub(r' stroke-dasharray="[^"]*"', ' class="chalk-line"', body)
@@ -105,6 +113,8 @@ def main(style, path):
         head = '    viewBox: "0 0 24 24",\n    svgAttributes: { fill: "none" },\n'
     if style == 'aurora':
         head += f'    defs: {literal(AURORA_DEFS)},\n'
+    if style == 'cyber':
+        head += f'    defs: {literal(CYBER_DEFS)},\n'
     entries = ''.join(f'        {name}: {literal(drawings[name])},\n' for name in NAMES)
     source = ('import type { IconSet } from "@/style/iconSet";\n\n' + (PIXEL_SNAP if style == 'pixel' else '')
               + f'export const {style}Icons: IconSet = {{\n{head}    drawings: {{\n{entries}    }},\n}};\n')

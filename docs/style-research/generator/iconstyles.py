@@ -268,10 +268,10 @@ CYBER_SHAPES = {
 
 
 def cyber(key):
+    """A neon tube: a sharp core over two soft halos, all one gradient from cyan to magenta."""
     d = CYBER_SHAPES[key]
-    common = 'fill="none" stroke-linecap="butt" stroke-linejoin="miter"'
-    return svg(f'<path d="{d}" {common} stroke="#22E6FF" stroke-width="1.5" transform="translate(-1 .9)" opacity=".85"/>'
-               f'<path d="{d}" {common} stroke="currentColor" stroke-width="1.9"/>')
+    common = f'd="{d}" fill="none" stroke="url(#cyber-line)" stroke-linecap="butt" stroke-linejoin="miter"'
+    return svg(f'<path {common} stroke-width="5" opacity=".1"/><path {common} stroke-width="3" opacity=".22"/><path {common} stroke-width="1.7"/>')
 
 
 BLUEPRINT_MARKS = {
@@ -338,7 +338,7 @@ ROWS = [
     ('實體方塊', '實心粗短、帶厚度和反光，像按得下去的鍵', {'bg': '#EBE7E0', 'tile': '#FCFBF8', 'fg': '#2A2724', 'sub': '#5B554D', 'icon': '#1F5C3A'}, *hand_row(tactile)),
     ('紙本筆記', '鋼筆手繪，形狀端正，線條略有起伏，主線重描一小段', {'bg': '#F4EDE0', 'tile': '#FBF7EF', 'fg': '#2F2C35', 'sub': '#5A5560', 'icon': '#2B4A7A'}, *hand_row(paper)),
     ('8-bit 電玩', '8×8 點陣，沿用現有的設計稿', {'bg': '#9BBC0F', 'tile': '#8BAC0F', 'fg': '#0F380F', 'sub': '#0F380F', 'icon': '#0F380F'}, *hand_row(pixel)),
-    ('賽博龐克', '只有折線和切角，疊一層錯位的青色', {'bg': '#07070D', 'tile': '#0E0F1C', 'fg': '#E6F6FF', 'sub': '#B4C6D2', 'icon': '#FF2BD6'},
+    ('賽博龐克', '只有折線和切角，青到洋紅的霓虹漸層', {'bg': '#07070D', 'tile': '#0E0F1C', 'fg': '#E6F6FF', 'sub': '#B4C6D2', 'icon': '#FF2BD6'},
      *hand_row(lambda key: cyber(key))),
     ('水墨和紙', '毛筆筆觸，重下輕收，有粗細', {'bg': '#F2ECDF', 'tile': '#FBF7EE', 'fg': '#1E1B16', 'sub': '#544E44', 'icon': '#1E1B16'},
      *hand_row(ink, {'pencil': (ink_brush(), '毛筆'), 'bulb': (ink('lantern'), '燈籠')})),
@@ -401,6 +401,8 @@ DEFS = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true">
         '<stop offset="0" stop-color="#4FE3C1"/><stop offset=".55" stop-color="#A897FF"/><stop offset="1" stop-color="#FF8CC6"/></linearGradient>'
         '<linearGradient id="aurora-glass" gradientUnits="userSpaceOnUse" x1="2" y1="3" x2="22" y2="21">'
         '<stop offset="0" stop-color="#4FE3C1" stop-opacity=".22"/><stop offset="1" stop-color="#FF8CC6" stop-opacity=".22"/></linearGradient>'
+        '<linearGradient id="cyber-line" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21">'
+        '<stop offset=".3" stop-color="#00F0FF"/><stop offset=".7" stop-color="#FF2BD6"/></linearGradient>'
         '</defs></svg>')
 
 

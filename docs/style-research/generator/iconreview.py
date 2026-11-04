@@ -8,7 +8,7 @@ BLOB = {
     'tactile-light': 'b6ba065a39230784286dede74ed6f05c', 'tactile-light-lucide': '8f515dc6b54ceb4515f382ea6c7d420a',
     'tactile-dark': '633ab481f5f099aaf1b07e5b13fd9405', 'tactile-dark-lucide': 'a57e62b8c77487ecbd4464a39e13f6b1',
     'pixel-light': '83dc898d579bf891778adc6fc8ad9cb0', 'pixel-light-lucide': 'bd4a868601680ab7b1a936ecd4a4790d',
-    'cyber-dark': 'b57bf2add854721f949f1856d5cbcf3b', 'cyber-dark-lucide': '458dadbcad62e95f97dd6e827e556f02',
+    'cyber-dark': '05c7f17f678876e445efe63b72c97e43', 'cyber-dark-lucide': '458dadbcad62e95f97dd6e827e556f02',
     'pixel-dark': '14cb94c835ab65c5503615b4389a6805', 'chalkboard-dark': 'd9bb9e94d62a129871c5f0b31ea84edb',
     'chalkboard-light': '18d2c1059729c2e60473bd6d05ede3a6', 'blueprint-dark': '4c542cee9b9ad1cf4a733ef47b452918',
     'blueprint-light': 'c259e063923529c9c651985953bad908', 'paper-light': 'ab0052801ac628c7f156592e9f87971d',
