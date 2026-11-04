@@ -339,7 +339,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .cell.sel{color:var(--acc)}
 .cell.sel::after{content:'';position:absolute;inset:3px;z-index:4;border:1.5px dashed var(--acc);pointer-events:none}
 .nt{font-size:9.5px}
-.nt.hl{color:var(--acc)}
+.nt.hl{position:relative;isolation:isolate;color:var(--acc);font-weight:600}
+.nt.hl::before{content:'';position:absolute;top:50%;left:50%;z-index:-1;width:1.25em;height:1.25em;border:1.25px solid var(--acc);border-radius:50%;background:color-mix(in srgb,var(--acc) 16%,transparent);transform:translate(-50%,-50%)}
 .callout{position:absolute;z-index:8;width:0;height:0;pointer-events:none}
 .callout::before{content:'';position:absolute;left:0;top:0;width:24px;height:1.5px;background:var(--acc);transform-origin:0 50%;transform:rotate(-38deg)}
 .ctext{position:absolute;left:17px;bottom:13px;padding:2px 6px;background:var(--acc);color:var(--on-acc);font-family:var(--font-num);font-size:11px;font-weight:600;line-height:1.3;white-space:nowrap}
