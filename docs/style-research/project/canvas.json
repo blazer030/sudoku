@@ -284,6 +284,13 @@
    "w": 2480,
    "h": 4207,
    "title": "Icon 驗收・其他風格"
+  },
+  "FloatingPadReview.dc.html": {
+   "x": 0,
+   "y": 22322,
+   "w": 2480,
+   "h": 4884,
+   "title": "懸浮數字鍵・各風格驗收"
   }
  },
  "order": [
@@ -321,7 +328,8 @@
   "IconsDirection.dc.html",
   "IconsAll.dc.html",
   "IconsReviewCompare.dc.html",
-  "IconsReviewOthers.dc.html"
+  "IconsReviewOthers.dc.html",
+  "FloatingPadReview.dc.html"
  ],
  "notes": {
   "rowTitle": {
@@ -572,6 +580,13 @@
    "w": 520,
    "size": "s",
    "text": "定案（2026-11-04）：\n・維持這 43 個，不合併。\n・分組標題保留 Icon，不改成只有文字。\n・方向與全部 43 × 9 確認，已做進 feature/style-icons。\n\n下一步：看最右邊兩張實際畫面的驗收。"
+  },
+  "floatingPadTitle": {
+   "x": 0,
+   "y": 22092,
+   "text": "懸浮數字鍵・各風格實際畫面",
+   "kind": "title1",
+   "maxW": 2480
   }
  },
  "designSystems": []
