@@ -263,6 +263,13 @@
    "w": 1280,
    "h": 1454,
    "title": "Icon 方向・8 個 × 9 種風格"
+  },
+  "IconsAll.dc.html": {
+   "x": 2720,
+   "y": 14960,
+   "w": 1480,
+   "h": 4250,
+   "title": "Icon 全部・43 個 × 9 種風格"
   }
  },
  "order": [
@@ -297,7 +304,8 @@
   "GroupAurora.dc.html",
   "StrokeWriting.dc.html",
   "IconsMinimal.dc.html",
-  "IconsDirection.dc.html"
+  "IconsDirection.dc.html",
+  "IconsAll.dc.html"
  ],
  "notes": {
   "rowTitle": {
@@ -540,14 +548,14 @@
    "y": 14700,
    "text": "Icon 整理",
    "kind": "title1",
-   "maxW": 2640
+   "maxW": 4200
   },
   "iconNote1": {
    "x": 1360,
    "y": 16494,
    "w": 520,
    "size": "s",
-   "text": "定案（2026-11-04）：\n・維持這 43 個，不合併。\n・分組標題保留 Icon，不改成只有文字。\n\n下一步：右上方的方向確認後，補齊另外 8 個風格的全部 43 個。"
+   "text": "定案（2026-11-04）：\n・維持這 43 個，不合併。\n・分組標題保留 Icon，不改成只有文字。\n・方向確定，8-bit 齒輪重畫。\n\n下一步：右邊的全部 43 個確認後，更新到 App。"
   }
  },
  "designSystems": []

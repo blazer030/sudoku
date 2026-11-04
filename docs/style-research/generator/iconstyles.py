@@ -22,6 +22,14 @@ def stroke(points, smooth=False, closed=False, weight=1.0):
     return {'points': points, 'smooth': smooth, 'closed': closed, 'weight': weight}
 
 
+def dot(x, y, radius=1.15):
+    return {'dot': True, 'x': x, 'y': y, 'radius': radius}
+
+
+def dot_mark(item):
+    return f'<circle cx="{number(item["x"])}" cy="{number(item["y"])}" r="{number(item["radius"])}" fill="currentColor" stroke="none"/>'
+
+
 def catmull_rom(points, closed):
     pts = list(points)
     if closed:
@@ -172,10 +180,13 @@ def paper(key):
     rng = random.Random('paper' + key)
     parts = []
     for item in SKELETONS[key]:
+        if item.get('dot'):
+            parts.append(dot_mark(item))
+            continue
         line = centre_line(item)
         width = 1.75 * (0.85 + 0.15 * item['weight'])
         parts.append(f'<path d="{line_path(wobble(line, 0.15, rng, wave=.5))}" stroke-width="{number(width)}"/>')
-    main = max(SKELETONS[key], key=lambda item: len(centre_line(item)))
+    main = max((item for item in SKELETONS[key] if not item.get('dot')), key=lambda item: len(centre_line(item)))
     line = centre_line(main)
     parts.append(f'<path d="{line_path(wobble(line[:max(len(line) * 3 // 5, 2)], 0.32, rng, wave=.5))}" stroke-width=".8" opacity=".45"/>')
     return svg(f'<g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">{"".join(parts)}</g>')
@@ -186,6 +197,9 @@ def chalk(key):
     rng = random.Random('chalk' + key)
     parts = []
     for item in SKELETONS[key]:
+        if item.get('dot'):
+            parts.append(dot_mark(item))
+            continue
         line = centre_line(item)
         width = 2.5 * (0.7 + 0.3 * item['weight'])
         gaps = f'{rng.uniform(6, 10):.1f} .45 {rng.uniform(3, 5):.1f} .6 {rng.uniform(7, 12):.1f} .35'
@@ -198,6 +212,9 @@ def ink(key):
     rng = random.Random('ink' + key)
     parts = []
     for item in SKELETONS[key]:
+        if item.get('dot'):
+            parts.append(dot_mark(item))
+            continue
         line = wobble(centre_line(item), 0.1, rng)
         parts.append(f'<path d="{brush_outline(line, 3.1 * item["weight"], rng)}"/>')
     return svg(f'<g fill="currentColor">{"".join(parts)}</g>')
@@ -296,8 +313,8 @@ def pixel(key):
     if key == 'trophy':
         icon = pixel_icon(PIXEL_ROWS['trophy'])
     elif key == 'gear':
-        # Teeth at the corners too: the mock-ups' first gear read as a pillar
-        icon = pixel_icon(['#..##..#', '.######.', '.##..##.', '###..###', '###..###', '.##..##.', '.######.', '#..##..#'])
+        # Four big teeth and four small corner ones round a hole, picked from six tries: the first read as a pillar
+        icon = pixel_icon(['...##...', '.#.##.#.', '..####..', '###..###', '###..###', '..####..', '.#.##.#.', '...##...'])
     else:
         icon = PARTS['Pixel']['icons'][key]
     body = icon[icon.index('>') + 1:icon.rindex('</svg>')]
