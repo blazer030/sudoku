@@ -249,6 +249,13 @@
    "h": 860,
    "title": "填入筆順・紙本與黑板",
    "is_interactive": true
+  },
+  "IconsMinimal.dc.html": {
+   "x": 0,
+   "y": 14960,
+   "w": 1280,
+   "h": 3252,
+   "title": "Icon 盤點・極簡 43 個"
   }
  },
  "order": [
@@ -281,7 +288,8 @@
   "GroupChalk.dc.html",
   "GroupBlueprint.dc.html",
   "GroupAurora.dc.html",
-  "StrokeWriting.dc.html"
+  "StrokeWriting.dc.html",
+  "IconsMinimal.dc.html"
  ],
  "notes": {
   "rowTitle": {
@@ -518,6 +526,20 @@
    "maxH": 900,
    "size": "s",
    "text": "填入筆順（紙本、黑板）\n概念：數字還是字型本身的字形（紙本 Caveat 700、黑板 Caveat Brush），只是透過一層遮罩照筆順露出來：遮罩是沿著字形中心線、寫字順序的粗筆路徑（紙本 11、黑板 14 單位寬，格子 100 單位），用 stroke-dashoffset 一筆一筆畫開，兩筆之間抬筆停 50ms；最後 60ms 讓整個字形淡入補滿，蓋掉遮罩邊緣的細縫，所以最後一格跟現在的字完全一樣，不用換字。黑板每一筆收尾掉一點粉塵。\n白板（黑板粉筆的白板模式）：同一個 Caveat Brush 字形、同一組筆畫和交叉處理，換成藍色麥克筆：線條平滑、粗細一致，沒有粉塵和粉筆顆粒，最後一格仍是原字形。\n速度：一個數字約 420–460ms，8 最長 560ms，都在 600ms 內。\n筆順：1 先旗再直、4 先斜下帶橫再直下、7 先橫再斜下（紙本的 7 再補中間那一橫）、8 一筆 S 形繞回、5 紙本從右上的鉤一筆寫到底、黑板先直下帶圓肚再補上橫。\n實作：每個風格提供一份「數字 → 筆畫路徑」資料（9 個數字、各 1–2 條路徑，已依實際字形調過、覆蓋率檢查到 99% 以上）；Cell 的填入數字改成 SVG（<text> 加 mask），或在數字上套一層遮罩疊層，由 skin 提供的「書寫遮罩」hook 決定要不要用；動態效果關閉或減少動態時直接顯示數字。整個書寫在 ARRIVAL_SETTLE_MS（< 1000ms）內結束，不擋下一次輸入。字型都已打包；黑板的粉筆濾鏡只套在數字本身、不在遮罩上動畫，效能和現在相同。"
+  },
+  "iconTitle": {
+   "x": 0,
+   "y": 14700,
+   "text": "Icon 整理",
+   "kind": "title1",
+   "maxW": 1280
+  },
+  "iconNote1": {
+   "x": 1360,
+   "y": 14960,
+   "w": 520,
+   "size": "s",
+   "text": "可以共用的線索（初步判斷，等你決定）\n\n同一個意思用了兩張圖，可以合併：\n・警告：TriangleAlert 和 CircleAlert 留一張。\n・填入與筆記：遊戲的「筆記」是 Pencil，回顧的「筆記」是 StickyNote；回顧的「填入」是 Pencil，提示和演示的「填入」是 PencilLine。統一成「筆記＝Pencil、填入＝PencilLine」，StickyNote 就能拿掉。\n合併這兩組後剩 41 個。\n\n意思接近，可以考慮：\n・CircleHelp（多解、解數不明）併進 CircleAlert，剩 40 個。不過多解不算錯誤，分開也合理。\n\n減量最多的做法：\n・設定和外觀頁的分組標題只留文字，可少 6 個：Gamepad2、Languages、Database、Shapes、SunMoon、Palette。和上面全做的話是 34 個。\n\n同一張圖有兩個意思，要不要拆：\n・Sparkles：自動筆記、動態效果。\n・RotateCcw：再玩一次、重設。\n\n畫各風格時要注意：\n・最小的是 Lightbulb 11px、EyeOff 12px、回顧標籤 14px，點陣和筆觸在這個尺寸最難畫清楚。"
   }
  },
  "designSystems": []
