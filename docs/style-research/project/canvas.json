@@ -256,6 +256,13 @@
    "w": 1280,
    "h": 3252,
    "title": "Icon 盤點・極簡 43 個"
+  },
+  "IconsDirection.dc.html": {
+   "x": 1360,
+   "y": 14960,
+   "w": 1280,
+   "h": 1454,
+   "title": "Icon 方向・8 個 × 9 種風格"
   }
  },
  "order": [
@@ -289,7 +296,8 @@
   "GroupBlueprint.dc.html",
   "GroupAurora.dc.html",
   "StrokeWriting.dc.html",
-  "IconsMinimal.dc.html"
+  "IconsMinimal.dc.html",
+  "IconsDirection.dc.html"
  ],
  "notes": {
   "rowTitle": {
@@ -532,14 +540,14 @@
    "y": 14700,
    "text": "Icon 整理",
    "kind": "title1",
-   "maxW": 1280
+   "maxW": 2640
   },
   "iconNote1": {
    "x": 1360,
-   "y": 14960,
+   "y": 16494,
    "w": 520,
    "size": "s",
-   "text": "可以共用的線索（初步判斷，等你決定）\n\n同一個意思用了兩張圖，可以合併：\n・警告：TriangleAlert 和 CircleAlert 留一張。\n・填入與筆記：遊戲的「筆記」是 Pencil，回顧的「筆記」是 StickyNote；回顧的「填入」是 Pencil，提示和演示的「填入」是 PencilLine。統一成「筆記＝Pencil、填入＝PencilLine」，StickyNote 就能拿掉。\n合併這兩組後剩 41 個。\n\n意思接近，可以考慮：\n・CircleHelp（多解、解數不明）併進 CircleAlert，剩 40 個。不過多解不算錯誤，分開也合理。\n\n減量最多的做法：\n・設定和外觀頁的分組標題只留文字，可少 6 個：Gamepad2、Languages、Database、Shapes、SunMoon、Palette。和上面全做的話是 34 個。\n\n同一張圖有兩個意思，要不要拆：\n・Sparkles：自動筆記、動態效果。\n・RotateCcw：再玩一次、重設。\n\n畫各風格時要注意：\n・最小的是 Lightbulb 11px、EyeOff 12px、回顧標籤 14px，點陣和筆觸在這個尺寸最難畫清楚。"
+   "text": "定案（2026-11-04）：\n・維持這 43 個，不合併。\n・分組標題保留 Icon，不改成只有文字。\n\n下一步：右上方的方向確認後，補齊另外 8 個風格的全部 43 個。"
   }
  },
  "designSystems": []
