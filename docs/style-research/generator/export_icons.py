@@ -77,9 +77,10 @@ def adapted(style, body):
     if style == 'tactile':
         body = re.sub(r'tactile-[a-z]+', '{id}', body).replace(' id="band"', '')
     if style == 'cyber':
-        body = body.replace('stroke="#22E6FF"', 'style="stroke:var(--color-cyber-ghost)"')
+        body = body.replace('stroke="#22E6FF"', 'style="stroke:var(--color-accent)"')
     if style == 'chalkboard':
-        body = body.replace(' stroke-dasharray=', ' class="chalk-line" stroke-dasharray=')
+        # The skin breaks the line, on the blackboard only
+        body = re.sub(r' stroke-dasharray="[^"]*"', ' class="chalk-line"', body)
         body = body.replace('stroke-width=".65" opacity=".4"', 'class="chalk-dust" stroke-width=".65" opacity=".4"')
     if style == 'blueprint':
         body = body.replace('stroke-width=".6" stroke-dasharray', 'class="blueprint-mark" stroke-width=".6" stroke-dasharray')
