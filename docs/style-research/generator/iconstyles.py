@@ -75,11 +75,12 @@ def line_path(line, closed=False):
     return head + body + ('Z' if closed else '')
 
 
-def wobble(line, amount, rng):
+def wobble(line, amount, rng, wave=1.0):
+    """Shifts a line by slow waves; a lower wave keeps the shape square and only lets the line breathe."""
     phases = [rng.uniform(0, 6.28) for _ in range(4)]
     out = []
     for index, (x, y) in enumerate(line):
-        s = index * 0.8
+        s = index * 0.8 * wave
         out.append((x + amount * (math.sin(s * 0.55 + phases[0]) + 0.5 * math.sin(s * 1.3 + phases[1])),
                     y + amount * (math.sin(s * 0.6 + phases[2]) + 0.5 * math.sin(s * 1.4 + phases[3]))))
     return out
@@ -167,27 +168,29 @@ def minimal(key):
 
 
 def paper(key):
+    """A steady pen: the shape stays square, the line only breathes, and the main stroke is gone over once, closely."""
     rng = random.Random('paper' + key)
     parts = []
     for item in SKELETONS[key]:
         line = centre_line(item)
-        width = 1.7 * (0.85 + 0.15 * item['weight'])
-        parts.append(f'<path d="{line_path(wobble(line, 0.3, rng))}" stroke-width="{number(width)}"/>')
-    # The pen goes over its main line a second time, a little off, as a doodle does
+        width = 1.75 * (0.85 + 0.15 * item['weight'])
+        parts.append(f'<path d="{line_path(wobble(line, 0.15, rng, wave=.5))}" stroke-width="{number(width)}"/>')
     main = max(SKELETONS[key], key=lambda item: len(centre_line(item)))
-    parts.append(f'<path d="{line_path(wobble(centre_line(main), 0.62, rng))}" stroke-width=".95" opacity=".6"/>')
+    line = centre_line(main)
+    parts.append(f'<path d="{line_path(wobble(line[:max(len(line) * 3 // 5, 2)], 0.32, rng, wave=.5))}" stroke-width=".8" opacity=".45"/>')
     return svg(f'<g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">{"".join(parts)}</g>')
 
 
 def chalk(key):
+    """A steady hand with a thick stick: the character is in the skips and the dust, not in a shaky line."""
     rng = random.Random('chalk' + key)
     parts = []
-    for index, item in enumerate(SKELETONS[key]):
+    for item in SKELETONS[key]:
         line = centre_line(item)
         width = 2.5 * (0.7 + 0.3 * item['weight'])
-        gaps = f'{rng.uniform(5, 9):.1f} .5 {rng.uniform(2, 4):.1f} .7 {rng.uniform(6, 11):.1f} .4'
-        parts.append(f'<path d="{line_path(wobble(line, 0.3, rng))}" stroke-width="{number(width)}" stroke-dasharray="{gaps}"/>')
-        parts.append(f'<path d="{line_path(wobble(line, 0.52, rng))}" stroke-width=".7" opacity=".45"/>')
+        gaps = f'{rng.uniform(6, 10):.1f} .45 {rng.uniform(3, 5):.1f} .6 {rng.uniform(7, 12):.1f} .35'
+        parts.append(f'<path d="{line_path(wobble(line, 0.17, rng, wave=.5))}" stroke-width="{number(width)}" stroke-dasharray="{gaps}"/>')
+        parts.append(f'<path d="{line_path(wobble(line, 0.3, rng, wave=.6))}" stroke-width=".65" opacity=".4"/>')
     return svg(f'<g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">{"".join(parts)}</g>')
 
 
@@ -316,13 +319,13 @@ def hand_row(draw, swaps=None):
 ROWS = [
     ('極簡', '目前的 lucide，作為對照', {'bg': '#F5F4F1', 'tile': '#FFFFFF', 'fg': '#1A1918', 'sub': '#555452', 'icon': '#1A1918'}, *hand_row(minimal)),
     ('實體方塊', '實心粗短、帶厚度和反光，像按得下去的鍵', {'bg': '#EBE7E0', 'tile': '#FCFBF8', 'fg': '#2A2724', 'sub': '#5B554D', 'icon': '#1F5C3A'}, *hand_row(tactile)),
-    ('紙本筆記', '鋼筆隨手畫，線條微抖，部分重描一次', {'bg': '#F4EDE0', 'tile': '#FBF7EF', 'fg': '#2F2C35', 'sub': '#5A5560', 'icon': '#2B4A7A'}, *hand_row(paper)),
+    ('紙本筆記', '鋼筆手繪，形狀端正，線條略有起伏，主線重描一小段', {'bg': '#F4EDE0', 'tile': '#FBF7EF', 'fg': '#2F2C35', 'sub': '#5A5560', 'icon': '#2B4A7A'}, *hand_row(paper)),
     ('8-bit 電玩', '8×8 點陣，沿用現有的設計稿', {'bg': '#9BBC0F', 'tile': '#8BAC0F', 'fg': '#0F380F', 'sub': '#0F380F', 'icon': '#0F380F'}, *hand_row(pixel)),
     ('賽博龐克', '只有折線和切角，疊一層錯位的青色', {'bg': '#07070D', 'tile': '#0E0F1C', 'fg': '#E6F6FF', 'sub': '#B4C6D2', 'icon': '#FF2BD6'},
      *hand_row(lambda key: cyber(key))),
     ('水墨和紙', '毛筆筆觸，重下輕收，有粗細', {'bg': '#F2ECDF', 'tile': '#FBF7EE', 'fg': '#1E1B16', 'sub': '#544E44', 'icon': '#1E1B16'},
      *hand_row(ink, {'pencil': (ink_brush(), '毛筆'), 'bulb': (ink('lantern'), '燈籠')})),
-    ('黑板粉筆', '粗粉筆線，抖動、有斷點和粉塵', {'bg': '#2E4B3C', 'tile': '#30503F', 'fg': '#F4F1E8', 'sub': '#D6D8CC', 'icon': '#F4F1E8'},
+    ('黑板粉筆', '粗粉筆線，形狀端正，靠斷點和粉塵帶出質感', {'bg': '#2E4B3C', 'tile': '#30503F', 'fg': '#F4F1E8', 'sub': '#D6D8CC', 'icon': '#F4F1E8'},
      *hand_row(chalk, {'pencil': (chalk('chalkstick'), '粉筆'), 'eraser': (chalk('duster'), '板擦')})),
     ('藍圖工程', '細製圖線、直角線頭，加中心線標記', {'bg': '#123F78', 'tile': '#1B477D', 'fg': '#F2F7FF', 'sub': '#D3E0F2', 'icon': '#F2F7FF'},
      *hand_row(lambda key: blueprint(key, LUCIDE_NAME[key]), {'pencil': (blueprint_pen(), '製圖筆')})),
