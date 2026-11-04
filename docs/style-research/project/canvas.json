@@ -270,6 +270,20 @@
    "w": 1480,
    "h": 4250,
    "title": "Icon 全部・43 個 × 9 種風格"
+  },
+  "IconsReviewCompare.dc.html": {
+   "x": 4280,
+   "y": 14960,
+   "w": 2480,
+   "h": 7062,
+   "title": "Icon 驗收・要確認的三點"
+  },
+  "IconsReviewOthers.dc.html": {
+   "x": 6840,
+   "y": 14960,
+   "w": 2480,
+   "h": 4207,
+   "title": "Icon 驗收・其他風格"
   }
  },
  "order": [
@@ -305,7 +319,9 @@
   "StrokeWriting.dc.html",
   "IconsMinimal.dc.html",
   "IconsDirection.dc.html",
-  "IconsAll.dc.html"
+  "IconsAll.dc.html",
+  "IconsReviewCompare.dc.html",
+  "IconsReviewOthers.dc.html"
  ],
  "notes": {
   "rowTitle": {
@@ -548,14 +564,14 @@
    "y": 14700,
    "text": "Icon 整理",
    "kind": "title1",
-   "maxW": 4200
+   "maxW": 9320
   },
   "iconNote1": {
    "x": 1360,
    "y": 16494,
    "w": 520,
    "size": "s",
-   "text": "定案（2026-11-04）：\n・維持這 43 個，不合併。\n・分組標題保留 Icon，不改成只有文字。\n・方向確定，8-bit 齒輪重畫。\n\n下一步：右邊的全部 43 個確認後，更新到 App。"
+   "text": "定案（2026-11-04）：\n・維持這 43 個，不合併。\n・分組標題保留 Icon，不改成只有文字。\n・方向與全部 43 × 9 確認，已做進 feature/style-icons。\n\n下一步：看最右邊兩張實際畫面的驗收。"
   }
  },
  "designSystems": []
