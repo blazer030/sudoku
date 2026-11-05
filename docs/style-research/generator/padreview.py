@@ -3,15 +3,15 @@
 import sys
 
 ROWS = [
-    ('極簡動態', '淺色', '1b5105906a6c5b2028998d77ad044fc9', '深色', '1f6c03424b8e78d2c4c815a9c1b27745'),
-    ('實體方塊', '淺色', '34dba08d1c60b6d985bbff1881de8a8a', '深色', '9d6a605f519f5cd09033f6e3198fd36f'),
+    ('極簡動態', '淺色', '61e15a03d76dcbfb7d1baa56550966f0', '深色', 'b6e4be0838c670606608744a9621f0db'),
+    ('實體方塊', '淺色', '8c4e873cd8e9c7f16d24e0a361322ecf', '深色', '9db7204a4fdda5a3e4b8a378bf96fc71'),
     ('8-bit', '掌機', 'f6c85dd6e94ff876421250e5389865c5', '紅白機', 'f33ede97dd5ef51a4df1859989678098'),
-    ('黑板', '黑板', 'fa8b1ce2f9db4ca5a3aa10684654fa5b', '白板', 'f66ae586c18a195e3d4c25491bcad405'),
+    ('黑板', '黑板', 'a5e7021b3e9784b5399db2eb7c7be24a', '白板', '3db600f7a75145933dd987f53ad6b92e'),
     ('藍圖', '藍曬圖', '6d5f7ba561907ecffd5f65a53fa6dcac', '製圖紙', '67aed743eb806cef1d6cc1e93768bfa4'),
-    ('極光', '夜空', 'f7523cf2721de845f1d933433a5a306e', '晨光', '14d54f4f49e635e67f008fae114dc9b2'),
-    ('紙本筆記', '', '6d4893d63569b4a75bd057717df2e7cb', None, None),
-    ('水墨', '', 'abed6f7aba5bbd81775e66c80dd4385d', None, None),
-    ('賽博龐克', '', 'f0c74c5c79d88cfe7614d1a5f413cee2', None, None),
+    ('極光', '夜空', '2259e9cf939927dfb5aa60876654a55c', '晨光', '8cca7d6304041e339207c78ee50a5704'),
+    ('紙本筆記', '', '643ce0cec87bdb6ebd4be1a55e02e326', None, None),
+    ('水墨', '', '32182ae1cb307b867dab151d5c9e752f', None, None),
+    ('賽博龐克', '', 'fd48eb5dbe635a2c3f2ce4e719c08b9d', None, None),
 ]
 WIDTH = 2480
 IMAGE_WIDTH = 1195
