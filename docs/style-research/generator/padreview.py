@@ -3,15 +3,15 @@
 import sys
 
 ROWS = [
-    ('極簡動態', '淺色', '61e15a03d76dcbfb7d1baa56550966f0', '深色', 'b6e4be0838c670606608744a9621f0db'),
-    ('實體方塊', '淺色', '8c4e873cd8e9c7f16d24e0a361322ecf', '深色', '9db7204a4fdda5a3e4b8a378bf96fc71'),
-    ('8-bit', '掌機', 'f6c85dd6e94ff876421250e5389865c5', '紅白機', 'f33ede97dd5ef51a4df1859989678098'),
-    ('黑板', '黑板', 'a5e7021b3e9784b5399db2eb7c7be24a', '白板', '3db600f7a75145933dd987f53ad6b92e'),
-    ('藍圖', '藍曬圖', '6d5f7ba561907ecffd5f65a53fa6dcac', '製圖紙', '67aed743eb806cef1d6cc1e93768bfa4'),
-    ('極光', '夜空', '2259e9cf939927dfb5aa60876654a55c', '晨光', '8cca7d6304041e339207c78ee50a5704'),
-    ('紙本筆記', '', '643ce0cec87bdb6ebd4be1a55e02e326', None, None),
-    ('水墨', '', '32182ae1cb307b867dab151d5c9e752f', None, None),
-    ('賽博龐克', '', 'fd48eb5dbe635a2c3f2ce4e719c08b9d', None, None),
+    ('極簡動態', '淺色', '8acdb3307a8bc9bf013fb8e2ffc96424', '深色', '536e54a57987dd981abd4bee9d9e234e'),
+    ('實體方塊', '淺色', 'ff0465064a91936665f4fccf3391e136', '深色', '475e647d3ee80b9d91e44bdf125dcee4'),
+    ('8-bit', '掌機', 'aff2f7ce4058e9cf870f5dffbb2bc797', '紅白機', '640f435d943b9c20a3a3b693a1b75cf5'),
+    ('黑板', '黑板', '039006ccfaaac6989785f125f654100f', '白板', 'f1c1db230f9ed395a9b8d118e952363f'),
+    ('藍圖', '藍曬圖', 'b0bd2c6ccdbf5af02ac791b9d30fea34', '製圖紙', '0bd0b4d1de51ad2b4e98594a0323e946'),
+    ('極光', '夜空', 'b37de120130fec7fd7dcd3749f504085', '晨光', '64c717940d015114b04fd74c78ebb9dd'),
+    ('紙本筆記', '', 'eb00cd3d13ddcb5db0f1ffdf0d1e461b', None, None),
+    ('水墨', '', '5ef4e72a423a85b322374b5b7a141683', None, None),
+    ('賽博龐克', '', '5833187300d636443c0640bb24d597bc', None, None),
 ]
 WIDTH = 2480
 IMAGE_WIDTH = 1195
