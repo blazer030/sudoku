@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>懸浮數字鍵・水墨和紙</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Noto+Serif+TC:wght@400;600;900&family=Yuji+Boku&display=swap">
+<style>
+
+body{margin:0}
+*{box-sizing:border-box}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seg{display:flex;gap:2px;padding:3px;background:#FFFFFF;border-radius:999px;box-shadow:0 1px 3px rgba(20,20,20,.14)}
+.seg button{height:44px;min-width:58px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#34322D;font:500 14px/1 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;cursor:pointer}
+.seg button.on{background:#1F1E1B;color:#FFFFFF}
+.modefixed{display:flex;align-items:center;gap:8px;height:50px;padding:0 18px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14);font:500 14px/1.3 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#34322D}
+.modefixed i{display:block;width:10px;height:10px;border-radius:50%}
+.tools{display:flex;gap:8px}
+.tool{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14);font:500 14px/1 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#34322D;cursor:pointer}
+.knob{position:relative;display:block;width:32px;height:20px;border-radius:10px;background:#D6D3CC;transition:background-color .2s}
+.knob::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
+.tool.on .knob{background:#1F1E1B}
+.tool.on .knob::after{transform:translateX(12px)}
+.swset{display:flex;gap:6px;padding:6px 8px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14)}
+.swb{width:28px;height:28px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.swb.on{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #1F1E1B}
+.tiphint{font:12.5px/1.35 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#5F5B53;text-align:right}
+.phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;flex:none;box-shadow:0 0 0 7px #161618,0 30px 60px -18px rgba(0,0,0,.45)}
+.scr{position:absolute;inset:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);overflow:hidden}
+.scr button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.ic{flex:none;display:block}
+.bgfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.screen{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:52px 16px 0}
+.ghead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;height:48px;flex:none}
+.ghead > :last-child{justify-self:end}
+.back{display:flex;align-items:center;gap:4px;height:44px;border:0;background:transparent;cursor:pointer;font-size:16px;font-weight:500;padding:0 8px 0 0;justify-self:start}
+.timer{display:flex;align-items:center;gap:6px;font-family:var(--font-timer);font-size:16px;font-variant-numeric:tabular-nums}
+.pill{font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;line-height:1.2}
+.boardwrap{position:relative;align-self:center;margin-top:34px;flex:none}
+.board{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:351px;height:351px}
+.board::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background-image:linear-gradient(90deg,var(--thick) 0 var(--tw),transparent var(--tw)),linear-gradient(180deg,var(--thick) 0 var(--tw),transparent var(--tw)),linear-gradient(90deg,var(--thin) 0 var(--nw),transparent var(--nw)),linear-gradient(180deg,var(--thin) 0 var(--nw),transparent var(--nw));background-size:117px 100%,100% 117px,39px 100%,100% 39px;background-position:calc(var(--tw) / -2) 0,0 calc(var(--tw) / -2),calc(var(--nw) / -2) 0,0 calc(var(--nw) / -2)}
+.cell{position:relative;height:39px;border:0;padding:0;margin:0;background:transparent;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:22px;color:var(--entry);cursor:pointer}
+.cell.clue{color:var(--clue);background-color:var(--clue-bg)}
+.cell.entry{font-family:var(--font-entry,var(--font-num))}
+.dg{position:relative;z-index:2;line-height:1;display:block}
+.ctrls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:312px;align-self:center;margin-top:22px;flex:none}
+.ctl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:56px;border:0;background:transparent;cursor:pointer;border-radius:16px;color:var(--fg2)}
+.clabel{font-size:12px;font-weight:500}
+.pad{display:grid;grid-template-columns:repeat(5,56px);justify-content:center;gap:8px;margin-top:14px;flex:none}
+.key{position:relative;width:56px;height:56px;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:var(--card);border-radius:14px;font-family:var(--font-key);font-size:24px;color:var(--fg)}
+.kl{font-size:10px;font-family:var(--font-body);font-weight:500}
+.s-done .key.dk{opacity:.35}
+.s-load .dg{visibility:hidden}
+.s-load .cell{background:transparent !important;box-shadow:none !important}
+.t-done{display:none}
+.s-done .t-done{display:inline}
+.s-done .t-load{display:none}
+.layer{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px}
+.scrim{position:absolute;inset:0;pointer-events:none}
+.onboard{position:absolute;left:19.5px;top:134px;width:351px;height:351px;pointer-events:none}
+.fx{position:absolute;pointer-events:none}
+.dialog{position:relative;z-index:5;width:100%;max-width:342px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;padding:30px 26px 18px;background:var(--card)}
+.trophy{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:80px;height:80px;border-radius:50%}
+.dhead{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dtitle{position:relative;margin:0;font-family:var(--font-display,var(--font-body));font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;line-height:1.3}
+.dmsg{margin:0;font-size:16px;color:var(--fg2)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.stats > div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.snum{font-family:var(--font-stat,var(--font-num));font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.snum.acc{color:var(--primary)}
+.snum.dim{color:var(--fg2)}
+.scap{font-size:13px;font-weight:500;color:var(--fg2)}
+.dbtns{display:flex;flex-direction:column;gap:10px;width:100%}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;width:100%;border:0;border-radius:var(--rbtn,14px);cursor:pointer;font-size:16px;font-weight:600}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.ghost{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--border)}
+.tbtn{display:flex;align-items:center;justify-content:center;height:44px;width:100%;border:0;background:transparent;cursor:pointer;font-size:15px;font-weight:500;color:var(--fg2);border-radius:var(--rbtn,14px)}
+.lcap{margin:0;font-size:14px;font-weight:500}
+.r0{--r:0}.r1{--r:1}.r2{--r:2}.r3{--r:3}.r4{--r:4}.r5{--r:5}.r6{--r:6}.r7{--r:7}.r8{--r:8}
+.c0{--c:0}.c1{--c:1}.c2{--c:2}.c3{--c:3}.c4{--c:4}.c5{--c:5}.c6{--c:6}.c7{--c:7}.c8{--c:8}
+.b0{--b:0}.b1{--b:1}.b2{--b:2}.b3{--b:3}.b4{--b:4}.b5{--b:5}.b6{--b:6}.b7{--b:7}.b8{--b:8}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+.art{--bg:#F2ECDF;--fg:#1E1B16;--fg2:#5C554A;--entry:#2C3E5C;--card:#FBF7EE;--keybg:rgba(255,252,245,.62);--line:rgba(30,27,22,.22);--line2:rgba(30,27,22,.4);--wash:rgba(30,27,22,.16);--seal:#B3261E;--on-seal:#FFF8F0;--primary:var(--seal);--on-primary:var(--on-seal);--clue:var(--fg);--clue-bg:transparent;--font-body:'Noto Serif TC','Songti TC','PMingLiU',serif;--font-num:'EB Garamond','Times New Roman',serif;--font-timer:'EB Garamond','Times New Roman',serif;--font-key:'EB Garamond','Times New Roman',serif;--font-stat:'EB Garamond','Times New Roman',serif;--font-display:'Yuji Boku','Xingkai TC','LXGW WenKai TC','Kaiti TC','STKaiti',serif;--rbtn:6px 3px 7px 4px}
+.scr{background-color:#F2ECDF;background-image:radial-gradient(ellipse 80% 45% at 10% 0%,rgba(255,255,255,.7),transparent 60%),radial-gradient(ellipse 70% 50% at 100% 100%,rgba(150,120,80,.11),transparent 60%),repeating-linear-gradient(17deg,rgba(120,95,60,.035) 0 1px,transparent 1px 7px),repeating-linear-gradient(-63deg,rgba(120,95,60,.03) 0 1px,transparent 1px 11px),radial-gradient(rgba(110,85,50,.09) .7px,transparent 1.1px);background-size:auto,auto,auto,auto,6px 6px}
+.board::after{display:none}
+.inkgrid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;color:var(--fg);overflow:visible}
+.cell{font-weight:600;font-size:25px;font-variant-numeric:lining-nums}
+.cell.entry{font-style:italic;font-weight:500}
+.pill{background:none;border:1.5px solid var(--seal);color:var(--seal);border-radius:4px 2px 5px 3px;letter-spacing:.2em;padding:4px 10px 4px 14px;font-weight:600}
+.timer{font-size:19px}
+.key{background:var(--keybg);border:1px solid var(--line);border-radius:4px 3px 5px 3px;font-weight:600;font-size:28px;font-variant-numeric:lining-nums}
+.clabel{font-size:13px;letter-spacing:.1em}
+.dialog{background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:0 18px 40px -20px rgba(60,40,10,.45)}
+.trophy{background:var(--seal);color:var(--on-seal);border-radius:6px 3px 7px 4px;transform:rotate(-4deg)}
+.dtitle{font-weight:400;font-size:36px;letter-spacing:.12em}
+.tag{border-radius:3px;letter-spacing:.15em;font-weight:600}
+.tag.diff{background:transparent;color:var(--fg2);box-shadow:inset 0 0 0 1px var(--line2)}
+.tag.rec{background:transparent;color:var(--seal);box-shadow:inset 0 0 0 1.5px var(--seal);transform:rotate(-3deg)}
+.snum{font-weight:500;font-size:38px;letter-spacing:0}
+.snum.acc{color:var(--seal)}
+.btn{letter-spacing:.3em}
+.btn.primary{box-shadow:inset 0 0 0 2px var(--seal),inset 0 0 0 3.5px color-mix(in srgb,var(--on-seal) 55%,transparent)}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--line2);letter-spacing:.2em}
+.tbtn{letter-spacing:.2em}
+
+
+.groups{display:flex;gap:6px}
+.groups .tool{padding:0 11px;font-size:13px}
+.groups .tool.on{background:#1F1E1B;color:#FFFFFF}
+.gfx{position:absolute;inset:0;z-index:4;pointer-events:none;--rt:156px;--rh:39px;--bx:117px;--bs:117px}
+.gl{position:absolute;display:block;overflow:visible}
+.gr{left:0;top:var(--rt);width:100%;height:var(--rh)}
+.gc{top:0;left:var(--rt);height:100%;width:var(--rh)}
+.gb{left:var(--bx);top:var(--bx);width:var(--bs);height:var(--bs)}
+.gl svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+@keyframes g-on{0%,100%{opacity:1}}
+@keyframes g-fade{to{opacity:0}}
+@keyframes g-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:none}}
+.live .cell.placed .dg{animation:g-pop 260ms ease-out}
+.r0{--dr:4}.r1{--dr:3}.r2{--dr:2}.r3{--dr:1}.r4{--dr:0}.r5{--dr:1}.r6{--dr:2}.r7{--dr:3}.r8{--dr:4}
+.c0{--dc:4}.c1{--dc:3}.c2{--dc:2}.c3{--dc:1}.c4{--dc:0}.c5{--dc:1}.c6{--dc:2}.c7{--dc:3}.c8{--dc:4}
+
+.cell.sel::after{content:'';position:absolute;inset:3px;z-index:4;border-radius:50%;border:2.6px solid var(--seal);border-top-color:transparent;border-left-width:1.2px;border-bottom-width:3.2px;transform:rotate(-28deg);pointer-events:none}
+/* A real brush stroke: on a row it sweeps left to right, on a column top to bottom, heavy and wet with a blot where it lands, tapering
+   to a split dry-brush tail (飛白) past the board edge. A finished box gets a 朱紅 圓相 drawn the same way, left open where it closes.
+   The stroke is revealed along its centre line by a mask, holds, then fades. It sits above the cell fills but under the digits,
+   and the digits get a paper-coloured halo while it is there, so they stay readable on the ink. */
+.gfx{z-index:1}
+.cell .dg{z-index:2}
+.brush{position:absolute;overflow:visible;opacity:0}
+.gr .brush{left:-10px;top:0;width:371px;height:100%}
+.gc .brush{top:-10px;left:0;height:371px;width:100%}
+.gb .brush{inset:0;width:100%;height:100%}
+.brush .reveal{stroke-dasharray:400;stroke-dashoffset:400}
+.gb .brush .reveal{stroke-dasharray:330;stroke-dashoffset:330}
+@keyframes ik-life{0%{opacity:0}6%,80%{opacity:1}100%{opacity:0}}
+@keyframes ik-reveal{to{stroke-dashoffset:0}}
+.live.g-row .gr .brush,.live.g-col .gc .brush{animation:ik-life 1000ms 80ms linear}
+.live.g-row .gr .reveal,.live.g-col .gc .reveal{animation:ik-reveal 440ms 80ms cubic-bezier(.45,0,.35,1) both}
+.live.g-box .gb .brush{animation:ik-life 1060ms 160ms linear}
+.live.g-box .gb .reveal{animation:ik-reveal 540ms 160ms cubic-bezier(.45,0,.35,1) both}
+@keyframes ik-halo{0%,100%{text-shadow:none}8%,82%{text-shadow:0 0 2px #FBF7EE,0 0 3px #FBF7EE,0 0 6px #FBF7EE}}
+.live.g-row .cell.r4 .dg,.live.g-col .cell.c4 .dg,.live.g-box .cell.b4 .dg{animation:ik-halo 1000ms 80ms linear}
+
+
+.boardwrap{z-index:2}
+.nts{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));z-index:2;font-family:var(--font-num);font-size:10px;font-weight:500;line-height:1;color:var(--fg2)}
+.nts i{display:flex;align-items:center;justify-content:center;font-style:normal}
+.ctl.on{color:var(--primary)}
+.cell.sel .nts{color:inherit}
+.art.note .pad .key.dk .kd{display:block;transition:transform 300ms ease-out}
+.art.note .pad .key.dk:nth-child(1) .kd{transform:translate(-15px,-15px)}.art.note .pad .key.dk:nth-child(2) .kd{transform:translate(0px,-15px)}.art.note .pad .key.dk:nth-child(3) .kd{transform:translate(15px,-15px)}.art.note .pad .key.dk:nth-child(4) .kd{transform:translate(-15px,0px)}.art.note .pad .key.dk:nth-child(5) .kd{transform:translate(0px,0px)}.art.note .pad .key.dk:nth-child(6) .kd{transform:translate(15px,0px)}.art.note .pad .key.dk:nth-child(7) .kd{transform:translate(-15px,15px)}.art.note .pad .key.dk:nth-child(8) .kd{transform:translate(0px,15px)}.art.note .pad .key.dk:nth-child(9) .kd{transform:translate(15px,15px)}
+@keyframes fpad-in{from{opacity:0;transform:scale(.92)}}
+.fpad{position:absolute;z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr)) minmax(0,.6fr);padding:var(--fp-pad,2px);padding-bottom:var(--fp-pad-bottom,var(--fp-pad,2px));gap:var(--fp-gap,2px);background:var(--card);border:1px solid var(--primary);border-radius:12px;box-shadow:0 -4px 24px rgba(0,0,0,.125);animation:fpad-in 140ms ease-out}
+.fpad .fk{container-type:inline-size;display:flex;flex-direction:row;align-items:center;justify-content:center;width:auto;height:auto;min-width:0;min-height:0;margin:0;background:var(--bg);color:var(--fg);border:0;border-radius:8px;box-shadow:none;font-family:var(--font-key);font-size:20px;font-weight:600;line-height:1;cursor:pointer;backdrop-filter:none;-webkit-backdrop-filter:none}
+.fpad .fk.on{background:var(--primary);color:var(--on-primary)}
+.fpad .fk[disabled],.fpad .fe[disabled]{opacity:.4;cursor:default}
+.fpad .fg{display:inline-block;font-size:calc(20px * var(--fp-scale,1));transition:transform 300ms ease-out}
+.fpad.note .fg{font-size:calc(max(12px,32cqw) * var(--fp-scale,1))}
+.fpad.note .k1 > .fg{transform:translate(-27cqw,-27cqw)}.fpad.note .k2 > .fg{transform:translate(0cqw,-27cqw)}.fpad.note .k3 > .fg{transform:translate(27cqw,-27cqw)}.fpad.note .k4 > .fg{transform:translate(-27cqw,0cqw)}.fpad.note .k5 > .fg{transform:translate(0cqw,0cqw)}.fpad.note .k6 > .fg{transform:translate(27cqw,0cqw)}.fpad.note .k7 > .fg{transform:translate(-27cqw,27cqw)}.fpad.note .k8 > .fg{transform:translate(0cqw,27cqw)}.fpad.note .k9 > .fg{transform:translate(27cqw,27cqw)}
+.fpad .fe{grid-column:span 3;container-type:normal;gap:4px;font-family:var(--font-body);font-size:11px;font-weight:500}
+.fpad .fe svg{width:14px;height:14px}
+.fpad .fe .kl{font-size:11px}
+.fpad{width:126.00px;height:151.60px}.fr0{top:39.00px}.fr1{top:78.00px}.fr2{top:117.00px}.fr3{top:156.00px}.fr4{top:195.00px}.fr5{top:43.40px}.fr6{top:82.40px}.fr7{top:121.40px}.fr8{top:160.40px}.fc0{left:39.00px}.fc1{left:78.00px}.fc2{left:117.00px}.fc3{left:156.00px}.fc4{left:195.00px}.fc5{left:69.00px}.fc6{left:108.00px}.fc7{left:147.00px}.fc8{left:186.00px}
+.fpad{--fp-pad:4px;--fp-gap:4px;--fp-scale:1.15;border-color:transparent;border-radius:2px;background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--fg2) 24%,transparent) .7px,transparent 1.1px);background-size:6px 6px;box-shadow:0 10px 24px -6px rgba(30,27,22,.38)}
+.fpad .fk{border-radius:4px 3px 5px 3px;font-weight:700}
+.fpad .fk:not(.on){background:transparent}
+.fpad::after{content:'';position:absolute;inset:0;pointer-events:none;background-color:var(--fg);-webkit-mask-image:url("data:image/svg+xml;base64,PCEtLSBJbmsgYW5kIHdhc2hpOiB0aGUgZmxvYXRpbmcgZGlnaXQgcGFkJ3MgYnJ1c2ggbGluZXMsIHVzZWQgYXMgYSBtYXNrIChhbHBoYSBvbmx5KTsgdGhlIHNraW4gcGFpbnRzIHRoZW0gaW4gdGhlIGluayBjb2xvdXIuIEEgZmluZXIgaGFuZCBvZiB0aGUgYm9hcmQncyBicnVzaC1ncmlkLnN2ZywgaXRzIHJvdWdobmVzcyBiYWtlZCBpbnRvIHRoZSBvdXRsaW5lcyBmb3IgdGhlIHNhbWUgcmVhc29uOiBXZWJLaXQgcmFzdGVyaXNlcyBhbiBTVkcgZmlsdGVyIGluIGFuIGltYWdlIGF0IGxvdyByZXNvbHV0aW9uLiAtLT4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjYgMTUyIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj4KICAgIDxwYXRoIGZpbGw9ImN1cnJlbnRDb2xvciIgZD0iTTEuMiAwLjQgMC42IDIuOCAwLjYgNS4yIDAuNyA3LjYgMC42IDEwLjAgMC42IDEyLjQgMC45IDE0LjggMS40IDE3LjIgMS4xIDE5LjYgMS41IDIyLjAgMS4xIDI0LjQgMS4xIDI2LjggMS4zIDI5LjIgMS42IDMxLjYgMS4zIDM0LjAgMS4zIDM2LjQgMS41IDM4LjggMS42IDQxLjIgMS40IDQzLjYgMS40IDQ2LjAgMS4xIDQ4LjQgMS4zIDUwLjggMS41IDUzLjIgMS4zIDU1LjYgMS4zIDU4LjAgMS4xIDYwLjQgMS4xIDYyLjggMC44IDY1LjIgMS4yIDY3LjYgMC44IDcwLjAgMS41IDcyLjQgMS4yIDc0LjggMS4xIDc3LjIgMS41IDc5LjYgMS4zIDgyLjAgMS4yIDg0LjQgMS42IDg2LjggMS4zIDg5LjIgMS4wIDkxLjYgMC45IDk0LjAgMS4zIDk2LjQgMS4yIDk4LjggMC44IDEwMS4yIDEuMCAxMDMuNiAxLjIgMTA2LjAgMS4xIDEwOC40IDAuOSAxMTAuOCAwLjkgMTEzLjIgMS4yIDExNS42IDAuOSAxMTguMCAxLjAgMTIwLjQgMC44IDEyMi44IDAuNiAxMjUuMiAwLjYgMTI3LjYgMC45IDEzMC4wIDAuNiAxMzIuNCAwLjcgMTM0LjggMS4wIDEzNy4yIDEuNCAxMzkuNiAwLjUgMTQyLjAgMC43IDE0NC40IDAuNiAxNDYuOCAwLjcgMTQ5LjIgMS4zIDE1MS42IDEuOSAxNTEuNiAyLjYgMTQ5LjIgMy4wIDE0Ni44IDIuOCAxNDQuNCAzLjEgMTQyLjAgMi42IDEzOS42IDIuNCAxMzcuMiAyLjggMTM0LjggMy4wIDEzMi40IDIuNyAxMzAuMCAyLjkgMTI3LjYgMi41IDEyNS4yIDIuNSAxMjIuOCAyLjUgMTIwLjQgMi45IDExOC4wIDIuOSAxMTUuNiAyLjUgMTEzLjIgMy4yIDExMC44IDMuMSAxMDguNCAzLjEgMTA2LjAgMy4yIDEwMy42IDMuMCAxMDEuMiAyLjggOTguOCAyLjcgOTYuNCAzLjIgOTQuMCAzLjQgOTEuNiAyLjkgODkuMiAzLjIgODYuOCAyLjkgODQuNCAzLjEgODIuMCAyLjkgNzkuNiAzLjQgNzcuMiAzLjAgNzQuOCAyLjkgNzIuNCAzLjAgNzAuMCAyLjcgNjcuNiAyLjggNjUuMiAyLjkgNjIuOCAyLjcgNjAuNCAyLjkgNTguMCAyLjkgNTUuNiAzLjEgNTMuMiAyLjcgNTAuOCAyLjggNDguNCAyLjkgNDYuMCAyLjggNDMuNiAzLjAgNDEuMiAzLjIgMzguOCAyLjkgMzYuNCAzLjAgMzQuMCAyLjkgMzEuNiAzLjEgMjkuMiAyLjggMjYuOCAzLjQgMjQuNCAzLjIgMjIuMCAzLjEgMTkuNiAyLjkgMTcuMiAyLjggMTQuOCAyLjcgMTIuNCAzLjEgMTAuMCAyLjkgNy42IDIuOCA1LjIgMi4yIDIuOCAxLjkgMC40ek0xMjQuMCAwLjQgMTIzLjkgMi44IDEyNC4wIDUuMiAxMjMuNiA3LjYgMTIzLjcgMTAuMCAxMjMuOCAxMi40IDEyMy43IDE0LjggMTIzLjEgMTcuMiAxMjMuNCAxOS42IDEyMy4yIDIyLjAgMTIzLjEgMjQuNCAxMjMuMSAyNi44IDEyMy4yIDI5LjIgMTIzLjQgMzEuNiAxMjMuMSAzNC4wIDEyMy4xIDM2LjQgMTIzLjQgMzguOCAxMjMuNCA0MS4yIDEyMi45IDQzLjYgMTIyLjkgNDYuMCAxMjMuMCA0OC40IDEyMy4wIDUwLjggMTIyLjkgNTMuMiAxMjMuMSA1NS42IDEyMi45IDU4LjAgMTIyLjkgNjAuNCAxMjMuMSA2Mi44IDEyMy4yIDY1LjIgMTIzLjIgNjcuNiAxMjMuMSA3MC4wIDEyMi45IDcyLjQgMTIyLjcgNzQuOCAxMjMuMyA3Ny4yIDEyMy40IDc5LjYgMTIzLjggODIuMCAxMjMuMiA4NC40IDEyMy40IDg2LjggMTIzLjQgODkuMiAxMjMuMyA5MS42IDEyMy4zIDk0LjAgMTIzLjQgOTYuNCAxMjMuMCA5OC44IDEyMi45IDEwMS4yIDEyMi45IDEwMy42IDEyMy4xIDEwNi4wIDEyMy4wIDEwOC40IDEyMy4xIDExMC44IDEyMy4xIDExMy4yIDEyMy4xIDExNS42IDEyMy4zIDExOC4wIDEyMy4yIDEyMC40IDEyMy4xIDEyMi44IDEyMi44IDEyNS4yIDEyMy4xIDEyNy42IDEyMy4zIDEzMC4wIDEyMy4xIDEzMi40IDEyMi41IDEzNC44IDEyMy4wIDEzNy4yIDEyMy4wIDEzOS42IDEyMi42IDE0Mi4wIDEyMi41IDE0NC40IDEyMi42IDE0Ni44IDEyMy4xIDE0OS4yIDEyMy41IDE1MS42IDEyNC4zIDE1MS42IDEyNC4yIDE0OS4yIDEyNC45IDE0Ni44IDEyNC43IDE0NC40IDEyNC44IDE0Mi4wIDEyNC44IDEzOS42IDEyNC4yIDEzNy4yIDEyNC42IDEzNC44IDEyNC42IDEzMi40IDEyNC42IDEzMC4wIDEyNC44IDEyNy42IDEyNC43IDEyNS4yIDEyNC4zIDEyMi44IDEyNC43IDEyMC40IDEyNC42IDExOC4wIDEyNC41IDExNS42IDEyNC43IDExMy4yIDEyNC42IDExMC44IDEyNC42IDEwOC40IDEyNC41IDEwNi4wIDEyNC43IDEwMy42IDEyNC40IDEwMS4yIDEyNC44IDk4LjggMTI0LjYgOTYuNCAxMjUuMCA5NC4wIDEyNC43IDkxLjYgMTI0LjYgODkuMiAxMjQuOSA4Ni44IDEyNS40IDg0LjQgMTI1LjIgODIuMCAxMjUuMyA3OS42IDEyNC45IDc3LjIgMTI1LjIgNzQuOCAxMjQuNyA3Mi40IDEyNS4wIDcwLjAgMTI1LjAgNjcuNiAxMjUuMyA2NS4yIDEyNS4wIDYyLjggMTI0LjggNjAuNCAxMjUuMiA1OC4wIDEyNS4zIDU1LjYgMTI1LjMgNTMuMiAxMjUuMyA1MC44IDEyNS40IDQ4LjQgMTI1LjUgNDYuMCAxMjUuMiA0My42IDEyNS40IDQxLjIgMTI1LjAgMzguOCAxMjQuOSAzNi40IDEyNS4yIDM0LjAgMTI1LjYgMzEuNiAxMjUuNCAyOS4yIDEyNS4yIDI2LjggMTI1LjEgMjQuNCAxMjUuMSAyMi4wIDEyNS4zIDE5LjYgMTI1LjMgMTcuMiAxMjUuMSAxNC44IDEyNS4yIDEyLjQgMTI1LjQgMTAuMCAxMjUuNCA3LjYgMTI1LjIgNS4yIDEyNS4yIDIuOCAxMjQuNyAwLjR6TTAuNCAyLjEgMi44IDIuMyA1LjIgMi42IDcuNiAyLjcgMTAuMCAyLjUgMTIuNCAyLjQgMTQuOCAyLjIgMTcuMyAyLjQgMTkuNyAyLjUgMjIuMSAyLjAgMjQuNSAyLjIgMjYuOSAyLjAgMjkuMyAyLjQgMzEuNyAyLjQgMzQuMSAyLjMgMzYuNSAyLjIgMzguOSAyLjAgNDEuMyAyLjQgNDMuNyAyLjUgNDYuMSAyLjUgNDguNiAyLjQgNTEuMCAyLjMgNTMuNCAyLjUgNTUuOCAyLjUgNTguMiAyLjQgNjAuNiAyLjUgNjMuMCAyLjkgNjUuNCAyLjcgNjcuOCAyLjcgNzAuMiAyLjkgNzIuNiAyLjkgNzUuMCAzLjEgNzcuNCAyLjcgNzkuOSAzLjIgODIuMyAzLjEgODQuNyAyLjkgODcuMSAzLjAgODkuNSAyLjYgOTEuOSAyLjUgOTQuMyAyLjYgOTYuNyAyLjUgOTkuMSAyLjcgMTAxLjUgMi44IDEwMy45IDIuNiAxMDYuMyAyLjUgMTA4LjcgMi40IDExMS4yIDIuMSAxMTMuNiAyLjQgMTE2LjAgMi4zIDExOC40IDIuNSAxMjAuOCAyLjAgMTIzLjIgMi4yIDEyNS42IDEuNyAxMjUuNiAwLjggMTIzLjIgMC43IDEyMC44IDAuNSAxMTguNCAwLjMgMTE2LjAgMC4zIDExMy42IDAuNSAxMTEuMiAwLjggMTA4LjcgMC4zIDEwNi4zIDAuNiAxMDMuOSAxLjAgMTAxLjUgMC40IDk5LjEgMC42IDk2LjcgMC44IDk0LjMgMC43IDkxLjkgMC41IDg5LjUgMC42IDg3LjEgMS4yIDg0LjcgMS4yIDgyLjMgMS4zIDc5LjkgMS4wIDc3LjQgMC41IDc1LjAgMC43IDcyLjYgMS4yIDcwLjIgMC42IDY3LjggMC44IDY1LjQgMC43IDYzLjAgMS4wIDYwLjYgMS4xIDU4LjIgMC44IDU1LjggMC45IDUzLjQgMC43IDUxLjAgMC45IDQ4LjYgMC44IDQ2LjEgMS4wIDQzLjcgMC44IDQxLjMgMC45IDM4LjkgMC42IDM2LjUgMC44IDM0LjEgMC44IDMxLjcgMC42IDI5LjMgMC43IDI2LjkgMC41IDI0LjUgMC44IDIyLjEgMC43IDE5LjcgMC42IDE3LjMgMC41IDE0LjggMC40IDEyLjQgMC40IDEwLjAgMC42IDcuNiAwLjUgNS4yIDAuMyAyLjggMC42IDAuNCAxLjF6TTAuNCAxNTAuOCAyLjggMTUxLjQgNS4yIDE1MS44IDcuNiAxNTEuNiAxMC4wIDE1MS4xIDEyLjQgMTUxLjYgMTQuOCAxNTEuMyAxNy4zIDE1MS42IDE5LjcgMTUyLjAgMjIuMSAxNTEuOCAyNC41IDE1MS45IDI2LjkgMTUxLjYgMjkuMyAxNTEuNSAzMS43IDE1MS4yIDM0LjEgMTUxLjIgMzYuNSAxNTAuOSAzOC45IDE1MC45IDQxLjMgMTUwLjUgNDMuNyAxNTEuMiA0Ni4xIDE1MC45IDQ4LjYgMTUxLjAgNTEuMCAxNTAuOSA1My40IDE1MC42IDU1LjggMTUwLjcgNTguMiAxNTEuMCA2MC42IDE1MS4xIDYzLjAgMTUxLjQgNjUuNCAxNTEuMCA2Ny44IDE1MS4wIDcwLjIgMTUxLjIgNzIuNiAxNTAuOCA3NS4wIDE1MS4xIDc3LjQgMTUxLjAgNzkuOSAxNTEuMSA4Mi4zIDE1MS4wIDg0LjcgMTUwLjcgODcuMSAxNTAuOSA4OS41IDE1MS4wIDkxLjkgMTUxLjIgOTQuMyAxNTEuMyA5Ni43IDE1MS4yIDk5LjEgMTUxLjAgMTAxLjUgMTUxLjAgMTAzLjkgMTUxLjAgMTA2LjMgMTUxLjQgMTA4LjcgMTUxLjQgMTExLjIgMTUxLjAgMTEzLjYgMTUxLjAgMTE2LjAgMTUwLjkgMTE4LjQgMTUwLjggMTIwLjggMTUxLjEgMTIzLjIgMTUwLjYgMTI1LjYgMTUwLjIgMTI1LjYgMTQ5LjUgMTIzLjIgMTQ5LjIgMTIwLjggMTQ5LjEgMTE4LjQgMTQ4LjkgMTE2LjAgMTQ5LjAgMTEzLjYgMTQ5LjMgMTExLjIgMTQ5LjYgMTA4LjcgMTQ5LjIgMTA2LjMgMTQ5LjAgMTAzLjkgMTQ4LjcgMTAxLjUgMTQ5LjUgOTkuMSAxNDkuNiA5Ni43IDE0OS40IDk0LjMgMTQ5LjQgOTEuOSAxNDkuMyA4OS41IDE0OS41IDg3LjEgMTQ5LjMgODQuNyAxNDkuMCA4Mi4zIDE0OS41IDc5LjkgMTQ5LjUgNzcuNCAxNDkuNyA3NS4wIDE0OS41IDcyLjYgMTQ5LjUgNzAuMiAxNDkuMSA2Ny44IDE0OS42IDY1LjQgMTQ5LjYgNjMuMCAxNDkuNSA2MC42IDE0OS41IDU4LjIgMTQ5LjIgNTUuOCAxNDkuMSA1My40IDE0OS4xIDUxLjAgMTQ5LjIgNDguNiAxNDguOCA0Ni4xIDE0OC45IDQzLjcgMTQ4LjYgNDEuMyAxNDkuMSAzOC45IDE0OS4yIDM2LjUgMTQ4LjcgMzQuMSAxNDguNyAzMS43IDE0OS4wIDI5LjMgMTQ5LjIgMjYuOSAxNDkuNyAyNC41IDE0OS42IDIyLjEgMTQ5LjcgMTkuNyAxNDkuNiAxNy4zIDE0OS42IDE0LjggMTQ5LjMgMTIuNCAxNDkuNCAxMC4wIDE0OS42IDcuNiAxNDkuNyA1LjIgMTQ5LjUgMi44IDE0OS45IDAuNCAxNTAuMnpNNDIuOSAwLjkgNDIuNCAzLjMgNDIuNCA1LjcgNDIuMyA4LjEgNDIuMiAxMC41IDQyLjUgMTIuOSA0Mi4zIDE1LjQgNDIuNiAxNy44IDQyLjUgMjAuMiA0Mi43IDIyLjYgNDIuOSAyNS4wIDQyLjYgMjcuNCA0Mi42IDI5LjggNDIuOSAzMi4yIDQyLjkgMzQuNiA0Mi45IDM3LjAgNDIuOSAzOS41IDQzLjAgNDEuOSA0My4wIDQ0LjMgNDIuOSA0Ni43IDQyLjcgNDkuMSA0Mi45IDUxLjUgNDIuOSA1My45IDQyLjkgNTYuMyA0Mi44IDU4LjcgNDMuMCA2MS4xIDQzLjEgNjMuNiA0My4xIDY2LjAgNDIuOSA2OC40IDQzLjEgNzAuOCA0My4wIDczLjIgNDMuMCA3NS42IDQyLjkgNzguMCA0Mi45IDgwLjQgNDIuOSA4Mi44IDQyLjggODUuMiA0My4yIDg3LjcgNDIuNyA5MC4xIDQzLjIgOTIuNSA0My4xIDk0LjkgNDIuOCA5Ny4zIDQyLjYgOTkuNyA0Mi4zIDEwMi4xIDQyLjQgMTA0LjUgNDEuOSAxMDYuOSA0Mi4zIDEwOS4zIDQyLjEgMTExLjggNDIuMCAxMTQuMiA0Mi4zIDExNi42IDQyLjMgMTE5LjAgNDIuMSAxMjEuNCA0Mi40IDEyMy44IDQzLjAgMTIzLjggNDMuMiAxMjEuNCA0My40IDExOS4wIDQzLjIgMTE2LjYgNDMuMyAxMTQuMiA0My41IDExMS44IDQzLjcgMTA5LjMgNDMuNCAxMDYuOSA0My40IDEwNC41IDQzLjggMTAyLjEgNDMuOSA5OS43IDQ0LjIgOTcuMyA0My45IDk0LjkgNDQuMCA5Mi41IDQ0LjIgOTAuMSA0NC4wIDg3LjcgNDQuMiA4NS4yIDQ0LjMgODIuOCA0NC4xIDgwLjQgNDMuOSA3OC4wIDQ0LjAgNzUuNiA0NC4xIDczLjIgNDQuMSA3MC44IDQzLjkgNjguNCA0NC4wIDY2LjAgNDQuMCA2My42IDQ0LjEgNjEuMSA0NC4zIDU4LjcgNDQuNCA1Ni4zIDQ0LjEgNTMuOSA0NC4yIDUxLjUgNDQuMiA0OS4xIDQ0LjIgNDYuNyA0NC4zIDQ0LjMgNDQuMiA0MS45IDQ0LjMgMzkuNSA0NC4yIDM3LjAgNDQuMSAzNC42IDQ0LjMgMzIuMiA0My45IDI5LjggNDQuMyAyNy40IDQ0LjEgMjUuMCA0NC4wIDIyLjYgNDMuOCAyMC4yIDQ0LjAgMTcuOCA0My45IDE1LjQgNDMuOCAxMi45IDQzLjYgMTAuNSA0My42IDguMSA0My44IDUuNyA0My40IDMuMyA0My4zIDAuOXpNODIuNSAwLjkgODIuMyAzLjMgODIuMCA1LjcgODIuMCA4LjEgODIuMCAxMC41IDgyLjIgMTIuOSA4Mi4zIDE1LjQgODIuMiAxNy44IDgyLjQgMjAuMiA4Mi40IDIyLjYgODIuNCAyNS4wIDgyLjUgMjcuNCA4Mi40IDI5LjggODIuNSAzMi4yIDgyLjQgMzQuNiA4Mi40IDM3LjAgODIuNCAzOS41IDgyLjUgNDEuOSA4Mi42IDQ0LjMgODIuNiA0Ni43IDgyLjQgNDkuMSA4Mi40IDUxLjUgODIuNyA1My45IDgyLjMgNTYuMyA4Mi4zIDU4LjcgODIuMiA2MS4xIDgyLjIgNjMuNiA4MS45IDY2LjAgODIuNCA2OC40IDgyLjEgNzAuOCA4Mi41IDczLjIgODIuMSA3NS42IDgyLjQgNzguMCA4Mi42IDgwLjQgODIuNSA4Mi44IDgyLjQgODUuMiA4Mi40IDg3LjcgODIuMiA5MC4xIDgyLjIgOTIuNSA4Mi4xIDk0LjkgODIuMiA5Ny4zIDgyLjIgOTkuNyA4Mi4yIDEwMi4xIDgyLjQgMTA0LjUgODIuNSAxMDYuOSA4Mi4wIDEwOS4zIDgyLjEgMTExLjcgODIuMSAxMTQuMiA4Mi4zIDExNi42IDgxLjkgMTE5LjAgODIuMiAxMjEuNCA4Mi41IDEyMy44IDgzLjEgMTIzLjggODMuNCAxMjEuNCA4My40IDExOS4wIDgzLjggMTE2LjYgODMuMSAxMTQuMiA4My4yIDExMS44IDgzLjYgMTA5LjMgODMuNSAxMDYuOSA4My41IDEwNC41IDgzLjggMTAyLjEgODMuNSA5OS43IDgzLjggOTcuMyA4My40IDk0LjkgODMuNCA5Mi41IDgzLjUgOTAuMSA4My45IDg3LjcgODMuOCA4NS4yIDgzLjkgODIuOCA4My42IDgwLjQgODMuNiA3OC4wIDgzLjkgNzUuNiA4My42IDczLjIgODMuNiA3MC44IDgzLjMgNjguNCA4My40IDY2LjAgODMuNiA2My42IDgzLjUgNjEuMSA4My42IDU4LjcgODMuNSA1Ni4zIDgzLjYgNTMuOSA4My41IDUxLjUgODMuNiA0OS4xIDgzLjkgNDYuNyA4My44IDQ0LjMgODMuNCA0MS45IDgzLjUgMzkuNSA4My4zIDM3LjAgODMuNCAzNC42IDgzLjUgMzIuMiA4My4zIDI5LjggODMuNSAyNy40IDgzLjYgMjUuMCA4My43IDIyLjYgODMuNiAyMC4yIDgzLjYgMTcuOCA4My4zIDE1LjQgODMuMSAxMi45IDgzLjIgMTAuNSA4My4yIDguMSA4My40IDUuNyA4My40IDMuMyA4My4xIDAuOXpNMC45IDQzLjQgMy4zIDQzLjQgNS44IDQzLjUgOC4yIDQzLjYgMTAuNiA0My40IDEzLjEgNDMuNSAxNS41IDQzLjUgMTcuOSA0My40IDIwLjQgNDMuNiAyMi44IDQzLjggMjUuMyA0My43IDI3LjcgNDMuNSAzMC4xIDQzLjQgMzIuNiA0My41IDM1LjAgNDMuNiAzNy40IDQzLjQgMzkuOSA0My41IDQyLjMgNDMuMyA0NC43IDQzLjQgNDcuMiA0My4zIDQ5LjYgNDMuNCA1Mi4wIDQzLjQgNTQuNSA0My42IDU2LjkgNDMuMSA1OS4zIDQzLjIgNjEuOCA0My4yIDY0LjIgNDMuMCA2Ni43IDQzLjIgNjkuMSA0My40IDcxLjUgNDMuMiA3NC4wIDQzLjUgNzYuNCA0My42IDc4LjggNDMuNiA4MS4zIDQzLjkgODMuNyA0My43IDg2LjEgNDMuOSA4OC42IDQ0LjIgOTEuMCA0My45IDkzLjQgNDQuNSA5NS45IDQ0LjEgOTguMyA0NC40IDEwMC43IDQ0LjQgMTAzLjIgNDQuNCAxMDUuNiA0NC4yIDEwOC4xIDQ0LjMgMTEwLjUgNDQuMyAxMTIuOSA0NC4yIDExNS40IDQ0LjEgMTE3LjggNDQuMSAxMjAuMiA0NC4yIDEyMi43IDQ0LjEgMTI1LjEgNDMuOCAxMjUuMSA0My40IDEyMi43IDQzLjEgMTIwLjIgNDMuMCAxMTcuOCA0My4wIDExNS40IDQzLjEgMTEyLjkgNDMuMiAxMTAuNSA0My4yIDEwOC4xIDQzLjEgMTA1LjYgNDMuMiAxMDMuMiA0Mi44IDEwMC43IDQzLjEgOTguMyA0Mi43IDk1LjkgNDMuMSA5My40IDQyLjkgOTEuMCA0Mi45IDg4LjYgNDIuNyA4Ni4xIDQyLjkgODMuNyA0Mi45IDgxLjMgNDIuNyA3OC44IDQyLjQgNzYuNCA0Mi4zIDc0LjAgNDIuNCA3MS41IDQyLjAgNjkuMSA0Mi4xIDY2LjcgNDIuMyA2NC4yIDQyLjIgNjEuOCA0Mi4xIDU5LjMgNDEuOCA1Ni45IDQyLjIgNTQuNSA0Mi4wIDUyLjAgNDEuOSA0OS42IDQyLjIgNDcuMiA0MS44IDQ0LjcgNDEuOSA0Mi4zIDQyLjAgMzkuOSA0MS45IDM3LjQgNDIuMCAzNS4wIDQyLjIgMzIuNiA0Mi4wIDMwLjEgNDIuMyAyNy43IDQyLjMgMjUuMyA0Mi41IDIyLjggNDIuMSAyMC40IDQyLjMgMTcuOSA0Mi4xIDE1LjUgNDIuMSAxMy4xIDQyLjMgMTAuNiA0Mi4wIDguMiA0Mi4yIDUuOCA0Mi4zIDMuMyA0Mi40IDAuOSA0My4wek0wLjkgODMuNCAzLjMgODMuNiA1LjggODMuOSA4LjIgODMuOSAxMC42IDgzLjkgMTMuMSA4My43IDE1LjUgODMuNyAxNy45IDg0LjAgMjAuNCA4My44IDIyLjggODMuOCAyNS4zIDgzLjkgMjcuNyA4My44IDMwLjEgODQuMCAzMi42IDgzLjkgMzUuMCA4My44IDM3LjQgODMuOSAzOS45IDgzLjggNDIuMyA4My45IDQ0LjcgODMuOSA0Ny4yIDgzLjkgNDkuNiA4My44IDUyLjAgODMuOCA1NC41IDgzLjggNTYuOSA4My44IDU5LjMgODQuMSA2MS44IDg0LjAgNjQuMiA4My45IDY2LjcgODQuMCA2OS4xIDgzLjkgNzEuNSA4My44IDc0LjAgODMuNyA3Ni40IDgzLjYgNzguOCA4My44IDgxLjMgODMuNyA4My43IDgzLjYgODYuMSA4My43IDg4LjYgODMuNiA5MS4wIDg0LjAgOTMuNCA4My45IDk1LjkgODMuOSA5OC4zIDgzLjkgMTAwLjcgODMuOCAxMDMuMiA4My43IDEwNS42IDgzLjkgMTA4LjEgODQuMCAxMTAuNSA4NC4wIDExMi45IDg0LjAgMTE1LjQgODMuOCAxMTcuOCA4My43IDEyMC4yIDgzLjkgMTIyLjcgODMuNiAxMjUuMSA4My4yIDEyNS4xIDgyLjggMTIyLjcgODIuOSAxMjAuMiA4Mi4yIDExNy44IDgyLjIgMTE1LjQgODIuMiAxMTIuOSA4Mi4xIDExMC41IDgyLjUgMTA4LjEgODIuMyAxMDUuNiA4Mi40IDEwMy4yIDgyLjUgMTAwLjcgODIuNiA5OC4zIDgyLjUgOTUuOSA4Mi42IDkzLjQgODIuNyA5MS4wIDgyLjcgODguNiA4Mi41IDg2LjEgODIuMyA4My43IDgyLjIgODEuMyA4Mi42IDc4LjggODIuMyA3Ni40IDgyLjQgNzQuMCA4Mi43IDcxLjUgODIuOCA2OS4xIDgyLjggNjYuNyA4Mi41IDY0LjIgODIuMyA2MS44IDgyLjcgNTkuMyA4Mi43IDU2LjkgODIuOSA1NC41IDgyLjcgNTIuMCA4Mi44IDQ5LjYgODIuNyA0Ny4yIDgyLjkgNDQuNyA4Mi45IDQyLjMgODIuOSAzOS45IDgzLjAgMzcuNCA4My4wIDM1LjAgODIuOSAzMi42IDgyLjggMzAuMSA4Mi44IDI3LjcgODIuOCAyNS4zIDgyLjYgMjIuOCA4Mi43IDIwLjQgODIuOSAxNy45IDgyLjYgMTUuNSA4Mi41IDEzLjEgODIuNiAxMC42IDgyLjQgOC4yIDgyLjUgNS44IDgyLjMgMy4zIDgyLjUgMC45IDgyLjl6TTAuOSAxMjMuMiAzLjMgMTIzLjYgNS44IDEyMy44IDguMiAxMjMuNiAxMC42IDEyMy42IDEzLjEgMTIzLjYgMTUuNSAxMjMuOCAxNy45IDEyMy43IDIwLjQgMTIzLjggMjIuOCAxMjMuOCAyNS4zIDEyMy45IDI3LjcgMTI0LjAgMzAuMSAxMjQuMiAzMi42IDEyMy44IDM1LjAgMTIzLjggMzcuNCAxMjMuOSAzOS45IDEyMy42IDQyLjMgMTIzLjcgNDQuNyAxMjMuNSA0Ny4yIDEyMy43IDQ5LjYgMTIzLjMgNTIuMCAxMjMuMSA1NC41IDEyMy4yIDU2LjkgMTIzLjUgNTkuMyAxMjMuNCA2MS44IDEyMy4xIDY0LjIgMTIzLjAgNjYuNyAxMjMuMiA2OS4xIDEyMy4wIDcxLjUgMTIzLjAgNzQuMCAxMjMuNCA3Ni40IDEyMy4zIDc4LjggMTIzLjAgODEuMyAxMjMuMyA4My43IDEyMy42IDg2LjEgMTIzLjUgODguNiAxMjMuNCA5MS4wIDEyMy43IDkzLjQgMTIzLjUgOTUuOSAxMjMuNiA5OC4zIDEyMy4yIDEwMC43IDEyMy40IDEwMy4yIDEyMy42IDEwNS42IDEyMy41IDEwOC4xIDEyMy40IDExMC41IDEyMy42IDExMi45IDEyMy42IDExNS40IDEyMy40IDExNy44IDEyMy42IDEyMC4yIDEyMy42IDEyMi43IDEyMy41IDEyNS4xIDEyMy42IDEyNS4xIDEyMy4wIDEyMi43IDEyMi45IDEyMC4yIDEyMi41IDExNy44IDEyMi42IDExNS40IDEyMi42IDExMi45IDEyMi40IDExMC41IDEyMi4yIDEwOC4xIDEyMi41IDEwNS42IDEyMi40IDEwMy4yIDEyMi40IDEwMC43IDEyMi4xIDk4LjMgMTIyLjIgOTUuOSAxMjIuMyA5My40IDEyMi43IDkxLjAgMTIyLjYgODguNiAxMjIuNCA4Ni4xIDEyMi4xIDgzLjcgMTIyLjIgODEuMyAxMjIuNCA3OC44IDEyMi4xIDc2LjQgMTIxLjcgNzQuMCAxMjIuMCA3MS41IDEyMS44IDY5LjEgMTIxLjggNjYuNyAxMjEuNSA2NC4yIDEyMS43IDYxLjggMTIyLjAgNTkuMyAxMjEuOCA1Ni45IDEyMi4yIDU0LjUgMTIyLjAgNTIuMCAxMjIuMCA0OS42IDEyMS44IDQ3LjIgMTIxLjkgNDQuNyAxMjIuMiA0Mi4zIDEyMi4yIDM5LjkgMTIyLjUgMzcuNCAxMjIuNiAzNS4wIDEyMi40IDMyLjYgMTIyLjUgMzAuMSAxMjMuMCAyNy43IDEyMi43IDI1LjMgMTIyLjggMjIuOCAxMjIuOCAyMC40IDEyMi45IDE3LjkgMTIyLjggMTUuNSAxMjIuNyAxMy4xIDEyMi43IDEwLjYgMTIyLjYgOC4yIDEyMi44IDUuOCAxMjIuNyAzLjMgMTIyLjkgMC45IDEyMi45eiIvPgo8L3N2Zz4K");mask-image:url("data:image/svg+xml;base64,PCEtLSBJbmsgYW5kIHdhc2hpOiB0aGUgZmxvYXRpbmcgZGlnaXQgcGFkJ3MgYnJ1c2ggbGluZXMsIHVzZWQgYXMgYSBtYXNrIChhbHBoYSBvbmx5KTsgdGhlIHNraW4gcGFpbnRzIHRoZW0gaW4gdGhlIGluayBjb2xvdXIuIEEgZmluZXIgaGFuZCBvZiB0aGUgYm9hcmQncyBicnVzaC1ncmlkLnN2ZywgaXRzIHJvdWdobmVzcyBiYWtlZCBpbnRvIHRoZSBvdXRsaW5lcyBmb3IgdGhlIHNhbWUgcmVhc29uOiBXZWJLaXQgcmFzdGVyaXNlcyBhbiBTVkcgZmlsdGVyIGluIGFuIGltYWdlIGF0IGxvdyByZXNvbHV0aW9uLiAtLT4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjYgMTUyIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj4KICAgIDxwYXRoIGZpbGw9ImN1cnJlbnRDb2xvciIgZD0iTTEuMiAwLjQgMC42IDIuOCAwLjYgNS4yIDAuNyA3LjYgMC42IDEwLjAgMC42IDEyLjQgMC45IDE0LjggMS40IDE3LjIgMS4xIDE5LjYgMS41IDIyLjAgMS4xIDI0LjQgMS4xIDI2LjggMS4zIDI5LjIgMS42IDMxLjYgMS4zIDM0LjAgMS4zIDM2LjQgMS41IDM4LjggMS42IDQxLjIgMS40IDQzLjYgMS40IDQ2LjAgMS4xIDQ4LjQgMS4zIDUwLjggMS41IDUzLjIgMS4zIDU1LjYgMS4zIDU4LjAgMS4xIDYwLjQgMS4xIDYyLjggMC44IDY1LjIgMS4yIDY3LjYgMC44IDcwLjAgMS41IDcyLjQgMS4yIDc0LjggMS4xIDc3LjIgMS41IDc5LjYgMS4zIDgyLjAgMS4yIDg0LjQgMS42IDg2LjggMS4zIDg5LjIgMS4wIDkxLjYgMC45IDk0LjAgMS4zIDk2LjQgMS4yIDk4LjggMC44IDEwMS4yIDEuMCAxMDMuNiAxLjIgMTA2LjAgMS4xIDEwOC40IDAuOSAxMTAuOCAwLjkgMTEzLjIgMS4yIDExNS42IDAuOSAxMTguMCAxLjAgMTIwLjQgMC44IDEyMi44IDAuNiAxMjUuMiAwLjYgMTI3LjYgMC45IDEzMC4wIDAuNiAxMzIuNCAwLjcgMTM0LjggMS4wIDEzNy4yIDEuNCAxMzkuNiAwLjUgMTQyLjAgMC43IDE0NC40IDAuNiAxNDYuOCAwLjcgMTQ5LjIgMS4zIDE1MS42IDEuOSAxNTEuNiAyLjYgMTQ5LjIgMy4wIDE0Ni44IDIuOCAxNDQuNCAzLjEgMTQyLjAgMi42IDEzOS42IDIuNCAxMzcuMiAyLjggMTM0LjggMy4wIDEzMi40IDIuNyAxMzAuMCAyLjkgMTI3LjYgMi41IDEyNS4yIDIuNSAxMjIuOCAyLjUgMTIwLjQgMi45IDExOC4wIDIuOSAxMTUuNiAyLjUgMTEzLjIgMy4yIDExMC44IDMuMSAxMDguNCAzLjEgMTA2LjAgMy4yIDEwMy42IDMuMCAxMDEuMiAyLjggOTguOCAyLjcgOTYuNCAzLjIgOTQuMCAzLjQgOTEuNiAyLjkgODkuMiAzLjIgODYuOCAyLjkgODQuNCAzLjEgODIuMCAyLjkgNzkuNiAzLjQgNzcuMiAzLjAgNzQuOCAyLjkgNzIuNCAzLjAgNzAuMCAyLjcgNjcuNiAyLjggNjUuMiAyLjkgNjIuOCAyLjcgNjAuNCAyLjkgNTguMCAyLjkgNTUuNiAzLjEgNTMuMiAyLjcgNTAuOCAyLjggNDguNCAyLjkgNDYuMCAyLjggNDMuNiAzLjAgNDEuMiAzLjIgMzguOCAyLjkgMzYuNCAzLjAgMzQuMCAyLjkgMzEuNiAzLjEgMjkuMiAyLjggMjYuOCAzLjQgMjQuNCAzLjIgMjIuMCAzLjEgMTkuNiAyLjkgMTcuMiAyLjggMTQuOCAyLjcgMTIuNCAzLjEgMTAuMCAyLjkgNy42IDIuOCA1LjIgMi4yIDIuOCAxLjkgMC40ek0xMjQuMCAwLjQgMTIzLjkgMi44IDEyNC4wIDUuMiAxMjMuNiA3LjYgMTIzLjcgMTAuMCAxMjMuOCAxMi40IDEyMy43IDE0LjggMTIzLjEgMTcuMiAxMjMuNCAxOS42IDEyMy4yIDIyLjAgMTIzLjEgMjQuNCAxMjMuMSAyNi44IDEyMy4yIDI5LjIgMTIzLjQgMzEuNiAxMjMuMSAzNC4wIDEyMy4xIDM2LjQgMTIzLjQgMzguOCAxMjMuNCA0MS4yIDEyMi45IDQzLjYgMTIyLjkgNDYuMCAxMjMuMCA0OC40IDEyMy4wIDUwLjggMTIyLjkgNTMuMiAxMjMuMSA1NS42IDEyMi45IDU4LjAgMTIyLjkgNjAuNCAxMjMuMSA2Mi44IDEyMy4yIDY1LjIgMTIzLjIgNjcuNiAxMjMuMSA3MC4wIDEyMi45IDcyLjQgMTIyLjcgNzQuOCAxMjMuMyA3Ny4yIDEyMy40IDc5LjYgMTIzLjggODIuMCAxMjMuMiA4NC40IDEyMy40IDg2LjggMTIzLjQgODkuMiAxMjMuMyA5MS42IDEyMy4zIDk0LjAgMTIzLjQgOTYuNCAxMjMuMCA5OC44IDEyMi45IDEwMS4yIDEyMi45IDEwMy42IDEyMy4xIDEwNi4wIDEyMy4wIDEwOC40IDEyMy4xIDExMC44IDEyMy4xIDExMy4yIDEyMy4xIDExNS42IDEyMy4zIDExOC4wIDEyMy4yIDEyMC40IDEyMy4xIDEyMi44IDEyMi44IDEyNS4yIDEyMy4xIDEyNy42IDEyMy4zIDEzMC4wIDEyMy4xIDEzMi40IDEyMi41IDEzNC44IDEyMy4wIDEzNy4yIDEyMy4wIDEzOS42IDEyMi42IDE0Mi4wIDEyMi41IDE0NC40IDEyMi42IDE0Ni44IDEyMy4xIDE0OS4yIDEyMy41IDE1MS42IDEyNC4zIDE1MS42IDEyNC4yIDE0OS4yIDEyNC45IDE0Ni44IDEyNC43IDE0NC40IDEyNC44IDE0Mi4wIDEyNC44IDEzOS42IDEyNC4yIDEzNy4yIDEyNC42IDEzNC44IDEyNC42IDEzMi40IDEyNC42IDEzMC4wIDEyNC44IDEyNy42IDEyNC43IDEyNS4yIDEyNC4zIDEyMi44IDEyNC43IDEyMC40IDEyNC42IDExOC4wIDEyNC41IDExNS42IDEyNC43IDExMy4yIDEyNC42IDExMC44IDEyNC42IDEwOC40IDEyNC41IDEwNi4wIDEyNC43IDEwMy42IDEyNC40IDEwMS4yIDEyNC44IDk4LjggMTI0LjYgOTYuNCAxMjUuMCA5NC4wIDEyNC43IDkxLjYgMTI0LjYgODkuMiAxMjQuOSA4Ni44IDEyNS40IDg0LjQgMTI1LjIgODIuMCAxMjUuMyA3OS42IDEyNC45IDc3LjIgMTI1LjIgNzQuOCAxMjQuNyA3Mi40IDEyNS4wIDcwLjAgMTI1LjAgNjcuNiAxMjUuMyA2NS4yIDEyNS4wIDYyLjggMTI0LjggNjAuNCAxMjUuMiA1OC4wIDEyNS4zIDU1LjYgMTI1LjMgNTMuMiAxMjUuMyA1MC44IDEyNS40IDQ4LjQgMTI1LjUgNDYuMCAxMjUuMiA0My42IDEyNS40IDQxLjIgMTI1LjAgMzguOCAxMjQuOSAzNi40IDEyNS4yIDM0LjAgMTI1LjYgMzEuNiAxMjUuNCAyOS4yIDEyNS4yIDI2LjggMTI1LjEgMjQuNCAxMjUuMSAyMi4wIDEyNS4zIDE5LjYgMTI1LjMgMTcuMiAxMjUuMSAxNC44IDEyNS4yIDEyLjQgMTI1LjQgMTAuMCAxMjUuNCA3LjYgMTI1LjIgNS4yIDEyNS4yIDIuOCAxMjQuNyAwLjR6TTAuNCAyLjEgMi44IDIuMyA1LjIgMi42IDcuNiAyLjcgMTAuMCAyLjUgMTIuNCAyLjQgMTQuOCAyLjIgMTcuMyAyLjQgMTkuNyAyLjUgMjIuMSAyLjAgMjQuNSAyLjIgMjYuOSAyLjAgMjkuMyAyLjQgMzEuNyAyLjQgMzQuMSAyLjMgMzYuNSAyLjIgMzguOSAyLjAgNDEuMyAyLjQgNDMuNyAyLjUgNDYuMSAyLjUgNDguNiAyLjQgNTEuMCAyLjMgNTMuNCAyLjUgNTUuOCAyLjUgNTguMiAyLjQgNjAuNiAyLjUgNjMuMCAyLjkgNjUuNCAyLjcgNjcuOCAyLjcgNzAuMiAyLjkgNzIuNiAyLjkgNzUuMCAzLjEgNzcuNCAyLjcgNzkuOSAzLjIgODIuMyAzLjEgODQuNyAyLjkgODcuMSAzLjAgODkuNSAyLjYgOTEuOSAyLjUgOTQuMyAyLjYgOTYuNyAyLjUgOTkuMSAyLjcgMTAxLjUgMi44IDEwMy45IDIuNiAxMDYuMyAyLjUgMTA4LjcgMi40IDExMS4yIDIuMSAxMTMuNiAyLjQgMTE2LjAgMi4zIDExOC40IDIuNSAxMjAuOCAyLjAgMTIzLjIgMi4yIDEyNS42IDEuNyAxMjUuNiAwLjggMTIzLjIgMC43IDEyMC44IDAuNSAxMTguNCAwLjMgMTE2LjAgMC4zIDExMy42IDAuNSAxMTEuMiAwLjggMTA4LjcgMC4zIDEwNi4zIDAuNiAxMDMuOSAxLjAgMTAxLjUgMC40IDk5LjEgMC42IDk2LjcgMC44IDk0LjMgMC43IDkxLjkgMC41IDg5LjUgMC42IDg3LjEgMS4yIDg0LjcgMS4yIDgyLjMgMS4zIDc5LjkgMS4wIDc3LjQgMC41IDc1LjAgMC43IDcyLjYgMS4yIDcwLjIgMC42IDY3LjggMC44IDY1LjQgMC43IDYzLjAgMS4wIDYwLjYgMS4xIDU4LjIgMC44IDU1LjggMC45IDUzLjQgMC43IDUxLjAgMC45IDQ4LjYgMC44IDQ2LjEgMS4wIDQzLjcgMC44IDQxLjMgMC45IDM4LjkgMC42IDM2LjUgMC44IDM0LjEgMC44IDMxLjcgMC42IDI5LjMgMC43IDI2LjkgMC41IDI0LjUgMC44IDIyLjEgMC43IDE5LjcgMC42IDE3LjMgMC41IDE0LjggMC40IDEyLjQgMC40IDEwLjAgMC42IDcuNiAwLjUgNS4yIDAuMyAyLjggMC42IDAuNCAxLjF6TTAuNCAxNTAuOCAyLjggMTUxLjQgNS4yIDE1MS44IDcuNiAxNTEuNiAxMC4wIDE1MS4xIDEyLjQgMTUxLjYgMTQuOCAxNTEuMyAxNy4zIDE1MS42IDE5LjcgMTUyLjAgMjIuMSAxNTEuOCAyNC41IDE1MS45IDI2LjkgMTUxLjYgMjkuMyAxNTEuNSAzMS43IDE1MS4yIDM0LjEgMTUxLjIgMzYuNSAxNTAuOSAzOC45IDE1MC45IDQxLjMgMTUwLjUgNDMuNyAxNTEuMiA0Ni4xIDE1MC45IDQ4LjYgMTUxLjAgNTEuMCAxNTAuOSA1My40IDE1MC42IDU1LjggMTUwLjcgNTguMiAxNTEuMCA2MC42IDE1MS4xIDYzLjAgMTUxLjQgNjUuNCAxNTEuMCA2Ny44IDE1MS4wIDcwLjIgMTUxLjIgNzIuNiAxNTAuOCA3NS4wIDE1MS4xIDc3LjQgMTUxLjAgNzkuOSAxNTEuMSA4Mi4zIDE1MS4wIDg0LjcgMTUwLjcgODcuMSAxNTAuOSA4OS41IDE1MS4wIDkxLjkgMTUxLjIgOTQuMyAxNTEuMyA5Ni43IDE1MS4yIDk5LjEgMTUxLjAgMTAxLjUgMTUxLjAgMTAzLjkgMTUxLjAgMTA2LjMgMTUxLjQgMTA4LjcgMTUxLjQgMTExLjIgMTUxLjAgMTEzLjYgMTUxLjAgMTE2LjAgMTUwLjkgMTE4LjQgMTUwLjggMTIwLjggMTUxLjEgMTIzLjIgMTUwLjYgMTI1LjYgMTUwLjIgMTI1LjYgMTQ5LjUgMTIzLjIgMTQ5LjIgMTIwLjggMTQ5LjEgMTE4LjQgMTQ4LjkgMTE2LjAgMTQ5LjAgMTEzLjYgMTQ5LjMgMTExLjIgMTQ5LjYgMTA4LjcgMTQ5LjIgMTA2LjMgMTQ5LjAgMTAzLjkgMTQ4LjcgMTAxLjUgMTQ5LjUgOTkuMSAxNDkuNiA5Ni43IDE0OS40IDk0LjMgMTQ5LjQgOTEuOSAxNDkuMyA4OS41IDE0OS41IDg3LjEgMTQ5LjMgODQuNyAxNDkuMCA4Mi4zIDE0OS41IDc5LjkgMTQ5LjUgNzcuNCAxNDkuNyA3NS4wIDE0OS41IDcyLjYgMTQ5LjUgNzAuMiAxNDkuMSA2Ny44IDE0OS42IDY1LjQgMTQ5LjYgNjMuMCAxNDkuNSA2MC42IDE0OS41IDU4LjIgMTQ5LjIgNTUuOCAxNDkuMSA1My40IDE0OS4xIDUxLjAgMTQ5LjIgNDguNiAxNDguOCA0Ni4xIDE0OC45IDQzLjcgMTQ4LjYgNDEuMyAxNDkuMSAzOC45IDE0OS4yIDM2LjUgMTQ4LjcgMzQuMSAxNDguNyAzMS43IDE0OS4wIDI5LjMgMTQ5LjIgMjYuOSAxNDkuNyAyNC41IDE0OS42IDIyLjEgMTQ5LjcgMTkuNyAxNDkuNiAxNy4zIDE0OS42IDE0LjggMTQ5LjMgMTIuNCAxNDkuNCAxMC4wIDE0OS42IDcuNiAxNDkuNyA1LjIgMTQ5LjUgMi44IDE0OS45IDAuNCAxNTAuMnpNNDIuOSAwLjkgNDIuNCAzLjMgNDIuNCA1LjcgNDIuMyA4LjEgNDIuMiAxMC41IDQyLjUgMTIuOSA0Mi4zIDE1LjQgNDIuNiAxNy44IDQyLjUgMjAuMiA0Mi43IDIyLjYgNDIuOSAyNS4wIDQyLjYgMjcuNCA0Mi42IDI5LjggNDIuOSAzMi4yIDQyLjkgMzQuNiA0Mi45IDM3LjAgNDIuOSAzOS41IDQzLjAgNDEuOSA0My4wIDQ0LjMgNDIuOSA0Ni43IDQyLjcgNDkuMSA0Mi45IDUxLjUgNDIuOSA1My45IDQyLjkgNTYuMyA0Mi44IDU4LjcgNDMuMCA2MS4xIDQzLjEgNjMuNiA0My4xIDY2LjAgNDIuOSA2OC40IDQzLjEgNzAuOCA0My4wIDczLjIgNDMuMCA3NS42IDQyLjkgNzguMCA0Mi45IDgwLjQgNDIuOSA4Mi44IDQyLjggODUuMiA0My4yIDg3LjcgNDIuNyA5MC4xIDQzLjIgOTIuNSA0My4xIDk0LjkgNDIuOCA5Ny4zIDQyLjYgOTkuNyA0Mi4zIDEwMi4xIDQyLjQgMTA0LjUgNDEuOSAxMDYuOSA0Mi4zIDEwOS4zIDQyLjEgMTExLjggNDIuMCAxMTQuMiA0Mi4zIDExNi42IDQyLjMgMTE5LjAgNDIuMSAxMjEuNCA0Mi40IDEyMy44IDQzLjAgMTIzLjggNDMuMiAxMjEuNCA0My40IDExOS4wIDQzLjIgMTE2LjYgNDMuMyAxMTQuMiA0My41IDExMS44IDQzLjcgMTA5LjMgNDMuNCAxMDYuOSA0My40IDEwNC41IDQzLjggMTAyLjEgNDMuOSA5OS43IDQ0LjIgOTcuMyA0My45IDk0LjkgNDQuMCA5Mi41IDQ0LjIgOTAuMSA0NC4wIDg3LjcgNDQuMiA4NS4yIDQ0LjMgODIuOCA0NC4xIDgwLjQgNDMuOSA3OC4wIDQ0LjAgNzUuNiA0NC4xIDczLjIgNDQuMSA3MC44IDQzLjkgNjguNCA0NC4wIDY2LjAgNDQuMCA2My42IDQ0LjEgNjEuMSA0NC4zIDU4LjcgNDQuNCA1Ni4zIDQ0LjEgNTMuOSA0NC4yIDUxLjUgNDQuMiA0OS4xIDQ0LjIgNDYuNyA0NC4zIDQ0LjMgNDQuMiA0MS45IDQ0LjMgMzkuNSA0NC4yIDM3LjAgNDQuMSAzNC42IDQ0LjMgMzIuMiA0My45IDI5LjggNDQuMyAyNy40IDQ0LjEgMjUuMCA0NC4wIDIyLjYgNDMuOCAyMC4yIDQ0LjAgMTcuOCA0My45IDE1LjQgNDMuOCAxMi45IDQzLjYgMTAuNSA0My42IDguMSA0My44IDUuNyA0My40IDMuMyA0My4zIDAuOXpNODIuNSAwLjkgODIuMyAzLjMgODIuMCA1LjcgODIuMCA4LjEgODIuMCAxMC41IDgyLjIgMTIuOSA4Mi4zIDE1LjQgODIuMiAxNy44IDgyLjQgMjAuMiA4Mi40IDIyLjYgODIuNCAyNS4wIDgyLjUgMjcuNCA4Mi40IDI5LjggODIuNSAzMi4yIDgyLjQgMzQuNiA4Mi40IDM3LjAgODIuNCAzOS41IDgyLjUgNDEuOSA4Mi42IDQ0LjMgODIuNiA0Ni43IDgyLjQgNDkuMSA4Mi40IDUxLjUgODIuNyA1My45IDgyLjMgNTYuMyA4Mi4zIDU4LjcgODIuMiA2MS4xIDgyLjIgNjMuNiA4MS45IDY2LjAgODIuNCA2OC40IDgyLjEgNzAuOCA4Mi41IDczLjIgODIuMSA3NS42IDgyLjQgNzguMCA4Mi42IDgwLjQgODIuNSA4Mi44IDgyLjQgODUuMiA4Mi40IDg3LjcgODIuMiA5MC4xIDgyLjIgOTIuNSA4Mi4xIDk0LjkgODIuMiA5Ny4zIDgyLjIgOTkuNyA4Mi4yIDEwMi4xIDgyLjQgMTA0LjUgODIuNSAxMDYuOSA4Mi4wIDEwOS4zIDgyLjEgMTExLjcgODIuMSAxMTQuMiA4Mi4zIDExNi42IDgxLjkgMTE5LjAgODIuMiAxMjEuNCA4Mi41IDEyMy44IDgzLjEgMTIzLjggODMuNCAxMjEuNCA4My40IDExOS4wIDgzLjggMTE2LjYgODMuMSAxMTQuMiA4My4yIDExMS44IDgzLjYgMTA5LjMgODMuNSAxMDYuOSA4My41IDEwNC41IDgzLjggMTAyLjEgODMuNSA5OS43IDgzLjggOTcuMyA4My40IDk0LjkgODMuNCA5Mi41IDgzLjUgOTAuMSA4My45IDg3LjcgODMuOCA4NS4yIDgzLjkgODIuOCA4My42IDgwLjQgODMuNiA3OC4wIDgzLjkgNzUuNiA4My42IDczLjIgODMuNiA3MC44IDgzLjMgNjguNCA4My40IDY2LjAgODMuNiA2My42IDgzLjUgNjEuMSA4My42IDU4LjcgODMuNSA1Ni4zIDgzLjYgNTMuOSA4My41IDUxLjUgODMuNiA0OS4xIDgzLjkgNDYuNyA4My44IDQ0LjMgODMuNCA0MS45IDgzLjUgMzkuNSA4My4zIDM3LjAgODMuNCAzNC42IDgzLjUgMzIuMiA4My4zIDI5LjggODMuNSAyNy40IDgzLjYgMjUuMCA4My43IDIyLjYgODMuNiAyMC4yIDgzLjYgMTcuOCA4My4zIDE1LjQgODMuMSAxMi45IDgzLjIgMTAuNSA4My4yIDguMSA4My40IDUuNyA4My40IDMuMyA4My4xIDAuOXpNMC45IDQzLjQgMy4zIDQzLjQgNS44IDQzLjUgOC4yIDQzLjYgMTAuNiA0My40IDEzLjEgNDMuNSAxNS41IDQzLjUgMTcuOSA0My40IDIwLjQgNDMuNiAyMi44IDQzLjggMjUuMyA0My43IDI3LjcgNDMuNSAzMC4xIDQzLjQgMzIuNiA0My41IDM1LjAgNDMuNiAzNy40IDQzLjQgMzkuOSA0My41IDQyLjMgNDMuMyA0NC43IDQzLjQgNDcuMiA0My4zIDQ5LjYgNDMuNCA1Mi4wIDQzLjQgNTQuNSA0My42IDU2LjkgNDMuMSA1OS4zIDQzLjIgNjEuOCA0My4yIDY0LjIgNDMuMCA2Ni43IDQzLjIgNjkuMSA0My40IDcxLjUgNDMuMiA3NC4wIDQzLjUgNzYuNCA0My42IDc4LjggNDMuNiA4MS4zIDQzLjkgODMuNyA0My43IDg2LjEgNDMuOSA4OC42IDQ0LjIgOTEuMCA0My45IDkzLjQgNDQuNSA5NS45IDQ0LjEgOTguMyA0NC40IDEwMC43IDQ0LjQgMTAzLjIgNDQuNCAxMDUuNiA0NC4yIDEwOC4xIDQ0LjMgMTEwLjUgNDQuMyAxMTIuOSA0NC4yIDExNS40IDQ0LjEgMTE3LjggNDQuMSAxMjAuMiA0NC4yIDEyMi43IDQ0LjEgMTI1LjEgNDMuOCAxMjUuMSA0My40IDEyMi43IDQzLjEgMTIwLjIgNDMuMCAxMTcuOCA0My4wIDExNS40IDQzLjEgMTEyLjkgNDMuMiAxMTAuNSA0My4yIDEwOC4xIDQzLjEgMTA1LjYgNDMuMiAxMDMuMiA0Mi44IDEwMC43IDQzLjEgOTguMyA0Mi43IDk1LjkgNDMuMSA5My40IDQyLjkgOTEuMCA0Mi45IDg4LjYgNDIuNyA4Ni4xIDQyLjkgODMuNyA0Mi45IDgxLjMgNDIuNyA3OC44IDQyLjQgNzYuNCA0Mi4zIDc0LjAgNDIuNCA3MS41IDQyLjAgNjkuMSA0Mi4xIDY2LjcgNDIuMyA2NC4yIDQyLjIgNjEuOCA0Mi4xIDU5LjMgNDEuOCA1Ni45IDQyLjIgNTQuNSA0Mi4wIDUyLjAgNDEuOSA0OS42IDQyLjIgNDcuMiA0MS44IDQ0LjcgNDEuOSA0Mi4zIDQyLjAgMzkuOSA0MS45IDM3LjQgNDIuMCAzNS4wIDQyLjIgMzIuNiA0Mi4wIDMwLjEgNDIuMyAyNy43IDQyLjMgMjUuMyA0Mi41IDIyLjggNDIuMSAyMC40IDQyLjMgMTcuOSA0Mi4xIDE1LjUgNDIuMSAxMy4xIDQyLjMgMTAuNiA0Mi4wIDguMiA0Mi4yIDUuOCA0Mi4zIDMuMyA0Mi40IDAuOSA0My4wek0wLjkgODMuNCAzLjMgODMuNiA1LjggODMuOSA4LjIgODMuOSAxMC42IDgzLjkgMTMuMSA4My43IDE1LjUgODMuNyAxNy45IDg0LjAgMjAuNCA4My44IDIyLjggODMuOCAyNS4zIDgzLjkgMjcuNyA4My44IDMwLjEgODQuMCAzMi42IDgzLjkgMzUuMCA4My44IDM3LjQgODMuOSAzOS45IDgzLjggNDIuMyA4My45IDQ0LjcgODMuOSA0Ny4yIDgzLjkgNDkuNiA4My44IDUyLjAgODMuOCA1NC41IDgzLjggNTYuOSA4My44IDU5LjMgODQuMSA2MS44IDg0LjAgNjQuMiA4My45IDY2LjcgODQuMCA2OS4xIDgzLjkgNzEuNSA4My44IDc0LjAgODMuNyA3Ni40IDgzLjYgNzguOCA4My44IDgxLjMgODMuNyA4My43IDgzLjYgODYuMSA4My43IDg4LjYgODMuNiA5MS4wIDg0LjAgOTMuNCA4My45IDk1LjkgODMuOSA5OC4zIDgzLjkgMTAwLjcgODMuOCAxMDMuMiA4My43IDEwNS42IDgzLjkgMTA4LjEgODQuMCAxMTAuNSA4NC4wIDExMi45IDg0LjAgMTE1LjQgODMuOCAxMTcuOCA4My43IDEyMC4yIDgzLjkgMTIyLjcgODMuNiAxMjUuMSA4My4yIDEyNS4xIDgyLjggMTIyLjcgODIuOSAxMjAuMiA4Mi4yIDExNy44IDgyLjIgMTE1LjQgODIuMiAxMTIuOSA4Mi4xIDExMC41IDgyLjUgMTA4LjEgODIuMyAxMDUuNiA4Mi40IDEwMy4yIDgyLjUgMTAwLjcgODIuNiA5OC4zIDgyLjUgOTUuOSA4Mi42IDkzLjQgODIuNyA5MS4wIDgyLjcgODguNiA4Mi41IDg2LjEgODIuMyA4My43IDgyLjIgODEuMyA4Mi42IDc4LjggODIuMyA3Ni40IDgyLjQgNzQuMCA4Mi43IDcxLjUgODIuOCA2OS4xIDgyLjggNjYuNyA4Mi41IDY0LjIgODIuMyA2MS44IDgyLjcgNTkuMyA4Mi43IDU2LjkgODIuOSA1NC41IDgyLjcgNTIuMCA4Mi44IDQ5LjYgODIuNyA0Ny4yIDgyLjkgNDQuNyA4Mi45IDQyLjMgODIuOSAzOS45IDgzLjAgMzcuNCA4My4wIDM1LjAgODIuOSAzMi42IDgyLjggMzAuMSA4Mi44IDI3LjcgODIuOCAyNS4zIDgyLjYgMjIuOCA4Mi43IDIwLjQgODIuOSAxNy45IDgyLjYgMTUuNSA4Mi41IDEzLjEgODIuNiAxMC42IDgyLjQgOC4yIDgyLjUgNS44IDgyLjMgMy4zIDgyLjUgMC45IDgyLjl6TTAuOSAxMjMuMiAzLjMgMTIzLjYgNS44IDEyMy44IDguMiAxMjMuNiAxMC42IDEyMy42IDEzLjEgMTIzLjYgMTUuNSAxMjMuOCAxNy45IDEyMy43IDIwLjQgMTIzLjggMjIuOCAxMjMuOCAyNS4zIDEyMy45IDI3LjcgMTI0LjAgMzAuMSAxMjQuMiAzMi42IDEyMy44IDM1LjAgMTIzLjggMzcuNCAxMjMuOSAzOS45IDEyMy42IDQyLjMgMTIzLjcgNDQuNyAxMjMuNSA0Ny4yIDEyMy43IDQ5LjYgMTIzLjMgNTIuMCAxMjMuMSA1NC41IDEyMy4yIDU2LjkgMTIzLjUgNTkuMyAxMjMuNCA2MS44IDEyMy4xIDY0LjIgMTIzLjAgNjYuNyAxMjMuMiA2OS4xIDEyMy4wIDcxLjUgMTIzLjAgNzQuMCAxMjMuNCA3Ni40IDEyMy4zIDc4LjggMTIzLjAgODEuMyAxMjMuMyA4My43IDEyMy42IDg2LjEgMTIzLjUgODguNiAxMjMuNCA5MS4wIDEyMy43IDkzLjQgMTIzLjUgOTUuOSAxMjMuNiA5OC4zIDEyMy4yIDEwMC43IDEyMy40IDEwMy4yIDEyMy42IDEwNS42IDEyMy41IDEwOC4xIDEyMy40IDExMC41IDEyMy42IDExMi45IDEyMy42IDExNS40IDEyMy40IDExNy44IDEyMy42IDEyMC4yIDEyMy42IDEyMi43IDEyMy41IDEyNS4xIDEyMy42IDEyNS4xIDEyMy4wIDEyMi43IDEyMi45IDEyMC4yIDEyMi41IDExNy44IDEyMi42IDExNS40IDEyMi42IDExMi45IDEyMi40IDExMC41IDEyMi4yIDEwOC4xIDEyMi41IDEwNS42IDEyMi40IDEwMy4yIDEyMi40IDEwMC43IDEyMi4xIDk4LjMgMTIyLjIgOTUuOSAxMjIuMyA5My40IDEyMi43IDkxLjAgMTIyLjYgODguNiAxMjIuNCA4Ni4xIDEyMi4xIDgzLjcgMTIyLjIgODEuMyAxMjIuNCA3OC44IDEyMi4xIDc2LjQgMTIxLjcgNzQuMCAxMjIuMCA3MS41IDEyMS44IDY5LjEgMTIxLjggNjYuNyAxMjEuNSA2NC4yIDEyMS43IDYxLjggMTIyLjAgNTkuMyAxMjEuOCA1Ni45IDEyMi4yIDU0LjUgMTIyLjAgNTIuMCAxMjIuMCA0OS42IDEyMS44IDQ3LjIgMTIxLjkgNDQuNyAxMjIuMiA0Mi4zIDEyMi4yIDM5LjkgMTIyLjUgMzcuNCAxMjIuNiAzNS4wIDEyMi40IDMyLjYgMTIyLjUgMzAuMSAxMjMuMCAyNy43IDEyMi43IDI1LjMgMTIyLjggMjIuOCAxMjIuOCAyMC40IDEyMi45IDE3LjkgMTIyLjggMTUuNSAxMjIuNyAxMy4xIDEyMi43IDEwLjYgMTIyLjYgOC4yIDEyMi44IDUuOCAxMjIuNyAzLjMgMTIyLjkgMC45IDEyMi45eiIvPgo8L3N2Zz4K");-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+
+</style>
+</helmet>
+<div class="{{rootCls}}" style="width: 430px; height: 1056px; padding: 20px; display: flex; flex-direction: column; gap: 10px; background: #E8E6E1; font-family: -apple-system, 'PingFang TC', 'Noto Sans TC', system-ui, sans-serif">
+<div class="bar">
+<span class="modefixed"><i style="background: #B3261E"></i>只有淺色</span>
+<span></span>
+</div>
+<div class="groups" role="group" aria-label="看哪個狀態"><sc-for list="{{scenes}}" as="scene" hint-placeholder-count="4"><button type="button" class="{{scene.cls}}" aria-pressed="{{scene.pressed}}" onClick="{{scene.pick}}">{{scene.label}}</button></sc-for></div>
+<div class="bar">
+<span></span>
+<span class="tiphint">點空格開懸浮鍵，點鍵填入<br>筆記鈕切換模式，點空白處收起</span>
+</div>
+<div class="phone">
+<div class="scr">
+<div class="bgfx" aria-hidden="true"></div>
+<div class="screen" onClick="{{blank}}">
+<div class="ghead">
+<button type="button" class="back"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>
+<span class="timer"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>03:58</span></span>
+<span class="pill">中等</span>
+</div>
+<div class="boardwrap">
+<div class="board" data-skin="board">
+<sc-for list="{{cells}}" as="cell" hint-placeholder-count="81"><button type="button" class="{{cell.cls}}" aria-label="{{cell.label}}" onClick="{{cell.pick}}"><span class="dg">{{cell.digit}}</span><sc-if value="{{cell.hasNotes}}" hint-placeholder-val="{{false}}"><span class="nts" aria-hidden="true"><sc-for list="{{cell.notes}}" as="note" hint-placeholder-count="9"><i>{{note.text}}</i></sc-for></span></sc-if></button></sc-for>
+
+</div><svg class="inkgrid" viewBox="0 0 351 351" aria-hidden="true"><defs><filter id="inkrough" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs><g filter="url(#inkrough)" fill="currentColor"><path d="M38.8 6.0 L38.7 39.9 L38.4 73.8 L38.5 107.7 L38.4 141.6 L38.5 175.5 L38.4 209.4 L38.4 243.3 L38.6 277.2 L38.6 311.1 L38.6 345.0 L39.2 345.0 L39.2 311.1 L39.6 277.2 L39.7 243.3 L39.9 209.4 L39.9 175.5 L39.8 141.6 L39.9 107.7 L39.8 73.8 L39.6 39.9 L39.5 6.0Z" opacity=".32"/><path d="M6.0 39.2 L39.9 39.4 L73.8 39.3 L107.7 39.3 L141.6 39.7 L175.5 39.7 L209.4 39.5 L243.3 39.3 L277.2 39.2 L311.1 38.9 L345.0 38.9 L345.0 38.5 L311.1 38.4 L277.2 38.3 L243.3 38.1 L209.4 38.2 L175.5 38.2 L141.6 38.0 L107.7 38.1 L73.8 38.1 L39.9 38.3 L6.0 38.5Z" opacity=".32"/><path d="M77.6 6.0 L77.4 39.9 L77.2 73.8 L77.3 107.7 L77.1 141.6 L77.3 175.5 L77.3 209.4 L77.4 243.3 L77.7 277.2 L77.9 311.1 L78.0 345.0 L78.6 345.0 L78.4 311.1 L78.7 277.2 L78.7 243.3 L78.6 209.4 L78.6 175.5 L78.5 141.6 L78.7 107.7 L78.5 73.8 L78.4 39.9 L78.3 6.0Z" opacity=".32"/><path d="M6.0 78.6 L39.9 78.5 L73.8 78.9 L107.7 78.9 L141.6 78.7 L175.5 78.9 L209.4 78.9 L243.3 78.6 L277.2 78.7 L311.1 78.6 L345.0 78.6 L345.0 78.1 L311.1 78.0 L277.2 77.8 L243.3 77.4 L209.4 77.4 L175.5 77.3 L141.6 77.4 L107.7 77.7 L73.8 77.5 L39.9 77.5 L6.0 77.8Z" opacity=".32"/><path d="M155.8 6.0 L155.7 39.9 L155.8 73.8 L155.7 107.7 L155.7 141.6 L155.5 175.5 L155.6 209.4 L155.5 243.3 L155.6 277.2 L155.7 311.1 L155.5 345.0 L156.1 345.0 L156.2 311.1 L156.4 277.2 L156.8 243.3 L156.9 209.4 L157.2 175.5 L157.4 141.6 L157.2 107.7 L157.0 73.8 L156.8 39.9 L156.6 6.0Z" opacity=".32"/><path d="M6.0 156.5 L39.9 156.5 L73.8 156.7 L107.7 156.7 L141.6 156.9 L175.5 156.6 L209.4 156.8 L243.3 156.7 L277.2 156.6 L311.1 156.4 L345.0 156.6 L345.0 156.0 L311.1 155.9 L277.2 155.7 L243.3 155.5 L209.4 155.4 L175.5 155.3 L141.6 155.3 L107.7 155.2 L73.8 155.4 L39.9 155.6 L6.0 155.8Z" opacity=".32"/><path d="M194.5 6.0 L194.4 39.9 L194.1 73.8 L193.9 107.7 L194.1 141.6 L194.2 175.5 L194.0 209.4 L194.3 243.3 L194.6 277.2 L194.7 311.1 L194.8 345.0 L195.2 345.0 L195.3 311.1 L195.4 277.2 L195.6 243.3 L195.4 209.4 L195.6 175.5 L195.4 141.6 L195.5 107.7 L195.5 73.8 L195.3 39.9 L195.3 6.0Z" opacity=".32"/><path d="M6.0 195.1 L39.9 195.6 L73.8 195.8 L107.7 195.8 L141.6 196.0 L175.5 195.7 L209.4 195.7 L243.3 195.5 L277.2 195.4 L311.1 195.1 L345.0 195.3 L345.0 194.7 L311.1 194.6 L277.2 194.4 L243.3 194.3 L209.4 194.1 L175.5 194.3 L141.6 194.4 L107.7 194.5 L73.8 194.5 L39.9 194.5 L6.0 194.5Z" opacity=".32"/><path d="M272.6 6.0 L272.4 39.9 L272.2 73.8 L272.2 107.7 L272.0 141.6 L272.3 175.5 L272.2 209.4 L272.2 243.3 L272.2 277.2 L272.6 311.1 L272.7 345.0 L273.2 345.0 L273.2 311.1 L273.3 277.2 L273.4 243.3 L273.7 209.4 L273.8 175.5 L273.7 141.6 L273.8 107.7 L273.3 73.8 L273.3 39.9 L273.3 6.0Z" opacity=".32"/><path d="M6.0 273.5 L39.9 273.7 L73.8 274.0 L107.7 274.0 L141.6 274.0 L175.5 273.8 L209.4 273.6 L243.3 273.4 L277.2 273.2 L311.1 273.3 L345.0 273.4 L345.0 272.8 L311.1 272.6 L277.2 272.3 L243.3 272.3 L209.4 272.4 L175.5 272.4 L141.6 272.5 L107.7 272.7 L73.8 272.7 L39.9 272.7 L6.0 272.8Z" opacity=".32"/><path d="M311.8 6.0 L311.7 39.9 L311.5 73.8 L311.5 107.7 L311.5 141.6 L311.5 175.5 L311.2 209.4 L311.2 243.3 L311.5 277.2 L311.6 311.1 L311.7 345.0 L312.3 345.0 L312.2 311.1 L312.5 277.2 L312.4 243.3 L312.8 209.4 L313.0 175.5 L312.8 141.6 L313.1 107.7 L312.9 73.8 L312.7 39.9 L312.5 6.0Z" opacity=".32"/><path d="M6.0 312.4 L39.9 312.4 L73.8 312.4 L107.7 312.5 L141.6 312.2 L175.5 312.3 L209.4 312.4 L243.3 312.3 L277.2 312.3 L311.1 312.2 L345.0 312.2 L345.0 311.7 L311.1 311.6 L277.2 311.4 L243.3 311.3 L209.4 310.9 L175.5 311.0 L141.6 311.0 L107.7 310.9 L73.8 311.2 L39.9 311.3 L6.0 311.7Z" opacity=".32"/><path d="M116.0 4.0 L115.8 28.5 L115.6 53.0 L115.7 77.5 L115.5 102.0 L115.3 126.5 L115.2 151.0 L115.4 175.5 L115.7 200.0 L115.8 224.5 L116.0 249.0 L116.3 273.5 L116.7 298.0 L116.6 322.5 L116.6 347.0 L118.2 347.0 L117.9 322.5 L118.2 298.0 L119.0 273.5 L119.3 249.0 L119.5 224.5 L119.5 200.0 L119.0 175.5 L118.9 151.0 L118.9 126.5 L119.1 102.0 L119.4 77.5 L118.6 53.0 L118.2 28.5 L118.0 4.0Z" opacity=".9"/><path d="M4.0 118.2 L28.5 118.2 L53.0 118.2 L77.5 118.7 L102.0 118.7 L126.5 119.1 L151.0 119.1 L175.5 118.7 L200.0 118.2 L224.5 118.4 L249.0 118.0 L273.5 117.4 L298.0 116.9 L322.5 116.8 L347.0 116.7 L347.0 115.0 L322.5 115.1 L298.0 115.3 L273.5 114.8 L249.0 114.8 L224.5 115.1 L200.0 114.8 L175.5 114.9 L151.0 115.0 L126.5 115.1 L102.0 115.1 L77.5 115.4 L53.0 115.3 L28.5 115.6 L4.0 116.1Z" opacity=".9"/><path d="M232.8 4.0 L232.7 28.5 L232.6 53.0 L232.3 77.5 L232.1 102.0 L231.8 126.5 L232.3 151.0 L231.9 175.5 L232.2 200.0 L232.4 224.5 L233.0 249.0 L233.1 273.5 L233.5 298.0 L233.5 322.5 L233.5 347.0 L235.1 347.0 L235.0 322.5 L235.0 298.0 L235.5 273.5 L235.7 249.0 L236.3 224.5 L235.7 200.0 L236.5 175.5 L236.2 151.0 L235.8 126.5 L235.5 102.0 L235.4 77.5 L235.4 53.0 L234.9 28.5 L235.0 4.0Z" opacity=".9"/><path d="M4.0 234.9 L28.5 234.7 L53.0 235.1 L77.5 235.0 L102.0 235.4 L126.5 235.7 L151.0 235.5 L175.5 236.0 L200.0 235.9 L224.5 236.3 L249.0 235.4 L273.5 235.5 L298.0 234.6 L322.5 234.7 L347.0 234.3 L347.0 232.8 L322.5 233.2 L298.0 233.2 L273.5 232.7 L249.0 232.6 L224.5 232.2 L200.0 232.2 L175.5 231.7 L151.0 231.6 L126.5 231.2 L102.0 231.4 L77.5 231.6 L53.0 231.7 L28.5 232.4 L4.0 232.9Z" opacity=".9"/><path d="M1.0 3.9 L25.9 4.1 L50.9 4.3 L75.8 4.4 L100.7 4.3 L125.6 4.5 L150.6 4.1 L175.5 4.7 L200.4 4.6 L225.4 4.0 L250.3 4.0 L275.2 3.6 L300.1 2.8 L325.1 2.6 L350.0 2.6 L350.0 0.3 L325.1 0.1 L300.1 0.1 L275.2 -0.6 L250.3 -1.2 L225.4 -1.2 L200.4 -1.4 L175.5 -1.9 L150.6 -1.3 L125.6 -1.2 L100.7 -1.0 L75.8 -1.0 L50.9 -0.5 L25.9 -0.2 L1.0 0.5Z"/><path d="M347.8 1.0 L347.2 25.9 L346.8 50.9 L346.5 75.8 L346.7 100.7 L346.1 125.6 L346.9 150.6 L347.0 175.5 L346.5 200.4 L347.0 225.4 L347.4 250.3 L347.4 275.2 L348.7 300.1 L348.4 325.1 L348.5 350.0 L351.0 350.0 L350.9 325.1 L350.9 300.1 L351.8 275.2 L351.9 250.3 L352.2 225.4 L352.5 200.4 L352.4 175.5 L352.5 150.6 L352.9 125.6 L352.0 100.7 L352.1 75.8 L351.5 50.9 L351.0 25.9 L350.6 1.0Z"/><path d="M350.0 347.1 L325.1 346.5 L300.1 346.3 L275.2 346.2 L250.3 346.0 L225.4 345.0 L200.4 344.8 L175.5 345.0 L150.6 345.3 L125.6 345.6 L100.7 346.9 L75.8 347.3 L50.9 347.8 L25.9 348.4 L1.0 348.5 L1.0 351.0 L25.9 350.7 L50.9 350.7 L75.8 351.6 L100.7 351.6 L125.6 352.3 L150.6 352.2 L175.5 351.9 L200.4 352.3 L225.4 352.2 L250.3 351.4 L275.2 351.2 L300.1 350.8 L325.1 350.8 L350.0 350.5Z"/><path d="M3.7 350.0 L3.8 325.1 L4.6 300.1 L4.7 275.2 L5.4 250.3 L5.3 225.4 L5.5 200.4 L5.2 175.5 L4.6 150.6 L4.7 125.6 L4.3 100.7 L3.6 75.8 L2.9 50.9 L2.8 25.9 L2.6 1.0 L0.1 1.0 L0.3 25.9 L0.7 50.9 L0.1 75.8 L-0.5 100.7 L-1.2 125.6 L-1.0 150.6 L-1.3 175.5 L-1.2 200.4 L-1.2 225.4 L-1.0 250.3 L-0.4 275.2 L-0.6 300.1 L0.3 325.1 L0.6 350.0Z"/></g></svg>
+<sc-if value="{{padOpen}}" hint-placeholder-val="{{true}}"><div class="{{padCls}}" role="group" aria-label="懸浮數字鍵"><sc-for list="{{keys}}" as="key" hint-placeholder-count="9"><button type="button" class="{{key.cls}}" aria-pressed="{{key.pressed}}" aria-label="{{key.label}}" disabled="{{key.disabled}}" onClick="{{key.press}}"><span class="fg">{{key.digit}}</span></button></sc-for><button type="button" class="key fk fe" aria-label="擦除" disabled="{{eraseDisabled}}" onClick="{{erase}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h13"/><path d="M5.6 15.4l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L13 18H8.2z"/><path d="M10 11l5 5"/></svg><span>擦除</span></button></div></sc-if>
+</div>
+<div class="ctrls">
+<button type="button" class="ctl" onClick="{{undo}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span class="clabel">復原</span></button>
+<button type="button" class="{{noteCls}}" aria-pressed="{{notePressed}}" onClick="{{toggleNote}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5l4.5 4.5L8 20.5H3.5V16z"/><path d="M13.5 6l4.5 4.5"/></svg><span class="clabel">{{noteLabel}}</span></button>
+<button type="button" class="ctl"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span class="clabel">提示</span></button>
+</div>
+<div class="pad">
+<button type="button" class="key dk" aria-label="1" onClick="{{bottom.k1}}"><span class="kd">1</span></button><button type="button" class="key dk" aria-label="2" onClick="{{bottom.k2}}"><span class="kd">2</span></button><button type="button" class="key dk" aria-label="3" onClick="{{bottom.k3}}"><span class="kd">3</span></button><button type="button" class="key dk" aria-label="4" onClick="{{bottom.k4}}"><span class="kd">4</span></button><button type="button" class="key dk" aria-label="5" onClick="{{bottom.k5}}"><span class="kd">5</span></button><button type="button" class="key dk" aria-label="6" onClick="{{bottom.k6}}"><span class="kd">6</span></button><button type="button" class="key dk" aria-label="7" onClick="{{bottom.k7}}"><span class="kd">7</span></button><button type="button" class="key dk" aria-label="8" onClick="{{bottom.k8}}"><span class="kd">8</span></button><button type="button" class="key dk" aria-label="9" onClick="{{bottom.k9}}"><span class="kd">9</span></button>
+<button type="button" class="key erase" onClick="{{erase}}" aria-label="擦除"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h13"/><path d="M5.6 15.4l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L13 18H8.2z"/><path d="M10 11l5 5"/></svg><span class="kl">擦除</span></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":430,"height":1056}}'>
+const MODES = [{"label": "淺色", "cls": "m-light"}];
+const THEMES = [];
+const SCENES = [{"id": "empty", "label": "空格", "row": 4, "column": 4, "note": false}, {"id": "filled", "label": "已填數字", "row": 1, "column": 2, "note": false}, {"id": "notes", "label": "筆記模式", "row": 4, "column": 4, "note": true}, {"id": "edge", "label": "靠近盤面邊緣", "row": 7, "column": 7, "note": false}];
+const CLUES = [[5, 0, 0, 0, 7, 0, 0, 0, 0], [0, 0, 0, 1, 9, 5, 0, 0, 0], [0, 9, 0, 0, 0, 0, 0, 6, 0], [8, 0, 0, 0, 6, 0, 0, 0, 3], [4, 0, 0, 8, 0, 3, 0, 0, 1], [7, 0, 0, 0, 2, 0, 0, 0, 6], [0, 6, 0, 0, 0, 0, 2, 8, 0], [0, 0, 0, 4, 1, 9, 0, 0, 5], [0, 0, 0, 0, 8, 0, 0, 7, 9]];
+const ENTRIES = [[0, 0, 4, 0, 0, 8, 0, 0, 2], [0, 0, 2, 0, 0, 0, 0, 0, 8], [1, 0, 0, 3, 4, 0, 5, 0, 0], [0, 5, 9, 0, 0, 0, 0, 2, 0], [0, 0, 6, 0, 0, 0, 7, 0, 0], [0, 1, 0, 0, 0, 0, 8, 5, 0], [0, 0, 1, 0, 3, 7, 0, 0, 4], [2, 0, 7, 0, 0, 0, 6, 0, 0], [3, 4, 0, 2, 0, 0, 0, 0, 0]];
+const PAD_ROWS = [1, 2, 3, 4, 5, 1.1128205128205129, 2.112820512820513, 3.112820512820513, 4.112820512820512];
+const PAD_COLUMNS = [1, 2, 3, 4, 5, 1.7692307692307692, 2.769230769230769, 3.769230769230769, 4.769230769230769];
+const SIZE = 9;
+const keyOf = (row, column) => row + '-' + column;
+const boxOf = (row, column) => Math.floor(row / 3) * 3 + Math.floor(column / 3);
+const startEntries = () => {
+  const entries = {};
+  ENTRIES.forEach((row, rowIndex) => row.forEach((digit, columnIndex) => { if (digit) entries[keyOf(rowIndex, columnIndex)] = digit; }));
+  return entries;
+};
+const startNotes = (scene) => Object.assign({ '3-4': [1, 5, 9], '4-3': [2, 7], '5-5': [1, 7, 9], '3-3': [2, 5] }, scene.note ? { '4-4': [2, 5, 9] } : {});
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({ mode: 0, theme: 0 }, this.sceneState(SCENES[0]));
+  }
+  sceneState(scene) {
+    const entries = startEntries();
+    return { scene: scene.id, selected: { row: scene.row, column: scene.column }, noteMode: scene.note, entries: entries, notes: startNotes(scene), history: [] };
+  }
+  remember() {
+    return this.state.history.concat([{ entries: Object.assign({}, this.state.entries), notes: Object.assign({}, this.state.notes) }]);
+  }
+  pickCell(row, column) {
+    const selected = this.state.selected;
+    const same = selected && selected.row === row && selected.column === column;
+    this.setState({ selected: same ? null : { row: row, column: column } });
+  }
+  pressDigit(digit) {
+    const selected = this.state.selected;
+    if (!selected || CLUES[selected.row][selected.column]) return;
+    const key = keyOf(selected.row, selected.column);
+    const entries = Object.assign({}, this.state.entries);
+    const notes = Object.assign({}, this.state.notes);
+    const history = this.remember();
+    if (this.state.noteMode) {
+      if (entries[key]) return;
+      const current = notes[key] || [];
+      notes[key] = current.indexOf(digit) >= 0 ? current.filter((item) => item !== digit) : current.concat([digit]);
+      this.setState({ notes: notes, history: history });
+      return;
+    }
+    if (entries[key] === digit) delete entries[key];
+    else { entries[key] = digit; delete notes[key]; }
+    this.setState({ entries: entries, notes: notes, history: history, selected: null });
+  }
+  erase() {
+    const selected = this.state.selected;
+    if (!selected) return;
+    const key = keyOf(selected.row, selected.column);
+    const entries = Object.assign({}, this.state.entries);
+    const notes = Object.assign({}, this.state.notes);
+    const history = this.remember();
+    delete entries[key];
+    delete notes[key];
+    this.setState({ entries: entries, notes: notes, history: history, selected: null });
+  }
+  undo() {
+    const history = this.state.history;
+    if (history.length === 0) return;
+    const last = history[history.length - 1];
+    this.setState({ entries: last.entries, notes: last.notes, history: history.slice(0, -1) });
+  }
+  digitCounts() {
+    const counts = Array.from({ length: 10 }, () => 0);
+    for (let row = 0; row < SIZE; row++) for (let column = 0; column < SIZE; column++) {
+      const digit = CLUES[row][column] || this.state.entries[keyOf(row, column)] || 0;
+      if (digit) counts[digit]++;
+    }
+    return counts;
+  }
+  renderVals() {
+    const state = this.state;
+    const mode = MODES[state.mode] || MODES[0];
+    const selected = state.selected;
+    const selectedSlot = selected !== null && !CLUES[selected.row][selected.column];
+    const selectedKey = selected ? keyOf(selected.row, selected.column) : '';
+    const counts = this.digitCounts();
+    const cells = [];
+    for (let row = 0; row < SIZE; row++) for (let column = 0; column < SIZE; column++) {
+      const clue = CLUES[row][column];
+      const key = keyOf(row, column);
+      const digit = clue || state.entries[key] || '';
+      const held = !digit ? (state.notes[key] || []) : [];
+      cells.push({
+        cls: 'cell ' + (clue ? 'clue' : 'entry') + (key === selectedKey ? ' sel' : '') + ' r' + row + ' c' + column + ' b' + boxOf(row, column),
+        label: '第 ' + (row + 1) + ' 列第 ' + (column + 1) + ' 欄：' + (digit || '空'),
+        digit: digit,
+        hasNotes: held.length > 0,
+        notes: Array.from({ length: 9 }, (_, index) => ({ text: held.indexOf(index + 1) >= 0 ? index + 1 : '' })),
+        pick: () => this.pickCell(row, column)
+      });
+    }
+    const entry = selectedSlot ? (state.entries[selectedKey] || 0) : 0;
+    const held = selectedSlot ? (state.notes[selectedKey] || []) : [];
+    const keys = Array.from({ length: 9 }, (_, index) => {
+      const digit = index + 1;
+      const marked = state.noteMode ? held.indexOf(digit) >= 0 : entry === digit;
+      return {
+        digit: digit,
+        cls: 'key fk k' + digit + (marked ? ' on' : ''),
+        pressed: marked,
+        disabled: counts[digit] >= SIZE,
+        label: (state.noteMode ? '筆記 ' : '填入 ') + digit,
+        press: () => this.pressDigit(digit)
+      };
+    });
+    const bottom = {};
+    for (let digit = 1; digit <= 9; digit++) bottom['k' + digit] = () => this.pressDigit(digit);
+    const rowStart = selected ? PAD_ROWS[selected.row] : 0;
+    const columnStart = selected ? PAD_COLUMNS[selected.column] : 0;
+    return {
+      rootCls: 'art ' + mode.cls + ' t' + state.theme + (state.noteMode ? ' note' : ''),
+      scenes: SCENES.map((item) => ({ label: item.label, cls: 'tool' + (item.id === state.scene ? ' on' : ''), pressed: item.id === state.scene, pick: () => this.setState(this.sceneState(item)) })),
+      modes: MODES.map((item, index) => ({ label: item.label, cls: index === state.mode ? 'on' : '', pressed: index === state.mode, pick: () => this.setState({ mode: index }) })),
+      themes: THEMES.map((item, index) => ({ label: item.label, color: item.color, cls: 'swb' + (index === state.theme ? ' on' : ''), pressed: index === state.theme, pick: () => this.setState({ theme: index }) })),
+      cells: cells,
+      padOpen: selectedSlot,
+      padCls: 'fpad fr' + (selected ? selected.row : 0) + ' fc' + (selected ? selected.column : 0) + (state.noteMode ? ' note' : ''),
+      keys: keys,
+      eraseDisabled: entry === 0 && held.length === 0,
+      erase: () => this.erase(),
+      undo: () => this.undo(),
+      noteCls: 'ctl' + (state.noteMode ? ' on' : ''),
+      notePressed: state.noteMode,
+      noteLabel: state.noteMode ? '筆記 開' : '筆記',
+      toggleNote: () => this.setState({ noteMode: !state.noteMode }),
+      bottom: bottom,
+      selectedTag: selected ? 'R' + (selected.row + 1) + 'C' + (selected.column + 1) : '--',
+      blank: (event) => { if (!event.target.closest('button')) this.setState({ selected: null }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
