@@ -10,7 +10,7 @@ ROWS = [
     ('藍圖', '藍曬圖', '76ca93c1316412b6de2106490d6403b1', '製圖紙', 'b476f6180edfad2142715bbdda60cf9d'),
     ('極光', '夜空', '858c1c0294a95c8fd796c766b2f9aca6', '晨光', 'a490a5b09a58e2a2e372e0c4db669a20'),
     ('紙本筆記', '', 'eb00cd3d13ddcb5db0f1ffdf0d1e461b', None, None),
-    ('水墨', '', '5ef4e72a423a85b322374b5b7a141683', None, None),
+    ('水墨', '', 'cd3ee7e6479190d691a13c3a4c04ca38', None, None),
     ('賽博龐克', '', '5833187300d636443c0640bb24d597bc', None, None),
 ]
 WIDTH = 2480
