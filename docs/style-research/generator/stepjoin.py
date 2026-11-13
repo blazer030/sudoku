@@ -289,6 +289,55 @@ GLOBAL_EFFECT_CSS = '''
 '''
 
 
+# Frames for the answer cell of the two styles that have none (owner, 2026-11-13: every style frames the lit cells, so the
+# finished step still tells which cells the text is about). @F is that style's answer cell under this frame; @J<key> the
+# joining cell of candidate <key> under it, for the candidates whose ending changes once there is a frame.
+
+PAPER_FRAME = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M2.4 2.7C12 2 27 2.5 37.5 2.2C37.9 12 37.3 27 37.7 37.6C27 38 13 37.4 2.5 37.8C2.1 27 2.6 13 2.2 3.4' "
+               "fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") 50%/100% 100% no-repeat")
+
+FRAME_KEYS = ['none', 'one', 'two']
+SHARED_NOTE = '框加在「亮起」（answer）這個共用標示上，所以提示模式、解題演示的盤面也會一起有框。'
+
+FRAMES = {
+    'paper': [
+        dict(name='現況（不加框）', how='現況：格子有標出的候選數時，整格的鉛筆圈關掉，只用粗筆圈住那個候選數；四格都是淡藍底，亮起的兩格只差底色深淺。', css=''),
+        dict(name='鉛筆方框', how='方案 1・鉛筆方框：沿格線手畫一個歪一點的方框，跟原本的圈同一支筆、同樣由左到右描出。畫在格子的 ::after（原本整格圈那一層，現在只有它關掉時才換成框），在候選數與它的小圈下方；線只占格子最外 0.5–2.7px。這一步的候選數 4 在格子左緣那一格，小圈的左邊會貼到框線，但框在下面、加上紙本原有的紙色光暈，數字和小圈都不會被蓋掉。', css=f'''
+@F:has([data-note-highlight])::after{{content:"";inset:0;rotate:0deg;-webkit-mask:{PAPER_FRAME};mask:{PAPER_FRAME}}}
+@Jb::after{{animation:@Kframe 600ms ease-out both}}
+@Jb::before{{animation-name:@Kinto}}
+@keyframes @Kframe{{0%,50%{{clip-path:inset(0 100% 0 0)}}100%{{clip-path:inset(0 0 0 0)}}}}
+@keyframes @Kinto{{0%{{transform:scale(1.45);clip-path:inset(0 100% 0 0);opacity:.9}}50%{{transform:scale(1.45);clip-path:inset(0 0 0 0);opacity:.9}}100%{{transform:scale(1);clip-path:inset(0 0 0 0);opacity:0}}}}
+'''),
+        dict(name='螢光筆邊', how='方案 2・螢光筆邊：沿格子內緣一圈 3px、半透明的主題色，像拿螢光筆描了邊。畫在格子本身的 box-shadow（inset），在候選數與小圈下方；半透明，靠在左緣的候選數 4 和它的小圈疊在框上面，仍看得清楚。', css='''
+@F{box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--color-primary) 45%,transparent)}
+@Jb::before{animation-name:@Kinto}
+@keyframes @Kinto{0%{transform:scale(1.45);clip-path:inset(0 100% 0 0);opacity:.9}50%{transform:scale(1.45);clip-path:inset(0 0 0 0);opacity:.9}100%{transform:scale(1);clip-path:inset(0 0 0 0);opacity:0}}
+'''),
+    ],
+    'chalkboard': [
+        dict(name='現況（不加框）', how='現況：亮起的格子只有一層淡黃底（黑板 8%、白板 15%，為了候選數好讀才調淡），加上候選數的粉筆圈；跟另外兩格的底色差很少。', css=''),
+        dict(name='粉筆直框', how='方案 1・粉筆直框：格子內緣一圈 2px 實線，黑板是黃粉筆、白板是麥克筆。畫在格子本身的 box-shadow（inset），在候選數與粉筆圈下方；只占格子最外 2px。這一步的候選數 4 在格子左緣，粉筆圈會貼到框的左邊，但框在下面，不會蓋掉。', css='''
+@F{box-shadow:inset 0 0 0 2px var(--color-primary)}
+'''),
+        dict(name='手繪歪框', how='方案 2・手繪歪框：四角圓得不一樣、略歪 1°，像在黑板上隨手框起來。畫在格子的 ::after（教學盤面沒有選取格，這層空著），格子設 isolation、框放在 z-index −1，所以在底色之上、候選數與粉筆圈之下；線寬 2.4px、只占格子最外 1–3.4px，靠左緣的粉筆圈會貼到框但不被蓋掉。', css='''
+@F{isolation:isolate}
+@F::after{content:"";position:absolute;inset:1px;z-index:-1;pointer-events:none;border-radius:5px 9px 6px 8px / 8px 5px 9px 6px;box-shadow:inset 0 0 0 2.4px var(--color-primary);transform:rotate(-1.2deg)}
+@Ja::after{inset:1px;z-index:-1;border-radius:5px 9px 6px 8px / 8px 5px 9px 6px;box-shadow:inset 0 0 0 2.4px var(--color-primary);transform:rotate(-1.2deg);animation:@Kdraw 650ms ease-out both}
+@keyframes @Kdraw{from{--chalkboard-step-join-sweep:0deg}to{--chalkboard-step-join-sweep:360deg}}
+'''),
+    ],
+}
+
+# What a candidate does once there is a frame, shown under it
+FRAME_ENDINGS = {
+    ('paper', 'a'): '有框時：螢光筆劃過後淡掉，框跟著格子一起出現。',
+    ('paper', 'b'): '有框時：大圈改成收到格子大小、跟框疊合後淡掉（不再縮到 0.6）；方案 1 的鉛筆框在大圈收進來的後半段（300–600ms）由左到右描出，交棒給框；候選數的小圈照舊。',
+    ('chalkboard', 'a'): '有框時：直框隨格子一起出現，粉筆圈畫完淡掉留下直框；手繪歪框則由粉筆直接照筆順描出這個框，畫完不淡掉。',
+    ('chalkboard', 'b'): '有框時：粉塵照舊落下，框隨格子一起出現。',
+}
+
+
 def candidate_css():
     rules = [GLOBAL_EFFECT_CSS]
     for style in STYLES:
@@ -298,6 +347,16 @@ def candidate_css():
             css = candidate['css'].replace('@J', joining).replace('@K', f'{style["id"]}-step-join-{key}-')
             durations = [int(value) for value in re.findall(r'animation:@?[\w-]* ?(\d+)ms', candidate['css'])]
             assert all(duration <= BEAT_MS for duration in durations), (style['id'], durations)
+            rules.append(css.strip())
+    for style_id, frames in FRAMES.items():
+        for frame_key, frame in zip(FRAME_KEYS, frames):
+            framed = f'.lsh-root[data-style="{style_id}"][data-frame="{frame_key}"]'
+            css = frame['css'].replace('@F', f'{framed} [data-skin~="board"] [data-variant="answer"]')
+            for key in CANDIDATE_KEYS:
+                css = css.replace(f'@J{key}', f'{framed}[data-candidate="{key}"] [data-skin~="board"] [data-step-joining="1"]')
+            css = css.replace('@K', f'{style_id}-step-join-frame-{frame_key}-')
+            durations = [int(value) for value in re.findall(r'animation:@?[\w-]* ?(\d+)ms', frame['css'])]
+            assert all(duration <= BEAT_MS for duration in durations), (style_id, durations)
             rules.append(css.strip())
     return '\n'.join(rules)
 
@@ -338,6 +397,11 @@ body{{margin:0}}
 .sj .cut{{position:relative;width:{PHONE_WIDTH}px;height:{PANEL_HEIGHT}px;overflow:hidden;border-radius:24px;box-shadow:0 0 0 5px #161618,0 18px 40px -16px rgba(0,0,0,.45)}}
 .sj .how{{margin:0;font-size:13px;color:#34322D}}
 .sj .note{{margin:0;font-size:12.5px;color:#4A463F}}
+.sj .frames{{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:#F4F2EE}}
+.sj .frames .seg{{align-self:flex-start}}
+.sj .framehow{{margin:0;font-size:13px;color:#1F1E1B}}
+.sj .framenote{{margin:0;font-size:12.5px;font-weight:600;color:#8A3B12}}
+.sj .how.framed{{padding-left:8px;border-left:2px solid #C9C5BC}}
 .lsh-root{{--lsh-vw:{PHONE_WIDTH / 100}px;--lsh-vh:{PHONE_HEIGHT / 100}px;--lsh-dvh:{PHONE_HEIGHT / 100}px;--lsh-svh:{PHONE_HEIGHT / 100}px;--lsh-lvh:{PHONE_HEIGHT / 100}px;--lsh-vmax:{PHONE_HEIGHT / 100}px;--lsh-vmin:{PHONE_WIDTH / 100}px;position:absolute;inset:0;width:{PHONE_WIDTH}px;height:{PHONE_HEIGHT}px;overflow:hidden}}
 .lsh-body{{position:relative;width:100%;height:100%;overflow:hidden;contain:paint}}
 .lsh-root .lsh-spacer{{flex:none;height:48px}}
@@ -351,7 +415,7 @@ CASE_ONE = '如果第 1 列的 4 在第 3 欄，第 7 列的 4 就只能在第 7
 
 def panel(board, screen_class):
     gates = ' '.join(f'{name}="ready"' for name in STYLE_ATTRIBUTES)
-    return ('<div class="{{rootCls}}" lang="zh-Hant" data-style="{{styleId}}" data-color-theme="{{theme}}" ' + gates + ' data-candidate="{{cand.key}}">'
+    return ('<div class="{{rootCls}}" lang="zh-Hant" data-style="{{styleId}}" data-color-theme="{{theme}}" ' + gates + ' data-candidate="{{cand.key}}" data-frame="{{frame}}">'
             '<div class="lsh-body"><div class="app-safe-area max-w-screen-sm h-dvh mx-auto">'
             '<div class="h-full overflow-y-auto overscroll-y-contain" data-skin="page-ruled page-scroller"><div class="h-full overflow-y-auto">'
             f'<div class="{screen_class}" data-skin="page"><div class="lsh-spacer"></div>{board}</div>'
@@ -366,7 +430,7 @@ const ANSWER = '__ANSWER__';
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { style: 0, modes: {}, motion: true, beat: 0 };
+    this.state = { style: 0, modes: {}, frames: {}, motion: true, beat: 0 };
     this.timers = [];
   }
   componentDidMount() { this.play(); }
@@ -387,8 +451,12 @@ class Component extends DCLogic {
     const modeIndex = state.modes[style.id] || 0;
     const mode = style.modes[modeIndex];
     const beat = state.beat;
+    const frames = style.frames || [];
+    const frameIndex = frames.length ? (state.frames[style.id] === undefined ? 1 : state.frames[style.id]) : 0;
+    const frameKey = ['none', 'one', 'two'][frameIndex];
     const cands = style.candidates.map((candidate) => ({
       key: candidate.key, name: candidate.name, duration: candidate.ms + 'ms', how: candidate.how,
+      frameHow: frameIndex > 0 ? (candidate.withFrame || '') : '', hasFrameHow: frameIndex > 0 && !!candidate.withFrame,
       c02: this.cellState(beat, 1), c66: this.cellState(beat, 2),
       hasTarget: beat >= 1, noTarget: beat < 1
     }));
@@ -396,6 +464,11 @@ class Component extends DCLogic {
       styleId: style.id,
       theme: style.theme,
       rootCls: 'lsh-root' + (mode.dark ? ' dark' : ''),
+      frame: frameKey,
+      hasFrames: frames.length > 0,
+      frameOptions: frames.map((item, index) => ({ label: item.name, cls: index === frameIndex ? 'on' : '', pressed: index === frameIndex, pick: () => this.play({ frames: Object.assign({}, state.frames, { [style.id]: index }) }) })),
+      frameHow: frames.length ? frames[frameIndex].how : '',
+      sharedNote: '__SHARED__',
       isBlueprint: style.id === 'blueprint',
       notBlueprint: style.id !== 'blueprint',
       cands: cands,
@@ -432,6 +505,7 @@ def build():
                   f'<sc-if value="{{{{isBlueprint}}}}" hint-placeholder-val="{{{{false}}}}">{panel(blueprint_board, screen_class)}</sc-if>'
                   '</div>'
                   '<p class="how">{{cand.how}}</p>'
+                  '<sc-if value="{{cand.hasFrameHow}}" hint-placeholder-val="{{false}}"><p class="how framed">{{cand.frameHow}}</p></sc-if>'
                   '</div></sc-for></div>')
     body = ('<div class="sj">'
             '<div class="head"><h1>依序亮起・X-Wing 情況一</h1>'
@@ -445,6 +519,9 @@ def build():
             f'<button type="button" class="tool" onClick="{{{{replay}}}}">{REPLAY_ICON}<span>重播</span></button>'
             '<div class="beats" aria-label="播到第幾拍"><sc-for list="{{beats}}" as="beat" hint-placeholder-count="3"><span class="{{beat.cls}}"><i></i>{{beat.label}}</span></sc-for></div>'
             '</div>'
+            '<sc-if value="{{hasFrames}}" hint-placeholder-val="{{false}}"><div class="frames"><div class="seg" role="group" aria-label="亮起格的框"><sc-for list="{{frameOptions}}" as="option" hint-placeholder-count="3">'
+            '<button type="button" class="{{option.cls}}" aria-pressed="{{option.pressed}}" onClick="{{option.pick}}">{{option.label}}</button></sc-for></div>'
+            '<p class="framehow">{{frameHow}}</p><p class="framenote">{{sharedNote}}</p></div></sc-if>'
             f'<p class="text">{CASE_ONE}</p>'
             + candidates +
             '<p class="note">動態效果關閉時，順序與間隔不變，格子直接換成那一拍的樣子；格子底色仍有 App 現有的 300ms 顏色漸變（減少動態時顏色漸變照舊保留）。</p>'
@@ -455,12 +532,14 @@ def build():
         root = roots['roots'][style['id']]
         styles_data.append(dict(id=style['id'], label=style['label'], theme=root['data-color-theme'],
                                 modes=[dict(label=label, dark=dark) for label, dark in style['modes']],
-                                candidates=[dict(key=key, name=candidate['name'], ms=candidate['ms'], how=candidate['how'])
+                                frames=[dict(name=frame['name'], how=frame['how']) for frame in FRAMES.get(style['id'], [])],
+                                candidates=[dict(key=key, name=candidate['name'], ms=candidate['ms'], how=candidate['how'],
+                                                 withFrame=FRAME_ENDINGS.get((style['id'], key), ''))
                                             for key, candidate in zip(CANDIDATE_KEYS, style['candidates'])]))
     script = (SCRIPT.replace('__STYLES__', json.dumps(styles_data, ensure_ascii=False)).replace('__BEAT__', str(BEAT_MS))
-              .replace('__PATTERN__', PATTERN_BACKGROUND).replace('__ANSWER__', ANSWER_BACKGROUND))
+              .replace('__SHARED__', SHARED_NOTE).replace('__PATTERN__', PATTERN_BACKGROUND).replace('__ANSWER__', ANSWER_BACKGROUND))
 
-    height = 900
+    height = 1110
     html = ('<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<title>依序亮起・候選效果</title>\n<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n<helmet>\n<style>\n'
             + app_css + '\n' + BOARD_CSS + '\n' + candidate_css() + '\n</style>\n</helmet>\n' + body + '\n</x-dc>\n'
             + '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":' + str(BOARD_WIDTH) + ',"height":' + str(height) + '}}\'>\n'
