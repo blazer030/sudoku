@@ -7,13 +7,27 @@
         role="group"
     >
         <div class="flex items-center justify-between gap-2 min-h-[var(--step-panel-row,2rem)]">
-            <StepTag
-                :icon="tagIcon"
-                :label="tagLabel"
-                :step-key="stepIndex"
-                :strong="stage === 'done'"
-                test-id="lesson-tag"
-            />
+            <!-- The replay button sits by the tag, so it takes no room from the explanation's lines -->
+            <div class="flex items-center gap-1 min-w-0">
+                <StepTag
+                    :icon="tagIcon"
+                    :label="tagLabel"
+                    :step-key="stepIndex"
+                    :strong="stage === 'done'"
+                    test-id="lesson-tag"
+                />
+                <button
+                    v-if="replayable"
+                    v-press
+                    :aria-label="t('lessons.common.actions.replay')"
+                    class="lesson-replay"
+                    data-testid="lesson-replay"
+                    type="button"
+                    @click="emit('replay')"
+                >
+                    <RotateCcw :size="18" />
+                </button>
+            </div>
             <StepNavigator
                 :next-disabled="!canGoNext"
                 :step-index="stepIndex"
@@ -25,61 +39,46 @@
             />
         </div>
 
-        <!-- Gives way like the explanation inside it, so a long one still scrolls -->
-        <div class="flex gap-1 min-h-0 shrink!">
-            <StepExplanation
-                class="flex-1 min-w-0"
-                compact
-                :step-key="messageKey"
-                test-id-prefix="lesson"
+        <StepExplanation
+            compact
+            :step-key="messageKey"
+            test-id-prefix="lesson"
+        >
+            <span
+                v-if="messageKind === 'wrong'"
+                class="inline-flex items-start gap-1.5 text-error"
+                data-testid="lesson-wrong"
+                role="alert"
             >
-                <span
-                    v-if="messageKind === 'wrong'"
-                    class="inline-flex items-start gap-1.5 text-error"
-                    data-testid="lesson-wrong"
-                    role="alert"
-                >
-                    <CircleAlert
-                        :size="16"
-                        class="shrink-0 mt-1"
-                    />
-                    <span>{{ messageText }}<span
-                        v-if="nudgeText !== null"
-                        class="ms-1 text-foreground"
-                        data-testid="lesson-nudge"
-                    >{{ nudgeText }}</span></span>
-                </span>
-                <span
-                    v-else-if="messageKind === 'hint'"
-                    class="inline-flex items-start gap-1.5 text-primary"
-                    data-testid="lesson-hint"
-                >
-                    <Lightbulb
-                        :size="16"
-                        class="shrink-0 mt-1"
-                    />
-                    <span>{{ messageText }}</span>
-                </span>
-                <template v-else>
-                    {{ messageText }}<span
-                        v-if="nudgeText !== null"
-                        class="ms-1"
-                        data-testid="lesson-nudge"
-                    >{{ nudgeText }}</span>
-                </template>
-            </StepExplanation>
-            <button
-                v-if="replayable"
-                v-press
-                :aria-label="t('lessons.common.actions.replay')"
-                class="lesson-replay"
-                data-testid="lesson-replay"
-                type="button"
-                @click="emit('replay')"
+                <CircleAlert
+                    :size="16"
+                    class="shrink-0 mt-1"
+                />
+                <span>{{ messageText }}<span
+                    v-if="nudgeText !== null"
+                    class="ms-1 text-foreground"
+                    data-testid="lesson-nudge"
+                >{{ nudgeText }}</span></span>
+            </span>
+            <span
+                v-else-if="messageKind === 'hint'"
+                class="inline-flex items-start gap-1.5 text-primary"
+                data-testid="lesson-hint"
             >
-                <RotateCcw :size="18" />
-            </button>
-        </div>
+                <Lightbulb
+                    :size="16"
+                    class="shrink-0 mt-1"
+                />
+                <span>{{ messageText }}</span>
+            </span>
+            <template v-else>
+                {{ messageText }}<span
+                    v-if="nudgeText !== null"
+                    class="ms-1"
+                    data-testid="lesson-nudge"
+                >{{ nudgeText }}</span>
+            </template>
+        </StepExplanation>
 
         <div class="flex gap-2.5">
             <button
@@ -183,7 +182,7 @@ const tagLabel = computed(() => {
 @reference "../../../style/index.css";
 
 .lesson-replay {
-    @apply self-start size-[var(--step-panel-row,2rem)] -mt-1 shrink-0 rounded-full flex items-center justify-center text-foreground-secondary cursor-pointer transition-all duration-200 hover:bg-foreground/5;
+    @apply size-[var(--step-panel-row,2rem)] shrink-0 rounded-full flex items-center justify-center text-foreground-secondary cursor-pointer transition-all duration-200 hover:bg-foreground/5;
 }
 
 .hint-primary {
