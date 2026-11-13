@@ -215,9 +215,16 @@
     text-shadow: 0 0 2px var(--color-card), 0 0 2px var(--color-card), 0 0 1px var(--color-card);
 }
 
-/* An answer cell showing candidates with a target circles the target instead (below) */
+/* An answer cell showing candidates with a target circles the target instead (below), and is framed by a pencil
+   square along its edge, clear of the candidates (the owner's call, 2026-11-13: every style frames the answer cells, so
+   a finished step still tells which cells the text is about). It is drawn whole, under the notes and their circle. */
 [data-style="paper"] [data-variant="answer"]:has([data-note-highlight])::after {
-    content: none;
+    content: "";
+    inset: 0;
+    rotate: 0deg;
+    animation: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M2.4 2.7C12 2 27 2.5 37.5 2.2C37.9 12 37.3 27 37.7 37.6C27 38 13 37.4 2.5 37.8C2.1 27 2.6 13 2.2 3.4' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M2.4 2.7C12 2 27 2.5 37.5 2.2C37.9 12 37.3 27 37.7 37.6C27 38 13 37.4 2.5 37.8C2.1 27 2.6 13 2.2 3.4' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
 /* The selected digit's notes are circled with the same pen instead of sitting on a filled disc,

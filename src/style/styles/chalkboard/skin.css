@@ -200,6 +200,22 @@
 [data-style="chalkboard"] [data-skin~="board"] [data-variant="answer"] {
     background-color: color-mix(in srgb, var(--color-primary) var(--chalkboard-answer-wash), transparent);
     box-shadow: none;
+    /* The circle below lies over the wash and under the candidates */
+    isolation: isolate;
+}
+
+/* The owner's call (2026-11-13): the answer cell is circled too, as every style frames it, so a finished step tells
+   which cells the text is about: the selection ring's lopsided oval in yellow chalk (an orange marker on 白板), under
+   the cell's candidates and their own small rings, so it never covers them. A selected answer cell keeps its ring. */
+[data-style="chalkboard"] [data-skin~="board"] [data-variant="answer"]::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 48% 52% 45% 55% / 55% 45% 52% 48%;
+    box-shadow: inset 0 0 0 2.4px var(--color-primary);
+    transform: rotate(-9deg);
 }
 
 [data-style="chalkboard"] [data-skin~="board"]:not([data-hint-mode]) [data-selected]::after {

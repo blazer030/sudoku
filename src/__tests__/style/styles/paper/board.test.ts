@@ -94,13 +94,11 @@ describe("paper single-cell outlines", () => {
 
     it("should circle the answer candidate instead of a cell showing candidates with a target", () => {
         // A circle round a 3×3 note grid always crossed some candidates; the answer's own candidate is
-        // circled with the focus pen instead, and the cell keeps its wash
-        const cellCircle = declarationsOf(PAPER_CSS, '[data-style="paper"] [data-variant="answer"]:has([data-note-highlight])::after');
+        // circled with the focus pen instead, and the cell is framed along its edge (below)
         const candidateCircle = declarationsOf(PAPER_CSS, '[data-style="paper"] [data-variant="answer"] [data-note-highlight]::after');
         const noteCircle = declarationsOf(PAPER_CSS, '[data-style="paper"] [data-note-highlight]::after');
         const strokeOf = (mask: string | undefined): number => Number(/stroke-width='([\d.]+)'/.exec(mask ?? "")?.[1] ?? Number.NaN);
 
-        expect(cellCircle.get("content")).toBe("none");
         expect(candidateCircle.get("content")).toBeUndefined();
         // The note circle's primary ink, which the candidate's circle keeps
         expect(candidateCircle.get("background-color")).toBeUndefined();
@@ -110,6 +108,19 @@ describe("paper single-cell outlines", () => {
         expect(candidateCircle.get("animation")).toContain("paper-circle-draw");
         // No halo is needed once nothing crosses the candidate
         expect(declarationsOf(PAPER_CSS, '[data-style="paper"] [data-variant="answer"] [data-note-highlight]').get("text-shadow")).toBeUndefined();
+    });
+
+    it("should frame an answer cell showing a target with a pencil square, whole and under its notes", () => {
+        // The owner's call (2026-11-13): every style frames the answer cells, so a finished step still tells which
+        // cells the text is about; the square runs along the cell's edge, clear of the circled candidate
+        const frame = declarationsOf(PAPER_CSS, '[data-style="paper"] [data-variant="answer"]:has([data-note-highlight])::after');
+
+        expect(frame.get("content")).toBe('""');
+        expect(frame.get("inset")).toBe("0");
+        expect(frame.get("rotate")).toBe("0deg");
+        expect(frame.get("animation")).toBe("none");
+        expect(frame.get("mask")).toContain("M2.4 2.7C12 2 27 2.5 37.5 2.2");
+        expect(frame.get("-webkit-mask")).toBe(frame.get("mask"));
     });
 
     it.each(Object.keys(CIRCLED))("should keep a thinner cell circle under the notes of a %s cell showing candidates", (variant) => {

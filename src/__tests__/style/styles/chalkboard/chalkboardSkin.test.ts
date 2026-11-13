@@ -289,14 +289,22 @@ describe("chalkboard skin", () => {
             expect(ring.get("background-color")).toBeUndefined();
         });
 
-        // The owner's call: a step's answer cell is washed in the primary instead of looped, so the loop never
-        // covers the emphasised candidate's own small ring
-        it("should wash a hint's answer cell in a see-through primary, with no loop", () => {
+        // The owner's calls: a step's answer cell is washed in the primary, and (2026-11-13) circled like every other
+        // style frames it, so a finished step tells which cells the text is about; the circle lies under the cell's
+        // candidates and their own small rings, so it never covers them
+        it("should wash a hint's answer cell in a see-through primary, with a lopsided chalk circle under its notes", () => {
             const cell = declarationsOf(CHALKBOARD_CSS, `${BOARD} [data-variant="answer"]`);
+            const circle = declarationsOf(CHALKBOARD_CSS, ANSWER_RING);
 
             expect(cell.get("box-shadow")).toBe("none");
             expect(cell.get("background-color")).toBe("color-mix(in srgb, var(--color-primary) var(--chalkboard-answer-wash), transparent)");
-            expect(allRules(CHALKBOARD_CSS).flatMap(rule => rule.selectors).filter(selector => selector.includes(ANSWER_RING))).toEqual([]);
+            expect(cell.get("isolation")).toBe("isolate");
+            expect(circle.get("content")).toBe('""');
+            expect(circle.get("inset")).toBe("1px");
+            expect(circle.get("z-index")).toBe("-1");
+            expect(circle.get("border-radius")).toBe("48% 52% 45% 55% / 55% 45% 52% 48%");
+            expect(circle.get("box-shadow")).toBe("inset 0 0 0 2.4px var(--color-primary)");
+            expect(circle.get("transform")).toBe("rotate(-9deg)");
         });
 
         // As light as each mode's candidates need: 黑板's emphasised one holds 4.5:1 at 15%, 白板's at 8%
