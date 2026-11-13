@@ -1,5 +1,6 @@
 import { readFileSync } from "fs";
 import postcss from "postcss";
+import { BEAT_MS } from "@/presentation/pages/lessons/useLessonBeats";
 import { STYLE_IDS, type StyleId } from "@/theme/themeIds";
 
 // Press feedback every style must give the v-press states and the segmented indicator
@@ -245,6 +246,27 @@ const joiningCellLayers = (style: StyleId): string[] => {
     return hits;
 };
 
+const milliseconds = (time: string): number => (time.endsWith("ms") ? Number(time.slice(0, -2)) : Number(time.slice(0, -1)) * 1000);
+
+// Every light-up animation (named <style>-step-join-…) and every frame held back for one, with how long each takes to end
+const stepJoinTimings = (style: StyleId): { where: string; ms: number }[] => {
+    const timings: { where: string; ms: number }[] = [];
+    postcss.parse(readFileSync(`src/style/styles/${style}/skin.css`, "utf8")).walkDecls((declaration) => {
+        const rule = declaration.parent;
+        if (rule?.type !== "rule" || !("selector" in rule) || !rule.selector.includes("[data-step-joining]")) return;
+        if (declaration.prop === "animation") {
+            for (const item of declaration.value.split(/,(?![^(]*\))/).filter(part => part.includes("-step-join-"))) {
+                const times = item.match(/[\d.]+m?s\b/g) ?? [];
+                timings.push({ where: `${rule.selector} → ${item.trim()}`, ms: times.slice(0, 2).reduce((sum, time) => sum + milliseconds(time), 0) });
+            }
+        }
+        if (declaration.prop === "transition-delay") {
+            for (const time of declaration.value.split(",")) timings.push({ where: `${rule.selector} → transition-delay`, ms: milliseconds(time.trim()) });
+        }
+    });
+    return timings;
+};
+
 describe("style coverage", () => {
     it.each(STYLE_IDS)("%s.css styles every surface its style changes", (style) => {
         const selectors = selectorsOf(style);
@@ -266,5 +288,13 @@ describe("style coverage", () => {
 
         expect(pressed.get("animation")).toContain("tactile-step-join-press");
         expect(pressed.get("z-index")).toBeUndefined();
+    });
+
+    // A beat's effect, and the frame it holds back, must end before the next beat adds the next cells
+    it.each(STYLE_IDS)("%s.css ends a lesson beat's light-up within one beat", (style) => {
+        const timings = stepJoinTimings(style);
+
+        expect(timings.length).toBeGreaterThan(0);
+        expect(timings.filter(({ ms }) => ms > BEAT_MS)).toEqual([]);
     });
 });
