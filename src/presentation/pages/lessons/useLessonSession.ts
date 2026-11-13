@@ -6,6 +6,7 @@ import { freshPracticeState, hintsFor, practiceReducer, type PracticeAction, typ
 import { mergeMarks } from "@/domain/lessons/stepMarks";
 import type { CellReference } from "@/domain/solver/SolveStep";
 import { lessonCellViews } from "@/presentation/pages/lessons/lessonCellView";
+import { useLessonBeats } from "@/presentation/pages/lessons/useLessonBeats";
 
 export type LessonMessage =
     | { kind: "plain"; key: string }
@@ -41,12 +42,23 @@ export const useLessonSession = (lesson: Lesson) => {
         return hintsFor(current, state)[state.hintLevel - 1] ?? null;
     });
 
+    const beats = useLessonBeats(step);
+    // The step's base marks with the first `count` of its beats added
+    const marksWithBeats = (count: number): StepMarks => {
+        const current = shownStep.value;
+        const added = current.kind === "show" ? (current.beats ?? []).slice(0, count) : [];
+        return added.reduce(mergeMarks, current.marks);
+    };
+
     const marks = computed((): StepMarks => {
         if (step.value.kind === "done") return EMPTY_MARKS;
-        return mergeMarks(shownStep.value.marks, hint.value?.marks);
+        return mergeMarks(marksWithBeats(beats.shown.value), hint.value?.marks);
     });
 
-    const cellViews = computed(() => lessonCellViews(shownStep.value.board, marks.value, practice.value));
+    const cellViews = computed(() => {
+        const beforeBeat = beats.shown.value > 0 ? marksWithBeats(beats.shown.value - 1) : undefined;
+        return lessonCellViews(shownStep.value.board, marks.value, practice.value, beforeBeat);
+    });
 
     const puzzleCells = computed((): PuzzleCell[][] => {
         const state = practice.value;
@@ -129,6 +141,7 @@ export const useLessonSession = (lesson: Lesson) => {
         step,
         practice,
         marks,
+        beats,
         cellViews,
         puzzleCells,
         message,

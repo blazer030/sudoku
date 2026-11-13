@@ -15,6 +15,8 @@ export interface StepCellView {
     dimmedNotes?: number[];
     /** Lessons only: this empty cell has been ruled out. */
     crossed?: boolean;
+    /** Lessons only: the beat just added changed how this cell looks, so it lights up. */
+    joining?: boolean;
 }
 
 /** A solver step together with the board's candidates just before it, indexed [row][column]. */

@@ -23,8 +23,7 @@ const highlightOf = (marks: StepMarks, practice: PracticeState, cell: CellRefere
     return "none";
 };
 
-/** How each cell of a lesson's board shows the current step, indexed [row][column]. */
-export const lessonCellViews = (board: LessonBoard, marks: StepMarks, practice: PracticeState): StepCellView[][] => {
+const viewsOf = (board: LessonBoard, marks: StepMarks, practice: PracticeState): StepCellView[][] => {
     const state = board.showsCandidates ? boardState(board) : null;
     const removed = [...(marks.eliminated ?? []), ...practice.removed];
 
@@ -51,4 +50,19 @@ export const lessonCellViews = (board: LessonBoard, marks: StepMarks, practice: 
             crossed: has(marks.crossed, cell),
         };
     }));
+};
+
+const sameView = (first: StepCellView, second: StepCellView): boolean => JSON.stringify(first) === JSON.stringify(second);
+
+/**
+ * How each cell of a lesson's board shows the current step, indexed [row][column].
+ * Given the marks before the latest beat, the cells that beat changed are joining.
+ */
+export const lessonCellViews = (board: LessonBoard, marks: StepMarks, practice: PracticeState, beforeBeat?: StepMarks): StepCellView[][] => {
+    const views = viewsOf(board, marks, practice);
+    const before = beforeBeat === undefined ? null : viewsOf(board, beforeBeat, practice);
+    return views.map((row, rowIndex) => row.map((view, column) => ({
+        ...view,
+        joining: before !== null && !sameView(view, before[rowIndex][column]),
+    })));
 };

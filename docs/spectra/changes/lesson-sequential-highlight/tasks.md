@@ -41,7 +41,7 @@
   - `replay()` 回到 0 拍再播；沒有 `beats` 的步驟永遠是完整畫面。
   - 依「動態效果關閉時照順序出現」，動態效果關閉時順序與時間相同。
   - 驗證：先在 `src/__tests__/presentation/pages/lessons/useLessonBeats.test.ts` 用假計時器寫以上每一點（新測試先失敗）。
-- [ ] 4.2 [after: 4.1] `useLessonSession` 的 `marks` 改成「基本標示疊上已顯示的拍」，並讓 `lessonCellViews` 對這一拍標示有變的格子設 `joining`。
+- [x] 4.2 [after: 4.1] `useLessonSession` 的 `marks` 改成「基本標示疊上已顯示的拍」，並讓 `lessonCellViews` 對這一拍標示有變的格子設 `joining`。
   - 驗證：先在 `lessonCellView.test.ts` 寫測試，`joining` 只出現在這一拍新加入的格子；`useLessonSession.test.ts` 加測試，進入 X-Wing `caseOne` 時先是基本標示、700ms 後多一格亮起（新測試先失敗）。
 - [ ] 4.3 [after: 4.2] 依「亮起效果的掛點：`data-step-joining`」讓 `Cell` 在 `hint.joining` 且 `useMotionAllowed()` 為真時輸出 `data-step-joining`，並讓 `BoardCell` 略過 `*-step-join-*` 動畫的 `animationend`。
   - 驗證：先寫 `Cell` 的測試，動態效果開關各一個；`BoardCell` 的測試，`<style>-step-join-…` 的 `animationend` 不結算數字的出現（新測試先失敗）。
