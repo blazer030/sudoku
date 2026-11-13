@@ -342,6 +342,14 @@
    "h": 1056,
    "title": "極光玻璃・懸浮數字鍵",
    "is_interactive": true
+  },
+  "StepJoin.dc.html": {
+   "x": 0,
+   "y": 22466,
+   "w": 900,
+   "h": 900,
+   "title": "依序亮起・X-Wing 情況一（9 種風格 × 2 個候選）",
+   "is_interactive": true
   }
  },
  "order": [
@@ -386,7 +394,8 @@
   "StrokeWriting.dc.html",
   "IconsMinimal.dc.html",
   "IconsDirection.dc.html",
-  "IconsAll.dc.html"
+  "IconsAll.dc.html",
+  "StepJoin.dc.html"
  ],
  "notes": {
   "rowTitle": {
@@ -716,6 +725,13 @@
    "text": "懸浮數字鍵",
    "kind": "title1",
    "maxW": 4510
+  },
+  "stepJoinTitle": {
+   "x": 0,
+   "y": 22206,
+   "text": "課程依序亮起・各風格候選效果",
+   "kind": "title1",
+   "maxW": 1450
   }
  },
  "designSystems": []

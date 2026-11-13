@@ -1,0 +1,55 @@
+{
+ "screenClass": "flex flex-col gap-(--game-page-gap) h-full overflow-hidden pt-(--game-page-top) pb-(--game-page-bottom) px-5 bg-background",
+ "roots": {
+  "minimal": {
+   "data-style": "minimal",
+   "data-color-theme": "green",
+   "class": "dark"
+  },
+  "tactile": {
+   "data-style": "tactile",
+   "data-color-theme": "green",
+   "class": "dark"
+  },
+  "paper": {
+   "data-style": "paper",
+   "data-color-theme": "blueInk",
+   "data-paper-fonts": "ready"
+  },
+  "pixel": {
+   "data-style": "pixel",
+   "data-color-theme": "classic",
+   "class": "dark",
+   "data-pixel-fonts": "ready"
+  },
+  "cyber": {
+   "data-style": "cyber",
+   "data-color-theme": "neon",
+   "class": "dark",
+   "data-cyber-fonts": "ready"
+  },
+  "ink": {
+   "data-style": "ink",
+   "data-color-theme": "vermilion",
+   "data-ink-fonts": "ready"
+  },
+  "chalkboard": {
+   "data-style": "chalkboard",
+   "data-color-theme": "classic",
+   "class": "dark",
+   "data-chalkboard-fonts": "ready"
+  },
+  "blueprint": {
+   "data-style": "blueprint",
+   "data-color-theme": "blue",
+   "class": "dark",
+   "data-blueprint-fonts": "ready"
+  },
+  "aurora": {
+   "data-style": "aurora",
+   "data-color-theme": "purple",
+   "class": "dark",
+   "data-aurora-fonts": "ready"
+  }
+ }
+}
