@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>完成一列／欄／宮・藍圖工程</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Architects+Daughter&family=Noto+Sans+TC:wght@300;400;500;700&display=swap">
+<style>
+
+body{margin:0}
+*{box-sizing:border-box}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seg{display:flex;gap:2px;padding:3px;background:#FFFFFF;border-radius:999px;box-shadow:0 1px 3px rgba(20,20,20,.14)}
+.seg button{height:44px;min-width:58px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#34322D;font:500 14px/1 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;cursor:pointer}
+.seg button.on{background:#1F1E1B;color:#FFFFFF}
+.modefixed{display:flex;align-items:center;gap:8px;height:50px;padding:0 18px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14);font:500 14px/1.3 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#34322D}
+.modefixed i{display:block;width:10px;height:10px;border-radius:50%}
+.tools{display:flex;gap:8px}
+.tool{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14);font:500 14px/1 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#34322D;cursor:pointer}
+.knob{position:relative;display:block;width:32px;height:20px;border-radius:10px;background:#D6D3CC;transition:background-color .2s}
+.knob::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
+.tool.on .knob{background:#1F1E1B}
+.tool.on .knob::after{transform:translateX(12px)}
+.swset{display:flex;gap:6px;padding:6px 8px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14)}
+.swb{width:28px;height:28px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.swb.on{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #1F1E1B}
+.tiphint{font:12.5px/1.35 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#5F5B53;text-align:right}
+.phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;flex:none;box-shadow:0 0 0 7px #161618,0 30px 60px -18px rgba(0,0,0,.45)}
+.scr{position:absolute;inset:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);overflow:hidden}
+.scr button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.ic{flex:none;display:block}
+.bgfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.screen{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:52px 16px 0}
+.ghead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;height:48px;flex:none}
+.ghead > :last-child{justify-self:end}
+.back{display:flex;align-items:center;gap:4px;height:44px;border:0;background:transparent;cursor:pointer;font-size:16px;font-weight:500;padding:0 8px 0 0;justify-self:start}
+.timer{display:flex;align-items:center;gap:6px;font-family:var(--font-timer);font-size:16px;font-variant-numeric:tabular-nums}
+.pill{font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;line-height:1.2}
+.boardwrap{position:relative;align-self:center;margin-top:34px;flex:none}
+.board{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:351px;height:351px}
+.board::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background-image:linear-gradient(90deg,var(--thick) 0 var(--tw),transparent var(--tw)),linear-gradient(180deg,var(--thick) 0 var(--tw),transparent var(--tw)),linear-gradient(90deg,var(--thin) 0 var(--nw),transparent var(--nw)),linear-gradient(180deg,var(--thin) 0 var(--nw),transparent var(--nw));background-size:117px 100%,100% 117px,39px 100%,100% 39px;background-position:calc(var(--tw) / -2) 0,0 calc(var(--tw) / -2),calc(var(--nw) / -2) 0,0 calc(var(--nw) / -2)}
+.cell{position:relative;height:39px;border:0;padding:0;margin:0;background:transparent;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:22px;color:var(--entry);cursor:pointer}
+.cell.clue{color:var(--clue);background-color:var(--clue-bg)}
+.cell.entry{font-family:var(--font-entry,var(--font-num))}
+.dg{position:relative;z-index:2;line-height:1;display:block}
+.ctrls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:312px;align-self:center;margin-top:22px;flex:none}
+.ctl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:56px;border:0;background:transparent;cursor:pointer;border-radius:16px;color:var(--fg2)}
+.clabel{font-size:12px;font-weight:500}
+.pad{display:grid;grid-template-columns:repeat(5,56px);justify-content:center;gap:8px;margin-top:14px;flex:none}
+.key{position:relative;width:56px;height:56px;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:var(--card);border-radius:14px;font-family:var(--font-key);font-size:24px;color:var(--fg)}
+.kl{font-size:10px;font-family:var(--font-body);font-weight:500}
+.s-done .key.dk{opacity:.35}
+.s-load .dg{visibility:hidden}
+.s-load .cell{background:transparent !important;box-shadow:none !important}
+.t-done{display:none}
+.s-done .t-done{display:inline}
+.s-done .t-load{display:none}
+.layer{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px}
+.scrim{position:absolute;inset:0;pointer-events:none}
+.onboard{position:absolute;left:19.5px;top:134px;width:351px;height:351px;pointer-events:none}
+.fx{position:absolute;pointer-events:none}
+.dialog{position:relative;z-index:5;width:100%;max-width:342px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;padding:30px 26px 18px;background:var(--card)}
+.trophy{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:80px;height:80px;border-radius:50%}
+.dhead{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dtitle{position:relative;margin:0;font-family:var(--font-display,var(--font-body));font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;line-height:1.3}
+.dmsg{margin:0;font-size:16px;color:var(--fg2)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.stats > div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.snum{font-family:var(--font-stat,var(--font-num));font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.snum.acc{color:var(--primary)}
+.snum.dim{color:var(--fg2)}
+.scap{font-size:13px;font-weight:500;color:var(--fg2)}
+.dbtns{display:flex;flex-direction:column;gap:10px;width:100%}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;width:100%;border:0;border-radius:var(--rbtn,14px);cursor:pointer;font-size:16px;font-weight:600}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.ghost{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--border)}
+.tbtn{display:flex;align-items:center;justify-content:center;height:44px;width:100%;border:0;background:transparent;cursor:pointer;font-size:15px;font-weight:500;color:var(--fg2);border-radius:var(--rbtn,14px)}
+.lcap{margin:0;font-size:14px;font-weight:500}
+.r0{--r:0}.r1{--r:1}.r2{--r:2}.r3{--r:3}.r4{--r:4}.r5{--r:5}.r6{--r:6}.r7{--r:7}.r8{--r:8}
+.c0{--c:0}.c1{--c:1}.c2{--c:2}.c3{--c:3}.c4{--c:4}.c5{--c:5}.c6{--c:6}.c7{--c:7}.c8{--c:8}
+.b0{--b:0}.b1{--b:1}.b2{--b:2}.b3{--b:3}.b4{--b:4}.b5{--b:5}.b6{--b:6}.b7{--b:7}.b8{--b:8}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+.m-dark{--bg:#123F78;--fg:#F2F7FF;--fg2:#C2D4EE;--minor:rgba(255,255,255,.065);--major:rgba(255,255,255,.14);--keybg:rgba(255,255,255,.04);--line:rgba(242,247,255,.45);--hatch:rgba(242,247,255,.16);--acc:#FFD166;--on-acc:#10325F;--scrimc:rgba(6,24,52,.55)}
+.m-dark.t1{--bg:#0E4D5C;--on-acc:#0A3540;--scrimc:rgba(4,30,36,.55)}
+.m-dark.t2{--bg:#2B3A4E;--on-acc:#1E2A38;--scrimc:rgba(14,20,28,.55)}
+.m-dark.t3{--bg:#5A3A22;--fg2:#E8D6C2;--on-acc:#3E2716;--scrimc:rgba(36,22,12,.55)}
+.m-light{--bg:#FAFBFC;--fg:#0F3A73;--fg2:#4A6386;--minor:#E6EDF6;--major:#CFDCEC;--keybg:rgba(255,255,255,.88);--line:rgba(15,58,115,.35);--hatch:rgba(15,58,115,.13);--acc:#C0392B;--on-acc:#FFFFFF;--scrimc:rgba(15,58,115,.22)}
+.m-light.t1{--fg:#0B5563;--fg2:#3E6670;--line:rgba(11,85,99,.35)}
+.m-light.t2{--fg:#2B3A4E;--fg2:#56637A;--line:rgba(43,58,78,.35)}
+.m-light.t3{--fg:#6B3A1E;--fg2:#7A5A44;--line:rgba(107,58,30,.35)}
+.art{--card:var(--bg);--primary:var(--acc);--on-primary:var(--on-acc);--entry:var(--fg);--clue:var(--fg);--clue-bg:transparent;--thick:var(--fg);--thin:color-mix(in srgb,var(--fg) 42%,transparent);--tw:2px;--nw:1px;--font-body:'Noto Sans TC','PingFang TC',sans-serif;--font-num:'IBM Plex Mono',ui-monospace,monospace;--font-timer:'IBM Plex Mono',ui-monospace,monospace;--font-key:'IBM Plex Mono',ui-monospace,monospace;--font-stat:'IBM Plex Mono',ui-monospace,monospace;--font-display:'Noto Sans TC','PingFang TC',sans-serif;--hand:'Architects Daughter','Bradley Hand',cursive;--rbtn:0px}
+.scr{background-color:var(--bg);background-image:linear-gradient(var(--major) 1px,transparent 1px),linear-gradient(90deg,var(--major) 1px,transparent 1px),linear-gradient(var(--minor) 1px,transparent 1px),linear-gradient(90deg,var(--minor) 1px,transparent 1px);background-size:40px 40px,40px 40px,8px 8px,8px 8px;background-position:-1px -1px}
+.sheet{position:absolute;inset:10px;border:1.5px solid var(--line)}
+.sheet::before{content:'';position:absolute;inset:4px;border:.75px solid var(--line)}
+.ic{stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
+.pill{background:transparent;border:1px solid var(--fg);border-radius:0;color:var(--fg);font-weight:500;letter-spacing:.2em}
+.timer{font-size:17px}
+.boardwrap{width:358px;padding:18px 12px 24px 22px}
+.board{width:324px;height:324px;box-shadow:0 0 0 2px var(--fg)}
+.board::after{background-size:108px 100%,100% 108px,36px 100%,100% 36px}
+.cell{height:36px;font-weight:500;font-size:18px}
+.cell.entry{font-family:var(--hand);font-size:23px;font-weight:400}
+.collabels{position:absolute;top:0;left:22px;width:324px;height:14px;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));text-align:center}
+.rowlabels{position:absolute;left:0;top:18px;width:18px;height:324px;display:grid;grid-template-rows:repeat(9,minmax(0,1fr));align-items:center}
+.collabels span,.rowlabels span{font-family:var(--font-num);font-size:10px;line-height:1;color:var(--fg2)}
+.dimh{position:absolute;left:22px;width:324px;bottom:2px;height:12px;display:flex;justify-content:center;align-items:center}
+.dimh::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--fg2)}
+.dimh::after{content:'';position:absolute;inset:0;background:linear-gradient(var(--fg2),var(--fg2)) left/1px 100% no-repeat,linear-gradient(var(--fg2),var(--fg2)) right/1px 100% no-repeat}
+.dimh span{position:relative;z-index:1;background:var(--bg);padding:0 8px;font-size:11px;color:var(--fg2);letter-spacing:.1em}
+.reg{position:absolute;width:12px;height:12px;border:1px solid var(--fg2);border-radius:50%;background:linear-gradient(var(--fg2),var(--fg2)) center/16px 1px no-repeat,linear-gradient(var(--fg2),var(--fg2)) center/1px 16px no-repeat}
+.reg.g1{left:4px;top:1px}.reg.g2{right:0;top:1px}.reg.g3{left:4px;bottom:6px}.reg.g4{right:0;bottom:6px}
+.ctrls{margin-top:12px}
+.key{background:var(--keybg);border:1px solid var(--fg);border-radius:0;font-weight:500;font-size:22px}
+.key::before{content:'';position:absolute;top:3px;left:3px;width:6px;height:6px;border-top:1px solid var(--fg2);border-left:1px solid var(--fg2)}
+.clabel{letter-spacing:.1em}
+.dialog{background:var(--bg);box-shadow:0 0 0 1.5px var(--fg),0 0 0 5px var(--bg),0 0 0 5.75px var(--line),0 24px 40px -18px rgba(0,0,0,.45)}
+.trophy{background:transparent;border:1.5px dashed var(--acc);color:var(--acc)}
+.dtitle{font-weight:500;letter-spacing:.2em}
+.tag{border-radius:0;font-family:var(--font-num);font-weight:500;letter-spacing:.1em}
+.tag.diff{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg);font-family:var(--font-body)}
+.tag.rec{background:transparent;color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);transform:rotate(-6deg);font-family:var(--font-body)}
+.snum{font-weight:500;letter-spacing:0;font-size:30px}
+.snum.acc{color:var(--acc)}
+.btn{letter-spacing:.35em;font-weight:500}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--fg);color:var(--fg)}
+.tbtn{letter-spacing:.2em}
+
+
+.groups{display:flex;gap:6px}
+.groups .tool{padding:0 11px;font-size:13px}
+.groups .tool.on{background:#1F1E1B;color:#FFFFFF}
+.gfx{position:absolute;inset:0;z-index:4;pointer-events:none;--rt:156px;--rh:39px;--bx:117px;--bs:117px}
+.gl{position:absolute;display:block;overflow:visible}
+.gr{left:0;top:var(--rt);width:100%;height:var(--rh)}
+.gc{top:0;left:var(--rt);height:100%;width:var(--rh)}
+.gb{left:var(--bx);top:var(--bx);width:var(--bs);height:var(--bs)}
+.gl svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+@keyframes g-on{0%,100%{opacity:1}}
+@keyframes g-fade{to{opacity:0}}
+@keyframes g-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:none}}
+.live .cell.placed .dg{animation:g-pop 260ms ease-out}
+.r0{--dr:4}.r1{--dr:3}.r2{--dr:2}.r3{--dr:1}.r4{--dr:0}.r5{--dr:1}.r6{--dr:2}.r7{--dr:3}.r8{--dr:4}
+.c0{--dc:4}.c1{--dc:3}.c2{--dc:2}.c3{--dc:1}.c4{--dc:0}.c5{--dc:1}.c6{--dc:2}.c7{--dc:3}.c8{--dc:4}
+
+.gfx{--rt:144px;--rh:36px;--bx:108px;--bs:108px}
+.cell.sel::after{content:'';position:absolute;inset:3px;z-index:4;border:1.5px dashed var(--acc);pointer-events:none}
+/* A dimension line snaps out from the cell just filled to the ends of the finished span (R5 · 9), a box gets an amber dashed outline (B5); the cells hatch amber and the margin label lights */
+@keyframes bq-hatch{0%{background-image:none}20%,70%{background-image:repeating-linear-gradient(45deg,color-mix(in srgb,var(--acc) 45%,transparent) 0 1px,transparent 1px 5px)}100%{background-image:none}}
+.live.g-row .cell.r4,.live.g-col .cell.c4,.live.g-box .cell.b4{animation:bq-hatch 560ms linear;animation-delay:calc(100ms + (var(--dr) + var(--dc)) * 45ms)}
+.dim{position:absolute;opacity:0}
+.gr .dim{left:0;right:0;top:-5px;height:10px}
+.gc .dim{top:0;bottom:0;left:-5px;width:10px}
+.gb .dim{inset:-4px;border:1.5px dashed var(--acc)}
+.gr .dim::before{content:'';position:absolute;left:0;right:0;top:50%;height:1.5px;background:var(--acc)}
+.gr .dim::after{content:'';position:absolute;inset:0;background:linear-gradient(var(--acc),var(--acc)) left/1.5px 100% no-repeat,linear-gradient(var(--acc),var(--acc)) right/1.5px 100% no-repeat}
+.gc .dim::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:1.5px;background:var(--acc)}
+.gc .dim::after{content:'';position:absolute;inset:0;background:linear-gradient(var(--acc),var(--acc)) top/100% 1.5px no-repeat,linear-gradient(var(--acc),var(--acc)) bottom/100% 1.5px no-repeat}
+.dim b{position:absolute;padding:0 4px;background:var(--bg);font:500 10px/12px 'IBM Plex Mono',monospace;color:var(--acc);white-space:nowrap}
+.gr .dim b{left:50%;top:-1px;transform:translateX(-50%)}
+.gc .dim b{left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
+.gb .dim b{left:-2px;top:-14px}
+@keyframes bq-snapx{0%{opacity:1;transform:scaleX(0)}100%{opacity:1;transform:none}}
+@keyframes bq-snapy{0%{opacity:1;transform:scaleY(0)}100%{opacity:1;transform:none}}
+@keyframes bq-snapb{0%{opacity:1;transform:scale(.333)}100%{opacity:1;transform:none}}
+.live.g-row .gr .dim{animation:bq-snapx 240ms 100ms steps(3,end) both,g-fade 200ms 780ms forwards}
+.live.g-col .gc .dim{animation:bq-snapy 240ms 100ms steps(3,end) both,g-fade 200ms 780ms forwards}
+.live.g-box .gb .dim{animation:bq-snapb 240ms 140ms steps(3,end) both,g-fade 200ms 800ms forwards}
+@keyframes bq-acc{0%,100%{color:var(--acc)}}
+.live.g-row .rowlabels span:nth-child(5),.live.g-col .collabels span:nth-child(5){animation:bq-acc 900ms steps(1,end)}
+
+</style>
+</helmet>
+<div class="{{rootCls}}" style="width: 430px; height: 1056px; padding: 20px; display: flex; flex-direction: column; gap: 10px; background: #E8E6E1; font-family: -apple-system, 'PingFang TC', 'Noto Sans TC', system-ui, sans-serif">
+<div class="bar">
+<div class="seg" role="group" aria-label="深淺色"><sc-for list="{{modes}}" as="mode" hint-placeholder-count="2"><button type="button" class="{{mode.cls}}" aria-pressed="{{mode.pressed}}" onClick="{{mode.pick}}">{{mode.label}}</button></sc-for></div>
+<div class="swset" role="group" aria-label="色彩主題"><sc-for list="{{themes}}" as="theme" hint-placeholder-count="4"><button type="button" class="{{theme.cls}}" aria-label="{{theme.label}}" aria-pressed="{{theme.pressed}}" style="background: {{theme.color}}" onClick="{{theme.pick}}"></button></sc-for></div>
+</div>
+<div class="groups" role="group" aria-label="完成哪一組"><sc-for list="{{groups}}" as="group" hint-placeholder-count="4"><button type="button" class="{{group.cls}}" aria-pressed="{{group.pressed}}" onClick="{{group.pick}}">{{group.label}}</button></sc-for></div>
+<div class="bar">
+<span></span>
+<span class="tiphint">剛填入第 5 列第 5 欄的 5<br>再點一次按鈕即重播</span>
+</div>
+<div class="phone">
+<div class="scr">
+<div class="bgfx" aria-hidden="true"><div class="sheet"></div></div>
+<div class="screen">
+<div class="ghead">
+<button type="button" class="back"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>
+<span class="timer"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>03:58</span></span>
+<span class="pill">中等</span>
+</div>
+<div class="boardwrap"><div class="collabels" aria-hidden="true"><span>C1</span><span>C2</span><span>C3</span><span>C4</span><span>C5</span><span>C6</span><span>C7</span><span>C8</span><span>C9</span></div><div class="rowlabels" aria-hidden="true"><span>R1</span><span>R2</span><span>R3</span><span>R4</span><span>R5</span><span>R6</span><span>R7</span><span>R8</span><span>R9</span></div>
+<div class="board" data-skin="board">
+<button type="button" class="cell clue r0 c0 b0" aria-label="第 1 列第 1 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r0 c1 b0" aria-label="第 1 列第 2 欄：空"><span class="dg"></span></button>
+<button type="button" class="cell entry r0 c2 b0" aria-label="第 1 列第 3 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r0 c3 b1" aria-label="第 1 列第 4 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell clue r0 c4 b1" aria-label="第 1 列第 5 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell entry r0 c5 b1" aria-label="第 1 列第 6 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r0 c6 b2" aria-label="第 1 列第 7 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell entry r0 c7 b2" aria-label="第 1 列第 8 欄：空"><span class="dg"></span></button>
+<button type="button" class="cell entry r0 c8 b2" aria-label="第 1 列第 9 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell entry r1 c0 b0" aria-label="第 2 列第 1 欄：空"><span class="dg"></span></button>
+<button type="button" class="cell entry r1 c1 b0" aria-label="第 2 列第 2 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell entry r1 c2 b0" aria-label="第 2 列第 3 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r1 c3 b1" aria-label="第 2 列第 4 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r1 c4 b1" aria-label="第 2 列第 5 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell clue r1 c5 b1" aria-label="第 2 列第 6 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r1 c6 b2" aria-label="第 2 列第 7 欄：空"><span class="dg"></span></button>
+<button type="button" class="cell entry r1 c7 b2" aria-label="第 2 列第 8 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r1 c8 b2" aria-label="第 2 列第 9 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r2 c0 b0" aria-label="第 3 列第 1 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r2 c1 b0" aria-label="第 3 列第 2 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell entry r2 c2 b0" aria-label="第 3 列第 3 欄：空"><span class="dg"></span></button>
+<button type="button" class="cell entry r2 c3 b1" aria-label="第 3 列第 4 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r2 c4 b1" aria-label="第 3 列第 5 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r2 c5 b1" aria-label="第 3 列第 6 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell entry r2 c6 b2" aria-label="第 3 列第 7 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell clue r2 c7 b2" aria-label="第 3 列第 8 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r2 c8 b2" aria-label="第 3 列第 9 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r3 c0 b3" aria-label="第 4 列第 1 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r3 c1 b3" aria-label="第 4 列第 2 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r3 c2 b3" aria-label="第 4 列第 3 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell entry r3 c3 b4" aria-label="第 4 列第 4 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r3 c4 b4" aria-label="第 4 列第 5 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r3 c5 b4" aria-label="第 4 列第 6 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell entry r3 c6 b5" aria-label="第 4 列第 7 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r3 c7 b5" aria-label="第 4 列第 8 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r3 c8 b5" aria-label="第 4 列第 9 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell clue r4 c0 b3" aria-label="第 5 列第 1 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r4 c1 b3" aria-label="第 5 列第 2 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell entry r4 c2 b3" aria-label="第 5 列第 3 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell clue r4 c3 b4" aria-label="第 5 列第 4 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry sel placed r4 c4 b4" aria-label="第 5 列第 5 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell clue r4 c5 b4" aria-label="第 5 列第 6 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r4 c6 b5" aria-label="第 5 列第 7 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell entry r4 c7 b5" aria-label="第 5 列第 8 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell clue r4 c8 b5" aria-label="第 5 列第 9 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r5 c0 b3" aria-label="第 6 列第 1 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell entry r5 c1 b3" aria-label="第 6 列第 2 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell entry r5 c2 b3" aria-label="第 6 列第 3 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r5 c3 b4" aria-label="第 6 列第 4 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell clue r5 c4 b4" aria-label="第 6 列第 5 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell entry r5 c5 b4" aria-label="第 6 列第 6 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r5 c6 b5" aria-label="第 6 列第 7 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r5 c7 b5" aria-label="第 6 列第 8 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell clue r5 c8 b5" aria-label="第 6 列第 9 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r6 c0 b6" aria-label="第 7 列第 1 欄：空"><span class="dg"></span></button>
+<button type="button" class="cell clue r6 c1 b6" aria-label="第 7 列第 2 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r6 c2 b6" aria-label="第 7 列第 3 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell entry r6 c3 b7" aria-label="第 7 列第 4 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r6 c4 b7" aria-label="第 7 列第 5 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r6 c5 b7" aria-label="第 7 列第 6 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r6 c6 b8" aria-label="第 7 列第 7 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r6 c7 b8" aria-label="第 7 列第 8 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r6 c8 b8" aria-label="第 7 列第 9 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r7 c0 b6" aria-label="第 8 列第 1 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell entry r7 c1 b6" aria-label="第 8 列第 2 欄：空"><span class="dg"></span></button>
+<button type="button" class="cell entry r7 c2 b6" aria-label="第 8 列第 3 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r7 c3 b7" aria-label="第 8 列第 4 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell clue r7 c4 b7" aria-label="第 8 列第 5 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r7 c5 b7" aria-label="第 8 列第 6 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell entry r7 c6 b8" aria-label="第 8 列第 7 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r7 c7 b8" aria-label="第 8 列第 8 欄：空"><span class="dg"></span></button>
+<button type="button" class="cell clue r7 c8 b8" aria-label="第 8 列第 9 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r8 c0 b6" aria-label="第 9 列第 1 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r8 c1 b6" aria-label="第 9 列第 2 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r8 c2 b6" aria-label="第 9 列第 3 欄：空"><span class="dg"></span></button>
+<button type="button" class="cell entry r8 c3 b7" aria-label="第 9 列第 4 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r8 c4 b7" aria-label="第 9 列第 5 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r8 c5 b7" aria-label="第 9 列第 6 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r8 c6 b8" aria-label="第 9 列第 7 欄：空"><span class="dg"></span></button>
+<button type="button" class="cell clue r8 c7 b8" aria-label="第 9 列第 8 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r8 c8 b8" aria-label="第 9 列第 9 欄：9"><span class="dg">9</span></button>
+<div class="gfx" aria-hidden="true"><span class="gl gr"><span class="dim"><b>R5 · 9</b></span></span><span class="gl gc"><span class="dim"><b>C5 · 9</b></span></span><span class="gl gb"><span class="dim"><b>B5</b></span></span></div>
+</div><div class="dimh" aria-hidden="true"><span>9 欄</span></div><i class="reg g1" aria-hidden="true"></i><i class="reg g2" aria-hidden="true"></i><i class="reg g3" aria-hidden="true"></i><i class="reg g4" aria-hidden="true"></i>
+</div>
+<div class="ctrls">
+<button type="button" class="ctl"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span class="clabel">復原</span></button>
+<button type="button" class="ctl"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5l4.5 4.5L8 20.5H3.5V16z"/><path d="M13.5 6l4.5 4.5"/></svg><span class="clabel">筆記</span></button>
+<button type="button" class="ctl"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span class="clabel">提示</span></button>
+</div>
+<div class="pad">
+<button type="button" class="key dk" aria-label="1"><span class="kd">1</span></button><button type="button" class="key dk" aria-label="2"><span class="kd">2</span></button><button type="button" class="key dk" aria-label="3"><span class="kd">3</span></button><button type="button" class="key dk" aria-label="4"><span class="kd">4</span></button><button type="button" class="key dk" aria-label="5"><span class="kd">5</span></button><button type="button" class="key dk" aria-label="6"><span class="kd">6</span></button><button type="button" class="key dk" aria-label="7"><span class="kd">7</span></button><button type="button" class="key dk" aria-label="8"><span class="kd">8</span></button><button type="button" class="key dk" aria-label="9"><span class="kd">9</span></button>
+<button type="button" class="key erase" aria-label="擦除"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h13"/><path d="M5.6 15.4l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L13 18H8.2z"/><path d="M10 11l5 5"/></svg><span class="kl">擦除</span></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":430,"height":1056}}'>
+const MODES = [{"label": "藍曬圖", "cls": "m-dark"}, {"label": "製圖紙", "cls": "m-light"}];
+const THEMES = [{"label": "藍", "color": "#123F78"}, {"label": "青綠", "color": "#0E4D5C"}, {"label": "灰藍", "color": "#2B3A4E"}, {"label": "紅褐", "color": "#5A3A22"}];
+const GROUPS = [{ id: 'row', label: '完成一列', cls: 'g-row' }, { id: 'col', label: '完成一欄', cls: 'g-col' }, { id: 'box', label: '完成一宮', cls: 'g-box' }, { id: 'rowbox', label: '同時完成列＋宮', cls: 'g-row g-box' }];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { group: 'row', mode: 0, theme: 0, live: true };
+    this.timer = null;
+  }
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+  }
+  restart(patch) {
+    clearTimeout(this.timer);
+    this.setState(Object.assign({ live: false }, patch || {}));
+    this.timer = setTimeout(() => this.setState({ live: true }), 60);
+  }
+  renderVals() {
+    const state = this.state;
+    const mode = MODES[state.mode] || MODES[0];
+    const group = GROUPS.filter((item) => item.id === state.group)[0] || GROUPS[0];
+    return {
+      rootCls: 'art ' + mode.cls + ' t' + state.theme + ' ' + group.cls + (state.live ? ' live' : ''),
+      groups: GROUPS.map((item) => ({ label: item.label, cls: 'tool' + (item.id === state.group ? ' on' : ''), pressed: item.id === state.group, pick: () => this.restart({ group: item.id }) })),
+      modes: MODES.map((item, index) => ({ label: item.label, cls: index === state.mode ? 'on' : '', pressed: index === state.mode, pick: () => this.restart({ mode: index }) })),
+      themes: THEMES.map((item, index) => ({ label: item.label, color: item.color, cls: 'swb' + (index === state.theme ? ' on' : ''), pressed: index === state.theme, pick: () => this.restart({ theme: index }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

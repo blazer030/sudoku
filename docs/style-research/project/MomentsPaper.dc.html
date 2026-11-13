@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>載入與過關・紙本筆記</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&family=Roboto+Mono:wght@500&family=Noto+Serif+TC:wght@500&display=swap">
+<style>
+
+body{margin:0}
+*{box-sizing:border-box}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seg{display:flex;gap:2px;padding:3px;background:#FFFFFF;border-radius:999px;box-shadow:0 1px 3px rgba(20,20,20,.14)}
+.seg button{height:44px;min-width:58px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#34322D;font:500 14px/1 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;cursor:pointer}
+.seg button.on{background:#1F1E1B;color:#FFFFFF}
+.modefixed{display:flex;align-items:center;gap:8px;height:50px;padding:0 18px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14);font:500 14px/1.3 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#34322D}
+.modefixed i{display:block;width:10px;height:10px;border-radius:50%}
+.tools{display:flex;gap:8px}
+.tool{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14);font:500 14px/1 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#34322D;cursor:pointer}
+.knob{position:relative;display:block;width:32px;height:20px;border-radius:10px;background:#D6D3CC;transition:background-color .2s}
+.knob::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
+.tool.on .knob{background:#1F1E1B}
+.tool.on .knob::after{transform:translateX(12px)}
+.swset{display:flex;gap:6px;padding:6px 8px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14)}
+.swb{width:28px;height:28px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.swb.on{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #1F1E1B}
+.tiphint{font:12.5px/1.35 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#5F5B53;text-align:right}
+.phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;flex:none;box-shadow:0 0 0 7px #161618,0 30px 60px -18px rgba(0,0,0,.45)}
+.scr{position:absolute;inset:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);overflow:hidden}
+.scr button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.ic{flex:none;display:block}
+.bgfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.screen{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:52px 16px 0}
+.ghead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;height:48px;flex:none}
+.ghead > :last-child{justify-self:end}
+.back{display:flex;align-items:center;gap:4px;height:44px;border:0;background:transparent;cursor:pointer;font-size:16px;font-weight:500;padding:0 8px 0 0;justify-self:start}
+.timer{display:flex;align-items:center;gap:6px;font-family:var(--font-timer);font-size:16px;font-variant-numeric:tabular-nums}
+.pill{font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;line-height:1.2}
+.boardwrap{position:relative;align-self:center;margin-top:34px;flex:none}
+.board{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:351px;height:351px}
+.board::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background-image:linear-gradient(90deg,var(--thick) 0 var(--tw),transparent var(--tw)),linear-gradient(180deg,var(--thick) 0 var(--tw),transparent var(--tw)),linear-gradient(90deg,var(--thin) 0 var(--nw),transparent var(--nw)),linear-gradient(180deg,var(--thin) 0 var(--nw),transparent var(--nw));background-size:117px 100%,100% 117px,39px 100%,100% 39px;background-position:calc(var(--tw) / -2) 0,0 calc(var(--tw) / -2),calc(var(--nw) / -2) 0,0 calc(var(--nw) / -2)}
+.cell{position:relative;height:39px;border:0;padding:0;margin:0;background:transparent;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:22px;color:var(--entry);cursor:pointer}
+.cell.clue{color:var(--clue);background-color:var(--clue-bg)}
+.cell.entry{font-family:var(--font-entry,var(--font-num))}
+.dg{position:relative;z-index:2;line-height:1;display:block}
+.ctrls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:312px;align-self:center;margin-top:22px;flex:none}
+.ctl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:56px;border:0;background:transparent;cursor:pointer;border-radius:16px;color:var(--fg2)}
+.clabel{font-size:12px;font-weight:500}
+.pad{display:grid;grid-template-columns:repeat(5,56px);justify-content:center;gap:8px;margin-top:14px;flex:none}
+.key{position:relative;width:56px;height:56px;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:var(--card);border-radius:14px;font-family:var(--font-key);font-size:24px;color:var(--fg)}
+.kl{font-size:10px;font-family:var(--font-body);font-weight:500}
+.s-done .key.dk{opacity:.35}
+.s-load .dg{visibility:hidden}
+.s-load .cell{background:transparent !important;box-shadow:none !important}
+.t-done{display:none}
+.s-done .t-done{display:inline}
+.s-done .t-load{display:none}
+.layer{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px}
+.scrim{position:absolute;inset:0;pointer-events:none}
+.onboard{position:absolute;left:19.5px;top:134px;width:351px;height:351px;pointer-events:none}
+.fx{position:absolute;pointer-events:none}
+.dialog{position:relative;z-index:5;width:100%;max-width:342px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;padding:30px 26px 18px;background:var(--card)}
+.trophy{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:80px;height:80px;border-radius:50%}
+.dhead{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dtitle{position:relative;margin:0;font-family:var(--font-display,var(--font-body));font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;line-height:1.3}
+.dmsg{margin:0;font-size:16px;color:var(--fg2)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.stats > div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.snum{font-family:var(--font-stat,var(--font-num));font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.snum.acc{color:var(--primary)}
+.snum.dim{color:var(--fg2)}
+.scap{font-size:13px;font-weight:500;color:var(--fg2)}
+.dbtns{display:flex;flex-direction:column;gap:10px;width:100%}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;width:100%;border:0;border-radius:var(--rbtn,14px);cursor:pointer;font-size:16px;font-weight:600}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.ghost{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--border)}
+.tbtn{display:flex;align-items:center;justify-content:center;height:44px;width:100%;border:0;background:transparent;cursor:pointer;font-size:15px;font-weight:500;color:var(--fg2);border-radius:var(--rbtn,14px)}
+.lcap{margin:0;font-size:14px;font-weight:500}
+.r0{--r:0}.r1{--r:1}.r2{--r:2}.r3{--r:3}.r4{--r:4}.r5{--r:5}.r6{--r:6}.r7{--r:7}.r8{--r:8}
+.c0{--c:0}.c1{--c:1}.c2{--c:2}.c3{--c:3}.c4{--c:4}.c5{--c:5}.c6{--c:6}.c7{--c:7}.c8{--c:8}
+.b0{--b:0}.b1{--b:1}.b2{--b:2}.b3{--b:3}.b4{--b:4}.b5{--b:5}.b6{--b:6}.b7{--b:7}.b8{--b:8}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+
+.art{--bg:#F4EDE0;--card:#FBF7EF;--border:#DCD0BB;--fg:#2F2C35;--fg2:#4E4A50;--primary:#2B4A7A;--primary-light:#DCE4F0;--accent:#8A5A20;--on-primary:#FFFFFF;--featured:#F7E6A0;--on-featured:#3A3326;--rule:#CFDCE4;--margin:#E9B9AF;--red:#A8423A;--entry:#2B4A7A;--clue:#2F2C35;--clue-bg:transparent;--thick:rgba(43,74,122,.62);--thin:rgba(43,74,122,.28);--tw:2px;--nw:1px;--rbtn:12px;--font-body:'LXGW WenKai TC','PingFang TC','Noto Sans TC',sans-serif;--font-num:'Times New Roman','Noto Serif TC','Songti TC',serif;--font-entry:'Caveat','LXGW WenKai TC',sans-serif;--font-key:'Caveat','LXGW WenKai TC',sans-serif;--font-timer:'Roboto Mono','LXGW WenKai TC',monospace;--font-stat:'Caveat','LXGW WenKai TC',sans-serif;--grain:radial-gradient(circle,rgba(220,208,187,.4) .7px,transparent 1px)}
+.scr{background-color:var(--bg);background-image:linear-gradient(to right,transparent 14px,var(--margin) 14px,var(--margin) 15.5px,transparent 15.5px),repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--rule) 31px,var(--rule) 32px),var(--grain),var(--grain);background-size:auto,auto,9px 9px,13px 13px;background-position:0 0,0 0,0 0,4px 6px}
+.board{border-radius:6px;background-color:var(--bg);background-image:linear-gradient(rgba(251,247,239,.8),rgba(251,247,239,.8)),var(--grain);background-size:100% 100%,9px 9px;box-shadow:inset 0 0 0 2px var(--thick)}
+.cell{font-size:22px}
+.cell.clue{background-image:linear-gradient(rgba(47,44,53,.07),rgba(47,44,53,.07)),repeating-linear-gradient(-45deg,rgba(47,44,53,.06) 0 1px,transparent 1px 4px)}
+.cell.entry{font-size:29px;font-weight:700}
+.cell.entry .dg{translate:-.12em 0}
+.pill{background:var(--primary-light);color:var(--primary);font-weight:700}
+.back{font-weight:400}
+.key{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(43,74,122,.35);border-radius:12px 14px 11px 13px;font-size:31px;font-weight:700;color:var(--primary)}
+.key .kd{translate:-.12em 0}
+.ctl{color:var(--fg2)}
+.clabel{font-size:13px}
+.dialog{border-radius:18px;box-shadow:0 1px 2px rgba(47,44,53,.08),0 22px 40px -14px rgba(47,44,53,.45)}
+.trophy{background:var(--primary-light);color:var(--primary)}
+.dtitle{font-weight:700}
+.tag.diff{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent)}
+.tag.rec{background:var(--primary);color:var(--on-primary)}
+.snum{font-size:44px;letter-spacing:0;line-height:.9}
+.snum.dim{color:var(--fg2)}
+
+/* Loading: a sticky note taped over the page; a pen sketches a grid, writes a few digits, then the note is wiped for the next try */
+.load .scrim{background:rgba(47,44,53,.28)}
+.pnote{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;width:196px;padding:26px 20px 16px;background:var(--featured);color:var(--on-featured);transform:rotate(-2deg);border-radius:2px 2px 8px 2px;box-shadow:0 1px 1px rgba(47,44,53,.08),0 12px 20px -8px rgba(47,44,53,.4)}
+.pnote::before{content:'';position:absolute;top:-11px;left:50%;width:76px;height:22px;margin-left:-38px;background:rgba(255,255,255,.5);box-shadow:0 1px 2px rgba(0,0,0,.08);transform:rotate(3deg)}
+.sketch{position:relative;width:96px;height:96px}
+.sketch svg{position:absolute;inset:0;overflow:visible}
+.sketch path{fill:none;stroke:var(--primary);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
+.sketch b{position:absolute;display:flex;align-items:center;justify-content:center;width:32px;height:32px;font:700 30px/1 'Caveat','LXGW WenKai TC',sans-serif;color:var(--primary);clip-path:inset(0 100% 0 0);opacity:0}
+.lcap{color:var(--on-featured);font-size:15px}
+@keyframes pap-l0{0%,4%{stroke-dashoffset:100;opacity:0}4.5%{stroke-dashoffset:99;opacity:1}13%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
+.sketch path:nth-child(1){animation:pap-l0 3.4s linear infinite both}
+@keyframes pap-l1{0%,12%{stroke-dashoffset:100;opacity:0}12.5%{stroke-dashoffset:99;opacity:1}21%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
+.sketch path:nth-child(2){animation:pap-l1 3.4s linear infinite both}
+@keyframes pap-l2{0%,20%{stroke-dashoffset:100;opacity:0}20.5%{stroke-dashoffset:99;opacity:1}29%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
+.sketch path:nth-child(3){animation:pap-l2 3.4s linear infinite both}
+@keyframes pap-l3{0%,28%{stroke-dashoffset:100;opacity:0}28.5%{stroke-dashoffset:99;opacity:1}37%,82%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:0;opacity:0}}
+.sketch path:nth-child(4){animation:pap-l3 3.4s linear infinite both}
+@keyframes pap-d0{0%,42%{clip-path:inset(0 100% 0 0);opacity:0}42.5%{clip-path:inset(0 96% 0 0);opacity:1}48%,82%{clip-path:inset(0 0 0 0);opacity:1}92%,100%{clip-path:inset(0 0 0 0);opacity:0}}
+.sketch b:nth-of-type(1){animation:pap-d0 3.4s linear infinite both}
+@keyframes pap-d1{0%,50%{clip-path:inset(0 100% 0 0);opacity:0}50.5%{clip-path:inset(0 96% 0 0);opacity:1}56%,82%{clip-path:inset(0 0 0 0);opacity:1}92%,100%{clip-path:inset(0 0 0 0);opacity:0}}
+.sketch b:nth-of-type(2){animation:pap-d1 3.4s linear infinite both}
+@keyframes pap-d2{0%,58%{clip-path:inset(0 100% 0 0);opacity:0}58.5%{clip-path:inset(0 96% 0 0);opacity:1}64%,82%{clip-path:inset(0 0 0 0);opacity:1}92%,100%{clip-path:inset(0 0 0 0);opacity:0}}
+.sketch b:nth-of-type(3){animation:pap-d2 3.4s linear infinite both}
+@keyframes pap-d3{0%,66%{clip-path:inset(0 100% 0 0);opacity:0}66.5%{clip-path:inset(0 96% 0 0);opacity:1}72%,82%{clip-path:inset(0 0 0 0);opacity:1}92%,100%{clip-path:inset(0 0 0 0);opacity:0}}
+.sketch b:nth-of-type(4){animation:pap-d3 3.4s linear infinite both}
+
+/* Complete: a red-pen check sweeps over the board, the card lands on the page, the title gets a hand underline and a round 完成 stamp thuds into the corner */
+.check{position:absolute;inset:0;overflow:visible;mix-blend-mode:multiply}
+.check path{fill:none;stroke:var(--red);stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:130;stroke-dashoffset:130;opacity:.92;animation:pap-draw 600ms 80ms cubic-bezier(.6,0,.35,1) forwards}
+@keyframes pap-draw{to{stroke-dashoffset:0}}
+.done .scrim{background:rgba(47,44,53,.42);animation:fadein 320ms 760ms ease-out both}
+@keyframes pap-land{0%{opacity:0;transform:translateY(-16px) rotate(-2.5deg)}70%{opacity:1;transform:translateY(2px) rotate(.4deg)}100%{opacity:1;transform:none}}
+@keyframes pap-thud{0%,100%{transform:none}40%{transform:translateY(2px)}}
+.done .dialog{animation:pap-land 480ms 780ms ease-out both,pap-thud 180ms 1800ms ease-out}
+.flourish{position:absolute;left:50%;bottom:-11px;width:184px;height:14px;margin-left:-92px;overflow:visible}
+.flourish path{fill:none;stroke:var(--primary);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:pap-draw 480ms 1200ms ease-out forwards}
+.stamp{position:absolute;z-index:6;top:-20px;right:-12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:96px;height:96px;border-radius:50%;border:3px solid var(--red);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4.5px var(--red);color:var(--red);opacity:0;transform:rotate(-14deg);-webkit-mask-image:repeating-radial-gradient(circle at 38% 62%,#000 0 2px,rgba(0,0,0,.78) 2px 3px);mask-image:repeating-radial-gradient(circle at 38% 62%,#000 0 2px,rgba(0,0,0,.78) 2px 3px);animation:pap-stamp 420ms 1580ms cubic-bezier(.5,0,.6,1.3) both}
+.stamp b{font:700 26px/1 'LXGW WenKai TC','PingFang TC',sans-serif;letter-spacing:.06em}
+.stamp small{font:500 10px/1 'Roboto Mono',monospace;letter-spacing:.08em}
+@keyframes pap-stamp{0%{opacity:0;transform:scale(1.9) rotate(-4deg)}55%{opacity:.92;transform:scale(.93) rotate(-14deg)}100%{opacity:.92;transform:scale(1) rotate(-14deg)}}
+.splat{position:absolute;z-index:5;top:-26px;right:-18px;width:108px;height:108px;border-radius:50%;border:2px solid var(--red);opacity:0;animation:pap-splat 460ms 1800ms ease-out both}
+@keyframes pap-splat{0%{opacity:0;transform:scale(.88)}1%{opacity:.45;transform:scale(.88)}100%{opacity:0;transform:scale(1.3)}}
+
+/* Reduced motion: no drawing, landing or thud; the check, underline and stamp are already on the page, which is the cue */
+.rm .sketch path,.rm .sketch b{animation:none}
+.rm .sketch path{stroke-dashoffset:0;opacity:1}
+.rm .sketch b{clip-path:none;opacity:1}
+.rm .check path,.rm .flourish path{animation:none;stroke-dashoffset:0}
+.rm .done .dialog,.rm .stamp{animation:none}
+.rm .stamp{opacity:.92}
+.rm .splat{display:none}
+.rm .done .scrim{animation:fadein 200ms both}
+
+</style>
+</helmet>
+<div class="{{rootCls}}" style="width: 430px; height: 1010px; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #E8E6E1; font-family: -apple-system, 'PingFang TC', 'Noto Sans TC', system-ui, sans-serif">
+<div class="bar">
+<div class="seg" role="group" aria-label="畫面"><sc-for list="{{scenes}}" as="scene" hint-placeholder-count="2"><button type="button" class="{{scene.cls}}" aria-pressed="{{scene.pressed}}" onClick="{{scene.pick}}">{{scene.label}}</button></sc-for></div>
+<span class="modefixed"><i style="background: #F4EDE0; box-shadow: inset 0 0 0 1px #CFC4B0"></i>只有淺色</span>
+</div>
+<div class="bar">
+<div class="tools">
+<button type="button" class="tool" onClick="{{replay}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>重播</span></button>
+<button type="button" class="{{rmCls}}" aria-pressed="{{rmPressed}}" onClick="{{toggleRm}}"><span class="knob" aria-hidden="true"></span><span>減少動態</span></button>
+</div>
+<span class="tiphint">點「重播」重看一次</span>
+</div>
+<div class="phone">
+<div class="scr">
+<div class="bgfx" aria-hidden="true"></div>
+<div class="screen">
+<div class="ghead">
+<button type="button" class="back"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>
+<span class="timer"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="t-load">00:00</span><span class="t-done">04:31</span></span>
+<span class="pill">中等</span>
+</div>
+<div class="boardwrap">
+<div class="board" data-skin="board">
+<button type="button" class="cell clue r0 c0 b0" aria-label="第 1 列第 1 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell clue r0 c1 b0" aria-label="第 1 列第 2 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r0 c2 b0" aria-label="第 1 列第 3 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r0 c3 b1" aria-label="第 1 列第 4 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell clue r0 c4 b1" aria-label="第 1 列第 5 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell entry r0 c5 b1" aria-label="第 1 列第 6 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r0 c6 b2" aria-label="第 1 列第 7 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell entry r0 c7 b2" aria-label="第 1 列第 8 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell entry r0 c8 b2" aria-label="第 1 列第 9 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r1 c0 b0" aria-label="第 2 列第 1 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r1 c1 b0" aria-label="第 2 列第 2 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell entry r1 c2 b0" aria-label="第 2 列第 3 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r1 c3 b1" aria-label="第 2 列第 4 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r1 c4 b1" aria-label="第 2 列第 5 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell clue r1 c5 b1" aria-label="第 2 列第 6 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r1 c6 b2" aria-label="第 2 列第 7 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r1 c7 b2" aria-label="第 2 列第 8 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r1 c8 b2" aria-label="第 2 列第 9 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r2 c0 b0" aria-label="第 3 列第 1 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r2 c1 b0" aria-label="第 3 列第 2 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell clue r2 c2 b0" aria-label="第 3 列第 3 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r2 c3 b1" aria-label="第 3 列第 4 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r2 c4 b1" aria-label="第 3 列第 5 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r2 c5 b1" aria-label="第 3 列第 6 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell entry r2 c6 b2" aria-label="第 3 列第 7 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell clue r2 c7 b2" aria-label="第 3 列第 8 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r2 c8 b2" aria-label="第 3 列第 9 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r3 c0 b3" aria-label="第 4 列第 1 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r3 c1 b3" aria-label="第 4 列第 2 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r3 c2 b3" aria-label="第 4 列第 3 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell entry r3 c3 b4" aria-label="第 4 列第 4 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r3 c4 b4" aria-label="第 4 列第 5 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r3 c5 b4" aria-label="第 4 列第 6 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell entry r3 c6 b5" aria-label="第 4 列第 7 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r3 c7 b5" aria-label="第 4 列第 8 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r3 c8 b5" aria-label="第 4 列第 9 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell clue r4 c0 b3" aria-label="第 5 列第 1 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r4 c1 b3" aria-label="第 5 列第 2 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell entry r4 c2 b3" aria-label="第 5 列第 3 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell clue r4 c3 b4" aria-label="第 5 列第 4 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r4 c4 b4" aria-label="第 5 列第 5 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell clue r4 c5 b4" aria-label="第 5 列第 6 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r4 c6 b5" aria-label="第 5 列第 7 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell entry r4 c7 b5" aria-label="第 5 列第 8 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell clue r4 c8 b5" aria-label="第 5 列第 9 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r5 c0 b3" aria-label="第 6 列第 1 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell entry r5 c1 b3" aria-label="第 6 列第 2 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell entry r5 c2 b3" aria-label="第 6 列第 3 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r5 c3 b4" aria-label="第 6 列第 4 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell clue r5 c4 b4" aria-label="第 6 列第 5 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell entry r5 c5 b4" aria-label="第 6 列第 6 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r5 c6 b5" aria-label="第 6 列第 7 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r5 c7 b5" aria-label="第 6 列第 8 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell clue r5 c8 b5" aria-label="第 6 列第 9 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r6 c0 b6" aria-label="第 7 列第 1 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell clue r6 c1 b6" aria-label="第 7 列第 2 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r6 c2 b6" aria-label="第 7 列第 3 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell entry r6 c3 b7" aria-label="第 7 列第 4 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r6 c4 b7" aria-label="第 7 列第 5 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r6 c5 b7" aria-label="第 7 列第 6 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r6 c6 b8" aria-label="第 7 列第 7 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r6 c7 b8" aria-label="第 7 列第 8 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r6 c8 b8" aria-label="第 7 列第 9 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r7 c0 b6" aria-label="第 8 列第 1 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell entry r7 c1 b6" aria-label="第 8 列第 2 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r7 c2 b6" aria-label="第 8 列第 3 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r7 c3 b7" aria-label="第 8 列第 4 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell clue r7 c4 b7" aria-label="第 8 列第 5 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r7 c5 b7" aria-label="第 8 列第 6 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell entry r7 c6 b8" aria-label="第 8 列第 7 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r7 c7 b8" aria-label="第 8 列第 8 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell clue r7 c8 b8" aria-label="第 8 列第 9 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r8 c0 b6" aria-label="第 9 列第 1 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r8 c1 b6" aria-label="第 9 列第 2 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r8 c2 b6" aria-label="第 9 列第 3 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r8 c3 b7" aria-label="第 9 列第 4 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r8 c4 b7" aria-label="第 9 列第 5 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r8 c5 b7" aria-label="第 9 列第 6 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r8 c6 b8" aria-label="第 9 列第 7 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r8 c7 b8" aria-label="第 9 列第 8 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r8 c8 b8" aria-label="第 9 列第 9 欄：9"><span class="dg">9</span></button>
+</div>
+</div>
+<div class="ctrls">
+<button type="button" class="ctl"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span class="clabel">復原</span></button>
+<button type="button" class="ctl"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5l4.5 4.5L8 20.5H3.5V16z"/><path d="M13.5 6l4.5 4.5"/></svg><span class="clabel">筆記</span></button>
+<button type="button" class="ctl"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span class="clabel">提示</span></button>
+</div>
+<div class="pad">
+<button type="button" class="key dk" aria-label="1"><span class="kd">1</span></button><button type="button" class="key dk" aria-label="2"><span class="kd">2</span></button><button type="button" class="key dk" aria-label="3"><span class="kd">3</span></button><button type="button" class="key dk" aria-label="4"><span class="kd">4</span></button><button type="button" class="key dk" aria-label="5"><span class="kd">5</span></button><button type="button" class="key dk" aria-label="6"><span class="kd">6</span></button><button type="button" class="key dk" aria-label="7"><span class="kd">7</span></button><button type="button" class="key dk" aria-label="8"><span class="kd">8</span></button><button type="button" class="key dk" aria-label="9"><span class="kd">9</span></button>
+<button type="button" class="key erase" aria-label="擦除"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h13"/><path d="M5.6 15.4l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L13 18H8.2z"/><path d="M10 11l5 5"/></svg><span class="kl">擦除</span></button>
+</div>
+</div>
+<sc-if value="{{showLoad}}" hint-placeholder-val="{{false}}">
+<div class="layer load" role="status" aria-label="正在產生題目">
+<span class="scrim" aria-hidden="true"></span>
+<div class="pnote">
+<div class="sketch" aria-hidden="true">
+<svg viewBox="0 0 96 96" width="96" height="96"><path d="M33 6 C 31 30, 34 60, 32 90"/><path d="M63 5 C 65 35, 62 62, 64 91"/><path d="M6 33 C 30 31, 62 35, 90 32"/><path d="M5 63 C 35 65, 60 62, 91 64"/></svg>
+<b style="left: 0; top: 0">5</b><b style="left: 32px; top: 32px">9</b><b style="left: 64px; top: 0">1</b><b style="left: 32px; top: 64px">7</b>
+</div>
+<p class="lcap">正在產生題目…</p>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{showDone}}" hint-placeholder-val="{{true}}">
+<div class="layer done">
+<div class="onboard" aria-hidden="true"><svg class="check" viewBox="0 0 100 100" width="351" height="351"><path d="M17 55 C 25 61, 32 69, 39 79 C 50 58, 64 36, 88 15"/></svg></div>
+<span class="scrim" aria-hidden="true"></span>
+
+<div class="dialog" role="dialog" aria-label="恭喜過關"><span class="splat" aria-hidden="true"></span><span class="stamp" aria-hidden="true"><b>完成</b><small>10/24</small></span>
+<span class="trophy"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span>
+<div class="dhead">
+<h2 class="dtitle">恭喜過關！<svg class="flourish" viewBox="0 0 184 14" aria-hidden="true"><path d="M3 9 C 33 3, 59 13, 94 7 S 154 3, 181 8"/></svg></h2>
+<div class="tags"><span class="tag diff">中等</span><span class="tag rec">新紀錄！</span></div>
+<p class="dmsg">你完成了這道題目！</p>
+</div>
+<div class="stats"><div><span class="snum acc">04:31</span><span class="scap">時間</span></div><div><span class="snum dim">1</span><span class="scap">提示</span></div></div>
+<div class="dbtns">
+<button type="button" class="btn primary"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>再玩一局</span></button>
+<button type="button" class="btn ghost"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>看這局回顧</span></button>
+<button type="button" class="tbtn">回到首頁</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":430,"height":1010}}'>
+const MODES = [{"label": "淺色", "cls": "m-light"}];
+const THEMES = [];
+const SCENES = [{ id: 'load', label: '載入中' }, { id: 'done', label: '過關' }];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { scene: 'done', mode: 0, theme: 0, reduced: false, live: true };
+    this.timer = null;
+  }
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+  }
+  restart(patch) {
+    clearTimeout(this.timer);
+    this.setState(Object.assign({ live: false }, patch || {}));
+    this.timer = setTimeout(() => this.setState({ live: true }), 60);
+  }
+  renderVals() {
+    const state = this.state;
+    const mode = MODES[state.mode] || MODES[0];
+    return {
+      rootCls: 'art ' + mode.cls + ' t' + state.theme + ' s-' + state.scene + (state.live ? ' live' : '') + (state.reduced ? ' rm' : ''),
+      scenes: SCENES.map((scene) => ({ label: scene.label, cls: scene.id === state.scene ? 'on' : '', pressed: scene.id === state.scene, pick: () => this.restart({ scene: scene.id }) })),
+      modes: MODES.map((item, index) => ({ label: item.label, cls: index === state.mode ? 'on' : '', pressed: index === state.mode, pick: () => this.restart({ mode: index }) })),
+      themes: THEMES.map((item, index) => ({ label: item.label, color: item.color, cls: 'swb' + (index === state.theme ? ' on' : ''), pressed: index === state.theme, pick: () => this.restart({ theme: index }) })),
+      showLoad: state.scene === 'load' && state.live,
+      showDone: state.scene === 'done' && state.live,
+      replay: () => this.restart(),
+      rmCls: 'tool' + (state.reduced ? ' on' : ''),
+      rmPressed: state.reduced,
+      toggleRm: () => this.restart({ reduced: !state.reduced })
+    };
+  }
+}
+</script>
+</body>
+</html>

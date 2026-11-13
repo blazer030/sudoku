@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>載入與過關・藍圖工程</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Architects+Daughter&family=Noto+Sans+TC:wght@300;400;500;700&display=swap">
+<style>
+
+body{margin:0}
+*{box-sizing:border-box}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seg{display:flex;gap:2px;padding:3px;background:#FFFFFF;border-radius:999px;box-shadow:0 1px 3px rgba(20,20,20,.14)}
+.seg button{height:44px;min-width:58px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#34322D;font:500 14px/1 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;cursor:pointer}
+.seg button.on{background:#1F1E1B;color:#FFFFFF}
+.modefixed{display:flex;align-items:center;gap:8px;height:50px;padding:0 18px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14);font:500 14px/1.3 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#34322D}
+.modefixed i{display:block;width:10px;height:10px;border-radius:50%}
+.tools{display:flex;gap:8px}
+.tool{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14);font:500 14px/1 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#34322D;cursor:pointer}
+.knob{position:relative;display:block;width:32px;height:20px;border-radius:10px;background:#D6D3CC;transition:background-color .2s}
+.knob::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .2s}
+.tool.on .knob{background:#1F1E1B}
+.tool.on .knob::after{transform:translateX(12px)}
+.swset{display:flex;gap:6px;padding:6px 8px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14)}
+.swb{width:28px;height:28px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.swb.on{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #1F1E1B}
+.tiphint{font:12.5px/1.35 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#5F5B53;text-align:right}
+.phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;flex:none;box-shadow:0 0 0 7px #161618,0 30px 60px -18px rgba(0,0,0,.45)}
+.scr{position:absolute;inset:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);overflow:hidden}
+.scr button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.ic{flex:none;display:block}
+.bgfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.screen{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:52px 16px 0}
+.ghead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;height:48px;flex:none}
+.ghead > :last-child{justify-self:end}
+.back{display:flex;align-items:center;gap:4px;height:44px;border:0;background:transparent;cursor:pointer;font-size:16px;font-weight:500;padding:0 8px 0 0;justify-self:start}
+.timer{display:flex;align-items:center;gap:6px;font-family:var(--font-timer);font-size:16px;font-variant-numeric:tabular-nums}
+.pill{font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;line-height:1.2}
+.boardwrap{position:relative;align-self:center;margin-top:34px;flex:none}
+.board{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:351px;height:351px}
+.board::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background-image:linear-gradient(90deg,var(--thick) 0 var(--tw),transparent var(--tw)),linear-gradient(180deg,var(--thick) 0 var(--tw),transparent var(--tw)),linear-gradient(90deg,var(--thin) 0 var(--nw),transparent var(--nw)),linear-gradient(180deg,var(--thin) 0 var(--nw),transparent var(--nw));background-size:117px 100%,100% 117px,39px 100%,100% 39px;background-position:calc(var(--tw) / -2) 0,0 calc(var(--tw) / -2),calc(var(--nw) / -2) 0,0 calc(var(--nw) / -2)}
+.cell{position:relative;height:39px;border:0;padding:0;margin:0;background:transparent;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:22px;color:var(--entry);cursor:pointer}
+.cell.clue{color:var(--clue);background-color:var(--clue-bg)}
+.cell.entry{font-family:var(--font-entry,var(--font-num))}
+.dg{position:relative;z-index:2;line-height:1;display:block}
+.ctrls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:312px;align-self:center;margin-top:22px;flex:none}
+.ctl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:56px;border:0;background:transparent;cursor:pointer;border-radius:16px;color:var(--fg2)}
+.clabel{font-size:12px;font-weight:500}
+.pad{display:grid;grid-template-columns:repeat(5,56px);justify-content:center;gap:8px;margin-top:14px;flex:none}
+.key{position:relative;width:56px;height:56px;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:var(--card);border-radius:14px;font-family:var(--font-key);font-size:24px;color:var(--fg)}
+.kl{font-size:10px;font-family:var(--font-body);font-weight:500}
+.s-done .key.dk{opacity:.35}
+.s-load .dg{visibility:hidden}
+.s-load .cell{background:transparent !important;box-shadow:none !important}
+.t-done{display:none}
+.s-done .t-done{display:inline}
+.s-done .t-load{display:none}
+.layer{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px}
+.scrim{position:absolute;inset:0;pointer-events:none}
+.onboard{position:absolute;left:19.5px;top:134px;width:351px;height:351px;pointer-events:none}
+.fx{position:absolute;pointer-events:none}
+.dialog{position:relative;z-index:5;width:100%;max-width:342px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;padding:30px 26px 18px;background:var(--card)}
+.trophy{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:80px;height:80px;border-radius:50%}
+.dhead{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dtitle{position:relative;margin:0;font-family:var(--font-display,var(--font-body));font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;line-height:1.3}
+.dmsg{margin:0;font-size:16px;color:var(--fg2)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.stats > div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.snum{font-family:var(--font-stat,var(--font-num));font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.snum.acc{color:var(--primary)}
+.snum.dim{color:var(--fg2)}
+.scap{font-size:13px;font-weight:500;color:var(--fg2)}
+.dbtns{display:flex;flex-direction:column;gap:10px;width:100%}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;width:100%;border:0;border-radius:var(--rbtn,14px);cursor:pointer;font-size:16px;font-weight:600}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.ghost{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--border)}
+.tbtn{display:flex;align-items:center;justify-content:center;height:44px;width:100%;border:0;background:transparent;cursor:pointer;font-size:15px;font-weight:500;color:var(--fg2);border-radius:var(--rbtn,14px)}
+.lcap{margin:0;font-size:14px;font-weight:500}
+.r0{--r:0}.r1{--r:1}.r2{--r:2}.r3{--r:3}.r4{--r:4}.r5{--r:5}.r6{--r:6}.r7{--r:7}.r8{--r:8}
+.c0{--c:0}.c1{--c:1}.c2{--c:2}.c3{--c:3}.c4{--c:4}.c5{--c:5}.c6{--c:6}.c7{--c:7}.c8{--c:8}
+.b0{--b:0}.b1{--b:1}.b2{--b:2}.b3{--b:3}.b4{--b:4}.b5{--b:5}.b6{--b:6}.b7{--b:7}.b8{--b:8}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+
+.m-dark{--bg:#123F78;--fg:#F2F7FF;--fg2:#C2D4EE;--minor:rgba(255,255,255,.065);--major:rgba(255,255,255,.14);--keybg:rgba(255,255,255,.04);--line:rgba(242,247,255,.45);--hatch:rgba(242,247,255,.16);--acc:#FFD166;--on-acc:#10325F;--scrimc:rgba(6,24,52,.55)}
+.m-dark.t1{--bg:#0E4D5C;--on-acc:#0A3540;--scrimc:rgba(4,30,36,.55)}
+.m-dark.t2{--bg:#2B3A4E;--on-acc:#1E2A38;--scrimc:rgba(14,20,28,.55)}
+.m-dark.t3{--bg:#5A3A22;--fg2:#E8D6C2;--on-acc:#3E2716;--scrimc:rgba(36,22,12,.55)}
+.m-light{--bg:#FAFBFC;--fg:#0F3A73;--fg2:#4A6386;--minor:#E6EDF6;--major:#CFDCEC;--keybg:rgba(255,255,255,.88);--line:rgba(15,58,115,.35);--hatch:rgba(15,58,115,.13);--acc:#C0392B;--on-acc:#FFFFFF;--scrimc:rgba(15,58,115,.22)}
+.m-light.t1{--fg:#0B5563;--fg2:#3E6670;--line:rgba(11,85,99,.35)}
+.m-light.t2{--fg:#2B3A4E;--fg2:#56637A;--line:rgba(43,58,78,.35)}
+.m-light.t3{--fg:#6B3A1E;--fg2:#7A5A44;--line:rgba(107,58,30,.35)}
+.art{--card:var(--bg);--primary:var(--acc);--on-primary:var(--on-acc);--entry:var(--fg);--clue:var(--fg);--clue-bg:transparent;--thick:var(--fg);--thin:color-mix(in srgb,var(--fg) 42%,transparent);--tw:2px;--nw:1px;--font-body:'Noto Sans TC','PingFang TC',sans-serif;--font-num:'IBM Plex Mono',ui-monospace,monospace;--font-timer:'IBM Plex Mono',ui-monospace,monospace;--font-key:'IBM Plex Mono',ui-monospace,monospace;--font-stat:'IBM Plex Mono',ui-monospace,monospace;--font-display:'Noto Sans TC','PingFang TC',sans-serif;--hand:'Architects Daughter','Bradley Hand',cursive;--rbtn:0px}
+.scr{background-color:var(--bg);background-image:linear-gradient(var(--major) 1px,transparent 1px),linear-gradient(90deg,var(--major) 1px,transparent 1px),linear-gradient(var(--minor) 1px,transparent 1px),linear-gradient(90deg,var(--minor) 1px,transparent 1px);background-size:40px 40px,40px 40px,8px 8px,8px 8px;background-position:-1px -1px}
+.sheet{position:absolute;inset:10px;border:1.5px solid var(--line)}
+.sheet::before{content:'';position:absolute;inset:4px;border:.75px solid var(--line)}
+.ic{stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
+.pill{background:transparent;border:1px solid var(--fg);border-radius:0;color:var(--fg);font-weight:500;letter-spacing:.2em}
+.timer{font-size:17px}
+.boardwrap{width:358px;padding:18px 12px 24px 22px}
+.board{width:324px;height:324px;box-shadow:0 0 0 2px var(--fg)}
+.board::after{background-size:108px 100%,100% 108px,36px 100%,100% 36px}
+.cell{height:36px;font-weight:500;font-size:18px}
+.cell.entry{font-family:var(--hand);font-size:23px;font-weight:400}
+.collabels{position:absolute;top:0;left:22px;width:324px;height:14px;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));text-align:center}
+.rowlabels{position:absolute;left:0;top:18px;width:18px;height:324px;display:grid;grid-template-rows:repeat(9,minmax(0,1fr));align-items:center}
+.collabels span,.rowlabels span{font-family:var(--font-num);font-size:10px;line-height:1;color:var(--fg2)}
+.dimh{position:absolute;left:22px;width:324px;bottom:2px;height:12px;display:flex;justify-content:center;align-items:center}
+.dimh::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--fg2)}
+.dimh::after{content:'';position:absolute;inset:0;background:linear-gradient(var(--fg2),var(--fg2)) left/1px 100% no-repeat,linear-gradient(var(--fg2),var(--fg2)) right/1px 100% no-repeat}
+.dimh span{position:relative;z-index:1;background:var(--bg);padding:0 8px;font-size:11px;color:var(--fg2);letter-spacing:.1em}
+.reg{position:absolute;width:12px;height:12px;border:1px solid var(--fg2);border-radius:50%;background:linear-gradient(var(--fg2),var(--fg2)) center/16px 1px no-repeat,linear-gradient(var(--fg2),var(--fg2)) center/1px 16px no-repeat}
+.reg.g1{left:4px;top:1px}.reg.g2{right:0;top:1px}.reg.g3{left:4px;bottom:6px}.reg.g4{right:0;bottom:6px}
+.ctrls{margin-top:12px}
+.key{background:var(--keybg);border:1px solid var(--fg);border-radius:0;font-weight:500;font-size:22px}
+.key::before{content:'';position:absolute;top:3px;left:3px;width:6px;height:6px;border-top:1px solid var(--fg2);border-left:1px solid var(--fg2)}
+.clabel{letter-spacing:.1em}
+.dialog{background:var(--bg);box-shadow:0 0 0 1.5px var(--fg),0 0 0 5px var(--bg),0 0 0 5.75px var(--line),0 24px 40px -18px rgba(0,0,0,.45)}
+.trophy{background:transparent;border:1.5px dashed var(--acc);color:var(--acc)}
+.dtitle{font-weight:500;letter-spacing:.2em}
+.tag{border-radius:0;font-family:var(--font-num);font-weight:500;letter-spacing:.1em}
+.tag.diff{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg);font-family:var(--font-body)}
+.tag.rec{background:transparent;color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc);transform:rotate(-6deg);font-family:var(--font-body)}
+.snum{font-weight:500;letter-spacing:0;font-size:30px}
+.snum.acc{color:var(--acc)}
+.btn{letter-spacing:.35em;font-weight:500}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--fg);color:var(--fg)}
+.tbtn{letter-spacing:.2em}
+
+/* Loading: a drawing sheet with a title block; the plotter pen travels the 3x3 outline at constant speed (stroke and pen share one path), the dimension line drops in and the X/Y readout ticks */
+.load .scrim{background:var(--scrimc)}
+.bload{position:relative;display:flex;flex-direction:column;width:276px;background:var(--bg);box-shadow:0 0 0 1.5px var(--fg),0 0 0 5px var(--bg),0 0 0 5.75px var(--line),0 24px 40px -18px rgba(0,0,0,.45)}
+.plot{position:relative;align-self:center;width:120px;height:140px;margin:18px 0 6px}
+.plot svg{position:absolute;left:0;top:0;overflow:visible}
+.plot path{fill:none;stroke:var(--fg);stroke-width:1.5;stroke-linejoin:miter;stroke-dasharray:967;stroke-dashoffset:967;animation:bp-plot 3.8s linear infinite both}
+@keyframes bp-plot{0%{stroke-dashoffset:967;opacity:1}68%{stroke-dashoffset:0}86%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+.pen{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;offset-path:path('M10 10 H110 V110 H10 V10 H43 V110 H77 V10 H110 V43 H10 V77 H110');offset-rotate:0deg;background:linear-gradient(var(--acc),var(--acc)) center/14px 1px no-repeat,linear-gradient(var(--acc),var(--acc)) center/1px 14px no-repeat;animation:bp-pen 3.8s linear infinite}
+.pen::after{content:'';position:absolute;inset:4px;border:1px solid var(--acc);border-radius:50%}
+@keyframes bp-pen{0%{offset-distance:0%;opacity:1}68%{offset-distance:100%;opacity:1}72%,100%{offset-distance:100%;opacity:0}}
+.pdim{position:absolute;left:10px;right:10px;top:120px;height:16px;opacity:0;animation:bp-dim 3.8s linear infinite both}
+.pdim::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--fg2)}
+.pdim::after{content:'';position:absolute;inset:0;background:linear-gradient(var(--fg2),var(--fg2)) left/1px 100% no-repeat,linear-gradient(var(--fg2),var(--fg2)) right/1px 100% no-repeat}
+.pdim span{position:absolute;left:50%;top:0;transform:translateX(-50%);background:var(--bg);padding:0 6px;font-size:11px;line-height:16px;height:16px;white-space:nowrap;color:var(--fg2);letter-spacing:.1em}
+@keyframes bp-dim{0%,68%{opacity:0;clip-path:inset(-8px 50% -8px 50%)}76%,86%{opacity:1;clip-path:inset(-8px 0 -8px 0)}96%,100%{opacity:0;clip-path:inset(-8px 0 -8px 0)}}
+.tblock{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--fg)}
+.tblock > *{padding:8px 10px}
+.tblock .lcap{color:var(--fg);font-size:13px;letter-spacing:.06em}
+.tblock .readout{align-self:center;height:28px;padding:0 10px;margin:8px 0;border-left:1px solid var(--fg);font:500 10px/14px 'IBM Plex Mono',monospace;color:var(--fg2);overflow:hidden}
+.readout span{display:block;animation:bp-tick 3.8s steps(6,end) infinite}
+.readout b{display:block;height:14px;font-weight:500}
+@keyframes bp-tick{0%{transform:translateY(0)}100%{transform:translateY(-168px)}}
+.tblock .sht{grid-column:1 / -1;border-top:1px solid var(--line);font:500 10px/1 'IBM Plex Mono',monospace;color:var(--fg2);letter-spacing:.12em}
+
+/* Complete: crosshairs sweep the grid like an inspection pass and each digit they cross turns amber, an amber dashed frame snaps round the board with a callout, then the plotter draws the card in */
+.xv,.xh{position:absolute;background:var(--acc);box-shadow:0 0 6px color-mix(in srgb,var(--acc) 60%,transparent);opacity:0}
+.xv{top:-14px;bottom:-14px;left:0;width:1px;animation:bp-xv 760ms linear both}
+.xh{left:-14px;right:-14px;top:0;height:1px;animation:bp-xh 760ms linear both}
+@keyframes bp-xv{0%{opacity:1;transform:translateX(0)}92%{opacity:1}100%{opacity:0;transform:translateX(324px)}}
+@keyframes bp-xh{0%{opacity:1;transform:translateY(0)}92%{opacity:1}100%{opacity:0;transform:translateY(324px)}}
+@keyframes bp-hit{0%{color:var(--acc)}100%{color:inherit}}
+.s-done.live .cell{animation:bp-hit 420ms ease-out;animation-delay:calc((var(--r) + var(--c)) * 42ms)}
+.aframe{position:absolute;left:-9px;top:-9px;width:342px;height:342px;overflow:visible}
+.aframe rect{fill:none;stroke:var(--acc);stroke-width:1.5;stroke-dasharray:6 4;opacity:0;animation:bp-ants 700ms 720ms linear both}
+@keyframes bp-ants{0%{opacity:0;stroke-dashoffset:60}12%{opacity:1}100%{opacity:1;stroke-dashoffset:0}}
+.callout{position:absolute;right:-6px;top:-9px;width:0;height:0}
+.callout::before{content:'';position:absolute;left:0;top:0;width:34px;height:1.5px;background:var(--acc);transform-origin:0 50%;transform:rotate(-140deg) scaleX(0);animation:bp-lead 260ms 1000ms ease-out forwards}
+.callout span{position:absolute;right:22px;bottom:16px;padding:2px 6px;background:var(--acc);color:var(--on-acc);font:600 11px/1.3 'IBM Plex Mono',monospace;white-space:nowrap;opacity:0;animation:fadein 200ms 1220ms both}
+@keyframes bp-lead{to{transform:rotate(-140deg) scaleX(1)}}
+.done .scrim{background:var(--scrimc);animation:fadein 300ms 1300ms ease-out both}
+@keyframes bp-draw{0%{clip-path:inset(-8px 100% -8px -8px)}100%{clip-path:inset(-8px -8px -8px -8px)}}
+.done .dialog{animation:bp-draw 520ms 1360ms linear both}
+.done .trophy{animation:bp-spin 1s 1880ms ease-out both}
+@keyframes bp-spin{0%{border-color:transparent}100%{border-color:var(--acc)}}
+
+/* Final beat: the amber 核可 approval stamp from the research board is pressed on over the header, with its own page-coloured ground so the header under it does not show through its letters */
+.celebrate{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.stamp{position:absolute;right:10px;top:60px;display:flex;flex-direction:column;align-items:center;padding:6px 12px;border:3px double var(--acc);background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--acc);font-size:24px;font-weight:700;letter-spacing:.3em;line-height:1.1;transform:rotate(-12deg);animation:bp-stamp 460ms 2000ms cubic-bezier(.2,.8,.2,1) both}
+.stamp small{font-family:var(--font-num);font-size:9px;font-weight:500;letter-spacing:.12em}
+@keyframes bp-stamp{0%{opacity:0;transform:rotate(-6deg) scale(1.6)}70%{opacity:1;transform:rotate(-12deg) scale(.95)}100%{opacity:1;transform:rotate(-12deg) scale(1)}}
+
+/* Reduced motion: no sweep, no marching ants, no plotting. The amber frame and its callout stand still around the board and the card is already drawn */
+.rm .plot path,.rm .pen,.rm .pdim,.rm .readout span{animation:none}
+.rm .plot path{stroke-dashoffset:0}.rm .pen{visibility:hidden}.rm .pdim{opacity:1;clip-path:none}
+.rm .xv,.rm .xh{display:none}
+.rm.s-done.live .cell,.rm .aframe rect,.rm .callout::before,.rm .callout span,.rm .done .dialog,.rm .done .trophy{animation:none}
+.rm .aframe rect,.rm .callout span{opacity:1}
+.rm .callout::before{transform:rotate(-140deg)}
+.rm .stamp{animation:none}
+.rm .done .scrim{animation:fadein 200ms both}
+.onboard.bp{left:38px;top:152px;width:324px;height:324px}
+</style>
+</helmet>
+<div class="{{rootCls}}" style="width: 430px; height: 1010px; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #E8E6E1; font-family: -apple-system, 'PingFang TC', 'Noto Sans TC', system-ui, sans-serif">
+<div class="bar">
+<div class="seg" role="group" aria-label="畫面"><sc-for list="{{scenes}}" as="scene" hint-placeholder-count="2"><button type="button" class="{{scene.cls}}" aria-pressed="{{scene.pressed}}" onClick="{{scene.pick}}">{{scene.label}}</button></sc-for></div>
+<div class="seg" role="group" aria-label="深淺色"><sc-for list="{{modes}}" as="mode" hint-placeholder-count="2"><button type="button" class="{{mode.cls}}" aria-pressed="{{mode.pressed}}" onClick="{{mode.pick}}">{{mode.label}}</button></sc-for></div>
+</div>
+<div class="bar">
+<div class="tools">
+<button type="button" class="tool" onClick="{{replay}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>重播</span></button>
+<button type="button" class="{{rmCls}}" aria-pressed="{{rmPressed}}" onClick="{{toggleRm}}"><span class="knob" aria-hidden="true"></span><span>減少動態</span></button>
+</div>
+<div class="swset" role="group" aria-label="色彩主題"><sc-for list="{{themes}}" as="theme" hint-placeholder-count="4"><button type="button" class="{{theme.cls}}" aria-label="{{theme.label}}" aria-pressed="{{theme.pressed}}" style="background: {{theme.color}}" onClick="{{theme.pick}}"></button></sc-for></div>
+</div>
+<div class="phone">
+<div class="scr">
+<div class="bgfx" aria-hidden="true"><div class="sheet"></div></div>
+<div class="screen">
+<div class="ghead">
+<button type="button" class="back"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>
+<span class="timer"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="t-load">00:00</span><span class="t-done">04:31</span></span>
+<span class="pill">中等</span>
+</div>
+<div class="boardwrap"><div class="collabels" aria-hidden="true"><span>C1</span><span>C2</span><span>C3</span><span>C4</span><span>C5</span><span>C6</span><span>C7</span><span>C8</span><span>C9</span></div><div class="rowlabels" aria-hidden="true"><span>R1</span><span>R2</span><span>R3</span><span>R4</span><span>R5</span><span>R6</span><span>R7</span><span>R8</span><span>R9</span></div>
+<div class="board" data-skin="board">
+<button type="button" class="cell clue r0 c0 b0" aria-label="第 1 列第 1 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell clue r0 c1 b0" aria-label="第 1 列第 2 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r0 c2 b0" aria-label="第 1 列第 3 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r0 c3 b1" aria-label="第 1 列第 4 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell clue r0 c4 b1" aria-label="第 1 列第 5 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell entry r0 c5 b1" aria-label="第 1 列第 6 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r0 c6 b2" aria-label="第 1 列第 7 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell entry r0 c7 b2" aria-label="第 1 列第 8 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell entry r0 c8 b2" aria-label="第 1 列第 9 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r1 c0 b0" aria-label="第 2 列第 1 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r1 c1 b0" aria-label="第 2 列第 2 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell entry r1 c2 b0" aria-label="第 2 列第 3 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r1 c3 b1" aria-label="第 2 列第 4 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r1 c4 b1" aria-label="第 2 列第 5 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell clue r1 c5 b1" aria-label="第 2 列第 6 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r1 c6 b2" aria-label="第 2 列第 7 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r1 c7 b2" aria-label="第 2 列第 8 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r1 c8 b2" aria-label="第 2 列第 9 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r2 c0 b0" aria-label="第 3 列第 1 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r2 c1 b0" aria-label="第 3 列第 2 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell clue r2 c2 b0" aria-label="第 3 列第 3 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r2 c3 b1" aria-label="第 3 列第 4 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r2 c4 b1" aria-label="第 3 列第 5 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r2 c5 b1" aria-label="第 3 列第 6 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell entry r2 c6 b2" aria-label="第 3 列第 7 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell clue r2 c7 b2" aria-label="第 3 列第 8 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r2 c8 b2" aria-label="第 3 列第 9 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r3 c0 b3" aria-label="第 4 列第 1 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r3 c1 b3" aria-label="第 4 列第 2 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r3 c2 b3" aria-label="第 4 列第 3 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell entry r3 c3 b4" aria-label="第 4 列第 4 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r3 c4 b4" aria-label="第 4 列第 5 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r3 c5 b4" aria-label="第 4 列第 6 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell entry r3 c6 b5" aria-label="第 4 列第 7 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r3 c7 b5" aria-label="第 4 列第 8 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r3 c8 b5" aria-label="第 4 列第 9 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell clue r4 c0 b3" aria-label="第 5 列第 1 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r4 c1 b3" aria-label="第 5 列第 2 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell entry r4 c2 b3" aria-label="第 5 列第 3 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell clue r4 c3 b4" aria-label="第 5 列第 4 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r4 c4 b4" aria-label="第 5 列第 5 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell clue r4 c5 b4" aria-label="第 5 列第 6 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r4 c6 b5" aria-label="第 5 列第 7 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell entry r4 c7 b5" aria-label="第 5 列第 8 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell clue r4 c8 b5" aria-label="第 5 列第 9 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r5 c0 b3" aria-label="第 6 列第 1 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell entry r5 c1 b3" aria-label="第 6 列第 2 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell entry r5 c2 b3" aria-label="第 6 列第 3 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r5 c3 b4" aria-label="第 6 列第 4 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell clue r5 c4 b4" aria-label="第 6 列第 5 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell entry r5 c5 b4" aria-label="第 6 列第 6 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r5 c6 b5" aria-label="第 6 列第 7 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r5 c7 b5" aria-label="第 6 列第 8 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell clue r5 c8 b5" aria-label="第 6 列第 9 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r6 c0 b6" aria-label="第 7 列第 1 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell clue r6 c1 b6" aria-label="第 7 列第 2 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r6 c2 b6" aria-label="第 7 列第 3 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell entry r6 c3 b7" aria-label="第 7 列第 4 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r6 c4 b7" aria-label="第 7 列第 5 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r6 c5 b7" aria-label="第 7 列第 6 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r6 c6 b8" aria-label="第 7 列第 7 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r6 c7 b8" aria-label="第 7 列第 8 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r6 c8 b8" aria-label="第 7 列第 9 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r7 c0 b6" aria-label="第 8 列第 1 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell entry r7 c1 b6" aria-label="第 8 列第 2 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r7 c2 b6" aria-label="第 8 列第 3 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r7 c3 b7" aria-label="第 8 列第 4 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell clue r7 c4 b7" aria-label="第 8 列第 5 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r7 c5 b7" aria-label="第 8 列第 6 欄：9"><span class="dg">9</span></button>
+<button type="button" class="cell entry r7 c6 b8" aria-label="第 8 列第 7 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r7 c7 b8" aria-label="第 8 列第 8 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell clue r7 c8 b8" aria-label="第 8 列第 9 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r8 c0 b6" aria-label="第 9 列第 1 欄：3"><span class="dg">3</span></button>
+<button type="button" class="cell entry r8 c1 b6" aria-label="第 9 列第 2 欄：4"><span class="dg">4</span></button>
+<button type="button" class="cell entry r8 c2 b6" aria-label="第 9 列第 3 欄：5"><span class="dg">5</span></button>
+<button type="button" class="cell entry r8 c3 b7" aria-label="第 9 列第 4 欄：2"><span class="dg">2</span></button>
+<button type="button" class="cell clue r8 c4 b7" aria-label="第 9 列第 5 欄：8"><span class="dg">8</span></button>
+<button type="button" class="cell entry r8 c5 b7" aria-label="第 9 列第 6 欄：6"><span class="dg">6</span></button>
+<button type="button" class="cell entry r8 c6 b8" aria-label="第 9 列第 7 欄：1"><span class="dg">1</span></button>
+<button type="button" class="cell clue r8 c7 b8" aria-label="第 9 列第 8 欄：7"><span class="dg">7</span></button>
+<button type="button" class="cell clue r8 c8 b8" aria-label="第 9 列第 9 欄：9"><span class="dg">9</span></button>
+</div><div class="dimh" aria-hidden="true"><span>9 欄</span></div><i class="reg g1" aria-hidden="true"></i><i class="reg g2" aria-hidden="true"></i><i class="reg g3" aria-hidden="true"></i><i class="reg g4" aria-hidden="true"></i>
+</div>
+<div class="ctrls">
+<button type="button" class="ctl"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span class="clabel">復原</span></button>
+<button type="button" class="ctl"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5l4.5 4.5L8 20.5H3.5V16z"/><path d="M13.5 6l4.5 4.5"/></svg><span class="clabel">筆記</span></button>
+<button type="button" class="ctl"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span class="clabel">提示</span></button>
+</div>
+<div class="pad">
+<button type="button" class="key dk" aria-label="1"><span class="kd">1</span></button><button type="button" class="key dk" aria-label="2"><span class="kd">2</span></button><button type="button" class="key dk" aria-label="3"><span class="kd">3</span></button><button type="button" class="key dk" aria-label="4"><span class="kd">4</span></button><button type="button" class="key dk" aria-label="5"><span class="kd">5</span></button><button type="button" class="key dk" aria-label="6"><span class="kd">6</span></button><button type="button" class="key dk" aria-label="7"><span class="kd">7</span></button><button type="button" class="key dk" aria-label="8"><span class="kd">8</span></button><button type="button" class="key dk" aria-label="9"><span class="kd">9</span></button>
+<button type="button" class="key erase" aria-label="擦除"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h13"/><path d="M5.6 15.4l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L13 18H8.2z"/><path d="M10 11l5 5"/></svg><span class="kl">擦除</span></button>
+</div>
+</div>
+<sc-if value="{{showLoad}}" hint-placeholder-val="{{false}}">
+<div class="layer load" role="status" aria-label="正在產生題目">
+<span class="scrim" aria-hidden="true"></span>
+<div class="bload">
+<div class="plot" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120"><path d="M10 10 H110 V110 H10 V10 H43 V110 H77 V10 H110 V43 H10 V77 H110"/></svg><span class="pen"></span><span class="pdim"><span>3 欄</span></span></div>
+<div class="tblock"><p class="lcap">正在產生題目…</p><span class="readout" aria-hidden="true"><span><b>X 010.0</b><b>Y 010.0</b><b>X 110.0</b><b>Y 110.0</b><b>X 043.0</b><b>Y 110.0</b><b>X 077.0</b><b>Y 010.0</b><b>X 110.0</b><b>Y 043.0</b><b>X 010.0</b><b>Y 077.0</b><b>X 010.0</b><b>Y 010.0</b></span></span><span class="sht" aria-hidden="true">SDK-09 · SHT 01/01 · 1:1</span></div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{showDone}}" hint-placeholder-val="{{true}}">
+<div class="layer done">
+<div class="onboard bp" aria-hidden="true"><span class="xv"></span><span class="xh"></span><svg class="aframe" viewBox="0 0 342 342" width="342" height="342"><rect x="0.75" y="0.75" width="340.5" height="340.5"/></svg><span class="callout"><span>R1–R9 · C1–C9 OK</span></span></div>
+<span class="scrim" aria-hidden="true"></span>
+<div class="celebrate" aria-hidden="true"><span class="stamp">核可<small>APPROVED · REV 2.2</small></span></div>
+<div class="dialog" role="dialog" aria-label="恭喜過關">
+<span class="trophy"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span>
+<div class="dhead">
+<h2 class="dtitle">恭喜過關！</h2>
+<div class="tags"><span class="tag diff">中等</span><span class="tag rec">新紀錄！</span></div>
+<p class="dmsg">你完成了這道題目！</p>
+</div>
+<div class="stats"><div><span class="snum acc">04:31</span><span class="scap">時間</span></div><div><span class="snum dim">1</span><span class="scap">提示</span></div></div>
+<div class="dbtns">
+<button type="button" class="btn primary"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>再玩一局</span></button>
+<button type="button" class="btn ghost"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>看這局回顧</span></button>
+<button type="button" class="tbtn">回到首頁</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":430,"height":1010}}'>
+const MODES = [{"label": "藍曬圖", "cls": "m-dark"}, {"label": "製圖紙", "cls": "m-light"}];
+const THEMES = [{"label": "藍", "color": "#123F78"}, {"label": "青綠", "color": "#0E4D5C"}, {"label": "灰藍", "color": "#2B3A4E"}, {"label": "紅褐", "color": "#5A3A22"}];
+const SCENES = [{ id: 'load', label: '載入中' }, { id: 'done', label: '過關' }];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { scene: 'done', mode: 0, theme: 0, reduced: false, live: true };
+    this.timer = null;
+  }
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+  }
+  restart(patch) {
+    clearTimeout(this.timer);
+    this.setState(Object.assign({ live: false }, patch || {}));
+    this.timer = setTimeout(() => this.setState({ live: true }), 60);
+  }
+  renderVals() {
+    const state = this.state;
+    const mode = MODES[state.mode] || MODES[0];
+    return {
+      rootCls: 'art ' + mode.cls + ' t' + state.theme + ' s-' + state.scene + (state.live ? ' live' : '') + (state.reduced ? ' rm' : ''),
+      scenes: SCENES.map((scene) => ({ label: scene.label, cls: scene.id === state.scene ? 'on' : '', pressed: scene.id === state.scene, pick: () => this.restart({ scene: scene.id }) })),
+      modes: MODES.map((item, index) => ({ label: item.label, cls: index === state.mode ? 'on' : '', pressed: index === state.mode, pick: () => this.restart({ mode: index }) })),
+      themes: THEMES.map((item, index) => ({ label: item.label, color: item.color, cls: 'swb' + (index === state.theme ? ' on' : ''), pressed: index === state.theme, pick: () => this.restart({ theme: index }) })),
+      showLoad: state.scene === 'load' && state.live,
+      showDone: state.scene === 'done' && state.live,
+      replay: () => this.restart(),
+      rmCls: 'tool' + (state.reduced ? ' on' : ''),
+      rmPressed: state.reduced,
+      toggleRm: () => this.restart({ reduced: !state.reduced })
+    };
+  }
+}
+</script>
+</body>
+</html>

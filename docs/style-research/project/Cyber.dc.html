@@ -1,0 +1,1299 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>賽博龐克</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;900&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+
+body{margin:0}
+*{box-sizing:border-box}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seg{display:flex;gap:2px;padding:3px;background:#FFFFFF;border-radius:999px;box-shadow:0 1px 3px rgba(20,20,20,.14)}
+.seg button{height:44px;min-width:58px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#34322D;font:500 14px/1 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;cursor:pointer}
+.seg button.on{background:#1F1E1B;color:#FFFFFF}
+.phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;flex:none;box-shadow:0 0 0 7px #161618,0 30px 60px -18px rgba(0,0,0,.45)}
+.scr{position:absolute;inset:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);overflow:hidden}
+.bgfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.overlay{position:absolute;inset:0;pointer-events:none;z-index:20}
+.screen{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.ic{flex:none;display:block}
+.grow{flex:1}
+.home{padding:72px 24px 44px}
+.brand{display:flex;flex-direction:column;align-items:center;gap:8px}
+.title{margin:0;font-family:var(--font-display);font-size:36px;line-height:1.1;font-weight:700}
+.sub{margin:0;font-size:14px;color:var(--fg2)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:var(--radius)}
+.continue{display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%;padding:16px 20px;border:0;cursor:pointer;text-align:left;background:var(--feat);color:var(--on-feat);border-radius:var(--radius)}
+.ctop{display:flex;align-items:center;gap:8px}
+.ctitle{font-size:18px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;padding:2px 10px;border-radius:999px;background:var(--chip)}
+.newgame{display:flex;flex-direction:column;gap:12px;padding:12px}
+.diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:calc(var(--radius) - 4px);background:var(--well)}
+.dopt{height:44px;border:0;background:transparent;border-radius:calc(var(--radius) - 7px);cursor:pointer;font-size:15px;color:var(--fg2)}
+.dopt.on{background:var(--card);color:var(--fg);font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;width:100%;border:0;border-radius:var(--radius);cursor:pointer;font-size:16px;font-weight:600}
+.primary{background:var(--acc);color:var(--on-acc)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:88px;padding:12px 8px;border:0;cursor:pointer;background:var(--card);border-radius:var(--radius)}
+.tile .ic{color:var(--acc-ink)}
+.tlabel{font-size:14px;font-weight:600}
+.tsub{font-size:11px;line-height:1.3;color:var(--fg2);text-align:center}
+.game{padding:16px 16px 26px;gap:0}
+.ghead{display:flex;align-items:center;justify-content:space-between;height:48px;flex:none}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;padding:0;background:transparent;cursor:pointer;border-radius:12px}
+.pill{font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;background:var(--soft);color:var(--acc-ink)}
+.timer{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:88px;font-family:var(--font-num);font-size:16px;font-variant-numeric:tabular-nums}
+.boardwrap{position:relative;align-self:center;flex:none}
+.board{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
+.cell{position:relative;aspect-ratio:1;border:0;padding:0;margin:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:22px;color:var(--entry);border-radius:0}
+.cell.clue{color:var(--clue)}
+.cell.peer{background:var(--peer)}
+.cell.same{background:var(--same)}
+.cell.sel{background:var(--sel)}
+.dg{position:relative;z-index:2;line-height:1;display:block}
+.notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));z-index:2}
+.nt{display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:var(--note);font-family:var(--font-num)}
+.nt.hl{color:var(--acc-ink);font-weight:700}
+.fxl{position:absolute;pointer-events:none;z-index:5;font-size:0;opacity:0}
+.gap20{height:20px;flex:none}.gap14{height:14px;flex:none}
+.ctrls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:312px;align-self:center;flex:none}
+.ctl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:56px;border:0;background:transparent;cursor:pointer;border-radius:16px;color:var(--fg2)}
+.clabel{font-size:12px;font-weight:500}
+.ctl.on{color:var(--acc-ink);background:var(--soft)}
+.pad{display:grid;grid-template-columns:repeat(5,56px);justify-content:center;gap:8px;flex:none}
+.kwrap{position:relative}
+.key{width:56px;height:56px;border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:var(--card);border-radius:14px;font-family:var(--font-num);font-size:24px;color:var(--fg)}
+.key.on{background:var(--acc);color:var(--on-acc)}
+.key.done{opacity:.35;cursor:default}
+.badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;font-size:10px;line-height:17px;text-align:center;background:var(--badge);color:var(--on-badge);font-weight:700;pointer-events:none;font-family:var(--font-num)}
+.kl{font-size:10px;font-family:var(--font-body);font-weight:500}
+.settings{padding:0 20px}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:18px 0 12px;flex:none}
+.back{display:flex;align-items:center;gap:4px;height:44px;border:0;background:transparent;cursor:pointer;font-size:16px;font-weight:500;padding:0 8px 0 0}
+.stitle{font-size:18px;font-weight:600}
+.sp60{width:64px}
+.sscroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding-bottom:28px;scrollbar-width:none}
+.group{background:var(--card);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column}
+.gh{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:15px;font-weight:600}
+.gh .ic{color:var(--acc-ink)}
+.lab{font-size:15px;font-weight:500;margin:0 0 10px}
+.mt{margin-top:18px}
+.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 6px 8px;border:2px solid var(--line);border-radius:12px;background:transparent;cursor:pointer}
+.opt.on{border-color:var(--acc-ink)}
+.thumb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:100%;height:34px;padding:7px;border-radius:7px;align-content:center}
+.thumb i{display:block;height:14px;border-radius:2px}
+.oname{font-size:12px;font-weight:500}
+.swatches{display:flex;gap:14px;flex-wrap:wrap}
+.sw{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--acc-ink)}
+.segc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:var(--well);border-radius:12px}
+.segc button{height:44px;border:0;background:transparent;border-radius:9px;cursor:pointer;font-size:14px;color:var(--fg2)}
+.segc button.on{background:var(--card);color:var(--fg);font-weight:600}
+.toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tg{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border:2px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;text-align:left}
+.tg.wide{grid-column:span 2}
+.tg.on{border-color:var(--acc-ink)}
+.tgl{font-size:14px;font-weight:600;padding-right:26px}
+.tgd{font-size:12px;color:var(--fg2)}
+.ind{position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line2)}
+.tg.on .ind{background:var(--acc);border-color:var(--acc)}
+.rowlink{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:transparent;cursor:pointer;font-size:15px;padding:0;text-align:left}
+.rowlink.first{border-top:0}
+.rv{display:flex;align-items:center;gap:4px;color:var(--fg2);font-size:14px}
+
+.tools{display:flex;flex-direction:column;gap:8px}
+.seg.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:18px}
+.seg.tabs button{min-width:0;padding:0 4px;border-radius:14px}
+.bar2{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px}
+.modefixed{display:flex;align-items:center;gap:8px;height:50px;padding:0 18px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(20,20,20,.14);font:500 14px/1.3 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#34322D}
+.modefixed i{display:block;width:10px;height:10px;border-radius:50%}
+.tiphint{font:13px/1.35 -apple-system,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#5F5B53;text-align:right}
+.scr{--err:#D7263D}
+.ghead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
+.ghead > :first-child{justify-self:start}
+.ghead > :last-child{justify-self:end}
+.ghead .timer{min-width:0;justify-content:center}
+.ghead .back{padding:0 8px 0 0}
+.pill.hintpill{display:inline-flex;align-items:center;gap:6px;background:var(--acc);color:var(--on-acc)}
+.pill .ic{width:14px;height:14px}
+.layer{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px}
+.scrimbg{position:absolute;inset:0;border:0;padding:0;margin:0;background:rgba(0,0,0,.5);cursor:pointer}
+.layer.menu{align-items:flex-end;padding-bottom:104px}
+.layer.menu .scrimbg{background:rgba(0,0,0,.3)}
+.layer.done .scrimbg{background:rgba(0,0,0,.62)}
+.celebrate{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.group.dialog{position:relative;z-index:1;width:100%;max-width:342px;align-items:center;text-align:center;gap:14px;padding:28px 24px 20px}
+.dicon,.trophy{display:flex;align-items:center;justify-content:center;flex:none;width:64px;height:64px;border-radius:calc(var(--radius) + 4px);background:var(--soft);color:var(--acc-ink)}
+.dicon .ic{width:30px;height:30px}
+.dicon.warn{background:color-mix(in srgb,var(--err) 14%,transparent);color:var(--err)}
+.trophy{width:80px;height:80px;border-radius:50%}
+.trophy .ic{width:40px;height:40px}
+.dtitle{margin:0;font-family:var(--font-display);font-size:22px;font-weight:700;line-height:1.25}
+.dtitle.big{font-size:28px}
+.dsum{margin:0;font-size:15px;font-weight:600}
+.dmsg{margin:0;font-size:14px;line-height:1.55;color:var(--fg2)}
+.dbtns{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px}
+.dbtns .btn{height:52px}
+.tbtn{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;width:100%;border:0;background:transparent;cursor:pointer;font-size:15px;font-weight:600;color:var(--fg2)}
+.tbtn.danger{color:var(--err)}
+.tbtn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.sec{background:color-mix(in srgb,var(--fg) 7%,transparent);color:var(--fg)}
+.btn.danger{background:var(--err);color:#FFFFFF}
+.pills{display:flex;gap:8px;justify-content:center;align-items:center}
+.newrec{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:13px;font-weight:700}
+.dstats{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:4px 0}
+.dstats div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.dstats .statnum{font-size:32px}
+.group.hmenu{position:relative;z-index:1;width:288px;gap:4px;padding:14px 14px 10px}
+.mh{margin:0;font-size:15px;font-weight:700}
+.ms{margin:0 0 4px;font-size:13px;color:var(--fg2)}
+.mn{margin:0 0 4px;font-size:11px;color:var(--fg2);text-align:center}
+.mopt{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 10px;border:0;background:transparent;cursor:pointer;text-align:left;font-size:15px;font-weight:500;border-radius:12px}
+.mopt .ic{flex:none;color:var(--acc-ink)}
+.mopt.reveal{color:var(--acc-ink);font-weight:700}
+.msub{display:block;font-size:12px;font-weight:400;color:var(--fg2);margin-top:2px}
+.mdiv{width:100%;height:1px;border:0;margin:4px 0;background:var(--line)}
+.toast{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);z-index:40;padding:12px 16px;border-radius:12px;background:var(--fg);color:var(--bg);font-size:14px;white-space:nowrap;pointer-events:none}
+.group.ppanel{gap:12px;padding:16px 16px 12px;flex:none;width:100%}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.steptag{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:var(--soft);color:var(--acc-ink);font-size:13px;font-weight:700;white-space:nowrap}
+.steptag.final{background:var(--acc);color:var(--on-acc)}
+.steptag .ic{width:15px;height:15px}
+.tagic{display:flex}
+.tagic > svg{display:none}
+.k-grid .i-grid,.k-pencil .i-pencil,.k-eraser .i-eraser,.k-note .i-note,.k-bulb .i-bulb,.k-undo .i-undo,.k-trophy .i-trophy,.k-filter .i-filter,.k-penline .i-penline,.k-x .i-x{display:block}
+.nav{display:flex;align-items:center;gap:4px}
+.navb{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;padding:0;border-radius:50%;background:transparent;cursor:pointer;color:var(--fg)}
+.navb:disabled{opacity:.25;cursor:default}
+.navb .ic{width:18px;height:18px}
+.navb.prev .ic{transform:scaleX(-1)}
+.dots{display:flex;align-items:center;gap:5px}
+.dots i{display:block;width:8px;height:8px;border-radius:4px;background:var(--line)}
+.dots i.past{background:var(--acc);opacity:.4}
+.dots i.now{width:20px;background:var(--acc)}
+.count{font-family:var(--font-num);font-size:13px;color:var(--fg2);min-width:56px;text-align:center}
+.expl{margin:0;font-size:14.5px;line-height:1.6;min-height:70px;text-align:left}
+.expl.short{min-height:24px}
+.pbtns{display:flex;gap:10px}
+.pbtns .btn{height:52px;font-size:16px}
+.pbtns .sec{flex:1}
+.pbtns .primary{flex:1.6}
+.dchip{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;border-radius:8px;background:color-mix(in srgb,var(--on-acc) 18%,transparent);font-family:var(--font-num)}
+.cap{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font-size:11px;color:var(--fg2)}
+.cap .ic{width:13px;height:13px}
+.playrow{display:flex;align-items:center;gap:12px}
+.playb{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:var(--acc);color:var(--on-acc);cursor:pointer}
+.playb .ic{width:20px;height:20px}
+.prog{position:relative;flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:inherit}
+.cell.hscope{background:var(--peer)}
+.cell.hpat{background:var(--same)}
+.cell.hans{background:var(--soft);box-shadow:inset 0 0 0 2px var(--acc-ink)}
+.nt.cand{color:var(--acc-ink);font-weight:700}
+.nt.emph{color:var(--on-acc);background:var(--acc);border-radius:50%;font-weight:700}
+.nt.elim{color:var(--err);text-decoration:line-through;text-decoration-thickness:1.5px}
+.callout.off,.hudtag.off{display:none}
+.sec{margin:8px 2px -6px;font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--fg2)}
+.ov3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.group.ovc{align-items:center;gap:4px;padding:14px 6px}
+.statnum{font-family:var(--font-num);font-size:28px;font-weight:700;line-height:1.1}
+.acc{color:var(--acc-ink)}
+.statcap{font-size:12px;color:var(--fg2);text-align:center}
+.group.drows{padding:4px 14px}
+.drow{display:flex;align-items:center;gap:8px;min-height:62px;border-top:1px solid var(--line)}
+.drow:first-child{border-top:0}
+.dname{width:50px;flex:none;font-size:16px;font-weight:600}
+.dst{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.dst span{display:flex;flex-direction:column;align-items:center;gap:3px}
+.dst b{font-family:var(--font-num);font-size:15px;font-weight:700}
+.dst small{font-size:11px;color:var(--fg2)}
+.segc.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.segc.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lrows{display:flex;flex-direction:column;gap:8px}
+.group.lrow{flex-direction:row;align-items:center;gap:12px;padding:12px 14px;width:100%;border:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.lchip{flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--soft);color:var(--acc-ink)}
+.lchip .ic{width:18px;height:18px}
+.lchip.gave{background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err)}
+.lmain,.lside{display:flex;flex-direction:column;gap:3px}
+.lmain{flex:1;min-width:0}
+.lmain b{font-size:14px;font-weight:700}
+.lmain small,.lside small{font-size:11px;color:var(--fg2);display:flex;align-items:center;gap:3px}
+.lside{align-items:flex-end}
+.lside b{font-family:var(--font-num);font-size:14px;font-weight:700;color:var(--acc-ink)}
+.lside b.gave{color:var(--err);font-family:var(--font-body)}
+.lside .ic{width:11px;height:11px}
+.lrow > .ic{color:var(--fg2);width:18px;height:18px}
+.review .rbody{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;padding:4px 0 20px}
+.review .rbody > .group.lrow{cursor:default}
+.mini{zoom:.9}
+.walk .gap20{height:20px}
+.group.intro{gap:14px;flex:none;width:100%}
+.irow{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.45;text-align:left}
+.ichip{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--soft);color:var(--acc-ink)}
+.intro .btn{height:50px}
+.intro .lab{margin:0}
+.ex3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.exb{height:44px;border:0;border-radius:12px;background:var(--soft);color:var(--acc-ink);font-size:15px;font-weight:600;cursor:pointer}
+.cav{display:flex;gap:8px;margin:0;font-size:12.5px;line-height:1.5;color:var(--fg2);text-align:left}
+.cav .ic{flex:none;width:16px;height:16px;margin-top:2px}
+.wtrow{display:flex;gap:10px;width:312px;align-self:center;margin-top:18px}
+.wtrow .tbtn{width:auto;padding:0 14px;color:var(--fg)}
+.wtrow .btn{flex:1;height:48px}
+.stitle.mid{font-size:18px;font-weight:600}
+.tgi{display:block;margin-bottom:4px;color:var(--acc-ink)}
+.tgi .ic{width:20px;height:20px}
+.tg.wide .tgi{display:none}
+.fixedrow{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--fg2);line-height:1.45}
+.strip{display:flex;flex:none;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.strip i{display:block;width:14px;height:28px}
+.aiblock{display:flex;align-items:center;gap:14px}
+.aiw{flex:none;width:64px;height:64px;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.22)}
+.appicon{display:block;width:100%;height:100%}
+.aitext{display:flex;flex-direction:column;gap:3px;text-align:left}
+.aitext b{font-size:15px;font-weight:600}
+.aitext small{font-size:12px;color:var(--fg2);line-height:1.45}
+.group .tbtn.danger{margin-top:-4px}
+.note12{margin:0 2px;font-size:12px;color:var(--fg2)}
+.group.clog{gap:0;padding:4px 16px}
+.centry{padding:14px 0}
+.chead{display:flex;justify-content:space-between;align-items:baseline}
+.chead b{font-size:15px;font-weight:700}
+.chead span{font-size:13px;color:var(--fg2)}
+.clist{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.55;color:var(--fg2)}
+.apptag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--soft);color:var(--acc-ink);font-size:10px;font-weight:700;line-height:16px;vertical-align:1px}
+
+.m-dark{--deep:#4A0B40;--deep-err:#4A0A16;--deep-fg2:#F3B8E6;--deep-yel:#3A3506;--bg:#07070D;--fg:#E6F6FF;--fg2:#8EA3BD;--panel:#0E0F1C;--edge:rgba(0,240,255,.45);--mag:#FF2BD6;--mag-ink:#FF5AE0;--cyan:#00F0FF;--yel:#FCEE0A;--entry:#00F0FF;--entry-glow:0 0 8px rgba(0,240,255,.65);--gridc:rgba(255,43,214,.38);--scan:rgba(255,255,255,.035);--beam:rgba(0,240,255,.07);--sel:rgba(252,238,10,.10);--sel-fg:#FCEE0A;--bracket:#FCEE0A;--peer:rgba(0,240,255,.07);--same:rgba(255,43,214,.16);--same-fg:#FF5AE0;--glow:.6;--acc:#FF2BD6;--on-acc:#07070D;--soft:rgba(255,43,214,.14)}
+.m-dark.t1{--acc:#00F0FF;--soft:rgba(0,240,255,.14);--entry:#FF5AE0;--entry-glow:0 0 8px rgba(255,43,214,.6)}
+.m-dark.t2{--acc:#FF9F1C;--soft:rgba(255,159,28,.14)}
+.m-dark.t3{--acc:#39FF88;--soft:rgba(57,255,136,.12)}
+.m-light{--deep:#F7D6EC;--deep-err:#FBD9DF;--deep-fg2:#43506A;--deep-yel:#FFF7B0;--bg:#E9EFF4;--fg:#0B1530;--fg2:#43506A;--panel:#F7FAFC;--edge:rgba(0,109,126,.55);--mag:#C1007A;--mag-ink:#C1007A;--cyan:#006D7E;--yel:#FCEE0A;--entry:#006D7E;--entry-glow:none;--gridc:rgba(0,109,126,.22);--scan:rgba(11,21,48,.03);--beam:rgba(193,0,122,.05);--sel:#FCEE0A;--sel-fg:#0B1530;--bracket:#C1007A;--peer:rgba(0,109,126,.08);--same:rgba(193,0,122,.12);--same-fg:#C1007A;--glow:0;--acc:#C1007A;--on-acc:#FFFFFF;--soft:rgba(193,0,122,.10)}
+.m-light.t1{--acc:#006D7E;--soft:rgba(0,109,126,.10);--entry:#C1007A}
+.m-light.t2{--acc:#A65300;--soft:rgba(166,83,0,.10)}
+.m-light.t3{--acc:#0A7D3E;--soft:rgba(10,125,62,.10)}
+.art{--card:var(--panel);--line:var(--edge);--line2:var(--fg2);--acc-ink:var(--acc);--feat:transparent;--on-feat:var(--fg);--chip:transparent;--well:transparent;--clue:var(--fg);--note:var(--fg2);--badge:var(--yel);--on-badge:#07070D;--radius:0px;--cut:10px;--font-body:'Noto Sans TC','PingFang TC','Heiti TC',sans-serif;--font-num:'Orbitron',sans-serif;--font-display:'Noto Sans TC','PingFang TC',sans-serif;--mono:'Share Tech Mono',ui-monospace,monospace}
+.m-light .key.on,.m-light .btn,.m-light .dopt.on,.m-light .segc button.on{--on-acc:#FFFFFF}
+
+.continue,.newgame,.tile,.group,.key,.ctl,.opt,.tg,.segc button,.dopt,.btn,.pill{position:relative;isolation:isolate;background:transparent;border:0;border-radius:0}
+.continue::before,.newgame::before,.tile::before,.group::before,.key::before,.ctl::before,.opt::before,.tg::before,.segc button::before,.dopt::before,.btn::before,.pill::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--edgex,var(--edge));clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.continue::after,.newgame::after,.tile::after,.group::after,.key::after,.ctl::after,.opt::after,.tg::after,.segc button::after,.dopt::after,.btn::after,.pill::after{content:'';position:absolute;inset:1px;z-index:-1;background:var(--fill,var(--panel));clip-path:polygon(calc(var(--cut) - .5px) 0,100% 0,100% calc(100% - calc(var(--cut) - .5px)),calc(100% - calc(var(--cut) - .5px)) 100%,0 100%,0 calc(var(--cut) - .5px))}
+
+.floor{position:absolute;left:-60%;right:-60%;bottom:-6%;height:46%;background-image:linear-gradient(var(--gridc) 1px,transparent 1px),linear-gradient(90deg,var(--gridc) 1px,transparent 1px);background-size:44px 44px;transform:perspective(300px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);mask-image:linear-gradient(to top,#000 10%,transparent 85%);animation:floor 2.4s linear infinite}
+@keyframes floor{to{background-position:0 44px,0 0}}
+.horizon{position:absolute;left:0;right:0;top:calc(50% + 100px);height:200px;background:radial-gradient(ellipse 60% 50% at 50% 50%,var(--soft),transparent 70%)}
+.scanlines{position:absolute;inset:0;background:repeating-linear-gradient(180deg,var(--scan) 0 1px,transparent 1px 3px)}
+.sweep{position:absolute;left:0;right:0;height:140px;background:linear-gradient(transparent,var(--beam),transparent);animation:sweep 7s linear infinite}
+@keyframes sweep{from{top:-140px}to{top:100%}}
+
+.home{padding:58px 24px 40px}
+.mark{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--cyan)}
+.mark .sq{display:grid;grid-template-columns:repeat(3,8px);gap:2px}
+.mark .sq i{width:8px;height:8px;border:1px solid var(--edge)}
+.mark .sq i.lit{background:var(--mag);border-color:var(--mag);box-shadow:0 0 6px var(--mag)}
+.title{font-size:56px;font-weight:900;letter-spacing:.12em;margin-right:-.12em;text-shadow:2px 0 var(--mag),-2px 0 var(--cyan);animation:tglitch 4.2s steps(1,end) infinite}
+@keyframes tglitch{0%,90%,100%{transform:none;clip-path:none}91%{transform:translate(-4px,0) skewX(-10deg);clip-path:inset(0 0 55% 0)}92.5%{transform:translate(5px,1px);clip-path:inset(50% 0 0 0)}94%{transform:translate(-2px,0);clip-path:inset(20% 0 30% 0)}95.5%{transform:none;clip-path:none;text-shadow:5px 0 var(--mag),-5px 0 var(--cyan)}}
+.sub{font-family:var(--font-body);letter-spacing:.2em}
+.stack{gap:14px}
+.continue{--edgex:var(--mag);--fill:linear-gradient(120deg,var(--deep),var(--panel) 70%);--cut:14px;padding:18px 22px}
+.continue .ic{color:var(--mag-ink)}
+.ctitle{font-size:19px;font-weight:700;letter-spacing:.08em}
+.chip{font-family:var(--mono);font-size:14px;border:1px solid var(--edge);border-radius:0;padding:2px 8px;color:var(--fg)}
+.newgame{--cut:14px;padding:14px}
+.diff{padding:0;gap:8px}
+.dopt{--cut:7px;color:var(--fg2)}
+.dopt.on{--edgex:var(--acc);--fill:var(--deep);color:var(--fg);font-weight:700}
+.btn{--edgex:var(--acc);--fill:var(--deep);--cut:12px;color:var(--mag-ink);font-weight:900;letter-spacing:.3em;filter:drop-shadow(0 0 10px var(--soft))}
+.tiles{gap:10px}
+.tile{--cut:12px}
+.tlabel{letter-spacing:.06em}
+
+.game{padding:14px 16px 24px}
+.pill{--edgex:var(--mag);--fill:var(--deep);--cut:6px;color:var(--mag-ink);font-weight:700;letter-spacing:.15em;padding:6px 16px}
+.timer{font-family:var(--mono);font-size:18px;color:var(--cyan)}
+.boardwrap{padding:2px}
+.boardwrap::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--cyan),var(--mag));clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);filter:drop-shadow(0 0 0 transparent)}
+.hudtag{position:absolute;z-index:4;font-family:var(--mono);font-size:11px;letter-spacing:.1em;line-height:1;padding:3px 6px;background:var(--bg);color:var(--cyan)}
+.hudtag.tl{top:-8px;left:24px}.hudtag.br{bottom:-8px;right:24px;color:var(--mag-ink)}
+.board{width:351px;background:var(--panel);clip-path:polygon(15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%,0 15px)}
+.board::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background-image:linear-gradient(90deg,var(--mag) 0 2px,transparent 2px),linear-gradient(180deg,var(--mag) 0 2px,transparent 2px),linear-gradient(90deg,rgba(0,240,255,.16) 0 1px,transparent 1px),linear-gradient(180deg,rgba(0,240,255,.16) 0 1px,transparent 1px);background-size:117px 100%,100% 117px,39px 100%,100% 39px;background-position:-1.0px 0,0 -1.0px,-0.5px 0,0 -0.5px}
+.m-light .board::after{opacity:.8}
+.cell{font-weight:600;font-size:19px}
+.cell.entry{text-shadow:var(--entry-glow)}
+.cell.same{color:var(--same-fg);text-shadow:none}
+.cell.sel{color:var(--sel-fg);text-shadow:none}
+.m-dark .cell.sel{text-shadow:0 0 10px rgba(252,238,10,.7)}
+.cell.sel::after{content:'';position:absolute;inset:2px;z-index:6;pointer-events:none;background:linear-gradient(var(--bracket),var(--bracket)) top left/10px 2px no-repeat,linear-gradient(var(--bracket),var(--bracket)) top left/2px 10px no-repeat,linear-gradient(var(--bracket),var(--bracket)) top right/10px 2px no-repeat,linear-gradient(var(--bracket),var(--bracket)) top right/2px 10px no-repeat,linear-gradient(var(--bracket),var(--bracket)) bottom left/10px 2px no-repeat,linear-gradient(var(--bracket),var(--bracket)) bottom left/2px 10px no-repeat,linear-gradient(var(--bracket),var(--bracket)) bottom right/10px 2px no-repeat,linear-gradient(var(--bracket),var(--bracket)) bottom right/2px 10px no-repeat}
+.nt{font-family:var(--mono);font-size:10.5px}
+.nt.hl{color:var(--mag-ink)}
+.fxl{left:-2px;right:-2px;top:0;height:2px;background:var(--cyan);box-shadow:0 0 10px var(--cyan),0 0 2px #FFFFFF}
+@keyframes glitchA{0%{opacity:0;transform:translate(-5px,0) skewX(-14deg);clip-path:inset(0 0 55% 0);text-shadow:4px 0 var(--mag),-4px 0 var(--cyan)}14%{opacity:1;transform:translate(5px,-1px);clip-path:inset(45% 0 0 0)}28%{transform:translate(-3px,1px) skewX(10deg);clip-path:inset(0 0 25% 0);text-shadow:-4px 0 var(--mag),4px 0 var(--cyan)}42%{transform:translate(2px,0);clip-path:inset(30% 0 10% 0)}56%{opacity:.3;transform:none;clip-path:inset(0)}70%{opacity:1;text-shadow:2px 0 var(--mag),-2px 0 var(--cyan)}100%{opacity:1;transform:none;clip-path:inset(0)}}
+@keyframes glitchB{0%{opacity:0;transform:translate(-5px,0) skewX(-14deg);clip-path:inset(0 0 55% 0);text-shadow:4px 0 var(--mag),-4px 0 var(--cyan)}14%{opacity:1;transform:translate(5px,-1px);clip-path:inset(45% 0 0 0)}28%{transform:translate(-3px,1px) skewX(10deg);clip-path:inset(0 0 25% 0);text-shadow:-4px 0 var(--mag),4px 0 var(--cyan)}42%{transform:translate(2px,0);clip-path:inset(30% 0 10% 0)}56%{opacity:.3;transform:none;clip-path:inset(0)}70%{opacity:1;text-shadow:2px 0 var(--mag),-2px 0 var(--cyan)}100%{opacity:1;transform:none;clip-path:inset(0)}}
+@keyframes beamA{0%{top:0;opacity:1}100%{top:100%;opacity:0}}
+@keyframes beamB{0%{top:0;opacity:1}100%{top:100%;opacity:0}}
+@keyframes beamUpA{0%{top:100%;opacity:1}100%{top:0;opacity:0}}
+@keyframes beamUpB{0%{top:100%;opacity:1}100%{top:0;opacity:0}}
+.fx-fill-a .dg{animation:glitchA .55s steps(1,end) both}
+.fx-fill-b .dg{animation:glitchB .55s steps(1,end) both}
+.fx-fill-a .fxl{animation:beamA .42s linear forwards}
+.fx-fill-b .fxl{animation:beamB .42s linear forwards}
+.fx-erase-a .fxl{background:var(--mag);box-shadow:0 0 10px var(--mag);animation:beamUpA .38s linear forwards}
+.fx-erase-b .fxl{background:var(--mag);box-shadow:0 0 10px var(--mag);animation:beamUpB .38s linear forwards}
+.ctrls{gap:10px}
+.ctl{--cut:8px;--edgex:rgba(142,163,189,.35);color:var(--fg2)}
+.ctl.on{--edgex:var(--acc);--fill:var(--deep);color:var(--acc)}
+.clabel{letter-spacing:.1em}
+.key{--cut:9px;font-weight:600;font-size:22px}
+.key.on{--edgex:var(--acc);--fill:var(--deep);color:var(--mag-ink);filter:drop-shadow(0 0 8px var(--soft))}
+.badge{border-radius:0;font-family:var(--mono);font-size:11px;font-weight:400;clip-path:polygon(4px 0,100% 0,100% 100%,0 100%,0 4px)}
+.erase{color:var(--fg2)}
+
+.sscroll{counter-reset:group}
+.group{--cut:16px}
+.gh{letter-spacing:.08em}
+.gh::after{counter-increment:group;content:'0' counter(group);margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:400;color:var(--fg2)}
+.opt{--cut:8px}
+.opt.on{--edgex:var(--acc);--fill:var(--deep)}
+.thumb{border-radius:0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.swatches{gap:16px}
+.sw{position:relative;border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.sw.on{box-shadow:none}
+.sw.on::after{content:'';position:absolute;inset:15px;background:var(--panel)}
+.segc{padding:0;gap:6px}
+.segc button{--cut:7px}
+.segc button.on{--edgex:var(--acc);--fill:var(--deep);color:var(--mag-ink)}
+.tg{--cut:9px}
+.tg.on{--edgex:var(--acc);--fill:var(--deep)}
+.tg.on .tgd{color:var(--deep-fg2)}
+.ind{border-radius:0;width:20px;height:6px;border:0;background:var(--line2);opacity:.5;top:16px}
+.tg.on .ind{background:var(--acc);opacity:1;box-shadow:0 0 8px var(--acc)}
+.rowlink{border-top:1px dashed var(--edge)}
+.rv{font-family:var(--mono)}
+
+.m-dark{--err:#FF4D6D}.m-light{--err:#C2002F}
+.btn.sec,.btn.ghost,.btn.danger,.pill.hintpill{background:transparent;box-shadow:none;filter:none}
+.btn.sec,.btn.ghost{--edgex:var(--edge);--fill:var(--panel);color:var(--fg);letter-spacing:.15em;font-weight:700}
+.btn.danger{--edgex:var(--err);--fill:var(--deep-err);color:var(--err)}
+.pill.hintpill{--edgex:var(--yel);--fill:var(--deep-yel);color:var(--yel)}
+.dicon,.trophy,.lchip,.ichip,.exb,.steptag,.playb,.dchip,.aiw{border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.trophy{background:rgba(252,238,10,.12);color:var(--yel);filter:drop-shadow(0 0 12px rgba(252,238,10,.45))}
+.dtitle{letter-spacing:.12em;text-shadow:2px 0 var(--mag),-2px 0 var(--cyan)}
+.sec{font-family:var(--mono);font-weight:400;letter-spacing:.3em;color:var(--cyan)}
+.sec::before{content:'// '}
+.steptag{letter-spacing:.1em}
+.steptag.final{background:var(--deep);color:var(--mag-ink);box-shadow:none;filter:drop-shadow(0 0 8px var(--acc))}
+.playb{background:var(--deep);color:var(--mag-ink);filter:drop-shadow(0 0 8px var(--soft))}
+.dots i{border-radius:0;transform:skewX(-20deg)}.dots i.now{box-shadow:0 0 8px var(--acc)}
+.prog{border-radius:0;height:6px;background:rgba(0,240,255,.15)}
+.prog i{background:linear-gradient(90deg,var(--cyan),var(--mag));box-shadow:0 0 10px var(--mag)}
+.navb{border-radius:0;color:var(--cyan)}
+.layer .scrimbg{background:repeating-linear-gradient(180deg,rgba(0,240,255,.05) 0 1px,transparent 1px 3px),rgba(3,3,10,.74)}
+.toast{border-radius:0;background:var(--panel);color:var(--cyan);font-family:var(--mono);box-shadow:inset 0 0 0 1px var(--edge),0 0 16px rgba(0,240,255,.25)}
+.cell.hscope{background:rgba(0,240,255,.08)}
+.cell.hpat{background:rgba(255,43,214,.18)}
+.cell.hans{background:rgba(252,238,10,.12);box-shadow:inset 0 0 0 1.5px var(--yel)}
+.nt.cand{color:var(--cyan)}.nt.emph{background:var(--deep);color:var(--mag-ink);border-radius:0}.nt.elim{color:var(--err)}
+.mopt{border-radius:0;font-family:var(--font-body)}.mopt.reveal{color:var(--mag-ink)}
+.mdiv{background:var(--edge)}
+/* Same look as the hint-mode pill: yellow edge, deep yellow fill */
+.newrec{position:relative;isolation:isolate;--cut:6px;background:transparent;border-radius:0;color:var(--yel);font-size:14px;letter-spacing:.15em;padding:6px 16px}
+.newrec::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--yel);clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.newrec::after{content:'';position:absolute;inset:1px;z-index:-1;background:var(--deep-yel);clip-path:polygon(calc(var(--cut) - .5px) 0,100% 0,100% calc(100% - calc(var(--cut) - .5px)),calc(100% - calc(var(--cut) - .5px)) 100%,0 100%,0 calc(var(--cut) - .5px))}
+.drow,.centry + .centry{border-top:1px dashed var(--edge)}
+.statnum{font-weight:900;letter-spacing:.04em}
+.statnum.acc,.lside b{color:var(--mag-ink);text-shadow:0 0 10px rgba(255,43,214,.5)}
+.lchip.gave{background:rgba(255,77,109,.14)}
+.aiw{box-shadow:none;filter:drop-shadow(0 0 10px rgba(255,43,214,.45))}
+.exb{background:var(--soft);color:var(--acc);letter-spacing:.15em}
+.apptag{border-radius:0;font-family:var(--mono)}
+.hudring{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;border:1px dashed rgba(0,240,255,.35);box-shadow:0 0 0 40px rgba(255,43,214,.04),inset 0 0 60px rgba(255,43,214,.2);animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.celebrate .clear{position:absolute;left:0;right:0;top:70px;text-align:center;font-family:var(--mono);font-size:16px;letter-spacing:.3em;color:var(--yel);text-shadow:0 0 12px rgba(252,238,10,.7);animation:tglitch 2.6s steps(1,end) infinite}
+
+</style>
+</helmet>
+<div class="{{rootCls}}" style="width: 430px; height: 1040px; padding: 20px; display: flex; flex-direction: column; gap: 16px; background: #E8E6E1; font-family: -apple-system, 'PingFang TC', 'Noto Sans TC', system-ui, sans-serif">
+<div class="tools">
+<div class="seg tabs" role="group" aria-label="畫面"><sc-for list="{{tabs}}" as="tab" hint-placeholder-count="8"><button type="button" class="{{tab.cls}}" aria-pressed="{{tab.pressed}}" onClick="{{tab.go}}">{{tab.label}}</button></sc-for></div>
+<div class="bar2">
+<span class="modefixed"><i style="background: #07070D"></i>只有深色</span>
+<span class="tiphint">點數字鍵看訊號干擾</span>
+</div>
+</div>
+<div class="phone">
+<div class="scr">
+<div class="bgfx" aria-hidden="true"><div class="horizon"></div><div class="floor"></div></div>
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{false}}">
+<div class="screen home">
+
+<div class="brand">
+<div class="mark" aria-hidden="true"><span class="sq"><i class="lit"></i><i></i><i></i><i></i><i class="lit"></i><i></i><i></i><i></i><i class="lit"></i></span><span>SYS://SUDOKU</span></div>
+<h1 class="title">數獨</h1>
+<p class="sub">動動腦，練練推理</p>
+</div>
+<div class="grow"></div>
+<div class="stack">
+<button type="button" class="continue" onClick="{{goTo.game}}">
+<span class="ctop"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span class="ctitle">繼續遊戲</span></span>
+<span class="chips"><span class="chip">中等</span><span class="chip">08:42</span><span class="chip">已填 46%</span></span>
+</button>
+<div class="card newgame">
+<div class="diff" role="group" aria-label="難度">
+<sc-for list="{{difficulties}}" as="level" hint-placeholder-count="3"><button type="button" class="{{level.cls}}" aria-pressed="{{level.pressed}}" onClick="{{level.pick}}">{{level.label}}</button></sc-for>
+</div>
+<button type="button" class="btn primary" onClick="{{openDialog.newGame}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新遊戲</span></button>
+</div>
+</div>
+<div class="grow"></div>
+<div class="tiles">
+<button type="button" class="tile" onClick="{{goTo.stats}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17v-6M11 17V5M16 17v-9"/></svg><span class="tlabel">統計</span><span class="tsub">勝率 80%</span></button>
+<button type="button" class="tile" onClick="{{goTo.walk}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L15 9"/><path d="M15 3v3M19.5 4.5l-2 2M21 9h-3"/></svg><span class="tlabel">解題演示</span><span class="tsub">輸入題目看解法</span></button>
+<button type="button" class="tile" onClick="{{goTo.settings}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg><span class="tlabel">設定</span><span class="tsub">主題、深淺色、語言</span></button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isGameScreen}}" hint-placeholder-val="{{true}}">
+<div class="screen game">
+<div class="ghead">
+<button type="button" class="back" onClick="{{goTo.home}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>
+<span class="timer"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>{{timerText}}</span></span>
+<sc-if value="{{showDifficultyPill}}" hint-placeholder-val="{{true}}"><span class="pill">中等</span></sc-if>
+<sc-if value="{{isHint}}" hint-placeholder-val="{{false}}"><span class="pill hintpill"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span>提示模式</span></span></sc-if>
+</div>
+<div class="grow"></div>
+<div class="boardwrap"><span class="hudtag tl" aria-hidden="true">GRID 9×9</span><span class="hudtag br {{callout.side}}" aria-hidden="true">CELL {{callout.name}}</span>
+<div class="board">
+<sc-for list="{{boardCells}}" as="cell" hint-placeholder-count="81"><button type="button" class="{{cell.cls}}" aria-label="{{cell.label}}" onClick="{{cell.pick}}"><sc-if value="{{cell.hasNotes}}" hint-placeholder-val="{{false}}"><span class="notes" aria-hidden="true"><sc-for list="{{cell.notes}}" as="note" hint-placeholder-count="9"><span class="{{note.cls}}">{{note.t}}</span></sc-for></span></sc-if><span class="dg">{{cell.digit}}</span><span class="fxl" aria-hidden="true">{{cell.ghost}}</span></button></sc-for>
+</div>
+
+</div>
+<div class="gap20"></div>
+<sc-if value="{{showInputs}}" hint-placeholder-val="{{true}}">
+<div class="ctrls">
+<button type="button" class="ctl" onClick="{{undo}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span class="clabel">復原</span></button>
+<button type="button" class="{{noteCls}}" aria-pressed="{{notePressed}}" onClick="{{toggleNote}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5l4.5 4.5L8 20.5H3.5V16z"/><path d="M13.5 6l4.5 4.5"/></svg><span class="clabel">{{noteLabel}}</span></button>
+<button type="button" class="ctl" onClick="{{openDialog.menu}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span class="clabel">提示</span></button>
+</div>
+<div class="gap14"></div>
+<div class="pad">
+<sc-for list="{{digits}}" as="key" hint-placeholder-count="9"><span class="kwrap"><button type="button" class="{{key.cls}}" aria-label="{{key.label}}" disabled="{{key.disabled}}" onClick="{{key.pick}}"><span class="kd">{{key.d}}</span></button><sc-if value="{{key.showBadge}}" hint-placeholder-val="{{true}}"><span class="badge" aria-hidden="true">{{key.remain}}</span></sc-if></span></sc-for>
+<span class="kwrap"><button type="button" class="key erase" aria-label="擦除" onClick="{{erase}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h13"/><path d="M5.6 15.4l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L13 18H8.2z"/><path d="M10 11l5 5"/></svg><span class="kl">擦除</span></button></span>
+</div>
+</sc-if>
+<sc-if value="{{isHint}}" hint-placeholder-val="{{false}}">
+<div class="group ppanel" role="region" aria-label="提示步驟">
+<div class="prow">
+<span class="{{hint.tagCls}}"><span class="{{hint.iconCls}}"><svg class="ic i-filter" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg><svg class="ic i-penline" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span>{{hint.tag}}</span></span>
+<div class="nav">
+<button type="button" class="navb prev" aria-label="上一步" disabled="{{hint.nav.atStart}}" onClick="{{hint.nav.prev}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<sc-if value="{{hint.nav.useDots}}" hint-placeholder-val="{{true}}"><span class="dots" aria-hidden="true"><sc-for list="{{hint.nav.dots}}" as="dot" hint-placeholder-count="2"><i class="{{dot.cls}}"></i></sc-for></span></sc-if>
+<sc-if value="{{hint.nav.useCount}}" hint-placeholder-val="{{false}}"><span class="count">{{hint.nav.count}}</span></sc-if>
+<button type="button" class="navb" aria-label="下一步" disabled="{{hint.nav.atEnd}}" onClick="{{hint.nav.next}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+</div>
+<p class="expl">{{hint.text}}</p>
+<div class="pbtns">
+<button type="button" class="btn sec" onClick="{{hint.close}}">關閉</button>
+<sc-if value="{{hint.isLast}}" hint-placeholder-val="{{false}}"><button type="button" class="btn primary" onClick="{{hint.fill}}"><span class="dchip">{{hint.digit}}</span><span>填入答案</span></button></sc-if>
+<sc-if value="{{hint.notLast}}" hint-placeholder-val="{{true}}"><button type="button" class="btn primary" onClick="{{hint.nav.next}}"><span>下一步</span><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></sc-if>
+</div>
+<p class="cap"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.4 3.3M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>顯示盤面算出的候選數，你的筆記暫時隱藏</span></p>
+</div>
+</sc-if>
+<div class="grow"></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isStats}}" hint-placeholder-val="{{false}}">
+<div class="screen settings stats">
+<div class="shead">
+<button type="button" class="back" onClick="{{goTo.home}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>
+<span class="stitle">統計</span>
+<span class="sp60"></span>
+</div>
+<div class="sscroll">
+<p class="sec">總覽</p>
+<div class="ov3">
+<div class="group ovc"><span class="statnum acc">12</span><span class="statcap">勝場</span></div>
+<div class="group ovc"><span class="statnum acc">80%</span><span class="statcap">勝率</span></div>
+<div class="group ovc"><span class="statnum">3</span><span class="statcap">連續遊玩天數</span></div>
+</div>
+<p class="sec">各難度</p>
+<div class="group drows">
+<div class="drow"><span class="dname">簡單</span><div class="dst"><span><b class="acc">03:12</b><small>最佳</small></span><span><b>04:05</b><small>平均</small></span><span><b>6/6</b><small>完成</small></span></div></div>
+<div class="drow"><span class="dname">中等</span><div class="dst"><span><b class="acc">05:48</b><small>最佳</small></span><span><b>07:20</b><small>平均</small></span><span><b>4/5</b><small>完成</small></span></div></div>
+<div class="drow"><span class="dname">困難</span><div class="dst"><span><b class="acc">09:41</b><small>最佳</small></span><span><b>12:30</b><small>平均</small></span><span><b>2/4</b><small>完成</small></span></div></div>
+</div>
+<p class="sec">最近遊戲</p>
+<div class="segc four" role="group" aria-label="篩選難度"><sc-for list="{{recentFilters}}" as="filter" hint-placeholder-count="4"><button type="button" class="{{filter.cls}}" aria-pressed="{{filter.pressed}}" onClick="{{filter.pick}}">{{filter.label}}</button></sc-for></div>
+<div class="lrows">
+<sc-for list="{{recentGames}}" as="game" hint-placeholder-count="5"><button type="button" class="group lrow" onClick="{{goTo.review}}"><sc-if value="{{game.won}}" hint-placeholder-val="{{true}}"><span class="lchip"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span></sc-if><sc-if value="{{game.gaveUp}}" hint-placeholder-val="{{false}}"><span class="lchip gave"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></span></sc-if><span class="lmain"><b>{{game.level}}</b><small>{{game.when}}</small></span><span class="lside"><b class="{{game.timeCls}}">{{game.time}}</b><small><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>{{game.hints}}</small></span><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isReview}}" hint-placeholder-val="{{false}}">
+<div class="screen settings review">
+<div class="shead">
+<button type="button" class="back" onClick="{{goTo.stats}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>
+<span class="stitle">遊戲回顧</span>
+<span class="sp60"></span>
+</div>
+<div class="rbody">
+<div class="group lrow"><span class="lchip"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span><span class="lmain"><b>中等</b><small>今天 14:05</small></span><span class="lside"><b>05:48</b><small><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>1</small></span></div>
+<div class="grow"></div>
+<div class="mini">
+<div class="boardwrap"><span class="hudtag tl" aria-hidden="true">GRID 9×9</span><span class="hudtag br {{callout.side}}" aria-hidden="true">CELL {{callout.name}}</span>
+<div class="board">
+<sc-for list="{{boardCells}}" as="cell" hint-placeholder-count="81"><button type="button" class="{{cell.cls}}" aria-label="{{cell.label}}" onClick="{{cell.pick}}"><sc-if value="{{cell.hasNotes}}" hint-placeholder-val="{{false}}"><span class="notes" aria-hidden="true"><sc-for list="{{cell.notes}}" as="note" hint-placeholder-count="9"><span class="{{note.cls}}">{{note.t}}</span></sc-for></span></sc-if><span class="dg">{{cell.digit}}</span><span class="fxl" aria-hidden="true">{{cell.ghost}}</span></button></sc-for>
+</div>
+
+</div>
+</div>
+<div class="grow"></div>
+<div class="group ppanel" role="region" aria-label="逐步播放">
+<div class="prow">
+<span class="{{review.tagCls}}"><span class="{{review.iconCls}}"><svg class="ic i-grid" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><svg class="ic i-pencil" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5l4.5 4.5L8 20.5H3.5V16z"/><path d="M13.5 6l4.5 4.5"/></svg><svg class="ic i-eraser" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h13"/><path d="M5.6 15.4l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L13 18H8.2z"/><path d="M10 11l5 5"/></svg><svg class="ic i-note" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5z"/><path d="M15 3v6h6"/></svg><svg class="ic i-bulb" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><svg class="ic i-undo" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><svg class="ic i-trophy" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg><svg class="ic i-filter" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg><svg class="ic i-penline" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><svg class="ic i-x" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></span><span>{{review.tag}}</span></span>
+<div class="nav">
+<button type="button" class="navb prev" aria-label="上一步" disabled="{{review.nav.atStart}}" onClick="{{review.nav.prev}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<sc-if value="{{review.nav.useDots}}" hint-placeholder-val="{{true}}"><span class="dots" aria-hidden="true"><sc-for list="{{review.nav.dots}}" as="dot" hint-placeholder-count="2"><i class="{{dot.cls}}"></i></sc-for></span></sc-if>
+<sc-if value="{{review.nav.useCount}}" hint-placeholder-val="{{false}}"><span class="count">{{review.nav.count}}</span></sc-if>
+<button type="button" class="navb" aria-label="下一步" disabled="{{review.nav.atEnd}}" onClick="{{review.nav.next}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+</div>
+<p class="expl short">{{review.text}}</p>
+<div class="playrow">
+<button type="button" class="playb" aria-label="{{review.playLabel}}" onClick="{{review.toggle}}"><sc-if value="{{review.playing}}" hint-placeholder-val="{{false}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></sc-if><sc-if value="{{review.paused}}" hint-placeholder-val="{{true}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></sc-if></button>
+<div class="prog" role="progressbar" aria-label="播放進度" aria-valuenow="{{review.percent}}" aria-valuemin="0" aria-valuemax="100"><i style="width: {{review.width}}"></i></div>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isWalk}}" hint-placeholder-val="{{false}}">
+<div class="screen game walk">
+<div class="ghead">
+<button type="button" class="back" onClick="{{goTo.home}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>
+<span class="stitle mid">解題演示</span>
+<span></span>
+</div>
+<div class="grow"></div>
+<div class="boardwrap"><span class="hudtag tl" aria-hidden="true">GRID 9×9</span><span class="hudtag br {{callout.side}}" aria-hidden="true">CELL {{callout.name}}</span>
+<div class="board">
+<sc-for list="{{boardCells}}" as="cell" hint-placeholder-count="81"><button type="button" class="{{cell.cls}}" aria-label="{{cell.label}}" onClick="{{cell.pick}}"><sc-if value="{{cell.hasNotes}}" hint-placeholder-val="{{false}}"><span class="notes" aria-hidden="true"><sc-for list="{{cell.notes}}" as="note" hint-placeholder-count="9"><span class="{{note.cls}}">{{note.t}}</span></sc-for></span></sc-if><span class="dg">{{cell.digit}}</span><span class="fxl" aria-hidden="true">{{cell.ghost}}</span></button></sc-for>
+</div>
+
+</div>
+<div class="gap20"></div>
+<sc-if value="{{walk.intro}}" hint-placeholder-val="{{true}}">
+<div class="group intro">
+<div class="irow"><span class="ichip"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L15 9"/><path d="M15 3v3M19.5 4.5l-2 2M21 9h-3"/></svg></span><span>輸入任何一題數獨，看解題器用哪些技巧一步步解開</span></div>
+<button type="button" class="btn primary" onClick="{{walk.startInput}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5l4.5 4.5L8 20.5H3.5V16z"/><path d="M13.5 6l4.5 4.5"/></svg><span>自己輸入題目</span></button>
+<span class="lab">試試範例</span>
+<div class="ex3"><button type="button" class="exb" onClick="{{walk.example}}">簡單</button><button type="button" class="exb" onClick="{{walk.example}}">中等</button><button type="button" class="exb" onClick="{{walk.example}}">困難</button></div>
+<p class="cav"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>不一定能解完：題目可能需要更進階的技巧、輸入可能有誤，或題目本身無解或不只一個解。</span></p>
+</div>
+</sc-if>
+<sc-if value="{{walk.input}}" hint-placeholder-val="{{false}}">
+<div class="pad">
+<sc-for list="{{walk.digits}}" as="key" hint-placeholder-count="9"><span class="kwrap"><button type="button" class="{{key.cls}}" aria-label="{{key.label}}" disabled="{{key.disabled}}" onClick="{{key.pick}}"><span class="kd">{{key.d}}</span></button></span></sc-for>
+<span class="kwrap"><button type="button" class="key erase" aria-label="擦除" disabled="{{walk.eraseDisabled}}" onClick="{{walk.erase}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h13"/><path d="M5.6 15.4l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L13 18H8.2z"/><path d="M10 11l5 5"/></svg><span class="kl">擦除</span></button></span>
+</div>
+<div class="wtrow">
+<button type="button" class="tbtn" disabled="{{walk.empty}}" onClick="{{openDialog.reset}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>重設</span></button>
+<button type="button" class="btn primary" onClick="{{openDialog.unknown}}">解題</button>
+</div>
+</sc-if>
+<sc-if value="{{walk.solve}}" hint-placeholder-val="{{false}}">
+<div class="group ppanel" role="region" aria-label="逐步播放">
+<div class="prow">
+<span class="{{walk.tagCls}}"><span class="{{walk.iconCls}}"><svg class="ic i-grid" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><svg class="ic i-pencil" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5l4.5 4.5L8 20.5H3.5V16z"/><path d="M13.5 6l4.5 4.5"/></svg><svg class="ic i-eraser" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h13"/><path d="M5.6 15.4l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L13 18H8.2z"/><path d="M10 11l5 5"/></svg><svg class="ic i-note" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5z"/><path d="M15 3v6h6"/></svg><svg class="ic i-bulb" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><svg class="ic i-undo" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><svg class="ic i-trophy" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg><svg class="ic i-filter" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg><svg class="ic i-penline" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><svg class="ic i-x" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></span><span>{{walk.tag}}</span></span>
+<div class="nav">
+<button type="button" class="navb prev" aria-label="上一步" disabled="{{walk.nav.atStart}}" onClick="{{walk.nav.prev}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<sc-if value="{{walk.nav.useDots}}" hint-placeholder-val="{{true}}"><span class="dots" aria-hidden="true"><sc-for list="{{walk.nav.dots}}" as="dot" hint-placeholder-count="2"><i class="{{dot.cls}}"></i></sc-for></span></sc-if>
+<sc-if value="{{walk.nav.useCount}}" hint-placeholder-val="{{false}}"><span class="count">{{walk.nav.count}}</span></sc-if>
+<button type="button" class="navb" aria-label="下一步" disabled="{{walk.nav.atEnd}}" onClick="{{walk.nav.next}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+</div>
+<p class="expl short">{{walk.text}}</p>
+<div class="playrow">
+<button type="button" class="playb" aria-label="{{walk.playLabel}}" onClick="{{walk.toggle}}"><sc-if value="{{walk.playing}}" hint-placeholder-val="{{false}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></sc-if><sc-if value="{{walk.paused}}" hint-placeholder-val="{{true}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></sc-if></button>
+<div class="prog" role="progressbar" aria-label="播放進度" aria-valuenow="{{walk.percent}}" aria-valuemin="0" aria-valuemax="100"><i style="width: {{walk.width}}"></i></div>
+</div>
+</div>
+</sc-if>
+<div class="grow"></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSettings}}" hint-placeholder-val="{{false}}">
+<div class="screen settings">
+<div class="shead">
+<button type="button" class="back" onClick="{{goTo.home}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>
+<span class="stitle">設定</span>
+<span class="sp60"></span>
+</div>
+<div class="sscroll">
+<section class="group">
+<h2 class="gh"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg><span>遊戲</span></h2>
+<div class="toggles">
+<button type="button" class="{{toggleClasses.same}}" onClick="{{flip.same}}" aria-pressed="{{togglePressed.same}}"><span class="ind" aria-hidden="true"></span><span class="tgi"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></span><span class="tgl">標示相同數字</span><span class="tgd">同樣數字一起亮</span></button>
+<button type="button" class="{{toggleClasses.scope}}" onClick="{{flip.scope}}" aria-pressed="{{togglePressed.scope}}"><span class="ind" aria-hidden="true"></span><span class="tgi"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg></span><span class="tgl">標示同列、欄、宮</span><span class="tgd">淡淡標出所在範圍</span></button>
+<button type="button" class="{{toggleClasses.flash}}" onClick="{{flip.flash}}" aria-pressed="{{togglePressed.flash}}"><span class="ind" aria-hidden="true"></span><span class="tgi"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15v4M17 17h4M5 3v3M3.5 4.5h3"/></svg></span><span class="tgl">完成動畫</span><span class="tgd">完成時閃一下</span></button>
+<button type="button" class="{{toggleClasses.autoNotes}}" onClick="{{flip.autoNotes}}" aria-pressed="{{togglePressed.autoNotes}}"><span class="ind" aria-hidden="true"></span><span class="tgi"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h13"/><path d="M5.6 15.4l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L13 18H8.2z"/><path d="M10 11l5 5"/></svg></span><span class="tgl">自動移除筆記</span><span class="tgd">填入後清掉不可能的筆記</span></button>
+<button type="button" class="{{toggleClasses.remain}} wide" onClick="{{flip.remain}}" aria-pressed="{{togglePressed.remain}}"><span class="ind" aria-hidden="true"></span><span class="tgi"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg></span><span class="tgl">剩餘數量</span><span class="tgd">數字鍵上顯示還差幾個</span></button>
+</div>
+</section>
+<section class="group">
+<h2 class="gh"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M12 21c-1.5-1.5-1-4 1-4h3"/></svg><span>外觀</span></h2>
+<span class="lab">風格</span>
+<div class="styles">
+<button type="button" class="{{styleClasses.pixel}}" onClick="{{pickStyle.pixel}}" aria-pressed="{{stylePressed.pixel}}"><span class="thumb" style="background: #9BBC0F"><i style="background: #306230"></i><i style="background: #0F380F"></i><i style="background: #306230"></i></span><span class="oname">8-bit 電玩</span></button>
+<button type="button" class="{{styleClasses.cyber}}" onClick="{{pickStyle.cyber}}" aria-pressed="{{stylePressed.cyber}}"><span class="thumb" style="background: #0A0A12"><i style="background: #FF2BD6"></i><i style="background: #00F0FF"></i><i style="background: #FF2BD6"></i></span><span class="oname">賽博龐克</span></button>
+<button type="button" class="{{styleClasses.ink}}" onClick="{{pickStyle.ink}}" aria-pressed="{{stylePressed.ink}}"><span class="thumb" style="background: #F2ECDF"><i style="background: #1E1B16"></i><i style="background: #B3261E"></i><i style="background: #1E1B16"></i></span><span class="oname">水墨和紙</span></button>
+<button type="button" class="{{styleClasses.chalk}}" onClick="{{pickStyle.chalk}}" aria-pressed="{{stylePressed.chalk}}"><span class="thumb" style="background: #2E4B3C"><i style="background: #F4F1E8"></i><i style="background: #F5DD72"></i><i style="background: #F4F1E8"></i></span><span class="oname">黑板粉筆</span></button>
+<button type="button" class="{{styleClasses.blueprint}}" onClick="{{pickStyle.blueprint}}" aria-pressed="{{stylePressed.blueprint}}"><span class="thumb" style="background: #123F78"><i style="background: #F2F7FF"></i><i style="background: #FFD166"></i><i style="background: #F2F7FF"></i></span><span class="oname">藍圖工程</span></button>
+<button type="button" class="{{styleClasses.aurora}}" onClick="{{pickStyle.aurora}}" aria-pressed="{{stylePressed.aurora}}"><span class="thumb" style="background: #E3E6F5"><i style="background: #7FE7C9"></i><i style="background: #B7A4FF"></i><i style="background: #7FE7C9"></i></span><span class="oname">極光玻璃</span></button>
+</div>
+<span class="lab mt">App 圖示</span>
+<div class="aiblock"><span class="aiw"><svg class="appicon" viewBox="0 0 108 108" role="img" aria-label="賽博龐克 App 圖示">
+<defs><linearGradient id="aiCyberEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00F0FF"/><stop offset="1" stop-color="#FF2BD6"/></linearGradient>
+<filter id="aiCyberGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="108" height="108" fill="#07070D"/>
+<path d="M0 78 L108 78" stroke="#FF2BD6" stroke-opacity=".25"/><path d="M0 86 L108 86 M0 96 L108 96 M20 108 L42 78 M54 108 L54 78 M88 108 L66 78" stroke="#FF2BD6" stroke-opacity=".18"/>
+<path d="M32 22 H86 V70 L76 80 H22 V32 Z" fill="none" stroke="url(#aiCyberEdge)" stroke-width="2.4" filter="url(#aiCyberGlow)"/>
+<path d="M40 30 V72 M68 30 V72 M30 44 H78 M30 58 H78" stroke="#00F0FF" stroke-opacity=".45" stroke-width="1.2"/>
+<rect x="44" y="47" width="20" height="8" fill="#FF2BD6" filter="url(#aiCyberGlow)"/>
+<path d="M44 47 h-4 v4 M64 55 h4 v-4" fill="none" stroke="#FCEE0A" stroke-width="2"/>
+<rect x="31" y="31" width="6" height="6" fill="#00F0FF" filter="url(#aiCyberGlow)"/>
+<rect x="71" y="61" width="6" height="6" fill="#00F0FF" filter="url(#aiCyberGlow)"/>
+</svg></span><span class="aitext"><b>賽博龐克專屬圖示</b><small>固定一款霓虹圖示</small></span></div>
+<div class="toggles mt"><button type="button" class="{{toggleClasses.icon}} wide" onClick="{{flip.icon}}" aria-pressed="{{togglePressed.icon}}"><span class="ind" aria-hidden="true"></span><span class="tgl">App 圖示配合風格</span><span class="tgd">離開 App 後圖示才會更新</span></button></div>
+</section>
+<section class="group">
+<h2 class="gh"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.6 3 2.5 5.5 5 7M11 5c-.8 3.3-3 6-6 7.5"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg><span>語言</span></h2>
+<div class="segc" role="group" aria-label="語言">
+<button type="button" class="{{languageClasses.system}}" onClick="{{pickLanguage.system}}">跟隨系統</button>
+<button type="button" class="{{languageClasses.en}}" onClick="{{pickLanguage.en}}">English</button>
+<button type="button" class="{{languageClasses.zh}}" onClick="{{pickLanguage.zh}}">繁體中文</button>
+</div>
+</section>
+<section class="group">
+<h2 class="gh"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg><span>資料</span></h2>
+<button type="button" class="tbtn danger" onClick="{{openDialog.clear}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg><span>清除所有紀錄</span></button>
+</section>
+<section class="group">
+<h2 class="gh"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>關於</span></h2>
+<button type="button" class="rowlink first" onClick="{{goTo.changelog}}"><span>版本與更新日誌</span><span class="rv">2.2.0<svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+<button type="button" class="rowlink"><span>隱私權政策</span><span class="rv"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></span></button>
+</section>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isChangelog}}" hint-placeholder-val="{{false}}">
+<div class="screen settings">
+<div class="shead">
+<button type="button" class="back" onClick="{{goTo.settings}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>返回</span></button>
+<span class="stitle">更新日誌</span>
+<span class="sp60"></span>
+</div>
+<div class="sscroll">
+<p class="note12">標有 App 的項目只適用於 Android App。</p>
+<div class="group clog">
+<div class="centry"><div class="chead"><b>v2.2.0</b><span>2026-10-23</span></div><ul class="clist">
+<li>全新外觀：三種風格可以選（極簡動態、實體方塊、紙本筆記），各有自己的主題色，並支援淺色和深色模式</li>
+<li>「揭示一格」會一步一步帶你看推理過程</li>
+<li>遊戲回顧和解題演示改成逐步播放，更容易看懂</li>
+<li>統計頁可以依難度看到更多紀錄</li>
+<li>操作更順手：寫筆記更快、標示更清楚，還有許多小改善</li>
+<li>更輕巧也更好用：下載大小減少約一半，返回鍵會先關閉選單和對話框<span class="apptag">App</span></li>
+</ul></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{dialogs.newGame}}" hint-placeholder-val="{{false}}">
+<div class="layer"><button type="button" class="scrimbg" aria-label="留在首頁" onClick="{{closeDialog}}"></button>
+<div class="group dialog" role="dialog" aria-label="還有一局沒完成">
+<span class="dicon warn"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+<h2 class="dtitle">還有一局沒完成</h2>
+<p class="dsum">中等・已玩 08:42</p>
+<p class="dmsg">放棄會記為一場未完成，會影響勝率</p>
+<div class="dbtns">
+<button type="button" class="btn primary" onClick="{{goTo.game}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span>繼續原本那局</span></button>
+<button type="button" class="tbtn danger" onClick="{{goTo.game}}">放棄並開新局</button>
+<button type="button" class="tbtn" onClick="{{closeDialog}}">留在首頁</button>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{dialogs.menu}}" hint-placeholder-val="{{false}}">
+<div class="layer menu"><button type="button" class="scrimbg" aria-label="關閉提示選單" onClick="{{closeDialog}}"></button>
+<div class="group hmenu" role="dialog" aria-label="提示">
+<h2 class="mh">提示</h2>
+<p class="ms">本局還剩 3 次提示</p>
+<p class="mn">每局第一次提示免費，不計入統計</p>
+<button type="button" class="mopt" onClick="{{autoNotes}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15v4M17 17h4M5 3v3M3.5 4.5h3"/></svg><span>自動筆記</span></button>
+<button type="button" class="mopt" onClick="{{checkConflicts}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="5.5"/><path d="M20 20l-4.6-4.6"/><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M3 17v2a2 2 0 0 0 2 2h2"/></svg><span><span>檢查衝突</span><span class="msub">找出同列、欄、宮裡重複的數字</span></span></button>
+<hr class="mdiv">
+<button type="button" class="mopt reveal" onClick="{{goTo.hint}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>揭示一格</span></button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{dialogs.done}}" hint-placeholder-val="{{false}}">
+<div class="layer done"><span class="scrimbg" aria-hidden="true"></span>
+<div class="celebrate" aria-hidden="true"><div class="hudring"></div><span class="clear">// MISSION COMPLETE</span></div>
+<div class="group dialog" role="dialog" aria-label="恭喜過關">
+<span class="trophy"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span>
+<h2 class="dtitle big">恭喜過關！</h2>
+<div class="pills"><span class="pill">中等</span><span class="newrec">新紀錄！</span></div>
+<p class="dmsg">你完成了這道題目！</p>
+<div class="dstats"><div><span class="statnum acc">04:31</span><span class="statcap">時間</span></div><div><span class="statnum">1</span><span class="statcap">提示</span></div></div>
+<div class="dbtns">
+<button type="button" class="btn primary" onClick="{{goTo.game}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>再玩一局</span></button>
+<button type="button" class="btn ghost" onClick="{{goTo.review}}"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>看這局回顧</span></button>
+<button type="button" class="tbtn" onClick="{{goTo.home}}">回到首頁</button>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{dialogs.clear}}" hint-placeholder-val="{{false}}">
+<div class="layer"><button type="button" class="scrimbg" aria-label="取消" onClick="{{closeDialog}}"></button>
+<div class="group dialog" role="dialog" aria-label="要清除所有紀錄嗎">
+<span class="dicon warn"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></span>
+<h2 class="dtitle">要清除所有紀錄嗎？</h2>
+<p class="dmsg">所有遊戲紀錄（包括遊戲回顧）、勝率和最佳時間都會永久刪除，無法復原。未完成的遊戲和設定會保留。</p>
+<div class="dbtns">
+<button type="button" class="btn danger" onClick="{{closeDialog}}">清除所有紀錄</button>
+<button type="button" class="tbtn" onClick="{{closeDialog}}">取消</button>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{dialogs.reset}}" hint-placeholder-val="{{false}}">
+<div class="layer"><button type="button" class="scrimbg" aria-label="取消" onClick="{{closeDialog}}"></button>
+<div class="group dialog" role="dialog" aria-label="清空盤面">
+<span class="dicon warn"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span>
+<h2 class="dtitle">清空盤面？</h2>
+<p class="dmsg">你輸入的數字會全部清除。</p>
+<div class="dbtns">
+<button type="button" class="btn danger" onClick="{{walk.reset}}">清空</button>
+<button type="button" class="tbtn" onClick="{{closeDialog}}">取消</button>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{dialogs.unknown}}" hint-placeholder-val="{{false}}">
+<div class="layer"><button type="button" class="scrimbg" aria-label="返回修改" onClick="{{closeDialog}}"></button>
+<div class="group dialog" role="dialog" aria-label="無法確認題目">
+<span class="dicon"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+<h2 class="dtitle">無法確認題目</h2>
+<p class="dmsg">這題空格太多，無法確認是否只有一個解，解題結果可能不完整</p>
+<div class="dbtns">
+<button type="button" class="btn primary" onClick="{{walk.example}}">仍要解題</button>
+<button type="button" class="tbtn" onClick="{{closeDialog}}">返回修改</button>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><span class="toast" role="status">{{toast}}</span></sc-if>
+<div class="overlay" aria-hidden="true"><div class="scanlines"></div><div class="sweep"></div></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":430,"height":1040}}'>
+
+const PUZZLE = '530070000600195000098000060800060003400803001700020006060000280000419005000080079';
+const SOLUTION = '534678912672195348198342567859761423426853791713924856961537284287419635345286179';
+const SEEDED = { 2: 4, 10: 7, 18: 1, 21: 3, 28: 5, 40: 5, 54: 9, 70: 3, 74: 5 };
+const SOLVE_ORDER = [[40, 5, "naked", null, null], [24, 5, "hidden", "row", 2], [37, 2, "naked", null, null], [43, 9, "naked", null, null], [6, 9, "hidden", "row", 0], [38, 6, "naked", null, null], [42, 7, "naked", null, null], [18, 1, "hidden", "row", 2], [33, 4, "naked", null, null], [48, 9, "naked", null, null], [7, 1, "hidden", "row", 0], [30, 7, "naked", null, null], [32, 1, "naked", null, null], [26, 7, "hidden", "row", 2], [28, 5, "naked", null, null], [29, 9, "naked", null, null], [34, 2, "hidden", "row", 3], [46, 1, "naked", null, null], [47, 3, "naked", null, null], [50, 4, "hidden", "row", 5], [23, 2, "naked", null, null], [3, 6, "naked", null, null], [22, 4, "hidden", "row", 2], [5, 8, "naked", null, null], [21, 3, "naked", null, null], [52, 5, "hidden", "row", 5], [51, 8, "naked", null, null], [15, 3, "naked", null, null], [17, 8, "hidden", "row", 1], [16, 4, "naked", null, null], [8, 2, "naked", null, null], [2, 4, "hidden", "row", 0], [10, 7, "naked", null, null], [11, 2, "naked", null, null], [56, 1, "hidden", "row", 6], [57, 5, "naked", null, null], [58, 3, "naked", null, null], [62, 4, "hidden", "row", 6], [54, 9, "naked", null, null], [59, 7, "naked", null, null], [63, 2, "hidden", "row", 7], [64, 8, "naked", null, null], [65, 7, "naked", null, null], [70, 3, "hidden", "row", 7], [69, 6, "naked", null, null], [72, 3, "naked", null, null], [78, 1, "hidden", "row", 8], [73, 4, "naked", null, null], [74, 5, "naked", null, null], [75, 2, "hidden", "row", 8], [77, 6, "naked", null, null]];
+const STYLE = {"key": "cyber", "name": "賽博龐克", "modes": [["dark", "深色"]], "defaultMode": "dark"};
+const TABS = [['home', '首頁'], ['game', '遊戲'], ['hint', '提示'], ['done', '完成'], ['stats', '統計'], ['review', '回顧'], ['walk', '演示'], ['settings', '設定']];
+const BOX_SIX = [33, 34, 35, 42, 43, 44, 51, 52, 53];
+const COLUMN_EIGHT = [7, 16, 25, 34, 43, 52, 61, 70, 79];
+const HINT_STEPS = [
+  { tag: '宮區塊摒除', text: '第 6 宮裡的 2 只能放在第 8 欄，所以第 8 欄在這一宮以外的格子都不能是 2。', scope: BOX_SIX.concat(COLUMN_EIGHT), pattern: [34, 43], emphasis: { 34: [2], 43: [2] }, eliminate: { 7: [2], 16: [2] } },
+  { tag: '唯一候選數', text: '第 2 列第 8 欄只剩 4 這個候選數，所以填入 4。', scope: [], pattern: [], answer: 16, emphasis: { 16: [4] }, eliminate: {} }
+];
+const HINT_CELLS = [7, 16, 34, 43];
+const RECENT = [
+  { level: '中等', key: 'medium', when: '今天 14:05', time: '05:48', hints: 1, won: true },
+  { level: '簡單', key: 'easy', when: '今天 09:12', time: '03:12', hints: 0, won: true },
+  { level: '困難', key: 'hard', when: '昨天 22:30', time: '', hints: 4, won: false },
+  { level: '困難', key: 'hard', when: '昨天 20:15', time: '09:41', hints: 2, won: true },
+  { level: '中等', key: 'medium', when: '10/21 15:05', time: '07:02', hints: 0, won: true },
+  { level: '簡單', key: 'easy', when: '10/20 08:40', time: '04:18', hints: 1, won: true }
+];
+const LEVELS = { easy: '簡單', medium: '中等', hard: '困難' };
+const REVIEW_TAGS = { start: ['初始盤面', 'grid'], fill: ['填入', 'pencil'], erase: ['擦除', 'eraser'], note: ['筆記', 'note'], hint: ['提示', 'bulb'], undo: ['復原', 'undo'], done: ['已完成', 'trophy'] };
+
+const place = (index) => '第 ' + (Math.floor(index / 9) + 1) + ' 列第 ' + (index % 9 + 1) + ' 欄';
+const unitName = (kind, number) => '第 ' + (number + 1) + ' ' + (kind === 'row' ? '列' : kind === 'col' ? '欄' : '宮');
+const unitCells = (kind, number) => {
+  const cells = [];
+  for (let offset = 0; offset < 9; offset++) {
+    if (kind === 'row') cells.push(number * 9 + offset);
+    else if (kind === 'col') cells.push(offset * 9 + number);
+    else cells.push((Math.floor(number / 3) * 3 + Math.floor(offset / 3)) * 9 + (number % 3) * 3 + offset % 3);
+  }
+  return cells;
+};
+const related = (first, second) => {
+  const rowA = Math.floor(first / 9), columnA = first % 9, rowB = Math.floor(second / 9), columnB = second % 9;
+  return rowA === rowB || columnA === columnB ||
+    (Math.floor(rowA / 3) === Math.floor(rowB / 3) && Math.floor(columnA / 3) === Math.floor(columnB / 3));
+};
+const candidatesOf = (values, index) => {
+  if (values[index]) return [];
+  const list = [];
+  for (let digit = 1; digit <= 9; digit++) {
+    let free = true;
+    for (let other = 0; other < 81; other++) if (other !== index && values[other] === digit && related(index, other)) { free = false; break; }
+    if (free) list.push(digit);
+  }
+  return list;
+};
+const puzzleValues = () => { const values = []; for (let index = 0; index < 81; index++) values.push(PUZZLE.charCodeAt(index) - 48); return values; };
+const isClue = (index) => PUZZLE.charCodeAt(index) > 48;
+
+const buildReview = () => {
+  const steps = [{ kind: 'start' }];
+  SOLVE_ORDER.forEach((entry, order) => {
+    const cell = entry[0], digit = entry[1];
+    if (order === 3) steps.push({ kind: 'note', cell: cell, value: digit });
+    if (order === 8) { steps.push({ kind: 'fill', cell: cell, value: digit % 9 + 1 }); steps.push({ kind: 'erase', cell: cell }); }
+    if (order === 15) { steps.push({ kind: 'hint', cell: cell, value: digit }); return; }
+    if (order === 30) { steps.push({ kind: 'fill', cell: cell, value: digit % 9 + 1 }); steps.push({ kind: 'undo', cell: cell }); }
+    steps.push({ kind: 'fill', cell: cell, value: digit });
+  });
+  steps.push({ kind: 'done' });
+  return steps;
+};
+const REVIEW_STEPS = buildReview();
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const entries = [];
+    const notes = [];
+    for (let index = 0; index < 81; index++) { entries.push(0); notes.push([]); }
+    Object.keys(SEEDED).forEach((key) => { entries[Number(key)] = SEEDED[key]; });
+    notes[3] = [2, 6]; notes[5] = [2, 6, 8]; notes[38] = [2, 6, 9]; notes[56] = [1, 3, 7];
+    const typed = [];
+    for (let index = 0; index < 81; index++) typed.push(0);
+    this.timer = null;
+    this.state = {
+      tab: 'game', mode: STYLE.defaultMode, selected: 40,
+      entries: entries, notes: notes, noteMode: false, history: [],
+      effect: null, tick: 0, difficulty: 'medium', theme: 0, language: 'zh',
+      toggles: { same: true, scope: true, flash: true, autoNotes: true, remain: true, icon: true },
+      dialog: null, toast: '', hintStep: 0, reviewIndex: 12, walkPhase: 'intro', walkIndex: 0,
+      typed: typed, walkSelected: null, playing: false, recentFilter: 'all'
+    };
+  }
+  given(index) { return PUZZLE.charCodeAt(index) - 48; }
+  valueAt(index) { return this.given(index) || this.state.entries[index]; }
+  stopPlaying() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  go(tab) { this.stopPlaying(); this.setState({ tab: tab, effect: null, dialog: null, toast: '', playing: false, hintStep: tab === 'hint' ? 0 : this.state.hintStep }); }
+  say(message) {
+    this.setState({ toast: message, dialog: null });
+    setTimeout(() => { if (this.state.toast === message) this.setState({ toast: '' }); }, 1800);
+  }
+  remember() {
+    const history = this.state.history.slice(-30);
+    history.push({ entries: this.state.entries.slice(), notes: this.state.notes.map((list) => list.slice()) });
+    return history;
+  }
+  placeDigit(digit, ignoreNoteMode, cellOverride) {
+    const selected = cellOverride === undefined ? this.state.selected : cellOverride;
+    if (this.given(selected)) return;
+    const notes = this.state.notes.map((list) => list.slice());
+    if (this.state.noteMode && !ignoreNoteMode && !this.state.entries[selected]) {
+      const history = this.remember();
+      const list = notes[selected];
+      const position = list.indexOf(digit);
+      if (position >= 0) list.splice(position, 1); else { list.push(digit); list.sort(); }
+      this.setState({ notes: notes, history: history, effect: null });
+      return;
+    }
+    const history = this.remember();
+    const entries = this.state.entries.slice();
+    entries[selected] = digit;
+    notes[selected] = [];
+    if (this.state.toggles.autoNotes) {
+      for (let index = 0; index < 81; index++) {
+        if (index !== selected && related(index, selected)) notes[index] = notes[index].filter((note) => note !== digit);
+      }
+    }
+    this.setState({ entries: entries, notes: notes, history: history, selected: selected, effect: { cell: selected, kind: 'fill', ghost: '' }, tick: this.state.tick + 1 });
+  }
+  erase() {
+    const selected = this.state.selected;
+    if (this.given(selected)) return;
+    const previous = this.state.entries[selected];
+    if (!previous && !this.state.notes[selected].length) return;
+    const history = this.remember();
+    const entries = this.state.entries.slice();
+    const notes = this.state.notes.map((list) => list.slice());
+    entries[selected] = 0;
+    notes[selected] = [];
+    this.setState({ entries: entries, notes: notes, history: history, effect: { cell: selected, kind: 'erase', ghost: previous ? String(previous) : '' }, tick: this.state.tick + 1 });
+  }
+  undo() {
+    const history = this.state.history.slice();
+    const last = history.pop();
+    if (!last) return;
+    this.setState({ entries: last.entries, notes: last.notes, history: history, effect: null });
+  }
+  autoNotes() {
+    const values = [];
+    for (let index = 0; index < 81; index++) values.push(this.valueAt(index));
+    const notes = values.map((value, index) => candidatesOf(values, index));
+    this.setState({ notes: notes, history: this.remember(), dialog: null, effect: null });
+  }
+  fillHint() {
+    this.stopPlaying();
+    this.setState({ tab: 'game', dialog: null, toast: '', noteMode: false });
+    this.placeDigit(4, true, 16);
+  }
+  togglePlay(kind) {
+    if (this.timer) { this.stopPlaying(); this.setState({ playing: false }); return; }
+    const key = kind === 'review' ? 'reviewIndex' : 'walkIndex';
+    const last = kind === 'review' ? REVIEW_STEPS.length - 1 : SOLVE_ORDER.length;
+    if (this.state[key] >= last) this.setState({ [key]: 0 });
+    this.setState({ playing: true });
+    this.timer = setInterval(() => {
+      const next = this.state[key] + 1;
+      if (next >= last) { this.stopPlaying(); this.setState({ [key]: last, playing: false }); return; }
+      this.setState({ [key]: next });
+    }, 450);
+  }
+  step(kind, delta) {
+    this.stopPlaying();
+    if (kind === 'hint') { this.setState({ hintStep: Math.max(0, Math.min(HINT_STEPS.length - 1, this.state.hintStep + delta)) }); return; }
+    const key = kind === 'review' ? 'reviewIndex' : 'walkIndex';
+    const last = kind === 'review' ? REVIEW_STEPS.length - 1 : SOLVE_ORDER.length;
+    this.setState({ [key]: Math.max(0, Math.min(last, this.state[key] + delta)), playing: false });
+  }
+  navFor(kind, index, total) {
+    const dots = [];
+    if (total <= 6) for (let position = 0; position < total; position++) dots.push({ cls: position === index ? 'now' : position < index ? 'past' : '' });
+    return {
+      atStart: index === 0, atEnd: index === total - 1, useDots: total <= 6, useCount: total > 6, dots: dots,
+      count: (index + 1) + ' / ' + total,
+      prev: () => this.step(kind, -1), next: () => this.step(kind, 1)
+    };
+  }
+  cellsFrom(spec) {
+    const cells = [];
+    for (let index = 0; index < 81; index++) {
+      const row = Math.floor(index / 9), column = index % 9;
+      const value = spec.value(index);
+      const clue = spec.clue(index);
+      const notes = value ? [] : spec.notes(index);
+      let classes = 'cell r' + row + ' c' + column + (clue ? ' clue' : value ? ' entry' : ' empty');
+      if (column === 2 || column === 5) classes += ' bx';
+      if (row === 2 || row === 5) classes += ' by';
+      classes += spec.extra(index, value);
+      const where = place(index) + '，';
+      cells.push({
+        cls: classes,
+        label: where + (value ? String(value) : notes.length ? '筆記 ' + notes.map((note) => note.n).join('、') : '空白'),
+        digit: value ? String(value) : '',
+        hasNotes: notes.length > 0,
+        notes: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((digit) => {
+          const found = notes.filter((note) => note.n === digit)[0];
+          return { t: found ? String(digit) : '', cls: 'nt' + (found && found.cls ? ' ' + found.cls : '') };
+        }),
+        ghost: spec.ghost ? spec.ghost(index) : '',
+        pick: spec.pick ? () => spec.pick(index) : () => {}
+      });
+    }
+    return cells;
+  }
+  gameCells() {
+    const state = this.state;
+    const selected = state.selected;
+    const highlight = state.toggles.same ? this.valueAt(selected) : 0;
+    const effectClass = state.effect ? ' fx-' + state.effect.kind + '-' + (state.tick % 2 ? 'a' : 'b') : '';
+    return this.cellsFrom({
+      value: (index) => this.valueAt(index),
+      clue: (index) => isClue(index),
+      notes: (index) => state.notes[index].map((note) => ({ n: note, cls: note === highlight ? 'hl' : '' })),
+      extra: (index, value) => {
+        let classes = '';
+        if (index === selected) classes += ' sel';
+        else if (highlight && value === highlight) classes += ' same';
+        else if (state.toggles.scope && related(index, selected)) classes += ' peer';
+        if (state.effect && state.effect.cell === index) classes += effectClass;
+        return classes;
+      },
+      ghost: (index) => (state.effect && state.effect.cell === index ? state.effect.ghost : ''),
+      pick: (index) => this.setState({ selected: index, effect: null })
+    });
+  }
+  hintCells() {
+    const values = puzzleValues();
+    Object.keys(SEEDED).forEach((key) => { values[Number(key)] = SEEDED[key]; });
+    const stepIndex = this.state.hintStep;
+    const current = HINT_STEPS[stepIndex];
+    const removed = {};
+    for (let earlier = 0; earlier < stepIndex; earlier++) {
+      const eliminate = HINT_STEPS[earlier].eliminate;
+      Object.keys(eliminate).forEach((key) => { removed[key] = (removed[key] || []).concat(eliminate[key]); });
+    }
+    return this.cellsFrom({
+      value: (index) => values[index],
+      clue: (index) => isClue(index),
+      notes: (index) => {
+        if (HINT_CELLS.indexOf(index) < 0) return [];
+        const gone = removed[index] || [];
+        return candidatesOf(values, index).filter((digit) => gone.indexOf(digit) < 0).map((digit) => {
+          let cls = 'cand';
+          if ((current.eliminate[index] || []).indexOf(digit) >= 0) cls = 'elim';
+          else if ((current.emphasis[index] || []).indexOf(digit) >= 0) cls = 'emph';
+          return { n: digit, cls: cls };
+        });
+      },
+      extra: (index) => {
+        if (current.answer === index) return ' hans';
+        if (current.pattern.indexOf(index) >= 0) return ' hpat';
+        if (current.scope.indexOf(index) >= 0) return ' hscope';
+        return '';
+      }
+    });
+  }
+  solvedCells() {
+    return this.cellsFrom({
+      value: (index) => SOLUTION.charCodeAt(index) - 48,
+      clue: (index) => isClue(index),
+      notes: () => [],
+      extra: () => ''
+    });
+  }
+  reviewState() {
+    const values = puzzleValues();
+    const notes = {};
+    const index = this.state.reviewIndex;
+    for (let position = 1; position <= index; position++) {
+      const step = REVIEW_STEPS[position];
+      if (step.kind === 'fill' || step.kind === 'hint') { values[step.cell] = step.value; delete notes[step.cell]; }
+      if (step.kind === 'erase' || step.kind === 'undo') values[step.cell] = 0;
+      if (step.kind === 'note') {
+        const list = notes[step.cell] || [];
+        const found = list.indexOf(step.value);
+        if (found >= 0) list.splice(found, 1); else list.push(step.value);
+        notes[step.cell] = list;
+      }
+    }
+    return { values: values, notes: notes, step: REVIEW_STEPS[index] };
+  }
+  reviewCells(view) {
+    return this.cellsFrom({
+      value: (index) => view.values[index],
+      clue: (index) => isClue(index),
+      notes: (index) => (view.notes[index] || []).map((note) => ({ n: note, cls: '' })),
+      extra: (index) => (view.step.cell === index ? ' sel' : '')
+    });
+  }
+  walkCells() {
+    const state = this.state;
+    if (state.walkPhase === 'solve') {
+      const values = puzzleValues();
+      const index = state.walkIndex;
+      for (let position = 0; position < Math.min(index + 1, SOLVE_ORDER.length); position++) values[SOLVE_ORDER[position][0]] = SOLVE_ORDER[position][1];
+      const current = SOLVE_ORDER[index];
+      const scope = current && current[2] === 'hidden' ? unitCells(current[3], current[4]) : [];
+      return this.cellsFrom({
+        value: (cell) => values[cell],
+        clue: (cell) => isClue(cell),
+        notes: () => [],
+        extra: (cell) => (current && current[0] === cell ? ' hans' : scope.indexOf(cell) >= 0 ? ' hscope' : '')
+      });
+    }
+    const typed = state.typed;
+    const selected = state.walkSelected;
+    return this.cellsFrom({
+      value: (cell) => typed[cell],
+      clue: (cell) => typed[cell] > 0,
+      notes: () => [],
+      extra: (cell) => {
+        if (state.walkPhase !== 'input' || selected === null) return '';
+        if (cell === selected) return ' sel';
+        return state.toggles.scope && related(cell, selected) ? ' peer' : '';
+      },
+      pick: (cell) => { if (state.walkPhase === 'input') this.setState({ walkSelected: cell }); }
+    });
+  }
+  typeDigit(digit) {
+    const selected = this.state.walkSelected;
+    if (selected === null) return;
+    const typed = this.state.typed.slice();
+    typed[selected] = digit;
+    this.setState({ typed: typed });
+  }
+  playPanel(kind, index, total, tag, iconKey, final, text) {
+    return {
+      tagCls: 'steptag' + (final ? ' final' : ''), iconCls: 'tagic k-' + iconKey, tag: tag, text: text,
+      nav: this.navFor(kind, index, total),
+      playing: this.state.playing, paused: !this.state.playing, playLabel: this.state.playing ? '暫停' : '播放',
+      toggle: () => this.togglePlay(kind),
+      percent: String(Math.round(index / (total - 1) * 100)), width: (index / (total - 1) * 100).toFixed(1) + '%'
+    };
+  }
+  renderVals() {
+    const state = this.state;
+    const tab = state.tab;
+    const on = (condition, base) => (base || '') + (condition ? (base ? ' on' : 'on') : '');
+    const go = (target) => () => this.go(target);
+    const counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (let index = 0; index < 81; index++) counts[this.valueAt(index)]++;
+    const highlight = state.toggles.same ? this.valueAt(state.selected) : 0;
+
+    let boardCells;
+    let focus = state.selected;
+    if (tab === 'hint') { boardCells = this.hintCells(); focus = HINT_STEPS[state.hintStep].answer === undefined ? 34 : 16; }
+    else if (tab === 'done') { boardCells = this.solvedCells(); focus = -1; }
+    else if (tab === 'review') { const view = this.reviewState(); boardCells = this.reviewCells(view); focus = view.step.cell === undefined ? -1 : view.step.cell; }
+    else if (tab === 'walk') {
+      boardCells = this.walkCells();
+      focus = state.walkPhase === 'solve' ? (SOLVE_ORDER[state.walkIndex] ? SOLVE_ORDER[state.walkIndex][0] : -1) : state.walkPhase === 'input' && state.walkSelected !== null ? state.walkSelected : -1;
+    }
+    else boardCells = this.gameCells();
+    const focusRow = Math.floor(Math.max(focus, 0) / 9), focusColumn = Math.max(focus, 0) % 9;
+
+    const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((digit) => {
+      const remain = Math.max(0, 9 - counts[digit]);
+      return {
+        d: String(digit), remain: String(remain),
+        showBadge: state.toggles.remain && remain > 0 && !state.noteMode,
+        disabled: remain === 0,
+        cls: 'key' + (highlight === digit ? ' on' : '') + (remain === 0 ? ' done' : ''),
+        label: (state.noteMode ? '筆記 ' : '填入 ') + digit + '，還剩 ' + remain + ' 個',
+        pick: () => this.placeDigit(digit, false)
+      };
+    });
+
+    const hintStep = HINT_STEPS[state.hintStep];
+    const hintLast = state.hintStep === HINT_STEPS.length - 1;
+    const hint = {
+      tagCls: 'steptag' + (hintLast ? ' final' : ''), iconCls: 'tagic ' + (hintLast ? 'k-penline' : 'k-filter'),
+      tag: hintStep.tag, text: hintStep.text, isLast: hintLast, notLast: !hintLast, digit: '4',
+      nav: this.navFor('hint', state.hintStep, HINT_STEPS.length),
+      close: go('game'), fill: () => this.fillHint()
+    };
+
+    const reviewStep = REVIEW_STEPS[state.reviewIndex];
+    const reviewTag = REVIEW_TAGS[reviewStep.kind];
+    const reviewText = {
+      start: '遊戲開始時的盤面',
+      fill: '在' + place(reviewStep.cell || 0) + '填入 ' + reviewStep.value,
+      erase: '擦除' + place(reviewStep.cell || 0),
+      note: '在' + place(reviewStep.cell || 0) + '切換筆記 ' + reviewStep.value,
+      hint: '在' + place(reviewStep.cell || 0) + '揭示 ' + reviewStep.value,
+      undo: '收回上一步',
+      done: '所有格子都填對了'
+    }[reviewStep.kind];
+    const review = this.playPanel('review', state.reviewIndex, REVIEW_STEPS.length, reviewTag[0], reviewTag[1], reviewStep.kind === 'done', reviewText);
+
+    const walkEntry = SOLVE_ORDER[state.walkIndex];
+    const walkText = !walkEntry ? '解題完成，所有格子都填好了'
+      : walkEntry[2] === 'naked' ? place(walkEntry[0]) + '只剩 ' + walkEntry[1] + ' 這個候選數，所以填入 ' + walkEntry[1] + '。'
+      : unitName(walkEntry[3], walkEntry[4]) + '裡，' + walkEntry[1] + ' 只能放在' + place(walkEntry[0]) + '，所以填入 ' + walkEntry[1] + '。';
+    const walkPanel = this.playPanel('walk', state.walkIndex, SOLVE_ORDER.length + 1,
+      !walkEntry ? '已完成' : walkEntry[2] === 'naked' ? '唯一候選數' : '隱藏唯一數', !walkEntry ? 'trophy' : 'penline', true, walkText);
+    const typedSelected = state.walkSelected;
+    const walkDigits = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((digit) => {
+      let clash = false;
+      if (typedSelected !== null) for (let other = 0; other < 81; other++) if (other !== typedSelected && state.typed[other] === digit && related(other, typedSelected)) clash = true;
+      const current = typedSelected !== null && state.typed[typedSelected] === digit;
+      return { d: String(digit), cls: 'key', label: '輸入 ' + digit, disabled: typedSelected === null || clash || current, pick: () => this.typeDigit(digit) };
+    });
+    const walk = Object.assign({}, walkPanel, {
+      intro: state.walkPhase === 'intro', input: state.walkPhase === 'input', solve: state.walkPhase === 'solve',
+      digits: walkDigits,
+      eraseDisabled: typedSelected === null || !state.typed[typedSelected],
+      empty: state.typed.every((value) => !value),
+      erase: () => this.typeDigit(0),
+      startInput: () => this.setState({ walkPhase: 'input', walkSelected: 40 }),
+      example: () => { this.stopPlaying(); this.setState({ walkPhase: 'solve', walkIndex: 0, dialog: null, playing: false }); },
+      reset: () => { const typed = []; for (let index = 0; index < 81; index++) typed.push(0); this.setState({ typed: typed, dialog: null }); }
+    });
+
+    const recentFilters = [['all', '全部'], ['easy', '簡單'], ['medium', '中等'], ['hard', '困難']].map((pair) => ({
+      label: pair[1], cls: on(state.recentFilter === pair[0]), pressed: state.recentFilter === pair[0],
+      pick: () => this.setState({ recentFilter: pair[0] })
+    }));
+    const recentGames = RECENT.filter((game) => state.recentFilter === 'all' || game.key === state.recentFilter).map((game) => ({
+      level: game.level, when: game.when, time: game.won ? game.time : '已放棄', timeCls: game.won ? '' : 'gave',
+      hints: String(game.hints), won: game.won, gaveUp: !game.won
+    }));
+
+    const flip = (key) => () => { const toggles = Object.assign({}, state.toggles); toggles[key] = !toggles[key]; this.setState({ toggles: toggles }); };
+    const toggleClasses = {}, togglePressed = {}, flips = {};
+    Object.keys(state.toggles).forEach((key) => { toggleClasses[key] = on(state.toggles[key], 'tg'); togglePressed[key] = state.toggles[key]; flips[key] = flip(key); });
+    const styleKeys = ['pixel', 'cyber', 'ink', 'chalk', 'blueprint', 'aurora'];
+    const styleClasses = {}, stylePressed = {}, pickStyle = {};
+    styleKeys.forEach((key) => { styleClasses[key] = on(STYLE.key === key, 'opt'); stylePressed[key] = STYLE.key === key; pickStyle[key] = () => this.say('這張畫布只示範「' + STYLE.name + '」'); });
+    const themeClasses = {}, themePressed = {}, pickTheme = {};
+    [0, 1, 2, 3].forEach((theme) => { themeClasses['t' + theme] = on(state.theme === theme, 'sw'); themePressed['t' + theme] = state.theme === theme; pickTheme['t' + theme] = () => this.setState({ theme: theme }); });
+    const pickMode = (mode) => () => this.setState({ mode: mode });
+    const modeOptions = STYLE.modes.map((pair) => ({ label: pair[1], cls: on(state.mode === pair[0]), pressed: state.mode === pair[0], pick: pickMode(pair[0]) }));
+    const colorModeOptions = modeOptions;
+    const dialogs = { newGame: state.dialog === 'newGame', menu: state.dialog === 'menu', clear: state.dialog === 'clear', reset: state.dialog === 'reset', unknown: state.dialog === 'unknown', done: tab === 'done' };
+    const openDialog = {};
+    ['newGame', 'menu', 'clear', 'reset', 'unknown'].forEach((name) => { openDialog[name] = () => this.setState({ dialog: name, toast: '' }); });
+    const goTo = {};
+    ['home', 'game', 'hint', 'done', 'stats', 'review', 'walk', 'settings', 'changelog'].forEach((name) => { goTo[name] = go(name); });
+    const tabFor = tab === 'changelog' ? 'settings' : tab;
+
+    return {
+      rootCls: 'art m-' + state.mode + ' t' + state.theme + (state.noteMode ? ' noting' : '') + ' on-' + tab,
+      tabs: TABS.map((pair) => ({ label: pair[1], cls: on(tabFor === pair[0]), pressed: tabFor === pair[0], go: go(pair[0]) })),
+      modeOptions: modeOptions, colorModeOptions: colorModeOptions,
+      isHome: tab === 'home', isGameScreen: tab === 'game' || tab === 'hint' || tab === 'done', isHint: tab === 'hint',
+      showDifficultyPill: tab !== 'hint', showInputs: tab !== 'hint',
+      isStats: tab === 'stats', isReview: tab === 'review', isWalk: tab === 'walk', isSettings: tab === 'settings', isChangelog: tab === 'changelog',
+      timerText: tab === 'done' ? '04:31' : '08:42',
+      goTo: goTo, openDialog: openDialog, dialogs: dialogs,
+      closeDialog: () => this.setState({ dialog: null }),
+      hasToast: state.toast !== '', toast: state.toast,
+      autoNotes: () => this.autoNotes(),
+      checkConflicts: () => this.say('沒有發現重複的數字'),
+      difficulties: ['easy', 'medium', 'hard'].map((key) => ({ label: LEVELS[key], cls: on(state.difficulty === key, 'dopt'), pressed: state.difficulty === key, pick: () => this.setState({ difficulty: key }) })),
+      boardCells: boardCells, digits: digits,
+      callout: { left: ((focusColumn >= 6 ? focusColumn : focusColumn + 1) / 9 * 100).toFixed(3) + '%', top: (focusRow / 9 * 100).toFixed(3) + '%', name: 'R' + (focusRow + 1) + 'C' + (focusColumn + 1), side: (focusColumn >= 6 ? 'callout to-left' : 'callout') + (focus < 0 ? ' off' : '') },
+      noteLabel: state.noteMode ? '筆記 開' : '筆記', noteCls: on(state.noteMode, 'ctl'), notePressed: state.noteMode,
+      toggleNote: () => this.setState({ noteMode: !state.noteMode }),
+      undo: () => this.undo(), erase: () => this.erase(),
+      hint: hint, review: review, walk: walk,
+      recentFilters: recentFilters, recentGames: recentGames,
+      styleClasses: styleClasses, stylePressed: stylePressed, pickStyle: pickStyle,
+      themeClasses: themeClasses, themePressed: themePressed, pickTheme: pickTheme,
+      toggleClasses: toggleClasses, togglePressed: togglePressed, flip: flips,
+      languageClasses: { system: on(state.language === 'system'), en: on(state.language === 'en'), zh: on(state.language === 'zh') },
+      pickLanguage: { system: () => this.setState({ language: 'system' }), en: () => this.setState({ language: 'en' }), zh: () => this.setState({ language: 'zh' }) }
+    };
+  }
+}
+
+</script>
+</body>
+</html>
