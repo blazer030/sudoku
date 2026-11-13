@@ -689,5 +689,7 @@ describe("steps that light up in beats", () => {
         expect(linkOrder(full.links)).toEqual(linkOrder(before.links));
     });
 
-    it.todo("should give every listed step its beats");
+    it.each(Object.keys(MARKS_BEFORE_BEATS))("should light %s up in beats", name => {
+        expect(stepNamed(name).beats?.length ?? 0).toBeGreaterThan(1);
+    });
 });

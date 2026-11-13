@@ -927,7 +927,8 @@ export const X_CHAIN: Lesson = {
             kind: "show",
             stage: "explain",
             board: X_CHAIN_SHOW_BOARD,
-            marks: { ...X_CHAIN_SHOW_MARKS, pattern: X_CHAIN_SHOW_CELLS, lit: cells([1, 6], [5, 8]), links: X_CHAIN_SHOW_LINKS },
+            marks: { ...X_CHAIN_SHOW_MARKS, pattern: X_CHAIN_SHOW_CELLS, links: X_CHAIN_SHOW_LINKS },
+            beats: [{ lit: [at(1, 6)] }, { lit: [at(5, 8)] }],
             textKey: key("xChain", "ends"),
         },
         {
@@ -1043,21 +1044,29 @@ export const XY_CHAIN: Lesson = {
             kind: "show",
             stage: "explain",
             board: XY_CHAIN_SHOW_BOARD,
-            marks: { ...XY_CHAIN_SHOW_MARKS, links: XY_CHAIN_SHOW_LINKS },
+            marks: { dimOthers: true },
+            // Each cell joins with the link that reaches it
+            beats: XY_CHAIN_SHOW_CELLS.map((cell, index) => ({ pattern: [cell], links: XY_CHAIN_SHOW_LINKS.slice(index - 1, index) })),
             textKey: key("xyChain", "cells"),
         },
         {
             kind: "show",
             stage: "explain",
             board: XY_CHAIN_SHOW_BOARD,
-            marks: { ...XY_CHAIN_SHOW_MARKS, lit: cells([2, 5], [2, 7]), links: XY_CHAIN_SHOW_LINKS.slice(0, 1) },
+            marks: XY_CHAIN_SHOW_MARKS,
+            beats: [{ lit: [at(2, 5)] }, { lit: [at(2, 7)], links: XY_CHAIN_SHOW_LINKS.slice(0, 1) }],
             textKey: key("xyChain", "start"),
         },
         {
             kind: "show",
             stage: "explain",
             board: XY_CHAIN_SHOW_BOARD,
-            marks: { ...XY_CHAIN_SHOW_MARKS, lit: cells([3, 9], [5, 9], [7, 9]), links: XY_CHAIN_SHOW_LINKS.slice(0, 4) },
+            marks: { ...XY_CHAIN_SHOW_MARKS, links: XY_CHAIN_SHOW_LINKS.slice(0, 1) },
+            beats: [
+                { lit: [at(3, 9)], links: XY_CHAIN_SHOW_LINKS.slice(1, 2) },
+                { lit: [at(5, 9)], links: XY_CHAIN_SHOW_LINKS.slice(2, 3) },
+                { lit: [at(7, 9)], links: XY_CHAIN_SHOW_LINKS.slice(3, 4) },
+            ],
             textKey: key("xyChain", "middle"),
         },
         {
@@ -1071,7 +1080,8 @@ export const XY_CHAIN: Lesson = {
             kind: "show",
             stage: "explain",
             board: XY_CHAIN_SHOW_BOARD,
-            marks: { ...XY_CHAIN_SHOW_MARKS, lit: cells([2, 5], [7, 1]), links: XY_CHAIN_SHOW_LINKS, emphasized: [9] },
+            marks: { ...XY_CHAIN_SHOW_MARKS, links: XY_CHAIN_SHOW_LINKS, emphasized: [9] },
+            beats: [{ lit: [at(2, 5)] }, { lit: [at(7, 1)] }],
             textKey: key("xyChain", "ends"),
         },
         {

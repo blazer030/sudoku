@@ -29,7 +29,7 @@
 - [x] 3.2 [after: 2.3] 照文字順序為困難組的魚與翼加上 `beats`：X-Wing 與 Swordfish 的 `caseOne`／`caseTwo`、XY-Wing 的 `ends`／`caseOne`／`caseTwo`、W-Wing 的 `caseOne`／`caseTwo`、XYZ-Wing 的 `ends`。
   - 每拍只寫文字在那一刻講到的格子與連線。
   - 驗證：2.2 的完整畫面比對通過。
-- [ ] 3.3 [after: 2.3] 照文字順序為鏈加上 `beats`：X 鏈的 `ends`，XY 鏈的 `cells`／`start`／`middle`／`ends`。連線隨它兩端的格子出現。
+- [x] 3.3 [after: 2.3] 照文字順序為鏈加上 `beats`：X 鏈的 `ends`，XY 鏈的 `cells`／`start`／`middle`／`ends`。連線隨它兩端的格子出現。
   - 完成 3.1 到 3.3 後，把 2.2 的「17 步都要有 `beats`」從 `it.todo` 改成正式測試。
   - 驗證：全部內容測試綠。
 
