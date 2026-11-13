@@ -185,10 +185,10 @@ PAPER_CIRCLE = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 
 STYLES = [
     dict(id='minimal', label='極簡動態', hold='shadow', modes=[('淺色', False), ('深色', True)], candidates=[
-        dict(name='收束光圈', ms=450, how='一圈主題色的框從格子外 1.35 倍處收進格子邊緣、邊收邊淡掉，收到邊緣時（450ms）格子自己的框接手出現。動畫在格子的 ::after。', css='''
-@J::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;box-shadow:0 0 0 2px var(--color-primary);animation:@Kring 450ms cubic-bezier(.2,.8,.2,1) both}
+        dict(name='收束光圈', ms=450, how='一圈主題色的框從格子外 1.35 倍處收進來，收到格子邊緣（450ms）就是格子的框，直接留下，中間沒有空白。動畫在格子的 ::after，跟格子的框同一個樣子（內緣 2px），收到定位時格子自己的框正好接手。', css='''
+@J::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--color-primary);animation:@Kring 450ms cubic-bezier(.2,.8,.2,1) both}
 @J{position:relative}
-@keyframes @Kring{0%{transform:scale(1.35);opacity:0}55%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes @Kring{0%{transform:scale(1.35);opacity:0}45%{opacity:1}100%{transform:scale(1);opacity:1}}
 '''),
         dict(name='輕彈', ms=420, how='格子本身放大到 1.14 倍再回彈到原位（極簡的彈性曲線），蓋在鄰格上方；彈完（420ms）框才出現。動畫在格子本身。', css='''
 @J{position:relative;z-index:2;animation:@Kpop 420ms cubic-bezier(.34,1.56,.64,1)}
@@ -222,13 +222,10 @@ STYLES = [
 '''),
     ]),
     dict(id='pixel', label='8-bit 電玩', hold='cursor', modes=[('掌機', False), ('紅白機', True)], candidates=[
-        dict(name='點陣掃入', ms=320, how='一塊前景色從格子頂端分四步（steps，每 80ms）往下掃滿整格，掃滿即消失；之後（320ms）四角的游標才出現、照常閃爍。動畫在格子的 ::after。', css='''
-@J::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--color-foreground);opacity:0;animation:@Kwipe 320ms steps(1,end)}
-@keyframes @Kwipe{0%{opacity:.85;clip-path:inset(0 0 75% 0)}25%{opacity:.85;clip-path:inset(0 0 50% 0)}50%{opacity:.85;clip-path:inset(0 0 25% 0)}75%{opacity:.85;clip-path:inset(0 0 0 0)}100%{opacity:0}}
-''', drawn=dict(name='游標跳入', ms=300, how='對照・動畫畫出框：格子四角的游標從外圈分三步（steps）跳進定位，之後照常閃爍。動畫在格子的 ::before（游標本身）。', css='''
+        dict(name='游標跳入', ms=300, draws=True, how='格子四角的游標從外圈分三步（steps）跳進定位，跳到定位就是格子的游標，直接留下、照常閃爍，中間沒有空白。動畫在格子的 ::before（游標本身）。', css='''
 @J::before{animation:@Kcursor 300ms steps(3,jump-end) both,pixel-blink 1000ms steps(2,jump-none) 300ms infinite}
 @keyframes @Kcursor{from{inset:-19px}to{inset:-7px}}
-''')),
+'''),
         dict(name='反白閃兩下', ms=480, how='像方塊遊戲消行：整格反白閃兩下（沒有補間，每 120ms 換一次）；閃完（480ms）游標才出現。動畫在格子的 ::after。', css='''
 @J::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--color-foreground);opacity:0;animation:@Kflash 480ms steps(1,end)}
 @keyframes @Kflash{0%{opacity:.85}25%{opacity:0}50%{opacity:.85}75%{opacity:0}100%{opacity:0}}
@@ -248,13 +245,13 @@ STYLES = [
 '''),
     ]),
     dict(id='ink', label='水墨和紙', hold='after', modes=[('淺色', False)], candidates=[
-        dict(name='淡墨刷過', ms=500, how='一筆乾筆淡墨從左刷到右（帶飛白的細紋，前 60%），再淡掉；刷完（500ms）朱紅圓相才出現。動畫在格子的 ::before，畫在數字與候選數下方，紋理是靜態漸層，不用即時濾鏡。', css='''
+        dict(name='圓相落筆', ms=550, draws=True, how='朱紅圓相照一筆的方向從起筆處畫一圈畫出來（錐形遮罩掃過 360°），畫完就是格子的圓相，直接留下。動畫在格子的 ::after（圓相本身）；角度用 @property 註冊，不用即時濾鏡。', css='''
+@J::after{-webkit-mask:conic-gradient(from 200deg,#000 var(--ink-step-join-sweep),transparent 0);mask:conic-gradient(from 200deg,#000 var(--ink-step-join-sweep),transparent 0);animation:@Ksweep 550ms cubic-bezier(.5,0,.3,1) both}
+@keyframes @Ksweep{from{--ink-step-join-sweep:0deg}to{--ink-step-join-sweep:360deg}}
+''', drawn=dict(name='淡墨刷過', ms=500, how='對照：一筆乾筆淡墨從左刷到右（帶飛白的細紋，前 60%），再淡掉；刷完（500ms）朱紅圓相才出現。動畫在格子的 ::before，畫在數字與候選數下方，紋理是靜態漸層。', css='''
 @J{isolation:isolate}
 @J::before{content:"";position:absolute;inset:24% -2px;z-index:-1;pointer-events:none;border-radius:40% 20% 30% 25%;background:linear-gradient(90deg,color-mix(in srgb,var(--color-foreground) 34%,transparent),color-mix(in srgb,var(--color-foreground) 12%,transparent));-webkit-mask:repeating-linear-gradient(0deg,#000 0 2px,rgba(0,0,0,.35) 2px 3px);mask:repeating-linear-gradient(0deg,#000 0 2px,rgba(0,0,0,.35) 2px 3px);rotate:-2deg;animation:@Kbrush 500ms ease-out both}
 @keyframes @Kbrush{0%{clip-path:inset(0 100% 0 0);opacity:1}60%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0}}
-''', drawn=dict(name='圓相落筆', ms=550, how='對照・動畫畫出框：朱紅圓相照一筆的方向從起筆處畫一圈畫出來（錐形遮罩掃過 360°），畫完即是原本的圓相。動畫在格子的 ::after（圓相本身）；角度用 @property 註冊。', css='''
-@J::after{-webkit-mask:conic-gradient(from 200deg,#000 var(--ink-step-join-sweep),transparent 0);mask:conic-gradient(from 200deg,#000 var(--ink-step-join-sweep),transparent 0);animation:@Ksweep 550ms cubic-bezier(.5,0,.3,1) both}
-@keyframes @Ksweep{from{--ink-step-join-sweep:0deg}to{--ink-step-join-sweep:360deg}}
 ''')),
         dict(name='墨暈', ms=650, how='一滴淡朱墨從格子中心暈開到格子外，邊暈邊淡；暈完（650ms）圓相才出現。動畫在格子的 ::before，畫在數字與候選數下方。', css='''
 @J{isolation:isolate}
@@ -263,7 +260,7 @@ STYLES = [
 '''),
     ]),
     dict(id='chalkboard', label='黑板粉筆', hold=None, modes=[('黑板', True), ('白板', False)], candidates=[
-        dict(name='粉筆圈點', ms=650, how='老師用粉筆（白板是麥克筆）在格子上圈一圈：歪歪的圈照筆順畫出（前 55%），再淡掉。動畫在格子的 ::before（讓出 ::after 給方案 2 的框）；角度用 @property 註冊。', css='''
+        dict(name='粉筆圈點', ms=650, how='老師用粉筆（白板是麥克筆）在格子上照筆順圈一圈。配粉筆圈時，畫的就是那個圈，畫完直接留下（跟水墨的圓相一樣）；「現況」沒有圈，才畫完淡掉（那時動畫在 ::before）。角度用 @property 註冊。', css='''
 @J::before{content:"";position:absolute;inset:1px;z-index:4;pointer-events:none;border-radius:48% 52% 45% 55% / 55% 45% 52% 48%;box-shadow:inset 0 0 0 2.6px var(--color-primary);transform:rotate(-9deg);-webkit-mask:conic-gradient(from 300deg,#000 var(--chalkboard-step-join-sweep),transparent 0);mask:conic-gradient(from 300deg,#000 var(--chalkboard-step-join-sweep),transparent 0);animation:@Ksweep 650ms ease-out both}
 @keyframes @Ksweep{0%{--chalkboard-step-join-sweep:0deg;opacity:1}55%{--chalkboard-step-join-sweep:360deg;opacity:1}100%{--chalkboard-step-join-sweep:360deg;opacity:0}}
 '''),
@@ -280,7 +277,7 @@ STYLES = [
         dict(name='尺寸線展開', ms=450, how='格子上下各一條帶端點擋線的尺寸線，從中間往兩端分三步（steps）展開到格寬，再淡掉；量完（450ms）實線框才出現。動畫在格子的 ::before。', css='''
 @J::before{content:"";position:absolute;inset:3px 3px;z-index:4;pointer-events:none;background:linear-gradient(var(--color-primary),var(--color-primary)) 0 2px/100% 1px no-repeat,linear-gradient(var(--color-primary),var(--color-primary)) 0 calc(100% - 2px)/100% 1px no-repeat,linear-gradient(var(--color-primary),var(--color-primary)) 0 0/1px 5px no-repeat,linear-gradient(var(--color-primary),var(--color-primary)) 100% 0/1px 5px no-repeat,linear-gradient(var(--color-primary),var(--color-primary)) 0 100%/1px 5px no-repeat,linear-gradient(var(--color-primary),var(--color-primary)) 100% 100%/1px 5px no-repeat;animation:@Kmeasure 450ms both}
 @keyframes @Kmeasure{0%{transform:scaleX(.1);opacity:1;animation-timing-function:steps(3,jump-end)}67%{transform:scaleX(1);opacity:1;animation-timing-function:ease-out}100%{transform:scaleX(1);opacity:0}}
-''', drawn=dict(name='三步吸附', ms=450, how='對照・動畫畫出框：格子的實線框從外面 9px 處分三步（steps）吸到定位，濃度跟著加深。動畫在格子的 ::after（框本身）。', css='''
+''', drawn=dict(name='三步吸附', ms=450, draws=True, how='對照：格子的實線框從外面 9px 處分三步（steps）吸到定位，濃度跟著加深。動畫在格子的 ::after（框本身）。', css='''
 @J::after{animation:@Ksnap 450ms steps(3,jump-end) both}
 @keyframes @Ksnap{from{inset:-9px;opacity:.45}to{inset:3px;opacity:1}}
 ''')),
@@ -314,60 +311,51 @@ PAPER_FRAME = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
                "fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") 50%/100% 100% no-repeat")
 
 FRAME_KEYS = ['none', 'one', 'two']
-SHARED_NOTE = '框加在「亮起」（answer）這個共用標示上，所以提示模式、解題演示的盤面也會一起有框。'
+SHARED_NOTE = '框或圈加在「亮起」（answer）這個共用標示上，所以提示模式、解題演示的盤面也會一起有（那裡沒有依序亮起，會立刻出現）。'
 
 PAPER_INTO_FRAME = '''
 @Jb::before{animation-name:@Kinto}
-@keyframes @Kinto{0%{transform:scale(1.45);clip-path:inset(0 100% 0 0);opacity:.9}50%{transform:scale(1.45);clip-path:inset(0 0 0 0);opacity:.9}100%{transform:scale(1);clip-path:inset(0 0 0 0);opacity:0}}
+@keyframes @Kinto{0%{transform:scale(1.45);clip-path:inset(0 100% 0 0);opacity:.9}45%{transform:scale(1.45);clip-path:inset(0 0 0 0);opacity:.9}75%{transform:scale(1);clip-path:inset(0 0 0 0);opacity:.9}100%{transform:scale(1);clip-path:inset(0 0 0 0);opacity:0}}
 '''
 
-FRAMES = {
-    'paper': [
-        dict(name='現況（不加框）', hold=None, how='現況：格子有標出的候選數時，整格的鉛筆圈關掉，只用粗筆圈住那個候選數；四格都是淡藍底，亮起的兩格只差底色深淺。', css='', endings={}),
-        dict(name='鉛筆方框', hold='after', how='方案 1・鉛筆方框：沿格線手畫一個歪一點的方框，跟原本的圈同一支筆。畫在格子的 ::after（原本整格圈那一層，現在只有它關掉時才換成框），在候選數與它的小圈下方；線只占格子最外 0.5–2.7px。這一步的候選數 4 在格子左緣那一格，小圈的左邊會貼到框線，但框在下面、加上紙本原有的紙色光暈，數字和小圈都不會被蓋掉。', css=f'''
-@F:has([data-note-highlight])::after{{content:"";inset:0;rotate:0deg;-webkit-mask:{PAPER_FRAME};mask:{PAPER_FRAME}}}
-''', endings={
-            ('b', 'after'): PAPER_INTO_FRAME,
-            ('b', 'drawn'): PAPER_INTO_FRAME + '''
-@Jb::after{animation:@Kframe 600ms ease-out both}
-@keyframes @Kframe{0%,50%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
-''',
-        }),
-        dict(name='螢光筆邊', hold='shadow', how='方案 2・螢光筆邊：沿格子內緣一圈 3px、半透明的主題色，像拿螢光筆描了邊。畫在格子本身的 box-shadow（inset），在候選數與小圈下方；半透明，靠在左緣的候選數 4 和它的小圈疊在框上面，仍看得清楚。', css='''
-@F{box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--color-primary) 45%,transparent)}
-''', endings={('b', 'after'): PAPER_INTO_FRAME, ('b', 'drawn'): PAPER_INTO_FRAME}),
-    ],
-    'chalkboard': [
-        dict(name='現況（不加框）', hold=None, how='現況：亮起的格子只有一層淡黃底（黑板 8%、白板 15%，為了候選數好讀才調淡），加上候選數的粉筆圈；跟另外兩格的底色差很少。', css='', endings={}),
-        dict(name='粉筆直框', hold='shadow', how='方案 1・粉筆直框：格子內緣一圈 2px 實線，黑板是黃粉筆、白板是麥克筆。畫在格子本身的 box-shadow（inset），在候選數與粉筆圈下方；只占格子最外 2px。這一步的候選數 4 在格子左緣，粉筆圈會貼到框的左邊，但框在下面，不會蓋掉。', css='''
-@F{box-shadow:inset 0 0 0 2px var(--color-primary)}
-''', endings={}),
-        dict(name='手繪歪框', hold='after', how='方案 2・手繪歪框：四角圓得不一樣、略歪 1°，像在黑板上隨手框起來。畫在格子的 ::after（教學盤面沒有選取格，這層空著），格子設 isolation、框放在 z-index −1，所以在底色之上、候選數與粉筆圈之下；線寬 2.4px、只占格子最外 1–3.4px，靠左緣的粉筆圈會貼到框但不被蓋掉。', css='''
-@F{isolation:isolate}
-@F::after{content:"";position:absolute;inset:1px;z-index:-1;pointer-events:none;border-radius:5px 9px 6px 8px / 8px 5px 9px 6px;box-shadow:inset 0 0 0 2.4px var(--color-primary);transform:rotate(-1.2deg)}
-''', endings={
-            ('a', 'drawn'): '''
+# A chalk circle drawn by candidate A and kept, as ink's 圓相 (owner, second round)
+CHALK_DRAWS_CIRCLE = '''
 @Ja::before{content:none}
 @Ja::after{-webkit-mask:conic-gradient(from 300deg,#000 var(--chalkboard-step-join-sweep),transparent 0);mask:conic-gradient(from 300deg,#000 var(--chalkboard-step-join-sweep),transparent 0);animation:@Kdraw 650ms ease-out both}
 @keyframes @Kdraw{from{--chalkboard-step-join-sweep:0deg}to{--chalkboard-step-join-sweep:360deg}}
-''',
-        }),
+'''
+
+# hold: how the frame waits for an effect that is not itself the frame; drawn_by: the candidates whose effect draws this
+# frame and leave it, so it does not wait; hold_ms: a wait shorter than the effect, where the frame lands mid-effect
+FRAMES = {
+    'paper': [
+        dict(name='現況（不加框）', hold=None, how='現況：格子有標出的候選數時，整格的鉛筆圈關掉，只用粗筆圈住那個候選數；四格都是淡藍底，亮起的兩格只差底色深淺。', css='', endings={}),
+        dict(name='鉛筆方框', hold='after', hold_ms={'b': 450}, how='方案 1・鉛筆方框：沿格線手畫一個歪一點的方框，跟原本的圈同一支筆，整個一起出現（不再由左到右描）。畫在格子的 ::after（原本整格圈那一層，現在只有它關掉時才換成框），在候選數與它的小圈下方；線只占格子最外 0.5–2.7px。這一步的候選數 4 在格子左緣那一格，小圈的左邊會貼到框線，但框在下面、加上紙本原有的紙色光暈，數字和小圈都不會被蓋掉。', css=f'''
+@F:has([data-note-highlight])::after{{content:"";inset:0;rotate:0deg;animation:none;-webkit-mask:{PAPER_FRAME};mask:{PAPER_FRAME}}}
+''', endings={'b': PAPER_INTO_FRAME}),
+        dict(name='螢光筆邊', hold='shadow', hold_ms={'b': 450}, how='方案 2・螢光筆邊：沿格子內緣一圈 3px、半透明的主題色，像拿螢光筆描了邊，整個一起出現。畫在格子本身的 box-shadow（inset），在候選數與小圈下方；半透明，靠在左緣的候選數 4 和它的小圈疊在框上面，仍看得清楚。', css='''
+@F{box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--color-primary) 45%,transparent)}
+''', endings={'b': PAPER_INTO_FRAME}),
+    ],
+    'chalkboard': [
+        dict(name='現況（不加圈）', hold=None, how='現況：亮起的格子只有一層淡黃底（黑板 8%、白板 15%，為了候選數好讀才調淡），加上候選數的粉筆圈；跟另外兩格的底色差很少。', css='', endings={}),
+        dict(name='歪橢圓粉筆圈', hold='after', drawn_by='a', how='圈 1・歪橢圓粉筆圈：跟粉筆圈點畫的同一個圈——四邊鼓得不一樣、轉 −9°，線寬 2.4px，黑板是黃粉筆、白板是麥克筆。畫在格子的 ::after（教學盤面沒有選取格，這層空著），格子設 isolation、圈放在 z-index −1：在底色之上、候選數與它的粉筆圈之下，靠左緣的候選數 4 會疊在圈上，不被蓋掉。', css='''
+@F{isolation:isolate}
+@F::after{content:"";position:absolute;inset:1px;z-index:-1;pointer-events:none;border-radius:48% 52% 45% 55% / 55% 45% 52% 48%;box-shadow:inset 0 0 0 2.4px var(--color-primary);transform:rotate(-9deg)}
+''', endings={'a': CHALK_DRAWS_CIRCLE}),
+        dict(name='開口粉筆圈', hold='after', drawn_by='a', how='圈 2・開口粉筆圈：像水墨的圓相——左上角留一個開口，左邊細（1.4px）、底下重（3px），轉 −24°，比較像一筆帶過的粉筆。畫在格子的 ::after，格子設 isolation、圈放在 z-index −1，在候選數與它的粉筆圈之下；開口在左上，靠左緣的候選數 4 那一段是最細的線。', css='''
+@F{isolation:isolate}
+@F::after{content:"";position:absolute;inset:2px;z-index:-1;pointer-events:none;border:2.4px solid var(--color-primary);border-top-color:transparent;border-left-width:1.4px;border-bottom-width:3px;border-radius:50%;transform:rotate(-24deg)}
+''', endings={'a': CHALK_DRAWS_CIRCLE}),
     ],
 }
 
-# The frame endings that draw the frame themselves, so in 'drawn' they skip the wait
-DRAWN_FRAME_ENDINGS = {('paper', 'one', 'b'), ('chalkboard', 'two', 'a')}
-
-# What a candidate does once there is a frame, shown under it, per reveal
+# What a candidate does once there is a frame or circle, shown under it
 FRAME_ENDINGS = {
-    ('paper', 'a', 'after'): '有框時：螢光筆劃過、淡掉後（650ms）框才出現。',
-    ('paper', 'a', 'drawn'): '有框時：螢光筆劃過、淡掉後（650ms）框才出現（這個效果不畫框，兩種版本一樣）。',
-    ('paper', 'b', 'after'): '有框時：大圈改成收到格子大小、跟框疊合後淡掉（不再縮到 0.6），淡完（600ms）框才出現；候選數的小圈照舊。',
-    ('paper', 'b', 'drawn'): '對照・動畫畫出框：大圈收到格子大小，方案 1 的鉛筆框在大圈收進來的後半段（300–600ms）由左到右描出，交棒給框；方案 2 的螢光筆邊照 owner 版，淡完才出現。',
-    ('chalkboard', 'a', 'after'): '有框時：粉筆圈畫完、淡掉後（650ms）框才出現。',
-    ('chalkboard', 'a', 'drawn'): '對照・動畫畫出框：配手繪歪框時，粉筆不畫圈，直接照筆順描出這個框，畫完不淡掉；配直框照 owner 版，圈淡掉後框才出現。',
-    ('chalkboard', 'b', 'after'): '有框時：粉塵落完（550ms）框才出現。',
-    ('chalkboard', 'b', 'drawn'): '有框時：粉塵落完（550ms）框才出現（這個效果不畫框，兩種版本一樣）。',
+    ('paper', 'a'): '有框時：螢光筆劃過、淡掉（650ms）後，框整個一起出現。',
+    ('paper', 'b'): '有框時：大圈改成收到格子大小（450ms）時框就整個出現，大圈疊在框上再淡掉（不再縮到 0.6），中間沒有空白；候選數的小圈照舊。',
+    ('chalkboard', 'a'): '有圈時：粉筆照筆順畫的就是那個圈，畫完直接留下，跟水墨的圓相一樣，中間沒有空白。',
+    ('chalkboard', 'b'): '有圈時：粉塵落完（550ms）後圈才出現。',
 }
 
 SHADOW_HOLD = ('{selector}{{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,box-shadow;'
@@ -376,7 +364,7 @@ SHADOW_HOLD = ('{selector}{{transition-property:color,background-color,border-co
 
 
 def hold_css(selector, kind, ms, style_id):
-    """The frame of a joining cell held back for the effect's ms."""
+    """The frame of a joining cell held back for ms."""
     if kind == 'shadow':
         return SHADOW_HOLD.format(selector=selector, ms=ms)
     if kind == 'after':
@@ -404,22 +392,22 @@ def candidate_css():
                 root = f'.lsh-root[data-style="{style_id}"][data-candidate="{key}"][data-reveal="{reveal}"]'
                 joining = f'{root} [data-skin~="board"] [data-step-joining="1"]'
                 rules.append(version['css'].replace('@J', joining).replace('@K', f'{style_id}-step-join-{key}-{reveal}-').strip())
-                # The style's own frame waits for the effect, unless this version is the one that draws it
-                if style['hold'] and not (reveal == 'drawn' and 'drawn' in candidate):
+                # The style's own frame waits for an effect that is not itself the frame
+                if style['hold'] and not version.get('draws'):
                     rules.append(hold_css(joining, style['hold'], version['ms'], style_id))
-                # A frame of paper's or chalkboard's waits too, unless this ending draws it
+                # So does a frame of paper's or a circle of chalkboard's, unless this effect draws it
                 for frame_key, frame in zip(FRAME_KEYS, FRAMES.get(style_id, [])):
-                    framed = f'{root}[data-frame="{frame_key}"] [data-skin~="board"] [data-step-joining="1"]'
-                    if frame['hold'] and not (reveal == 'drawn' and (style_id, frame_key, key) in DRAWN_FRAME_ENDINGS):
-                        rules.append(hold_css(framed, frame['hold'], version['ms'], style_id))
+                    if frame['hold'] and frame.get('drawn_by') != key:
+                        framed = f'{root}[data-frame="{frame_key}"] [data-skin~="board"] [data-step-joining="1"]'
+                        rules.append(hold_css(framed, frame['hold'], frame.get('hold_ms', {}).get(key, version['ms']), style_id))
     for style_id, frames in FRAMES.items():
         for frame_key, frame in zip(FRAME_KEYS, frames):
             framed = f'.lsh-root[data-style="{style_id}"][data-frame="{frame_key}"]'
             rules.append(frame['css'].replace('@F', f'{framed} [data-skin~="board"] [data-variant="answer"]').strip())
-            for (key, reveal), css in frame['endings'].items():
-                check_durations(css, (style_id, frame_key, key, reveal))
-                joining = f'{framed}[data-candidate="{key}"][data-reveal="{reveal}"] [data-skin~="board"] [data-step-joining="1"]'
-                rules.append(css.replace(f'@J{key}', joining).replace('@K', f'{style_id}-step-join-frame-{frame_key}-{reveal}-').strip())
+            for key, css in frame['endings'].items():
+                check_durations(css, (style_id, frame_key, key))
+                joining = f'{framed}[data-candidate="{key}"] [data-skin~="board"] [data-step-joining="1"]'
+                rules.append(css.replace(f'@J{key}', joining).replace('@K', f'{style_id}-step-join-frame-{frame_key}-').strip())
     return '\n'.join(rule for rule in rules if rule)
 
 
@@ -474,18 +462,16 @@ STYLE_ATTRIBUTES = ['data-paper-fonts', 'data-pixel-fonts', 'data-cyber-fonts', 
 
 CASE_ONE = '如果第 1 列的 4 在第 3 欄，第 7 列的 4 就只能在第 7 欄。'
 
-FRAME_TIMING_NOTE = ('框等動畫跑完才出現（owner 2026-11-13）：亮起效果播放時，亮起格的框——極簡與實體方塊的主題色框、賽博龐克的黃框、極光的光框、8-bit 的游標角、水墨的圓相、藍圖的實線框、'
-                     '紙本與黑板方案的框——都先不顯示，效果結束才出現。底色不延後：在亮起那一刻就開始換（App 現有的 300ms 顏色漸變），效果播放時就看得出是哪一格。'
-                     '候選數的小圈或圓點在基本標示時就有，不延後。做法：框在格子本身 box-shadow 的風格，用延遲的 transition（box-shadow 延後效果的長度、0s 切換）；'
-                     '框在偽元素的風格，用一段與效果等長、全程 opacity 0 的動畫。')
+FRAME_TIMING_NOTE = ('收尾原則（owner 2026-11-13 第二輪）：效果本身就是框或圈的動畫，就直接收成留下來的框，中間不留空白——極簡 A 收束光圈、8-bit A 游標跳入、水墨 A 圓相落筆、'
+                     '黑板 A 粉筆圈點（配粉筆圈時）。其餘效果不是框，框等效果跑完才出現：極簡 B、實體方塊 A／B（按壓與浮起不是框的動畫，所以不比照極簡）、紙本 A、8-bit B、賽博龐克 A／B、水墨 B、'
+                     '黑板 B、藍圖 A／B、極光 A／B；紙本 B 的大圈收到格子大小時（450ms）框就出現，大圈疊在框上再淡掉。框出現時是整個一起出現，不再由左到右描。'
+                     '底色不延後：在亮起那一刻就開始換（App 現有的 300ms 顏色漸變），效果播放時就看得出是哪一格；候選數的小圈或圓點在基本標示時就有，也不延後。'
+                     '做法：框在格子本身 box-shadow 的風格，用延遲的 transition（box-shadow 延後、0s 切換）；框在偽元素的風格，用一段全程 opacity 0 的動畫；效果本身是框的，動畫停在框的樣子。')
 FRAME_SCOPE_NOTE = ('延後只發生在依序亮起的格子：延後的規則掛在 data-step-joining 上，只有課程依序亮起的那一拍會設；提示模式、解題演示、遊戲回顧的 answer 格不帶這個屬性，框照舊立刻出現。')
 
 REVEAL_NOTES = {
-    'pixel': '原本的 A「游標跳入」是動畫在畫游標（框），所以 owner 版的 A 改成「點陣掃入」，掃完游標才出現；切到對照可以看原本的游標跳入。',
-    'ink': '原本的 A「圓相落筆」是動畫在畫圓相（框），所以 owner 版的 A 改成「淡墨刷過」，刷完圓相才出現；切到對照可以看原本的圓相落筆。',
-    'blueprint': '原本的 B「三步吸附」是動畫在畫實線框，所以 owner 版的 B 改成「尺寸線展開」，量完框才出現；切到對照可以看原本的三步吸附。',
-    'paper': '大圈收小配方案 1：owner 版是大圈收進格子、淡完之後鉛筆框才出現；對照是鉛筆框在大圈收進來的後半段描出。只有這個組合兩版不同。',
-    'chalkboard': '粉筆圈點配手繪歪框：owner 版是圈畫完、淡掉之後框才出現；對照是粉筆直接照筆順描出這個框。只有這個組合兩版不同。',
+    'ink': '預設是圓相落筆（畫圈就留下圈）；對照是第一輪改的淡墨刷過，刷完圓相才出現。',
+    'blueprint': '預設是尺寸線展開，量完實線框才出現；對照是原本的三步吸附，框分三步吸到定位直接留下。',
 }
 
 
@@ -548,7 +534,7 @@ class Component extends DCLogic {
       frame: frameKey,
       reveal: reveal,
       hasReveal: style.drawnCase,
-      reveals: [['after', '動畫結束才出現框（owner 要的）'], ['drawn', '動畫本身畫出框（對照）']].map((item) => ({ label: item[1], cls: item[0] === reveal ? 'on' : '', pressed: item[0] === reveal, pick: () => this.play({ reveal: item[0] }) })),
+      reveals: [['after', '預設（照 owner 的收尾原則）'], ['drawn', '對照']].map((item) => ({ label: item[1], cls: item[0] === reveal ? 'on' : '', pressed: item[0] === reveal, pick: () => this.play({ reveal: item[0] }) })),
       revealHow: style.revealHow,
       hasFrames: frames.length > 0,
       frameOptions: frames.map((item, index) => ({ label: item.name, cls: index === frameIndex ? 'on' : '', pressed: index === frameIndex, pick: () => this.play({ frames: Object.assign({}, state.frames, { [style.id]: index }) }) })),
@@ -607,7 +593,7 @@ def build():
             '<sc-if value="{{hasFrames}}" hint-placeholder-val="{{false}}"><div class="frames"><div class="seg" role="group" aria-label="亮起格的框"><sc-for list="{{frameOptions}}" as="option" hint-placeholder-count="3">'
             '<button type="button" class="{{option.cls}}" aria-pressed="{{option.pressed}}" onClick="{{option.pick}}">{{option.label}}</button></sc-for></div>'
             '<p class="framehow">{{frameHow}}</p><p class="framenote">{{sharedNote}}</p></div></sc-if>'
-            '<sc-if value="{{hasReveal}}" hint-placeholder-val="{{false}}"><div class="frames"><div class="seg" role="group" aria-label="框的出現"><sc-for list="{{reveals}}" as="option" hint-placeholder-count="2">'
+            '<sc-if value="{{hasReveal}}" hint-placeholder-val="{{false}}"><div class="frames"><div class="seg" role="group" aria-label="預設或對照"><sc-for list="{{reveals}}" as="option" hint-placeholder-count="2">'
             '<button type="button" class="{{option.cls}}" aria-pressed="{{option.pressed}}" onClick="{{option.pick}}">{{option.label}}</button></sc-for></div>'
             '<p class="framehow">{{revealHow}}</p></div></sc-if>'
             f'<p class="text">{CASE_ONE}</p>'
@@ -626,7 +612,7 @@ def build():
                                 drawnCase=style['id'] in REVEAL_NOTES, revealHow=REVEAL_NOTES.get(style['id'], ''),
                                 candidates=[dict(key=key, name=candidate['name'], ms=candidate['ms'], how=candidate['how'],
                                                  drawn=({name: candidate['drawn'][name] for name in ('name', 'ms', 'how')} if 'drawn' in candidate else None),
-                                                 withFrame={reveal: FRAME_ENDINGS.get((style['id'], key, reveal), '') for reveal in REVEALS})
+                                                 withFrame={reveal: FRAME_ENDINGS.get((style['id'], key), '') for reveal in REVEALS})
                                             for key, candidate in zip(CANDIDATE_KEYS, style['candidates'])]))
     script = (SCRIPT.replace('__STYLES__', json.dumps(styles_data, ensure_ascii=False)).replace('__BEAT__', str(BEAT_MS))
               .replace('__SHARED__', SHARED_NOTE).replace('__PATTERN__', PATTERN_BACKGROUND).replace('__ANSWER__', ANSWER_BACKGROUND))
