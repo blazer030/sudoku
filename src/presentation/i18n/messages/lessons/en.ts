@@ -29,6 +29,7 @@ export const lessonsEn = {
             backToLessons: "All lessons",
             nextLesson: "Next: {name}",
             playDifficulty: "Play a game: {difficulty}",
+            replay: "Replay",
         },
         complete: {
             title: "Lesson Complete!",

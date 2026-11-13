@@ -81,6 +81,7 @@
                 :progress="progress"
                 :secondary-disabled="secondaryDisabled"
                 :secondary-label="secondaryLabel"
+                :replayable="session.beats.count.value > 0"
                 :shows-note-toggle="session.step.value.kind === 'note' && !session.practice.value.solved"
                 :stage="session.step.value.stage"
                 :step-index="session.stepIndex.value"
@@ -91,6 +92,7 @@
                 @primary="session.next"
                 @secondary="handleSecondary"
                 @toggle-note-mode="session.toggleNoteMode"
+                @replay="session.beats.replay"
             />
         </div>
 

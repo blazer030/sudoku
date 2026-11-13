@@ -703,4 +703,55 @@ describe("LessonScreen", () => {
             expect(explanation(wrapper)).not.toContain(nudgeText());
         });
     });
+
+    describe("a step that lights up in beats", () => {
+        // Row 1, column 7 (from 0: [0][6]) holds a 7 and lights in the step's one beat
+        const BEATS_LESSON: Lesson = {
+            id: "xWing",
+            steps: [
+                { kind: "show", stage: "explain", board: BOARD, marks: { pattern: [cell(0, 6)] }, beats: [{ lit: [cell(0, 6)] }], textKey: "lessons.names.rules" },
+                { kind: "show", stage: "explain", board: BOARD, marks: {}, textKey: "lessons.names.fillingIn" },
+            ],
+        };
+        const replay = (wrapper: Screen) => wrapper.find("[data-testid='lesson-replay']");
+        const variantOfLitCell = (wrapper: Screen) => wrapper.get("[data-testid='lesson-cell-0-6']").attributes("data-variant");
+
+        beforeEach(() => { vi.useFakeTimers(); });
+        afterEach(() => { vi.useRealTimers(); });
+
+        it("should offer a replay button on a step with beats only", async () => {
+            const wrapper = mountScreen(BEATS_LESSON);
+            expect(replay(wrapper).exists()).toBe(true);
+
+            await wrapper.get("[data-testid='lesson-next']").trigger("click");
+            await flushPromises();
+            expect(replay(wrapper).exists()).toBe(false);
+        });
+
+        it("should go back to the base marks on replay and play the beat again", async () => {
+            const wrapper = mountScreen(BEATS_LESSON);
+            vi.advanceTimersByTime(700);
+            await flushPromises();
+            expect(variantOfLitCell(wrapper)).toBe("answer");
+
+            await replay(wrapper).trigger("click");
+            await flushPromises();
+            expect(variantOfLitCell(wrapper)).toBe("pattern");
+
+            vi.advanceTimersByTime(700);
+            await flushPromises();
+            expect(variantOfLitCell(wrapper)).toBe("answer");
+        });
+
+        it("should name the replay button in the player's language", async () => {
+            const wrapper = mountScreen(BEATS_LESSON);
+            const english = replay(wrapper).attributes("aria-label");
+
+            i18n.global.locale.value = "zh-Hant";
+            await flushPromises();
+
+            expect(english).toBeTruthy();
+            expect(replay(wrapper).attributes("aria-label")).not.toBe(english);
+        });
+    });
 });

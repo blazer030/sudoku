@@ -50,7 +50,7 @@
 
 ## 5. 重播鈕
 
-- [ ] 5.1 [after: 4.1] 依「重播鈕放在講解文字旁」在 `LessonPanel` 為有 `beats` 的講解步驟加 `RotateCcw` 重播鈕（`data-testid="lesson-replay"`），按下呼叫 `replay()`；`src/presentation/i18n/messages/lessons/en.ts`、`zh-Hant.ts` 加它的無障礙名稱。
+- [x] 5.1 [after: 4.1] 依「重播鈕放在講解文字旁」在 `LessonPanel` 為有 `beats` 的講解步驟加 `RotateCcw` 重播鈕（`data-testid="lesson-replay"`），按下呼叫 `replay()`；`src/presentation/i18n/messages/lessons/en.ts`、`zh-Hant.ts` 加它的無障礙名稱。
   - 驗證：先在 `src/__tests__/presentation/pages/lessons/LessonScreen.test.ts` 寫三個測試：有 `beats` 的步驟顯示重播鈕，沒有的不顯示；按下回到基本標示；切換語言名稱跟著換（新測試先失敗）。
 
 ## 6. 各風格的亮起效果

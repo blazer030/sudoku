@@ -25,46 +25,61 @@
             />
         </div>
 
-        <StepExplanation
-            compact
-            :step-key="messageKey"
-            test-id-prefix="lesson"
-        >
-            <span
-                v-if="messageKind === 'wrong'"
-                class="inline-flex items-start gap-1.5 text-error"
-                data-testid="lesson-wrong"
-                role="alert"
+        <!-- Gives way like the explanation inside it, so a long one still scrolls -->
+        <div class="flex gap-1 min-h-0 shrink!">
+            <StepExplanation
+                class="flex-1 min-w-0"
+                compact
+                :step-key="messageKey"
+                test-id-prefix="lesson"
             >
-                <CircleAlert
-                    :size="16"
-                    class="shrink-0 mt-1"
-                />
-                <span>{{ messageText }}<span
-                    v-if="nudgeText !== null"
-                    class="ms-1 text-foreground"
-                    data-testid="lesson-nudge"
-                >{{ nudgeText }}</span></span>
-            </span>
-            <span
-                v-else-if="messageKind === 'hint'"
-                class="inline-flex items-start gap-1.5 text-primary"
-                data-testid="lesson-hint"
+                <span
+                    v-if="messageKind === 'wrong'"
+                    class="inline-flex items-start gap-1.5 text-error"
+                    data-testid="lesson-wrong"
+                    role="alert"
+                >
+                    <CircleAlert
+                        :size="16"
+                        class="shrink-0 mt-1"
+                    />
+                    <span>{{ messageText }}<span
+                        v-if="nudgeText !== null"
+                        class="ms-1 text-foreground"
+                        data-testid="lesson-nudge"
+                    >{{ nudgeText }}</span></span>
+                </span>
+                <span
+                    v-else-if="messageKind === 'hint'"
+                    class="inline-flex items-start gap-1.5 text-primary"
+                    data-testid="lesson-hint"
+                >
+                    <Lightbulb
+                        :size="16"
+                        class="shrink-0 mt-1"
+                    />
+                    <span>{{ messageText }}</span>
+                </span>
+                <template v-else>
+                    {{ messageText }}<span
+                        v-if="nudgeText !== null"
+                        class="ms-1"
+                        data-testid="lesson-nudge"
+                    >{{ nudgeText }}</span>
+                </template>
+            </StepExplanation>
+            <button
+                v-if="replayable"
+                v-press
+                :aria-label="t('lessons.common.actions.replay')"
+                class="lesson-replay"
+                data-testid="lesson-replay"
+                type="button"
+                @click="emit('replay')"
             >
-                <Lightbulb
-                    :size="16"
-                    class="shrink-0 mt-1"
-                />
-                <span>{{ messageText }}</span>
-            </span>
-            <template v-else>
-                {{ messageText }}<span
-                    v-if="nudgeText !== null"
-                    class="ms-1"
-                    data-testid="lesson-nudge"
-                >{{ nudgeText }}</span>
-            </template>
-        </StepExplanation>
+                <RotateCcw :size="18" />
+            </button>
+        </div>
 
         <div class="flex gap-2.5">
             <button
@@ -112,7 +127,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { LessonStage } from "@/domain/lessons/Lesson";
-import { Check, CircleAlert, Crosshair, Info, Lightbulb, PencilLine } from "@/presentation/components/icon";
+import { Check, CircleAlert, Crosshair, Info, Lightbulb, PencilLine, RotateCcw } from "@/presentation/components/icon";
 import StepExplanation from "@/presentation/components/step-presentation/StepExplanation.vue";
 import StepNavigator from "@/presentation/components/step-presentation/StepNavigator.vue";
 import StepTag from "@/presentation/components/step-presentation/StepTag.vue";
@@ -138,6 +153,8 @@ const props = defineProps<{
     nudgeText: string | null;
     primaryLabel: string;
     primaryDisabled: boolean;
+    /** The step lights up in beats, which the player can play again. */
+    replayable: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -147,6 +164,7 @@ const emit = defineEmits<{
     primary: [];
     secondary: [];
     toggleNoteMode: [];
+    replay: [];
 }>();
 
 const { t } = useI18n();
@@ -163,6 +181,10 @@ const tagLabel = computed(() => {
 
 <style scoped>
 @reference "../../../style/index.css";
+
+.lesson-replay {
+    @apply self-start size-[var(--step-panel-row,2rem)] -mt-1 shrink-0 rounded-full flex items-center justify-center text-foreground-secondary cursor-pointer transition-all duration-200 hover:bg-foreground/5;
+}
 
 .hint-primary {
     @apply flex-[1.6] flex items-center justify-center gap-1.5 py-2.5 rounded-2xl bg-primary text-on-primary text-[15px] font-semibold cursor-pointer shadow-primary transition-all duration-200 hover:bg-primary-hover disabled:opacity-40 disabled:cursor-default disabled:shadow-none;

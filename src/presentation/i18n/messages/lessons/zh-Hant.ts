@@ -30,6 +30,7 @@ export const lessonsZhHant: typeof lessonsEn = {
             backToLessons: "回課程清單",
             nextLesson: "下一課：{name}",
             playDifficulty: "玩一局{difficulty}",
+            replay: "重播",
         },
         complete: {
             title: "完成了！",
