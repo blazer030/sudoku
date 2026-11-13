@@ -9,6 +9,8 @@ import os
 import re
 import sys
 
+from appcss import rewrite_css
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = sys.argv[1]
 APP_CSS = sys.argv[2]
@@ -21,125 +23,6 @@ PANEL_HEIGHT = 486
 BOARD_WIDTH = 900
 BLUEPRINT_HASH_CAPTURED = 'cd504cc3'
 BLUEPRINT_HASH_BUILT = '2e51fced'
-
-# ---------------------------------------------------------------------------------------------------------------
-# The app's stylesheet, moved from the document into the panel
-
-
-def evaluate_media(prelude):
-    """True to unwrap, False to drop, None to keep the query as it is."""
-    query = prelude[len('@media'):].strip()
-    known, unknown = [], False
-    for condition in re.findall(r'\(([^()]*)\)', query):
-        match = re.match(r'\s*(min|max)-(width|height)\s*:\s*([\d.]+)(px|rem)\s*$', condition)
-        if not match:
-            unknown = True
-            continue
-        bound, axis, value, unit = match.groups()
-        size = float(value) * (16 if unit == 'rem' else 1)
-        actual = PHONE_WIDTH if axis == 'width' else PHONE_HEIGHT
-        known.append(actual >= size if bound == 'min' else actual <= size)
-    if ' or ' in query or ',' in query:
-        return None
-    if known and not all(known):
-        return False
-    if unknown:
-        return None
-    return True
-
-
-def rewrite_selector(selector):
-    selector = selector.replace(':root', '.lsh-root')
-    selector = re.sub(r'(?<![\w\-.#\\=:"\'])html(?![\w\-\\])', '.lsh-root', selector)
-    selector = re.sub(r'(?<![\w\-.#\\=:"\'])body(?![\w\-\\])', '.lsh-body', selector)
-    return selector
-
-
-def rewrite_units(declaration):
-    parts = re.split(r'(url\([^)]*\))', declaration)
-    for index in range(0, len(parts), 2):
-        parts[index] = re.sub(r'(?<![\w.\-#\\])(-?\d*\.?\d+)(vw|vh|dvh|svh|lvh|vmax|vmin)(?![\w-])',
-                              lambda match: f'calc({match.group(1)}*var(--lsh-{match.group(2)}))', parts[index])
-    return ''.join(parts)
-
-
-def rewrite_css(css, assets):
-    output, stack, buffer = [], [], []
-    quote, depth, index = None, 0, 0
-
-    def dropping():
-        return 'drop' in stack
-
-    def emit(text):
-        if not dropping():
-            output.append(text)
-
-    while index < len(css):
-        character = css[index]
-        if quote:
-            buffer.append(character)
-            if character == '\\':
-                buffer.append(css[index + 1])
-                index += 1
-            elif character == quote:
-                quote = None
-        elif character in '"\'':
-            quote = character
-            buffer.append(character)
-        elif character == '\\':
-            buffer.append(css[index:index + 2])
-            index += 1
-        elif character == '(':
-            depth += 1
-            buffer.append(character)
-        elif character == ')':
-            depth -= 1
-            buffer.append(character)
-        elif depth == 0 and character == '{':
-            prelude = ''.join(buffer).strip()
-            buffer = []
-            parent = stack[-1] if stack else None
-            if parent == 'keyframes':
-                stack.append('frame')
-                emit(prelude + '{')
-            elif prelude.startswith('@media'):
-                verdict = evaluate_media(prelude)
-                if verdict is False:
-                    stack.append('drop')
-                elif verdict is True:
-                    stack.append('unwrap')
-                else:
-                    stack.append('at')
-                    emit(prelude + '{')
-            elif re.match(r'@(-webkit-)?keyframes', prelude):
-                stack.append('keyframes')
-                emit(prelude + '{')
-            elif prelude.startswith('@'):
-                stack.append('at')
-                emit(prelude + '{')
-            else:
-                stack.append('rule')
-                emit(rewrite_selector(prelude) + '{')
-        elif depth == 0 and character in ';}':
-            text = ''.join(buffer)
-            buffer = []
-            if text.strip():
-                emit(rewrite_units(text) + (';' if character == ';' else ''))
-            if character == '}':
-                kind = stack.pop()
-                if kind not in ('drop', 'unwrap') and not dropping():
-                    output.append('}')
-        else:
-            buffer.append(character)
-        index += 1
-
-    result = ''.join(output)
-    for name, url in assets.items():
-        result = result.replace(f'url(/assets/{name})', f'url({url})')
-    leftover = re.findall(r'url\(/assets/[^)]*\)', result)
-    assert not leftover, leftover
-    return result
-
 
 # ---------------------------------------------------------------------------------------------------------------
 # The two cells that join, R1C3 then R7C7, and blueprint's frame, which points at the first lit cell
@@ -564,7 +447,7 @@ REPLAY_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 def build():
     assets = json.load(open(os.path.join(DATA, 'assets.json')))
     roots = json.load(open(os.path.join(DATA, 'roots.json')))
-    app_css = rewrite_css(open(APP_CSS).read(), assets)
+    app_css = rewrite_css(open(APP_CSS).read(), assets, PHONE_WIDTH, PHONE_HEIGHT)
     default_board = template_board(open(os.path.join(DATA, 'board-default.html')).read())
     blueprint_board = template_board(open(os.path.join(DATA, 'board-blueprint.html')).read())
     screen_class = roots['screenClass']
