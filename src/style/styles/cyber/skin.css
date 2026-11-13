@@ -1039,6 +1039,49 @@
 }
 
 /* Reduced motion: no scaling or sliding; the press wash stays */
+
+/* A lesson beat's light-up (the owner's pick from the design drafts, 2026-11-13): the cells a beat adds carry
+   data-step-joining, set only while motion is allowed, until the next beat. A glowing scan line of the signal runs down the cell from top to bottom (420ms); a lit cell's yellow frame waits for it. Every effect is shorter than a
+   beat and named cyber-step-join-…, which never settles a digit's arrival. */
+[data-style="cyber"] [data-skin~="board"] [data-step-joining] {
+    position: relative;
+}
+
+[data-style="cyber"] [data-skin~="board"] [data-step-joining]::before {
+    content: "";
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    top: -6px;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+    /* The 2px line 6px down, glowing 6px either side; the layer is the cell's height, so moving it by its own height
+       less the line takes the line from the cell's top to its bottom */
+    background: linear-gradient(
+        transparent 0,
+        color-mix(in srgb, var(--color-signal) 45%, transparent) 4px,
+        var(--color-signal) 6px 8px,
+        color-mix(in srgb, var(--color-signal) 45%, transparent) 10px,
+        transparent 14px
+    ) 0 0 / 100% 14px no-repeat;
+    animation: cyber-step-join-scan 420ms cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+
+[data-style="cyber"] [data-skin~="board"] [data-variant="answer"][data-step-joining] {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow;
+    transition-duration: 300ms, 300ms, 300ms, 300ms, 300ms, 300ms, 300ms, 0s;
+    transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, 420ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes cyber-step-join-scan {
+    0% { transform: translateY(0); opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateY(calc(100% - 2px)); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     [data-style="cyber"] .segmented-indicator-motion {
         transition: none;
@@ -1102,6 +1145,10 @@
     [data-style="cyber"] [data-press-motion][data-pressed],
     [data-style="cyber"] [data-press-bounce] {
         transform: none;
+        animation: none;
+    }
+
+    [data-style="cyber"] [data-skin~="board"] [data-step-joining]::before {
         animation: none;
     }
 }

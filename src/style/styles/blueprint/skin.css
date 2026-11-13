@@ -1209,6 +1209,36 @@
 }
 
 /* Reduced motion: no scaling or sliding; the press wash stays */
+
+/* A lesson beat's light-up (the owner's pick from the design drafts, 2026-11-13): the cells a beat adds carry
+   data-step-joining, set only while motion is allowed, until the next beat. Crosshairs of the primary close in on the cell from outside, line up on it and fade, as a measurement takes its mark (450ms), in the digit's arrival language; a lit cell's solid frame waits for them. Every effect is shorter than a
+   beat and named blueprint-step-join-…, which never settles a digit's arrival. */
+[data-style="blueprint"] [data-skin~="board"] [data-step-joining]::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    z-index: 4;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--color-primary), var(--color-primary)) 50% 0 / 1px 100% no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) 0 50% / 100% 1px no-repeat;
+    animation: blueprint-step-join-cross 450ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+[data-style="blueprint"] [data-skin~="board"] [data-variant="answer"][data-step-joining]::after {
+    animation: blueprint-step-join-hold 450ms linear;
+}
+
+@keyframes blueprint-step-join-cross {
+    0% { transform: scale(1.8) rotate(45deg); opacity: 0; }
+    55% { transform: scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: scale(0.6) rotate(0deg); opacity: 0; }
+}
+
+@keyframes blueprint-step-join-hold {
+    from, to { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     [data-style="blueprint"] .segmented-indicator-motion {
         transition: none;
@@ -1271,6 +1301,11 @@
     [data-style="blueprint"] .blueprint-loader-dimension {
         opacity: 1;
         clip-path: none;
+    }
+
+    [data-style="blueprint"] [data-skin~="board"] [data-step-joining]::before,
+    [data-style="blueprint"] [data-skin~="board"] [data-variant="answer"][data-step-joining]::after {
+        animation: none;
     }
 }
 

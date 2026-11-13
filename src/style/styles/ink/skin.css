@@ -1080,6 +1080,50 @@
 [data-style="ink"] .ink-loader-seal { animation: ink-seal 4.2s ease-out infinite both; }
 
 /* Reduced motion: no scaling or sliding; the press wash stays */
+
+/* A lesson beat's light-up (the owner's pick from the design drafts, 2026-11-13): the cells a beat adds carry
+   data-step-joining, set only while motion is allowed, until the next beat. The vermilion 圓相 is drawn by its stroke from where the brush sets down (a conic mask swept round, 550ms) and stays as the lit cell's 圓相, with no gap; a cell with no 圓相 has it drawn and then lets it fade. The sweep's angle is a registered property: where it is not, the mask stays whole and the 圓相 shows at once. Every effect is shorter than a
+   beat and named ink-step-join-…, which never settles a digit's arrival. */
+@property --ink-step-join-sweep {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 360deg;
+}
+
+[data-style="ink"] [data-skin~="board"] [data-variant="answer"][data-step-joining]::after {
+    -webkit-mask: conic-gradient(from 200deg, var(--color-foreground) var(--ink-step-join-sweep), transparent 0);
+    mask: conic-gradient(from 200deg, var(--color-foreground) var(--ink-step-join-sweep), transparent 0);
+    animation: ink-step-join-sweep 550ms cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+
+[data-style="ink"] [data-skin~="board"] [data-step-joining]:not([data-variant="answer"])::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    z-index: 4;
+    pointer-events: none;
+    border: 2.6px solid var(--color-primary);
+    border-top-color: transparent;
+    border-left-width: 1.2px;
+    border-bottom-width: 3.2px;
+    border-radius: 50%;
+    transform: rotate(-28deg);
+    -webkit-mask: conic-gradient(from 200deg, var(--color-foreground) var(--ink-step-join-sweep), transparent 0);
+    mask: conic-gradient(from 200deg, var(--color-foreground) var(--ink-step-join-sweep), transparent 0);
+    animation: ink-step-join-sweep-out 550ms cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+
+@keyframes ink-step-join-sweep {
+    from { --ink-step-join-sweep: 0deg; }
+    to { --ink-step-join-sweep: 360deg; }
+}
+
+@keyframes ink-step-join-sweep-out {
+    0% { --ink-step-join-sweep: 0deg; opacity: 1; }
+    70% { --ink-step-join-sweep: 360deg; opacity: 1; }
+    100% { --ink-step-join-sweep: 360deg; opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     [data-style="ink"] .segmented-indicator-motion {
         transition: none;
@@ -1158,6 +1202,11 @@
     [data-style="ink"] .ink-loader-digit,
     [data-style="ink"] .ink-loader-seal {
         opacity: 1;
+    }
+
+    [data-style="ink"] [data-skin~="board"] [data-variant="answer"][data-step-joining]::after,
+    [data-style="ink"] [data-skin~="board"] [data-step-joining]:not([data-variant="answer"])::after {
+        animation: none;
     }
 }
 

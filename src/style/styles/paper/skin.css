@@ -656,6 +656,41 @@
 
 /* Reduced motion: no stamping, settling, drawing, writing, rubbing or sliding; tilts and the ink overlay
    stay */
+
+/* A lesson beat's light-up (the owner's pick from the design drafts, 2026-11-13): the cells a beat adds carry
+   data-step-joining, set only while motion is allowed, until the next beat. A highlighter stroke of the primary runs across the cell from left to right under its digits and notes (the first 45%), then fades (650ms); a lit cell's pencil frame or circle waits for it and comes whole. Every effect is shorter than a
+   beat and named paper-step-join-…, which never settles a digit's arrival. */
+[data-style="paper"] [data-skin~="board"] [data-step-joining] {
+    position: relative;
+    isolation: isolate;
+}
+
+[data-style="paper"] [data-skin~="board"] [data-step-joining]::before {
+    content: "";
+    position: absolute;
+    inset: 22% -3px;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 3px 6px 4px 7px;
+    background: color-mix(in srgb, var(--color-primary) 32%, transparent);
+    rotate: -3deg;
+    animation: paper-step-join-marker 650ms ease-out both;
+}
+
+[data-style="paper"] [data-skin~="board"] [data-variant="answer"][data-step-joining]::after {
+    animation: paper-step-join-hold 650ms linear;
+}
+
+@keyframes paper-step-join-marker {
+    0% { clip-path: inset(0 100% 0 0); opacity: 1; }
+    45% { clip-path: inset(0 0 0 0); opacity: 1; }
+    100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+
+@keyframes paper-step-join-hold {
+    from, to { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     [data-style="paper"] [data-press-motion],
     [data-style="paper"] [data-press-motion][data-pressed],
@@ -713,6 +748,11 @@
     [data-style="paper"] .paper-loader-digit {
         clip-path: none;
         opacity: 1;
+    }
+
+    [data-style="paper"] [data-skin~="board"] [data-step-joining]::before,
+    [data-style="paper"] [data-skin~="board"] [data-variant="answer"][data-step-joining]::after {
+        animation: none;
     }
 }
 

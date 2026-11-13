@@ -72,6 +72,16 @@ describe("reduced motion", () => {
         }
     });
 
+    // A cell joining a lesson beat is marked only while motion is allowed; should reduced motion come on mid-beat, its
+    // light-up stops at once
+    it("should stop a lesson beat's light-up", () => {
+        const [block] = reducedMotionBlocks(css);
+
+        for (const selector of ["[data-step-joining]", "[data-step-joining]::before", "[data-step-joining]::after"]) {
+            expect(block).toContain(selector);
+        }
+    });
+
     // With motion not allowed the completion dialog is marked still: it fades in and out without scaling
     it("should keep a still dialog from scaling in or out, in every style", () => {
         for (const selector of [".modal-enter-from > [data-still]", ".modal-leave-to > [data-still]"]) {

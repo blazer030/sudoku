@@ -659,6 +659,7 @@ describe("ink skin", () => {
         it("should register the soak's measures, settled by default, so every engine eases them alike", () => {
             const registered = new Map<string, Map<string, string>>();
             postcss.parse(INK_CSS).walkAtRules("property", (atRule) => {
+                if (!atRule.params.trim().startsWith("--ink-soak-")) return;
                 const descriptors = new Map<string, string>();
                 atRule.walkDecls((declaration) => {
                     descriptors.set(declaration.prop, collapse(declaration.value));
@@ -671,6 +672,15 @@ describe("ink skin", () => {
                 "--ink-soak-copies": ['"<percentage>"', "false", "0%"],
                 "--ink-soak-fill": ['"<percentage>"', "false", "100%"],
             });
+        });
+
+        it("should register a lesson beat's 圓相 sweep whole by default, so an engine without it shows the 圓相 at once", () => {
+            const descriptors = new Map<string, string>();
+            postcss.parse(INK_CSS).walkAtRules("property", (atRule) => {
+                if (atRule.params.trim() === "--ink-step-join-sweep") atRule.walkDecls((declaration) => { descriptors.set(declaration.prop, collapse(declaration.value)); });
+            });
+
+            expect(Object.fromEntries(descriptors)).toEqual({ syntax: '"<angle>"', inherits: "false", "initial-value": "360deg" });
         });
 
         it("should soak the digit in from a thin fill among spread copies to its own ink", () => {

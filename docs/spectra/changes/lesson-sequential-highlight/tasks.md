@@ -55,13 +55,13 @@
 
 ## 6. 各風格的亮起效果
 
-- [ ] 6.1 [after: 1.2, 4.3, 6.2] 完成 Each style lights the joining cells its own way 與 A joining cell's frame lands with its effect：
+- [x] 6.1 [after: 1.2, 4.3, 6.2] 完成 Each style lights the joining cells its own way 與 A joining cell's frame lands with its effect：
   - 照 design.md「各風格的亮起效果由 owner 從設計稿挑」的表（9 種風格都用 A）與「Design Source」的數值，在 9 種風格的 `src/style/styles/<id>/skin.css` 為 `[data-step-joining]` 寫效果，動畫名稱用 `<style>-step-join-…`；水墨、黑板的錐形遮罩角度用 `@property` 註冊。
   - 依「框的出現時機：效果本身是框就直接收成框，其他等效果結束」：極簡、實體方塊、賽博龐克、極光用延後的 box-shadow transition；紙本、藍圖給框的 ::after 一段 `<style>-step-join-hold`；8-bit、水墨、黑板由效果直接畫框。
   - 在 `src/style/index.css` 的減少動態區塊涵蓋它。
   - `src/__tests__/style/styleCoverage.test.ts` 的 `REQUIRED_SELECTORS` 加 `[data-step-joining]`，`reducedMotion.test.ts` 涵蓋它。
   - 驗證：兩個測試先失敗再轉綠；在開發版的 X-Wing `caseOne`，9 種風格各看一次框出現的時機跟 design.md 的表一致（極簡收到邊緣時框接手、沒有空白）。
-- [ ] 6.2 [after: 1.2] 依「紙本與黑板的亮起格加框」完成 Paper and chalkboard frame the answer cell：
+- [x] 6.2 [after: 1.2] 依「紙本與黑板的亮起格加框」完成 Paper and chalkboard frame the answer cell：
   - 紙本：`src/style/styles/paper/skin.css` 把 answer 格有標出候選數時關掉的 ::after 換成鉛筆方框（遮罩 SVG、`animation: none`、z-index −1），沒有候選數的 answer 格維持整格的鉛筆圈。
   - 黑板：`src/style/styles/chalkboard/skin.css` 的 answer 格設 isolation，::after 畫歪橢圓粉筆圈（z-index −1，在候選數與它的粉筆圈下方），黑板、白板兩種模式都用主題色。
   - `REQUIRED_SELECTORS` 加紙本與黑板 answer 格的 ::after 規則。

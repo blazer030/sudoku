@@ -347,6 +347,46 @@
 /* Reduced motion: no sinking, springing, popping, dropping or sliding; the overlay stays. The loader
    holds four tiles in the tray; the group effect and the celebration never start without motion, so
    they are only stopped. */
+
+/* A lesson beat's light-up (the owner's pick from the design drafts, 2026-11-13): the cells a beat adds carry
+   data-step-joining, set only while motion is allowed, until the next beat. A key pressed: the cell sinks 3px and shrinks a little, a shadow pressed into it, and springs back (450ms); a lit cell's frame waits for it. Every effect is shorter than a
+   beat and named tactile-step-join-…, which never settles a digit's arrival. */
+[data-style="tactile"] [data-skin~="board"] [data-step-joining] {
+    position: relative;
+    z-index: 1;
+    animation: tactile-step-join-press 450ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+[data-style="tactile"] [data-skin~="board"] [data-step-joining]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: inset 0 3px 7px color-mix(in srgb, var(--color-shadow) 38%, transparent);
+    opacity: 0;
+    animation: tactile-step-join-shade 450ms ease-out;
+}
+
+[data-style="tactile"] [data-skin~="board"] [data-variant="answer"][data-step-joining] {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow;
+    transition-duration: 300ms, 300ms, 300ms, 300ms, 300ms, 300ms, 300ms, 0s;
+    transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, 450ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes tactile-step-join-press {
+    0% { transform: none; }
+    35% { transform: translateY(3px) scale(0.95); }
+    100% { transform: none; }
+}
+
+@keyframes tactile-step-join-shade {
+    35% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     [data-style="tactile"] [data-press-motion],
     [data-style="tactile"] [data-press-motion][data-pressed],
@@ -376,6 +416,11 @@
 
     [data-style="tactile"] .tactile-loader-cell:nth-child(n+5) .tactile-loader-tile {
         opacity: 0;
+    }
+
+    [data-style="tactile"] [data-skin~="board"] [data-step-joining],
+    [data-style="tactile"] [data-skin~="board"] [data-step-joining]::after {
+        animation: none;
     }
 }
 

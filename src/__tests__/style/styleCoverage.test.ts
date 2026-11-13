@@ -11,6 +11,7 @@ const LESSON_TOGGLE = ['[data-skin~="lesson-toggle"][aria-pressed="true"]'] as c
 // Each fragment must occur in some selector of that style's sheet
 const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
     minimal: [
+        "[data-step-joining]",
         '[data-skin~="floating-pad"]',
         ...PRESS,
         "[data-group]",
@@ -21,6 +22,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
         ".minimal-loader-square",
     ],
     tactile: [
+        "[data-step-joining]",
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
         '[data-skin~="floating-pad"]',
@@ -41,6 +43,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
         ".tactile-loader-tile",
     ],
     paper: [
+        "[data-step-joining]",
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
         '[data-skin~="floating-pad"]',
@@ -69,6 +72,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
         ".paper-stamp",
     ],
     pixel: [
+        "[data-step-joining]",
         ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
@@ -83,6 +87,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
         ".pixel-stage-letter",
     ],
     cyber: [
+        "[data-step-joining]",
         ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
@@ -99,6 +104,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
         ".cyber-mission",
     ],
     ink: [
+        "[data-step-joining]",
         ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
@@ -120,6 +126,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
         '[data-skin~="hero-vertical"]',
     ],
     chalkboard: [
+        "[data-step-joining]",
         ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
@@ -157,6 +164,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
     ],
     // The press hooks, the shared pieces and the board for now; the moments add theirs
     blueprint: [
+        "[data-step-joining]",
         ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
@@ -185,6 +193,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
     ],
     // The press hooks and the drifting lights for now; the board, the moments and the pages add theirs
     aurora: [
+        "[data-step-joining]",
         ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',

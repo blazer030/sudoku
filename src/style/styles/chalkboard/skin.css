@@ -1467,6 +1467,47 @@
 [data-style="chalkboard"] .chalkboard-loader-smear { animation: chalkboard-loader-smear 5.2s linear infinite both; }
 
 /* Reduced motion: no scaling or sliding; the press wash stays */
+
+/* A lesson beat's light-up (the owner's pick from the design drafts, 2026-11-13): the cells a beat adds carry
+   data-step-joining, set only while motion is allowed, until the next beat. The lit cell's chalk circle (an orange marker on 白板) is drawn by its stroke (a conic mask swept round, 650ms) and stays, with no gap; a cell with no circle has the same circle drawn over it and then lets it fade. The sweep's angle is a registered property: where it is not, the mask stays whole and the circle shows at once. Every effect is shorter than a
+   beat and named chalkboard-step-join-…, which never settles a digit's arrival. */
+@property --chalkboard-step-join-sweep {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 360deg;
+}
+
+[data-style="chalkboard"] [data-skin~="board"] [data-variant="answer"][data-step-joining]::after {
+    -webkit-mask: conic-gradient(from 300deg, var(--color-foreground) var(--chalkboard-step-join-sweep), transparent 0);
+    mask: conic-gradient(from 300deg, var(--color-foreground) var(--chalkboard-step-join-sweep), transparent 0);
+    animation: chalkboard-step-join-draw 650ms ease-out both;
+}
+
+[data-style="chalkboard"] [data-skin~="board"] [data-step-joining]:not([data-variant="answer"])::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: 4;
+    pointer-events: none;
+    border-radius: 48% 52% 45% 55% / 55% 45% 52% 48%;
+    box-shadow: inset 0 0 0 2.6px var(--color-primary);
+    transform: rotate(-9deg);
+    -webkit-mask: conic-gradient(from 300deg, var(--color-foreground) var(--chalkboard-step-join-sweep), transparent 0);
+    mask: conic-gradient(from 300deg, var(--color-foreground) var(--chalkboard-step-join-sweep), transparent 0);
+    animation: chalkboard-step-join-draw-out 650ms ease-out both;
+}
+
+@keyframes chalkboard-step-join-draw {
+    from { --chalkboard-step-join-sweep: 0deg; }
+    to { --chalkboard-step-join-sweep: 360deg; }
+}
+
+@keyframes chalkboard-step-join-draw-out {
+    0% { --chalkboard-step-join-sweep: 0deg; opacity: 1; }
+    55% { --chalkboard-step-join-sweep: 360deg; opacity: 1; }
+    100% { --chalkboard-step-join-sweep: 360deg; opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     [data-style="chalkboard"] .segmented-indicator-motion {
         transition: none;
@@ -1578,6 +1619,11 @@
 
     [data-style="chalkboard"] .chalkboard-loader-reveal {
         stroke-dashoffset: 0;
+    }
+
+    [data-style="chalkboard"] [data-skin~="board"] [data-variant="answer"][data-step-joining]::after,
+    [data-style="chalkboard"] [data-skin~="board"] [data-step-joining]:not([data-variant="answer"])::before {
+        animation: none;
     }
 }
 

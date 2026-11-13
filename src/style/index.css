@@ -416,6 +416,13 @@
   .animate-hint-reveal-pop {
     animation: none;
   }
+
+  /* Only ever set while motion is allowed; should reduced motion come on mid-beat, the light-up stops at once */
+  [data-step-joining],
+  [data-step-joining]::before,
+  [data-step-joining]::after {
+    animation: none !important;
+  }
 }
 
 /* Subtle, thin scrollbars so the centred max-w-screen-sm column doesn't get

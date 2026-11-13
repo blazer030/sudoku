@@ -1059,6 +1059,47 @@
    flashing. The loader holds a still mark, its dots and a part-filled bar; the group effect and the
    celebration never start without motion, so they are only stopped, and a completed group shows
    nothing. */
+
+/* A lesson beat's light-up (the owner's pick from the design drafts, 2026-11-13): the cells a beat adds carry
+   data-step-joining, set only while motion is allowed, until the next beat. The cursor jumps in from outside in three steps (300ms) and lands as the lit cell's cursor, blinking from there, with no gap; a cell with no cursor shows the jump and then drops it. Every effect is shorter than a
+   beat and named pixel-step-join-…, which never settles a digit's arrival. */
+[data-style="pixel"] [data-skin~="board"] [data-variant="answer"][data-step-joining]::before {
+    animation: pixel-step-join-cursor 300ms steps(3, jump-end) both, pixel-blink 1000ms steps(2, jump-none) 300ms infinite;
+}
+
+[data-style="pixel"] [data-skin~="board"] [data-step-joining]:not([data-variant="answer"]) {
+    position: relative;
+}
+
+[data-style="pixel"] [data-skin~="board"] [data-step-joining]:not([data-variant="answer"])::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    z-index: 2;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--color-primary), var(--color-primary)) top left / 12px 4px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) top left / 4px 12px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) top right / 12px 4px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) top right / 4px 12px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) bottom left / 12px 4px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) bottom left / 4px 12px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) bottom right / 12px 4px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) bottom right / 4px 12px no-repeat;
+    animation: pixel-step-join-cursor 300ms steps(3, jump-end) both, pixel-step-join-cursor-out 450ms steps(1, end) both;
+}
+
+/* From half again the cursor's size, about 12px further out on a phone's cell, to its place */
+@keyframes pixel-step-join-cursor {
+    from { transform: scale(1.5); }
+    to { transform: scale(1); }
+}
+
+@keyframes pixel-step-join-cursor-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     [data-style="pixel"] .segmented-indicator-motion {
         transition: none;
@@ -1126,6 +1167,11 @@
 
     /* The arriving burst holds still too */
     [data-style="pixel"] [data-skin~="board"] [data-variant][data-arriving]::after {
+        animation: none;
+    }
+
+    [data-style="pixel"] [data-skin~="board"] [data-variant="answer"][data-step-joining]::before,
+    [data-style="pixel"] [data-skin~="board"] [data-step-joining]:not([data-variant="answer"])::before {
         animation: none;
     }
 }

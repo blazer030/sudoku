@@ -309,6 +309,15 @@ describe("chalkboard skin", () => {
 
         // As light as each mode's candidates need: 黑板's emphasised one holds 4.5:1 at 15%, 白板's at 8%
         // (paletteContrast.test.ts checks every ink on it)
+        it("should register a lesson beat's circle sweep whole by default, so an engine without it shows the circle at once", () => {
+            const descriptors = new Map<string, string>();
+            postcss.parse(CHALKBOARD_CSS).walkAtRules("property", (atRule) => {
+                if (atRule.params.trim() === "--chalkboard-step-join-sweep") atRule.walkDecls((declaration) => { descriptors.set(declaration.prop, collapse(declaration.value)); });
+            });
+
+            expect(Object.fromEntries(descriptors)).toEqual({ syntax: '"<angle>"', inherits: "false", "initial-value": "360deg" });
+        });
+
         it("should wash the answer cell lighter in 白板 than in 黑板", () => {
             expect(declarationsOf(CHALKBOARD_CSS, SCOPE).get("--chalkboard-answer-wash")).toBe("8%");
             expect(declarationsOf(CHALKBOARD_CSS, DARK).get("--chalkboard-answer-wash")).toBe("15%");
