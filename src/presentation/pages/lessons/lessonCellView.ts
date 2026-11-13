@@ -9,7 +9,7 @@ import type { StepCellView, StepHighlight } from "@/presentation/components/step
 const has = (cells: readonly CellReference[] | undefined, cell: CellReference): boolean =>
     (cells ?? []).some(other => sameCell(other, cell));
 
-/** A step's marks with a hint's on top: its cells added, its digits taking over. */
+/** A step's marks with a hint's or a beat's on top: its cells and links added, its digits taking over. */
 export const mergeMarks = (marks: StepMarks, hint: StepMarks | undefined): StepMarks => {
     if (hint === undefined) return marks;
     const joined = <Item>(first: readonly Item[] | undefined, second: readonly Item[] | undefined): readonly Item[] =>
@@ -24,6 +24,9 @@ export const mergeMarks = (marks: StepMarks, hint: StepMarks | undefined): StepM
         lit: joined(marks.lit, hint.lit),
         answers: joined(marks.answers, hint.answers),
         eliminated: joined(marks.eliminated, hint.eliminated),
+        links: joined(marks.links, hint.links),
+        supposed: joined(marks.supposed, hint.supposed),
+        refuted: joined(marks.refuted, hint.refuted),
     };
 };
 

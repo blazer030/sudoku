@@ -166,6 +166,19 @@ describe("mergeMarks", () => {
         expect(merged.keepDigit).toBe(5);
     });
 
+    it("should keep both sets' links, supposed digits and refuted cells", () => {
+        const firstLink = { from: cell(0, 0), to: cell(0, 4), digit: 3, type: "strong" as const };
+        const secondLink = { from: cell(0, 4), to: cell(4, 4), digit: 3, type: "weak" as const };
+        const merged = mergeMarks(
+            { links: [firstLink], supposed: [{ cell: cell(0, 0), digit: 3 }], refuted: [cell(2, 2)] },
+            { links: [secondLink], supposed: [{ cell: cell(4, 4), digit: 5 }], refuted: [cell(3, 3)] },
+        );
+
+        expect(merged.links).toEqual([firstLink, secondLink]);
+        expect(merged.supposed).toEqual([{ cell: cell(0, 0), digit: 3 }, { cell: cell(4, 4), digit: 5 }]);
+        expect(merged.refuted).toEqual([cell(2, 2), cell(3, 3)]);
+    });
+
     it("should leave the step's marks alone without a hint", () => {
         const marks = { range: [cell(0, 0)] };
 

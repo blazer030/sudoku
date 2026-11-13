@@ -9,7 +9,7 @@
 
 ## 2. 模型與驗證
 
-- [ ] 2.1 依「標示分拍：基本標示加上依序疊上的幾拍」讓 `mergeMarks` 也接起 `links`、`supposed`、`refuted`：
+- [x] 2.1 依「標示分拍：基本標示加上依序疊上的幾拍」讓 `mergeMarks` 也接起 `links`、`supposed`、`refuted`：
   - 在 `src/__tests__/presentation/pages/lessons/lessonCellView.test.ts` 先寫測試，兩份標示各有連線、假設或推翻的格子時，結果包含兩份的全部（新測試先失敗）。
   - 改完後，提示模式、課程的現有測試全綠，證明提示的畫面不變。
 - [ ] 2.2 [after: 2.1] 完成 Beats are verified against the full marks 的固定值：
