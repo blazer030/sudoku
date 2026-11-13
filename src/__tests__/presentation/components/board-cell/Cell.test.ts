@@ -34,7 +34,10 @@ describe("Cell", () => {
         });
 
         describe("joining a beat", () => {
-            afterEach(() => { vi.unstubAllGlobals(); });
+            afterEach(() => {
+                vi.unstubAllGlobals();
+                localStorage.clear();
+            });
 
             const stubReducedMotion = (reduce: boolean) => {
                 vi.stubGlobal("matchMedia", (query: string) => ({
@@ -61,6 +64,32 @@ describe("Cell", () => {
                 stubReducedMotion(true);
 
                 expect(mountCell({ puzzleCell: new PuzzleCell(0), hint: { ...view, joining: true } }).attributes("data-step-joining")).toBeUndefined();
+            });
+        });
+
+        describe("colour transition", () => {
+            afterEach(() => {
+                vi.unstubAllGlobals();
+                localStorage.clear();
+            });
+
+            it("should change a step cell's colours over time while motion is allowed", () => {
+                vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query }));
+
+                expect(mountCell({ puzzleCell: new PuzzleCell(0), hint: view }).classes()).toContain("transition-colors");
+            });
+
+            it("should change them at once with motion effects off", () => {
+                vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query }));
+                useSettingsStore().setMotionEffects(false);
+
+                expect(mountCell({ puzzleCell: new PuzzleCell(0), hint: view }).classes()).not.toContain("transition-colors");
+            });
+
+            it("should change them at once when the system asks for reduced motion", () => {
+                vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(prefers-reduced-motion: reduce)", media: query }));
+
+                expect(mountCell({ puzzleCell: new PuzzleCell(0), hint: view }).classes()).not.toContain("transition-colors");
             });
         });
 

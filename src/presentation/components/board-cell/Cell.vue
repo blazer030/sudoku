@@ -126,9 +126,9 @@ const motionAllowed = useMotionAllowed();
 // A lesson beat just added this cell: each style lights it up its own way, only while motion is allowed
 const stepJoining = computed(() => props.hint?.joining === true && motionAllowed());
 
-// Colour changes animate only while hinting, so normal selection stays instant.
+// Colour changes animate only while hinting, so normal selection stays instant, and only while motion is allowed.
 const interactionClass = computed(() => {
-    if (props.hint) return "transition-colors duration-300";
+    if (props.hint) return motionAllowed() ? "transition-colors duration-300" : "";
     return props.puzzleCell.isClue || !props.interactive ? "" : "cursor-pointer";
 });
 

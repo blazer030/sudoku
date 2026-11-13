@@ -45,7 +45,7 @@
   - 驗證：先在 `lessonCellView.test.ts` 寫測試，`joining` 只出現在這一拍新加入的格子；`useLessonSession.test.ts` 加測試，進入 X-Wing `caseOne` 時先是基本標示、700ms 後多一格亮起（新測試先失敗）。
 - [x] 4.3 [after: 4.2] 依「亮起效果的掛點：`data-step-joining`」讓 `Cell` 在 `hint.joining` 且 `useMotionAllowed()` 為真時輸出 `data-step-joining`，並讓 `BoardCell` 略過 `*-step-join-*` 動畫的 `animationend`。
   - 驗證：先寫 `Cell` 的測試，動態效果開關各一個；`BoardCell` 的測試，`<style>-step-join-…` 的 `animationend` 不結算數字的出現（新測試先失敗）。
-- [ ] 4.4 [after: 4.3] 依「動態效果關閉時拿掉格子的顏色漸變」完成 Step cells change colour at once with motion off：讓 `Cell` 只在有 `hint` 且 `useMotionAllowed()` 為真時帶 `transition-colors duration-300`；遊戲提示模式、解題演示、遊戲回顧的 hint 盤面跟著一樣。
+- [x] 4.4 [after: 4.3] 依「動態效果關閉時拿掉格子的顏色漸變」完成 Step cells change colour at once with motion off：讓 `Cell` 只在有 `hint` 且 `useMotionAllowed()` 為真時帶 `transition-colors duration-300`；遊戲提示模式、解題演示、遊戲回顧的 hint 盤面跟著一樣。
   - 驗證：先在 `Cell` 的測試寫兩個案例：動態效果關閉時 hint 格子沒有 `transition-colors`，允許時有（新測試先失敗）；全部測試綠。
 
 ## 5. 重播鈕
