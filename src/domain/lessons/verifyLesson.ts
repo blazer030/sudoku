@@ -117,8 +117,12 @@ export const verifyLessonStep = (step: LessonStep): string[] => {
     if (step.kind === "show" && step.technique !== undefined) {
         problems.push(...verifyTechnique(step.board, step.technique, step.marks.eliminated ?? [], undefined));
     }
-    const supposition = verifySupposed(step.board, answer, step.marks.supposed ?? []);
+    const supposed = step.marks.supposed ?? [];
+    const supposition = verifySupposed(step.board, answer, supposed);
     problems.push(...supposition.problems);
+    (step.marks.refuted ?? [])
+        .filter(cell => !supposed.some(assignment => sameCell(assignment.cell, cell)))
+        .forEach(cell => problems.push(`Row ${cell.row}, column ${cell.column} is refuted but supposes no digit`));
     if (step.kind === "show" && step.contradiction !== undefined) {
         problems.push(...verifyContradiction(supposition.state, step.contradiction));
     }

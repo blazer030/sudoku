@@ -197,5 +197,20 @@ describe("verifyLessonStep", () => {
 
             expect(verifyLessonStep(step)).not.toEqual([]);
         });
+
+        it("should accept a refuted cell that holds a supposed digit", () => {
+            const step = supposing([supposedSeven, followingSeven]);
+            const refuting: LessonStep = { ...step, marks: { ...step.marks, refuted: [supposedSeven.cell] } };
+
+            expect(verifyLessonStep(refuting)).toEqual([]);
+        });
+
+        it("should report a refuted cell that holds no supposed digit", () => {
+            // Row 3, column 3 is open and supposes nothing, so it would show as a wrong digit
+            const step = supposing([supposedSeven]);
+            const refuting: LessonStep = { ...step, marks: { ...step.marks, refuted: [{ row: 2, column: 2 }] } };
+
+            expect(verifyLessonStep(refuting)).not.toEqual([]);
+        });
     });
 });
