@@ -21,6 +21,7 @@
         :dimmed-notes="hint?.dimmedNotes ?? []"
         :crossed="hint?.crossed ?? false"
         :popping="revealed"
+        :data-step-joining="stepJoining ? '' : undefined"
         :class="[interactionClass, 'select-none [-webkit-touch-callout:none]']"
         :role="interactive ? 'button' : undefined"
         @click="handleClick"
@@ -40,6 +41,7 @@ import BoardCell, { type CellVariant, type ValueTextColor, type ValueFontWeight 
 import { PuzzleCell } from "@/domain/board/PuzzleCell";
 import type { HouseKind } from "@/domain/board/geometry";
 import { useLongPress } from "@/presentation/composables/useLongPress";
+import { useMotionAllowed } from "@/presentation/composables/useMotionAllowed";
 import type { StepCellView, StepHighlight } from "@/presentation/components/step-presentation/stepCellView";
 import { vPress } from "@/presentation/directives/press";
 
@@ -118,6 +120,11 @@ const spokenLabel = computed(() => {
     if (notes.value.length > 0) return t("game.cell.notes", { ...place, notes: notes.value.join(" ") });
     return t("game.cell.empty", place);
 });
+
+const motionAllowed = useMotionAllowed();
+
+// A lesson beat just added this cell: each style lights it up its own way, only while motion is allowed
+const stepJoining = computed(() => props.hint?.joining === true && motionAllowed());
 
 // Colour changes animate only while hinting, so normal selection stays instant.
 const interactionClass = computed(() => {

@@ -3,6 +3,7 @@ import { nextTick } from "vue";
 import { i18n } from "@/presentation/i18n";
 import Cell from "@/presentation/components/board-cell/Cell.vue";
 import { PuzzleCell } from "@/domain/board/PuzzleCell";
+import { useSettingsStore } from "@/stores/settingsStore";
 
 describe("Cell", () => {
     const mountCell = (props: { puzzleCell: PuzzleCell } & Record<string, unknown>) =>
@@ -30,6 +31,37 @@ describe("Cell", () => {
             });
 
             expect(wrapper.findAll("[data-note-dimmed]").map(note => note.text())).toEqual(["3"]);
+        });
+
+        describe("joining a beat", () => {
+            afterEach(() => { vi.unstubAllGlobals(); });
+
+            const stubReducedMotion = (reduce: boolean) => {
+                vi.stubGlobal("matchMedia", (query: string) => ({
+                    matches: reduce && query === "(prefers-reduced-motion: reduce)",
+                    media: query,
+                }));
+            };
+
+            it("should mark a joining cell for its style's light-up while motion is allowed", () => {
+                stubReducedMotion(false);
+
+                expect(mountCell({ puzzleCell: new PuzzleCell(0), hint: { ...view, joining: true } }).attributes("data-step-joining")).toBe("");
+                expect(mountCell({ puzzleCell: new PuzzleCell(0), hint: { ...view, joining: false } }).attributes("data-step-joining")).toBeUndefined();
+            });
+
+            it("should not mark it with motion effects off", () => {
+                stubReducedMotion(false);
+                useSettingsStore().setMotionEffects(false);
+
+                expect(mountCell({ puzzleCell: new PuzzleCell(0), hint: { ...view, joining: true } }).attributes("data-step-joining")).toBeUndefined();
+            });
+
+            it("should not mark it when the system asks for reduced motion", () => {
+                stubReducedMotion(true);
+
+                expect(mountCell({ puzzleCell: new PuzzleCell(0), hint: { ...view, joining: true } }).attributes("data-step-joining")).toBeUndefined();
+            });
         });
 
         it("should pass a cross down", () => {

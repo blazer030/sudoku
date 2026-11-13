@@ -221,15 +221,20 @@ const writerMaskId = `digit-writer-${useId()}`;
 const digitWriter = computed(() => (arriving.value && props.value !== 0 && canMaskByReference() ? moments.value.digitWriter ?? null : null));
 
 // The entered digit lies in its own completed group; the group's animation on it (named <style>-group-…)
-// runs on the group effect's clock, so it never settles the arrival
-const settleFromDigit = (event: AnimationEvent) => {
+// runs on the group effect's clock, and a lesson beat's light-up (<style>-step-join-…) on the beat's,
+// so neither ever settles the arrival
+const runsOnItsOwnClock = (event: AnimationEvent): boolean => {
     // jsdom's plain events carry no name
-    const name = event.animationName as string | undefined;
-    if (!(name ?? "").includes("-group-")) settle();
+    const name = (event.animationName as string | undefined) ?? "";
+    return name.includes("-group-") || name.includes("-step-join-");
+};
+
+const settleFromDigit = (event: AnimationEvent) => {
+    if (!runsOnItsOwnClock(event)) settle();
 };
 
 const settleFromCell = (event: AnimationEvent) => {
-    if (event.pseudoElement) settle();
+    if (event.pseudoElement && !runsOnItsOwnClock(event)) settle();
 };
 
 const backgroundClass = computed(() => VARIANT_BACKGROUNDS[props.variant]);

@@ -417,6 +417,17 @@ describe("BoardCell", () => {
 
             expect(wrapper.get("[data-testid='cell-value']").classes()).not.toContain("value-arrive");
         });
+
+        it("should not settle an arrival when a lesson's light-up effect ends on the cell", async () => {
+            // A beat's effect runs on the beat's clock, as a group's does
+            stubReducedMotion(false);
+            const wrapper = mountCell({ value: 0 });
+            await wrapper.setProps({ value: 5 });
+
+            await wrapper.trigger("animationend", { pseudoElement: "::after", animationName: "paper-step-join-hold" });
+
+            expect(wrapper.get("[data-testid='cell-value']").classes()).toContain("value-arrive");
+        });
     });
 
     describe("digit writer", () => {
