@@ -23,7 +23,7 @@
 
 ## 3. 內容分拍
 
-- [ ] 3.1 [after: 2.3] 照文字順序為中等組的步驟加上 `beats`（Arguments light up in the order the text tells them）：顯性三數組 `threeCells`、隱性三數組 `remove`。
+- [x] 3.1 [after: 2.3] 照文字順序為中等組的步驟加上 `beats`（Arguments light up in the order the text tells them）：顯性三數組 `threeCells`、隱性三數組 `remove`。
   - 先對照兩種語言的文案排出每拍。
   - 驗證：2.2 的完整畫面比對通過。
 - [ ] 3.2 [after: 2.3] 照文字順序為困難組的魚與翼加上 `beats`：X-Wing 與 Swordfish 的 `caseOne`／`caseTwo`、XY-Wing 的 `ends`／`caseOne`／`caseTwo`、W-Wing 的 `caseOne`／`caseTwo`、XYZ-Wing 的 `ends`。
