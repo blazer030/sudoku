@@ -16,10 +16,13 @@ describe("useLessonSession", () => {
             steps: [{ kind: "show", stage: "explain", board: BOARD, marks: { supposed: [{ cell: { row: 7, column: 3 }, digit: 7 }] }, textKey: "text" }],
         };
 
-        const session = useLessonSession(lesson);
+        const scope = effectScope();
+        const session = scope.run(() => useLessonSession(lesson));
+        if (session === undefined) throw new Error("The scope did not run");
 
         expect(session.puzzleCells.value[7][3].entry).toBe(7);
         expect(session.puzzleCells.value[7][4].entry).toBe(0);
+        scope.stop();
     });
 });
 

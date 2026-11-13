@@ -53,6 +53,12 @@ describe("Cell", () => {
                 expect(mountCell({ puzzleCell: new PuzzleCell(0), hint: { ...view, joining: false } }).attributes("data-step-joining")).toBeUndefined();
             });
 
+            it("should not mark a step cell of hint mode, the Walkthrough or Game Review, whose view has no beat to join", () => {
+                stubReducedMotion(false);
+
+                expect(mountCell({ puzzleCell: new PuzzleCell(0), hint: { ...view, highlight: "answer" } }).attributes("data-step-joining")).toBeUndefined();
+            });
+
             it("should not mark it with motion effects off", () => {
                 stubReducedMotion(false);
                 useSettingsStore().setMotionEffects(false);

@@ -49,6 +49,16 @@ describe("useLessonBeats", () => {
         stop();
     });
 
+    it("should have no beats on a practice step", () => {
+        const practice = X_WING.steps.find(step => step.kind !== "show" && step.kind !== "done");
+        if (practice === undefined) throw new Error("X-Wing has no practice step");
+        const { beats, stop } = start(practice);
+
+        expect(beats.count.value).toBe(0);
+        expect(beats.playing.value).toBe(false);
+        stop();
+    });
+
     it("should add no beat while another step is shown, and play again from the start on coming back", async () => {
         const { step, beats, stop } = start(caseOne);
         vi.advanceTimersByTime(700);
