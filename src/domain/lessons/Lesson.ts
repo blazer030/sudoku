@@ -73,6 +73,8 @@ interface LessonStepBase {
 export interface ShowStep extends LessonStepBase {
     kind: "show";
     textKey: string;
+    /** Marks added one at a time after the base marks, in the order the text tells them; all of them make the step's full marks. */
+    beats?: readonly StepMarks[];
     /** When set, the marks' eliminations are checked against this technique. */
     technique?: TechniqueId;
     /** Claims that, with every supposed digit on the board, the range has no place left for the digit. */

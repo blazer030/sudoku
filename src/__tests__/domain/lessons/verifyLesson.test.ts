@@ -123,6 +123,24 @@ describe("verifyLessonStep", () => {
         expect(verifyLessonStep(step)).not.toEqual([]);
     });
 
+    it("should check the digits a step's beats show, as well as its base marks", () => {
+        // The answer at row 3, column 3 (counted from 1) is 7
+        const showing = (digit: number): LessonStep => ({
+            kind: "show",
+            stage: "explain",
+            board: {
+                values: "000260701680070090190004500820100040004602900050003028009300074040050036703018000",
+                showsCandidates: false,
+            },
+            marks: {},
+            beats: [{ lit: [{ row: 0, column: 0 }] }, { answers: [{ cell: { row: 2, column: 2 }, digit }] }],
+            textKey: "text",
+        });
+
+        expect(verifyLessonStep(showing(7))).toEqual([]);
+        expect(verifyLessonStep(showing(5))).toEqual(["Row 2, column 2 is shown as 5, not its answer"]);
+    });
+
     describe("supposed digits", () => {
         // The easy board: row 3, column 3 (counted from 1) is box 1's only place for a 7
         const easyBoard: LessonBoard = {

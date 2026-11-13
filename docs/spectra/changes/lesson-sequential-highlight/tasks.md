@@ -12,12 +12,12 @@
 - [x] 2.1 依「標示分拍：基本標示加上依序疊上的幾拍」讓 `mergeMarks` 也接起 `links`、`supposed`、`refuted`：
   - 在 `src/__tests__/presentation/pages/lessons/lessonCellView.test.ts` 先寫測試，兩份標示各有連線、假設或推翻的格子時，結果包含兩份的全部（新測試先失敗）。
   - 改完後，提示模式、課程的現有測試全綠，證明提示的畫面不變。
-- [ ] 2.2 [after: 2.1] 完成 Beats are verified against the full marks 的固定值：
+- [x] 2.2 [after: 2.1] 完成 Beats are verified against the full marks 的固定值：
   - 在 `src/__tests__/domain/lessons/content/lessonContent.test.ts` 把 17 個步驟目前的 `marks` 寫成固定值。
   - 測試：每步完整畫面（`marks` 疊上所有 `beats`）的 `lessonCellViews` 與連線，跟固定值算出來的相同。
   - 測試：17 個步驟每一步都要有 `beats`。這條在第 3 組完成前會失敗，先以 `it.todo` 佔位，第 3 組完成時改成正式測試。
   - 驗證：完整畫面的比對現在就通過（還沒有 `beats` 時，完整畫面就是 `marks`）。
-- [ ] 2.3 [after: 2.2] 在 `src/domain/lessons/Lesson.ts` 為 `ShowStep` 加 `beats?: readonly StepMarks[]`，並讓 `verifyLessonStep` 用完整畫面驗證刪除、答案與假設。
+- [x] 2.3 [after: 2.2] 在 `src/domain/lessons/Lesson.ts` 為 `ShowStep` 加 `beats?: readonly StepMarks[]`，並讓 `verifyLessonStep` 用完整畫面驗證刪除、答案與假設。
   - 先在 `src/__tests__/domain/lessons/verifyLesson.test.ts` 寫一個步驟，只有某一拍帶了答案以外的數字，確認它被回報（新測試先失敗）。
   - 驗證：全部內容測試綠。
 

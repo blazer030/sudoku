@@ -1,14 +1,17 @@
 import { BOARD_SIZE } from "@/domain/board/constants";
 import { LESSONS } from "@/domain/lessons/content";
 import { ALL_LESSON_IDS } from "@/domain/lessons/curriculum";
-import type { Lesson, LessonStep, PracticeStep, StepMarks } from "@/domain/lessons/Lesson";
+import type { Lesson, LessonStep, PracticeStep, ShowStep, StepMarks } from "@/domain/lessons/Lesson";
 import { boardState } from "@/domain/lessons/lessonBoard";
 import { freshPracticeState, practiceReducer, practiceValueAt, type PracticeAction, type PracticeState } from "@/domain/lessons/practice";
+import { fullMarks } from "@/domain/lessons/stepMarks";
 import { verifyLessonStep } from "@/domain/lessons/verifyLesson";
 import { arePeers } from "@/domain/solver/cellRelations";
 import type { CellReference } from "@/domain/solver/SolveStep";
 import { en } from "@/presentation/i18n/messages/en";
 import { zhHant } from "@/presentation/i18n/messages/zh-Hant";
+import { lessonCellViews } from "@/presentation/pages/lessons/lessonCellView";
+import { MARKS_BEFORE_BEATS } from "@/__tests__/domain/lessons/content/marksBeforeBeats";
 
 const lessons: Lesson[] = Object.values(LESSONS);
 
@@ -665,4 +668,26 @@ describe("the Filling in lesson", () => {
             expect(step.marks.noteDigit).toBeUndefined();
         }
     });
+});
+
+describe("steps that light up in beats", () => {
+    const showSteps = lessons.flatMap(lesson => lesson.steps.flatMap(step => (step.kind === "show" ? [{ lesson, step }] : [])));
+    const stepNamed = (name: string): ShowStep => {
+        const [lessonId, stepName] = name.split(".");
+        const found = showSteps.filter(({ lesson, step }) => lesson.id === lessonId && step.textKey === `lessons.content.${lessonId}.${stepName}`);
+        expect(found, name).toHaveLength(1);
+        return found[0].step;
+    };
+    const linkOrder = (links: StepMarks["links"]): string[] =>
+        (links ?? []).map(({ from, to, digit, type }) => `${from.row},${from.column}>${to.row},${to.column}:${digit}${type}`).sort();
+
+    it.each(Object.entries(MARKS_BEFORE_BEATS))("should end %s on the marks it had before beats", (name, before) => {
+        const step = stepNamed(name);
+        const full = fullMarks(step);
+
+        expect(lessonCellViews(step.board, full, freshPracticeState())).toEqual(lessonCellViews(step.board, before, freshPracticeState()));
+        expect(linkOrder(full.links)).toEqual(linkOrder(before.links));
+    });
+
+    it.todo("should give every listed step its beats");
 });

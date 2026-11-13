@@ -2,6 +2,7 @@ import { BOARD_SIZE } from "@/domain/board/constants";
 import { SudokuSolver } from "@/domain/generator/SudokuSolver";
 import { boardGrid, boardState } from "@/domain/lessons/lessonBoard";
 import type { Contradiction, LessonBoard, LessonStep } from "@/domain/lessons/Lesson";
+import { fullMarks } from "@/domain/lessons/stepMarks";
 import type { BoardState } from "@/domain/solver/BoardState";
 import { inSameBox, sameCell } from "@/domain/solver/cellRelations";
 import type { Assignment, CellReference, Elimination, TechniqueId } from "@/domain/solver/SolveStep";
@@ -103,10 +104,11 @@ const verifyContradiction = (state: BoardState, { digit, range }: Contradiction)
         .map(cell => `Row ${cell.row}, column ${cell.column} can still hold ${digit}, so there is no contradiction`);
 };
 
-/** What is wrong with a step's content: an impossible board, or a claim the solver does not make. */
+/** What is wrong with a step's content, with every beat shown: an impossible board, or a claim the solver does not make. */
 export const verifyLessonStep = (step: LessonStep): string[] => {
     const { problems, answer } = verifyBoard(step.board);
     if (answer === null) return problems;
+    const marks = fullMarks(step);
 
     if (step.kind === "place" && answer[step.answer.row][step.answer.column] !== step.digit) {
         problems.push(`Row ${step.answer.row}, column ${step.answer.column} is not ${step.digit}`);
@@ -115,18 +117,18 @@ export const verifyLessonStep = (step: LessonStep): string[] => {
         problems.push(...verifyTechnique(step.board, step.technique, step.removals, step.pattern));
     }
     if (step.kind === "show" && step.technique !== undefined) {
-        problems.push(...verifyTechnique(step.board, step.technique, step.marks.eliminated ?? [], undefined));
+        problems.push(...verifyTechnique(step.board, step.technique, marks.eliminated ?? [], undefined));
     }
-    const supposed = step.marks.supposed ?? [];
+    const supposed = marks.supposed ?? [];
     const supposition = verifySupposed(step.board, answer, supposed);
     problems.push(...supposition.problems);
-    (step.marks.refuted ?? [])
+    (marks.refuted ?? [])
         .filter(cell => !supposed.some(assignment => sameCell(assignment.cell, cell)))
         .forEach(cell => problems.push(`Row ${cell.row}, column ${cell.column} is refuted but supposes no digit`));
     if (step.kind === "show" && step.contradiction !== undefined) {
         problems.push(...verifyContradiction(supposition.state, step.contradiction));
     }
-    (step.marks.answers ?? [])
+    (marks.answers ?? [])
         .filter(({ cell, digit }) => answer[cell.row][cell.column] !== digit)
         .forEach(({ cell, digit }) => problems.push(`Row ${cell.row}, column ${cell.column} is shown as ${digit}, not its answer`));
     return problems;

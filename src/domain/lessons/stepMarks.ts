@@ -1,4 +1,4 @@
-import type { StepMarks } from "@/domain/lessons/Lesson";
+import type { LessonStep, StepMarks } from "@/domain/lessons/Lesson";
 
 /** A step's marks with a hint's or a beat's on top: its cells and links added, its digits taking over. */
 export const mergeMarks = (marks: StepMarks, hint: StepMarks | undefined): StepMarks => {
@@ -20,3 +20,7 @@ export const mergeMarks = (marks: StepMarks, hint: StepMarks | undefined): StepM
         refuted: joined(marks.refuted, hint.refuted),
     };
 };
+
+/** What a step shows once every beat has been added. */
+export const fullMarks = (step: LessonStep): StepMarks =>
+    step.kind === "show" ? (step.beats ?? []).reduce(mergeMarks, step.marks) : step.marks;

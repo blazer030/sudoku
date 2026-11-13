@@ -1,4 +1,4 @@
-import { mergeMarks } from "@/domain/lessons/stepMarks";
+import { fullMarks, mergeMarks } from "@/domain/lessons/stepMarks";
 
 const cell = (row: number, column: number) => ({ row, column });
 
@@ -31,5 +31,39 @@ describe("mergeMarks", () => {
         const marks = { range: [cell(0, 0)] };
 
         expect(mergeMarks(marks, undefined)).toBe(marks);
+    });
+});
+
+describe("fullMarks", () => {
+    const board = { values: "0".repeat(81), showsCandidates: false };
+
+    it("should add an explanation step's beats to its base marks, in order", () => {
+        const step = {
+            kind: "show" as const,
+            stage: "explain" as const,
+            board,
+            marks: { pattern: [cell(0, 0)] },
+            beats: [{ lit: [cell(0, 0)] }, { lit: [cell(4, 4)], keepDigit: 4 }],
+            textKey: "text",
+        };
+
+        const marks = fullMarks(step);
+
+        expect(marks.pattern).toEqual([cell(0, 0)]);
+        expect(marks.lit).toEqual([cell(0, 0), cell(4, 4)]);
+        expect(marks.keepDigit).toBe(4);
+    });
+
+    it("should be a step's own marks when it has no beats", () => {
+        const marks = { pattern: [cell(0, 0)] };
+
+        expect(fullMarks({ kind: "show", stage: "explain", board, marks, textKey: "text" })).toBe(marks);
+    });
+
+    it("should be a practice step's own marks", () => {
+        const marks = { pattern: [cell(0, 0)] };
+        const step = { kind: "place" as const, stage: "follow" as const, board, marks, digit: 1, answer: cell(0, 0), promptKey: "prompt", successKey: "success", hints: [] };
+
+        expect(fullMarks(step)).toBe(marks);
     });
 });
