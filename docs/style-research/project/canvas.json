@@ -350,6 +350,22 @@
    "h": 1400,
    "title": "依序亮起・X-Wing 情況一（9 種風格 × 2 個候選；紙本、黑板的框方案）",
    "is_interactive": true
+  },
+  "StepCoach390.dc.html": {
+   "x": 0,
+   "y": 24526,
+   "w": 826,
+   "h": 1040,
+   "title": "說明跟著拍走・390 × 844",
+   "is_interactive": true
+  },
+  "StepCoach320.dc.html": {
+   "x": 906,
+   "y": 24526,
+   "w": 756,
+   "h": 1040,
+   "title": "說明跟著拍走・320 × 568",
+   "is_interactive": true
   }
  },
  "order": [
@@ -395,7 +411,9 @@
   "IconsMinimal.dc.html",
   "IconsDirection.dc.html",
   "IconsAll.dc.html",
-  "StepJoin.dc.html"
+  "StepJoin.dc.html",
+  "StepCoach390.dc.html",
+  "StepCoach320.dc.html"
  ],
  "notes": {
   "rowTitle": {
@@ -732,6 +750,13 @@
    "text": "課程依序亮起・各風格候選效果",
    "kind": "title1",
    "maxW": 1450
+  },
+  "stepCoachTitle": {
+   "x": 0,
+   "y": 24266,
+   "text": "說明跟著拍走・點一下前進（四種做法）",
+   "kind": "title1",
+   "maxW": 1700
   }
  },
  "designSystems": []
