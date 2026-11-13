@@ -234,11 +234,37 @@ const selectorsOf = (style: StyleId): string[] => {
     return selectors;
 };
 
+// A step's lines lie over the cells (only the digits rise above them), so a cell joining a beat may not lift itself
+const joiningCellLayers = (style: StyleId): string[] => {
+    const hits: string[] = [];
+    postcss.parse(readFileSync(`src/style/styles/${style}/skin.css`, "utf8")).walkRules((rule) => {
+        const onTheCell = rule.selectors.filter(selector => /\[data-step-joining\](:not\([^)]*\))?$/.test(selector.trim()));
+        if (onTheCell.length === 0) return;
+        rule.walkDecls("z-index", (declaration) => { hits.push(`${onTheCell.join(", ")} → z-index: ${declaration.value}`); });
+    });
+    return hits;
+};
+
 describe("style coverage", () => {
     it.each(STYLE_IDS)("%s.css styles every surface its style changes", (style) => {
         const selectors = selectorsOf(style);
         const missing = REQUIRED_SELECTORS[style].filter(fragment => !selectors.some(selector => selector.includes(fragment)));
 
         expect(missing).toEqual([]);
+    });
+
+    it.each(STYLE_IDS)("%s.css keeps a cell joining a lesson beat under the step's lines", (style) => {
+        expect(joiningCellLayers(style)).toEqual([]);
+    });
+
+    it("should not lift tactile's pressed cell over the lines it joins", () => {
+        // X-Wing's caseOne in tactile: row 7, column 7's links stopped at its edge after the last beat
+        const pressed = new Map<string, string>();
+        postcss.parse(readFileSync("src/style/styles/tactile/skin.css", "utf8")).walkRules('[data-style="tactile"] [data-skin~="board"] [data-step-joining]', (rule) => {
+            rule.walkDecls((declaration) => { pressed.set(declaration.prop, declaration.value); });
+        });
+
+        expect(pressed.get("animation")).toContain("tactile-step-join-press");
+        expect(pressed.get("z-index")).toBeUndefined();
     });
 });

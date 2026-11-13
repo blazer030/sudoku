@@ -353,7 +353,6 @@
    beat and named tactile-step-join-…, which never settles a digit's arrival. */
 [data-style="tactile"] [data-skin~="board"] [data-step-joining] {
     position: relative;
-    z-index: 1;
     animation: tactile-step-join-press 450ms cubic-bezier(0.3, 0.7, 0.4, 1);
 }
 
