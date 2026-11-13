@@ -12,6 +12,9 @@
 @import "./styles/blueprint/skin.css";
 @import "./styles/aurora/skin.css";
 
+/* The design canvases' class names are not the app's: keep them out of the bundle */
+@source not "../../docs/style-research";
+
 @variant dark (&:where(.dark, .dark *));
 
 /* Home on a short phone, and on a window too short for its tiles to keep their subtitles */
