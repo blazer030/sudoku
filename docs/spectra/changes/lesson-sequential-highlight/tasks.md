@@ -50,7 +50,7 @@
 
 ## 5. 重播鈕
 
-- [x] 5.1 [after: 4.1] 依「重播鈕放在講解文字旁」在 `LessonPanel` 為有 `beats` 的講解步驟加 `RotateCcw` 重播鈕（`data-testid="lesson-replay"`），按下呼叫 `replay()`；`src/presentation/i18n/messages/lessons/en.ts`、`zh-Hant.ts` 加它的無障礙名稱。
+- [x] 5.1 [after: 4.1] 依「重播鈕放在階段標籤旁」在 `LessonPanel` 為有 `beats` 的講解步驟加 `RotateCcw` 重播鈕（`data-testid="lesson-replay"`），按下呼叫 `replay()`；`src/presentation/i18n/messages/lessons/en.ts`、`zh-Hant.ts` 加它的無障礙名稱。
   - 驗證：先在 `src/__tests__/presentation/pages/lessons/LessonScreen.test.ts` 寫三個測試：有 `beats` 的步驟顯示重播鈕，沒有的不顯示；按下回到基本標示；切換語言名稱跟著換（新測試先失敗）。
 
 ## 6. 各風格的亮起效果
@@ -69,5 +69,5 @@
 
 ## 7. 驗收
 
-- [x] 7.1 [after: 3.3, 4.4, 5.1, 6.1, 6.2] 依「重播鈕放在講解文字旁」在 360×640 與 320 寬、兩種語言、9 種風格下走過 17 個步驟，動態效果開、關各一次。驗證：講解文字不因重播鈕而要捲動；完整畫面跟改動前相同，只有紙本、黑板的 answer 格多了框（圈）；動態效果關閉時沒有亮起效果與顏色漸變。
-- [ ] 7.2 [after: 7.1] 部署到 NAS 測試站，照實際閱讀速度調拍的間隔，調整後的值記進 design.md「播放」一節；在 Chromium、WebKit、Firefox 各看一次效果與動態效果關閉的樣子。驗證：owner 試過後確認間隔與效果。
+- [x] 7.1 [after: 3.3, 4.4, 5.1, 6.1, 6.2] 依「重播鈕放在階段標籤旁」在 360×640 與 320 寬、兩種語言、9 種風格下走過 17 個步驟，動態效果開、關各一次。驗證：講解文字不因重播鈕而要捲動；完整畫面跟改動前相同，只有紙本、黑板的 answer 格多了框（圈）；動態效果關閉時沒有亮起效果與顏色漸變。
+- [ ] 7.2 [after: 7.1] 部署到 NAS 測試站，照實際閱讀速度調拍的間隔，調整後的值記進 design.md「播放」一節；在 Chromium、WebKit、Firefox 各看一次效果與動態效果關閉的樣子。驗證：owner 試過後確認間隔與效果，以及「實作時的調整（2026-11-13）」裡的重播鈕位置與 pattern 格的收尾。

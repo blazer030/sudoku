@@ -20,7 +20,7 @@ An explanation step whose text follows one argument from cell to cell SHALL show
 - **THEN** the step plays again from its base marks, and no beat of it is added while another step is shown
 
 #### Scenario: Replay
-- **WHEN** the player presses the replay button beside the explanation text, during or after the beats
+- **WHEN** the player presses the replay button beside the step's stage tag, during or after the beats
 - **THEN** the board returns to the base marks and plays every beat again in order
 
 #### Scenario: No replay without beats
