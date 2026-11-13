@@ -35,7 +35,7 @@
 
 ## 4. 播放
 
-- [ ] 4.1 [after: 2.3] 依「播放：進到這步自動播一次，停在完整畫面」新增 `src/presentation/pages/lessons/useLessonBeats.ts`：
+- [x] 4.1 [after: 2.3] 依「播放：進到這步自動播一次，停在完整畫面」新增 `src/presentation/pages/lessons/useLessonBeats.ts`：
   - 進到有 `beats` 的步驟顯示 0 拍，每 700ms 加一拍，停在最後一拍。
   - 換步就停止計時，回到這步從頭播。
   - `replay()` 回到 0 拍再播；沒有 `beats` 的步驟永遠是完整畫面。
