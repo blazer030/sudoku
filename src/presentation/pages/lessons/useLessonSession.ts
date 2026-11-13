@@ -3,8 +3,9 @@ import { PuzzleCell } from "@/domain/board/PuzzleCell";
 import { isPracticeStep, type Lesson, type LessonHint, type StepMarks } from "@/domain/lessons/Lesson";
 import { boardGrid } from "@/domain/lessons/lessonBoard";
 import { freshPracticeState, hintsFor, practiceReducer, type PracticeAction, type PracticeFeedback, type PracticeState } from "@/domain/lessons/practice";
+import { mergeMarks } from "@/domain/lessons/stepMarks";
 import type { CellReference } from "@/domain/solver/SolveStep";
-import { lessonCellViews, mergeMarks } from "@/presentation/pages/lessons/lessonCellView";
+import { lessonCellViews } from "@/presentation/pages/lessons/lessonCellView";
 
 export type LessonMessage =
     | { kind: "plain"; key: string }

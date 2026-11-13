@@ -1,6 +1,6 @@
 import type { LessonBoard } from "@/domain/lessons/Lesson";
 import { freshPracticeState } from "@/domain/lessons/practice";
-import { lessonCellViews, mergeMarks } from "@/presentation/pages/lessons/lessonCellView";
+import { lessonCellViews } from "@/presentation/pages/lessons/lessonCellView";
 
 /*
  . . .  2 6 .  7 . 1
@@ -151,37 +151,5 @@ describe("lessonCellViews with supposed digits", () => {
         const views = lessonCellViews(CANDIDATE_BOARD, { supposed: [supposed] }, freshPracticeState());
 
         expect(views[7][3].candidates).toBeNull();
-    });
-});
-
-describe("mergeMarks", () => {
-    it("should add a hint's cells to the step's and let its digits win", () => {
-        const merged = mergeMarks(
-            { range: [cell(0, 0)], keepDigit: 3 },
-            { range: [cell(1, 1)], keepDigit: 5, lit: [cell(2, 2)] },
-        );
-
-        expect(merged.range).toEqual([cell(0, 0), cell(1, 1)]);
-        expect(merged.lit).toEqual([cell(2, 2)]);
-        expect(merged.keepDigit).toBe(5);
-    });
-
-    it("should keep both sets' links, supposed digits and refuted cells", () => {
-        const firstLink = { from: cell(0, 0), to: cell(0, 4), digit: 3, type: "strong" as const };
-        const secondLink = { from: cell(0, 4), to: cell(4, 4), digit: 3, type: "weak" as const };
-        const merged = mergeMarks(
-            { links: [firstLink], supposed: [{ cell: cell(0, 0), digit: 3 }], refuted: [cell(2, 2)] },
-            { links: [secondLink], supposed: [{ cell: cell(4, 4), digit: 5 }], refuted: [cell(3, 3)] },
-        );
-
-        expect(merged.links).toEqual([firstLink, secondLink]);
-        expect(merged.supposed).toEqual([{ cell: cell(0, 0), digit: 3 }, { cell: cell(4, 4), digit: 5 }]);
-        expect(merged.refuted).toEqual([cell(2, 2), cell(3, 3)]);
-    });
-
-    it("should leave the step's marks alone without a hint", () => {
-        const marks = { range: [cell(0, 0)] };
-
-        expect(mergeMarks(marks, undefined)).toBe(marks);
     });
 });
