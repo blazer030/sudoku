@@ -11,7 +11,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = sys.argv[1]
 OUT = os.path.join(HERE, 'stepcoach')
 STEPS = ['xWing', 'xyChain', 'hiddenSubset']
-SCREENS = [(style, language) for style in ['minimal', 'paper', 'chalkboard'] for language in ['zh-Hant', 'en']]
+STYLES = ['minimal', 'tactile', 'paper', 'pixel', 'cyber', 'ink', 'chalkboard', 'blueprint', 'aurora']
+SCREENS = [(style, language) for style in STYLES for language in ['zh-Hant', 'en']]
+# Blueprint frames its boards (axis labels, the target's callout), so its boards are captured on their own
 LINKS = '@@links@@'
 
 
@@ -52,9 +54,20 @@ def split_board(html):
     return without_comments(''.join(out)), parts
 
 
-def compact_step(step):
-    beats = json.load(open(os.path.join(RAW, f'beats-{step}.json')))['beats']
-    shells, parts = zip(*(split_board(board) for board in beats))
+def split_region(region):
+    """A board, or a board in its style's frame: the frame's marks (everything after the board) become one more slot."""
+    if 'data-testid="board-frame"' not in region:
+        return split_board(region)
+    start = region.index('<div', region.index('>') + 1)
+    end = balanced_div(region, start)
+    shell, parts = split_board(region[start:end])
+    parts['frame'] = without_comments(region[end:region.rindex('</div>')])
+    return without_comments(region[:start]) + shell + '@@frame@@</div>', parts
+
+
+def compact_step(step, prefix='beats'):
+    beats = json.load(open(os.path.join(RAW, f'{prefix}-{step}.json')))['beats']
+    shells, parts = zip(*(split_region(board) for board in beats))
     assert len(set(shells)) == 1, step
     slots = {}
     for key in parts[0]:
@@ -73,7 +86,7 @@ def compact_step(step):
 def compact_screen(style, language):
     capture = json.load(open(os.path.join(RAW, f'screen-{style}-{language}.json')))
     screen = capture['screen']
-    board = screen.index('data-testid="lesson-board"')
+    board = screen.index('data-testid="board-frame"' if 'data-testid="board-frame"' in screen else 'data-testid="lesson-board"')
     board_start = screen.rindex('<div', 0, board)
     board_end = balanced_div(screen, board_start)
     header_start = screen.index('<div', screen.index('>') + 1)
@@ -87,5 +100,6 @@ def compact_screen(style, language):
 os.makedirs(OUT, exist_ok=True)
 for step in STEPS:
     json.dump(compact_step(step), open(os.path.join(OUT, f'board-{step}.json'), 'w'), ensure_ascii=False)
+    json.dump(compact_step(step, 'beats-blueprint'), open(os.path.join(OUT, f'board-blueprint-{step}.json'), 'w'), ensure_ascii=False)
 json.dump({f'{style}-{language}': compact_screen(style, language) for style, language in SCREENS},
           open(os.path.join(OUT, 'screens.json'), 'w'), ensure_ascii=False, indent=1)

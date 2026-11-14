@@ -30,14 +30,88 @@ PHONES = {
 }
 
 LANGUAGES = ['zh-Hant', 'en']
+# Each style's bubble: its own card language drawn with a real border and a solid fill, so the tail (an SVG laid over the
+# border, its fill hiding the border where it joins, its stroke the same line) makes one outline with the bubble. tail is
+# the tail's shape: 'smooth' (width w, height h, the border's width b), 'steps' (pixel's 4px staircase) or 'double'
+# (blueprint's double frame); line and fill are CSS colours, fill2 a second fill laid over the first (aurora's glass).
 STYLES = [
-    dict(id='minimal', label='極簡動態', modes=[('淺色', False), ('深色', True)]),
-    dict(id='paper', label='紙本筆記', modes=[('淺色', False)]),
-    dict(id='chalkboard', label='黑板粉筆', modes=[('黑板', True), ('白板', False)]),
+    dict(id='minimal', label='極簡動態', modes=[('淺色', False), ('深色', True)],
+         tail='smooth', b=1.5, w=18, h=9, radius='12px', line='var(--color-primary)', fill='var(--color-card)',
+         extra='box-shadow:0 6px 18px rgba(0,0,0,.16)'),
+    dict(id='tactile', label='實體方塊', modes=[('淺色', False), ('深色', True)],
+         tail='smooth', b=2, w=18, h=9, radius='12px', line='color-mix(in srgb,var(--color-foreground) 26%,var(--color-card))', fill='var(--color-card)',
+         extra='box-shadow:inset 0 1px 0 color-mix(in srgb,#FFFFFF 50%,transparent),0 10px 22px -6px rgba(42,39,36,.32)'),
+    dict(id='paper', label='紙本筆記', modes=[('淺色', False)],
+         tail='smooth', b=1.5, w=18, h=10, radius='5px 4px 6px 4px', line='color-mix(in srgb,var(--color-primary) 72%,var(--color-foreground))', fill='var(--color-card)',
+         extra='box-shadow:3px 4px 0 color-mix(in srgb,var(--color-foreground-secondary) 30%,transparent)'),
+    dict(id='pixel', label='8-bit 電玩', modes=[('掌機', False), ('紅白機', True)],
+         tail='steps', b=4, w=20, h=12, radius='0', line='var(--color-foreground)', fill='var(--color-card)',
+         extra='box-shadow:4px 4px 0 color-mix(in srgb,var(--color-foreground) 35%,transparent);padding:8px 10px'),
+    dict(id='cyber', label='賽博龐克', modes=[('深色', True)],
+         tail='smooth', b=1.5, w=18, h=9, radius='0', line='var(--color-accent)', fill='var(--color-card)',
+         extra='box-shadow:0 0 14px color-mix(in srgb,var(--color-accent) 40%,transparent)'),
+    dict(id='ink', label='水墨和紙', modes=[('淺色', False)],
+         tail='smooth', b=1, w=16, h=9, radius='3px', line='var(--color-border)', fill='var(--color-card)',
+         extra='box-shadow:0 14px 28px -14px rgba(30,27,22,.42)'),
+    dict(id='chalkboard', label='黑板粉筆', modes=[('黑板', True), ('白板', False)],
+         tail='smooth', b=2, w=18, h=10, radius='var(--chalkboard-wob)', line='var(--color-border)', fill='var(--color-background)',
+         extra='box-shadow:0 10px 24px -14px color-mix(in srgb,var(--color-shadow) 60%,transparent)'),
+    dict(id='blueprint', label='藍圖工程', modes=[('藍曬圖', True), ('製圖紙', False)],
+         tail='double', b=1, w=22, h=11, radius='0', line='var(--color-border)', inner='var(--color-foreground)', fill='var(--color-background)',
+         extra='box-shadow:inset 0 0 0 3.25px var(--color-background),inset 0 0 0 4.75px var(--color-foreground),0 18px 30px -18px color-mix(in srgb,var(--color-shadow) 45%,transparent);padding:11px 14px'),
+    dict(id='aurora', label='極光玻璃', modes=[('夜空', True), ('晨光', False)],
+         tail='smooth', b=1.5, w=18, h=9, radius='16px', line='color-mix(in srgb,var(--color-primary) 55%,var(--color-background))',
+         fill='var(--color-background)', fill2='var(--aurora-glass-dialog-fill)',
+         extra='box-shadow:0 8px 28px color-mix(in srgb,var(--color-primary) 30%,transparent)'),
 ]
 
-# Dev build hashes of the panel's scoped styles, and the built stylesheet's
+
+def tail_svg(style):
+    """The tail pointing up, with its bottom edge on the bubble's padding edge: its fill hides the border where it joins,
+    its stroke continues the border up to the tip and back. Pointing down, CSS flips it."""
+    b, w, h = style['b'], style['w'], style['h']
+    fills = [style['fill']] + ([style['fill2']] if style.get('fill2') else [])
+    def filled(points):
+        return ''.join(f'<path d="{points}" style="fill:{fill}"></path>' for fill in fills)
+    if style['tail'] == 'steps':
+        unit = b
+        ink = [(2, 0), (1, 1), (3, 1), (0, 2), (4, 2), (0, 3), (4, 3)]
+        paper = [(2, 1), (1, 2), (2, 2), (3, 2), (1, 3), (2, 3), (3, 3)]
+        rects = ''.join(f'<rect x="{x * unit}" y="{y * unit}" width="{unit}" height="{unit}" style="fill:{fills[0]}"></rect>' for x, y in paper)
+        rects += ''.join(f'<rect x="{x * unit}" y="{y * unit}" width="{unit}" height="{unit}" style="fill:{style["line"]}"></rect>' for x, y in ink)
+        height = 4 * unit
+        return (f'<svg class="tail tail-{style["id"]}" width="{5 * unit}" height="{height}" viewBox="0 0 {5 * unit} {height}" shape-rendering="crispEdges" aria-hidden="true">{rects}</svg>'), 3 * unit + b, 5 * unit / 2
+    center = h + b / 2
+    if style['tail'] == 'double':
+        inner_center = h + b + 4.0
+        run = w / 2 - b / 2
+        cosine = run / math.hypot(run, h)
+        apex_inner = b / 2 + (inner_center - center) / cosine
+        reach = (inner_center - apex_inner) * run / h
+        height = h + b + 6
+        fill = (f'M{b / 2},{h + b + 0.7} L{b / 2},{center} L{w / 2},{b / 2} L{w - b / 2},{center} L{w - b / 2},{h + b + 0.7} '
+                f'L{w / 2 + reach:.2f},{inner_center + 0.9:.2f} L{w / 2 - reach:.2f},{inner_center + 0.9:.2f} Z')
+        lines = (f'<path d="M{b / 2},{center} L{w / 2},{b / 2} L{w - b / 2},{center}" style="fill:none;stroke:{style["line"]};stroke-width:{b};stroke-linejoin:round;stroke-linecap:round"></path>'
+                 f'<path d="M{w / 2 - reach:.2f},{inner_center} L{w / 2},{apex_inner:.2f} L{w / 2 + reach:.2f},{inner_center}" style="fill:none;stroke:{style["inner"]};stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round"></path>')
+        return (f'<svg class="tail tail-{style["id"]}" width="{w}" height="{height}" viewBox="0 0 {w} {height}" aria-hidden="true">{filled(fill)}{lines}</svg>'), h + b, w / 2
+    height = h + b + 1
+    fill = f'M{b / 2},{h + b + 1} L{b / 2},{center} L{w / 2},{b / 2} L{w - b / 2},{center} L{w - b / 2},{h + b + 1} Z'
+    line = (f'<path d="M{b / 2},{center} L{w / 2},{b / 2} L{w - b / 2},{center}" style="fill:none;stroke:{style["line"]};stroke-width:{b};'
+            'stroke-linejoin:round;stroke-linecap:round"></path>')
+    return (f'<svg class="tail tail-{style["id"]}" width="{w}" height="{height}" viewBox="0 0 {w} {height}" aria-hidden="true">{filled(fill)}{line}</svg>'), h + b, w / 2
+
+
+def style_bubble_css(style):
+    _, rise, half = tail_svg(style)
+    background = style['fill'] if not style.get('fill2') else f'linear-gradient({style["fill2"]},{style["fill2"]}),{style["fill"]}'
+    return (f'.lsh-root[data-style="{style["id"]}"] .coach{{--coach-b:{style["b"]}px;--tail-rise:{rise}px;--tail-half:{half}px;'
+            f'border:{style["b"]}px solid {style["line"]};border-radius:{style["radius"]};background:{background};{style["extra"]}}}'
+            f'.lsh-root[data-style="{style["id"]}"] .coach-tail > .tail-{style["id"]}{{display:block}}')
+
+# Dev build hashes of the panel's scoped styles, and the built stylesheet's; blueprint's board frame likewise
 SCOPED_HASHES = {'9917baf3': '3f09d0a1', '22efd987': '541303e0', '11d205d8': 'e39521f4'}
+BLUEPRINT_HASH_CAPTURED = 'cd504cc3'
+BLUEPRINT_HASH_BUILT = '2e51fced'
 
 # Each step's beats, with the cell each one lights (row, column, from 0) and its words. Every part reads on its own:
 # a player who only sees the bubble at that cell still gets a whole sentence.
@@ -90,8 +164,8 @@ WAYS = [
 ]
 
 HINTS = {
-    'zh-Hant': dict(more='點對話框或盤面，看下一句', last='按「下一步」到下一步', board='點盤面看下一句'),
-    'en': dict(more='Tap the bubble or the board for the next part', last='Tap Next for the next step', board='Tap the board for the next part'),
+    'zh-Hant': dict(more='點對話框或盤面，看下一句', last='按「下一步」到下一步', board='點盤面看下一句', bubble='講過的句子會留在這裡'),
+    'en': dict(more='Tap the bubble or the board for the next part', last='Tap Next for the next step', board='Tap the board for the next part', bubble='What has been said stays here'),
 }
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -107,15 +181,22 @@ def tag_attributes(tag):
     return dict(re.findall(r'\s([\w:-]+)="([^"]*)"', tag))
 
 
-def template_board(step):
+def template_board(step, framed=False):
     """One board for the step: each cell that changes keeps one element whose attributes follow the beat, so the app's
-    transitions and the light-up hook behave as they do in the app; what changes inside it is swapped."""
-    data = json.load(open(os.path.join(DATA, f'board-{step["id"]}.json')))
+    transitions and the light-up hook behave as they do in the app; what changes inside it is swapped. framed is
+    blueprint's board, in its frame, whose marks (axis labels, the target's callout) follow the beat too."""
+    data = json.load(open(os.path.join(DATA, f'board-{"blueprint-" if framed else ""}{step["id"]}.json')))
+    hashes = [(f'data-v-{BLUEPRINT_HASH_CAPTURED}', f'data-v-{BLUEPRINT_HASH_BUILT}')]
     shell, slots = data['shell'], data['slots']
+    shell = shell.replace('@@links@@', '@@links@@@@overlay@@')
+    for captured, built in hashes:
+        shell = shell.replace(captured, built)
+        for slot in slots.values():
+            slot['states'] = [state.replace(captured, built) for state in slot['states']]
     flags = {}
     for key, slot in slots.items():
         states = slot['states']
-        holder = f'bd.{step["id"]}.{key}'
+        holder = f'{"bdb" if framed else "bd"}.{step["id"]}.{key}'
         if key == 'gridLinks':
             shell = shell.replace('@@gridLinks@@', f'{{{{{holder}}}}}' if len(states) > 1 else states[0])
             flags[key] = dict(kind='text', states=states, beatState=slot['beatState'])
@@ -123,9 +204,9 @@ def template_board(step):
         if len(states) == 1:
             shell = shell.replace(f'@@{key}@@', states[0])
             continue
-        if key == 'links':
+        if key in ('links', 'frame'):
             blocks = ''.join(f'<sc-if value="{{{{{holder}.s{index}}}}}" hint-placeholder-val="{{{{false}}}}">{state}</sc-if>' for index, state in enumerate(states))
-            shell = shell.replace('@@links@@', blocks)
+            shell = shell.replace(f'@@{key}@@', blocks)
             flags[key] = dict(kind='swap', count=len(states), beatState=slot['beatState'])
             continue
         tags, inners = zip(*(opening_tag(state) for state in states))
@@ -146,7 +227,7 @@ def template_board(step):
         shell = shell.replace(f'@@{key}@@', tag + body + '</div>')
         flags[key] = dict(kind='cell', values=[[attribute.get(name) for name in varying] for attribute in attributes],
                           inner=[distinct.index(inner) for inner in inners], inners=len(distinct), beatState=slot['beatState'])
-    assert '@@' not in shell.replace('@@links@@', ''), re.findall(r'@@\w+@@', shell)[:5]
+    assert '@@' not in shell.replace('@@overlay@@', ''), re.findall(r'@@\w+@@', shell)[:5]
     return shell, flags
 
 
@@ -177,8 +258,8 @@ def beat_marks(step):
 # Where the bubble goes (A and D): beside the beat's cell, above or below it, wherever it covers the least of what the
 # step marks; the cell itself is never covered.
 
-BUBBLE_GAP = 9
-TAIL_MARGIN = 18
+BUBBLE_GAP = 13
+TAIL_MARGIN = 30
 
 
 def text_lines(text, language, bubble):
@@ -237,14 +318,15 @@ def bubble_css(phone_key, phone, steps):
                 vertical = (f'top:calc({(row + 1) / 9 * 100:.4f}% + {BUBBLE_GAP}px)' if place['side'] == 'below'
                             else f'bottom:calc({(9 - row) / 9 * 100:.4f}% + {BUBBLE_GAP}px)')
                 rules.append(f'.coach.{name}{{left:calc({x:.4f}% - {place["tail"]}px);{vertical};width:{phone["bubble"]}px}}')
-                rules.append(f'.coach.{name} .coach-tail{{left:{place["tail"] - 6}px}}')
+                rules.append(f'.coach.{name} .coach-tail{{left:calc({place["tail"]}px - var(--coach-b) - var(--tail-half))}}')
             # B: docked above the board for the top rows, where there is room for it under the header, below it otherwise,
             # with a leader line down the cell's column
             tallest = max(text_lines(step['parts'][language][beat - 1], language, phone['grid']) for language in LANGUAGES) * 20 + 34
             dock = 'above' if row <= 3 and phone['above'] >= tallest else 'below'
             name = f'pb-{step["id"]}-{beat}'
             placements[name] = dict(side=dock)
-            rules.append(f'.coach-dock.{name} .coach-tail{{left:calc({x:.4f}% - 6px)}}')
+            # The docked bubble spans the grid; its tail sits in its padding box, the grid less its borders
+            rules.append(f'.coach-dock.{name} .coach-tail{{left:calc({x:.4f}% + var(--coach-b) * {2 * x / 100 - 1:.4f} - var(--tail-half))}}')
             if dock == 'below':
                 rules.append(f'.coach-leader.{name}{{left:calc({x:.4f}% - 1px);top:calc({(row + 1) / 9 * 100:.4f}% - 2px);bottom:-14px}}')
             else:
@@ -282,15 +364,14 @@ GATES = ['data-paper-fonts', 'data-chalkboard-fonts', 'data-pixel-fonts', 'data-
          'data-blueprint-fonts', 'data-aurora-fonts']
 
 COACH_CSS = '''
-.coach{position:absolute;z-index:30;display:flex;align-items:flex-end;gap:8px;margin:0;padding:9px 12px;border:1.5px solid var(--color-primary);border-radius:12px;background:var(--color-card);color:var(--color-foreground);box-shadow:0 6px 18px rgba(0,0,0,.2);font:inherit;font-size:14px;line-height:20px;text-align:left;cursor:pointer;animation:coach-in 180ms ease-out}
+.coach{position:absolute;z-index:30;display:flex;align-items:flex-end;gap:8px;margin:0;padding:9px 12px;color:var(--color-foreground);font:inherit;font-size:14px;line-height:20px;text-align:left;cursor:pointer;animation:coach-in 180ms ease-out}
 .coach-text{flex:1 1 auto;min-width:0}
-/* A bubble lies over the board, so it is never see-through: chalkboard's cards are a chalk outline on the bare board */
-.lsh-root[data-style="chalkboard"] .coach{background-color:var(--color-background)}
 .coach-count{flex:none;font-size:12px;line-height:20px;font-weight:600;color:var(--color-foreground-secondary);font-variant-numeric:tabular-nums}
-.coach-tail{position:absolute;width:12px;height:12px;background:inherit;border:inherit;border-radius:2px;transform:rotate(45deg);pointer-events:none}
-.coach.below .coach-tail{top:-7.5px;border-right-color:transparent;border-bottom-color:transparent}
-.coach.above .coach-tail{bottom:-7.5px;border-left-color:transparent;border-top-color:transparent}
-.coach-dock{left:-4px;right:-4px}
+.coach-tail{position:absolute;display:block;line-height:0;pointer-events:none}
+.coach-tail > .tail{display:none;overflow:visible}
+.coach.below .coach-tail{top:calc(-1 * var(--tail-rise))}
+.coach.above .coach-tail{bottom:calc(-1 * var(--tail-rise));transform:scaleY(-1)}
+.coach-dock{left:0;right:0}
 .coach-dock.below{top:calc(100% + 14px)}
 .coach-dock.above{bottom:calc(100% + 14px)}
 .coach-leader{position:absolute;z-index:29;width:0;border-left:2px dashed var(--color-primary);pointer-events:none}
@@ -350,7 +431,12 @@ WAY_NOTES = {
           '<b>取捨</b>：完全不擋盤面，最接近現在的畫面；但眼睛還是要在盤面和下面的說明欄之間來回，只是靠顏色幫忙對照。320 × 568 時說明欄只放得下一兩行，前面的句子會捲出去，只看得到最新那句。'],
     'd': ['<b>前進</b>：同 A。對話框說這一拍的那句，說明欄同時一句一句長出來，這一句用亮起格的顏色標著、前面的變淡。',
           '<b>走完時</b>：說明欄是整段完整的說明；最後的對話框留在格子旁。',
-          '<b>取捨</b>：眼睛可以留在格子旁，想回頭看前面講了什麼也找得到。但同一句同時出現在兩處，畫面比較滿；320 × 568 時說明欄只看得到最新那句，等於跟對話框重複。對話框擋到的範圍同 A。'],
+          '<b>取捨</b>：眼睛可以留在格子旁，想回頭看前面講了什麼也找得到。同一句同時出現在兩處，畫面比較滿；對話框擋到的範圍同 A。',
+          '<b>小螢幕</b>：320 × 568 改成說明欄只放講過的句子，見那一塊設計板。'],
+    'd_compact': ['<b>前進</b>：同 A。對話框說這一拍的那句。',
+                  '<b>小螢幕的說明欄（owner 選 D 後改）</b>：320 × 568 的說明欄只放得下一兩行，若照 390 寬的做法，裡面只看得到正在講的那句，跟對話框一字不差。所以這裡說明欄只放「講過的句子」：第一拍時是一行「講過的句子會留在這裡」，之後每點一下，剛才那句就從對話框移進說明欄，最新的在最下面，往上捲看得到更早的。',
+                  '<b>理由</b>：正在講的只在格子旁出現一次，不重複；D「可以回頭看前面講了什麼」的好處留著，而且回頭看的就是剛剛讀過、已經不在對話框裡的那句。',
+                  '<b>走完時</b>：最後一句在對話框，前面的都在說明欄；按「下一步」到下一步。'],
 }
 
 
@@ -363,17 +449,18 @@ def build(phone_key):
 
     boards, flags = [], {}
     for step in STEPS:
-        shell, step_flags = template_board(step)
-        flags[step['id']] = step_flags
         # The bubble, its leader line and a tap on the board ride on the board's grid, so they follow its size
-        overlay = ('<sc-if value="{{ov.bubble}}" hint-placeholder-val="{{false}}"><button type="button" class="{{ov.bubbleCls}}" data-skin="card" '
-                   'aria-label="{{ov.label}}" onClick="{{forward}}"><span class="coach-tail" aria-hidden="true"></span>'
+        tails = ''.join(tail_svg(style)[0] for style in STYLES)
+        overlay = ('<sc-if value="{{ov.bubble}}" hint-placeholder-val="{{false}}"><button type="button" class="{{ov.bubbleCls}}" '
+                   f'aria-label="{{{{ov.label}}}}" onClick="{{{{forward}}}}"><span class="coach-tail" aria-hidden="true">{tails}</span>'
                    '<span class="coach-text">{{ov.text}}</span><span class="coach-count">{{ov.count}}</span></button></sc-if>'
                    '<sc-if value="{{ov.leader}}" hint-placeholder-val="{{false}}"><span class="{{ov.leaderCls}}" aria-hidden="true"></span></sc-if>')
-        shell = shell.replace('@@links@@', '') if '@@links@@' in shell else shell
-        grid_end = shell.rindex('</div></div>')
-        shell = shell[:grid_end] + overlay + shell[grid_end:]
-        boards.append(f'<sc-if value="{{{{is.{step["id"]}}}}}" hint-placeholder-val="{{{{false}}}}">{shell}</sc-if>')
+        for framed in (False, True):
+            shell, step_flags = template_board(step, framed)
+            flags[('blueprint-' if framed else '') + step['id']] = step_flags
+            shell = shell.replace('@@overlay@@', overlay)
+            group = 'boardBlueprint' if framed else 'boardPlain'
+            boards.append(f'<sc-if value="{{{{is.{step["id"]}}}}}" hint-placeholder-val="{{{{false}}}}"><sc-if value="{{{{{group}}}}}" hint-placeholder-val="{{{{false}}}}">{shell}</sc-if></sc-if>')
 
     headers, panels = [], []
     for style in STYLES:
@@ -396,7 +483,7 @@ def build(phone_key):
 
     side = ('<div class="side">'
             f'<h1>說明跟著拍走・{phone["label"]}</h1>'
-            '<p class="sub">每一拍改成點一下才前進。四種做法放同一個課程畫面（盤面、標題列、說明欄都取自 App 開發版，樣式是正式建置），亮起效果與紙本、黑板的框都是 App 現在的樣子。</p>'
+            '<p class="sub">owner 選了 D。每一拍點一下才前進；對話框和箭頭是一個外框，9 種風格各用自己的卡片語彙。A／B／C 留作對照。盤面、標題列、說明欄都取自 App 開發版，樣式是正式建置。</p>'
             '<p class="lab">做法</p><div class="row" role="group" aria-label="做法"><sc-for list="{{ways}}" as="way" hint-placeholder-count="4">'
             '<button type="button" class="{{way.cls}}" aria-pressed="{{way.pressed}}" onClick="{{way.pick}}">{{way.label}}</button></sc-for></div>'
             '<div class="card"><sc-for list="{{wayNotes}}" as="note" hint-placeholder-count="3"><p>{{note.text}}</p></sc-for></div>'
@@ -420,13 +507,13 @@ def build(phone_key):
     script = SCRIPT.replace('__DATA__', json.dumps(dict(
         steps=[dict(id=step['id'], label=step['label'], counter=step['counter'], title=step['title'], parts=step['parts'], was=step['was'],
                     targets=step['targets']) for step in STEPS],
-        ways=WAYS, wayNotes=WAY_NOTES, hints=HINTS, flags=flags, placements={name: place['side'] for name, place in placements.items()},
+        ways=WAYS, wayNotes=dict(WAY_NOTES, d=WAY_NOTES['d_compact'] if phone_key == '320' else WAY_NOTES['d']), hints=HINTS, compact=phone_key == '320', flags=flags, placements={name: place['side'] for name, place in placements.items()},
         styles=[dict(id=style['id'], label=style['label'], modes=[dict(label=label, dark=dark) for label, dark in style['modes']],
                      theme=screens[f'{style["id"]}-zh-Hant']['root'].get('data-color-theme')) for style in STYLES],
     ), ensure_ascii=False))
     html = ('<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<title>說明跟著拍走・' + phone['label'] + '</title>\n'
             '<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n<helmet>\n<style>\n'
-            + app_css + '\n' + BOARD_CSS + '\n' + COACH_CSS + '\n' + placement_css + '\n</style>\n</helmet>\n' + body + '\n</x-dc>\n'
+            + app_css + '\n' + BOARD_CSS + '\n' + COACH_CSS + '\n' + '\n'.join(style_bubble_css(style) for style in STYLES) + '\n' + placement_css + '\n</style>\n</helmet>\n' + body + '\n</x-dc>\n'
             + '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":' + str(width) + ',"height":' + str(height) + '}}\'>\n'
             + script + '\n</script>\n</body>\n</html>\n')
     name = f'StepCoach{phone_key}.dc.html'
@@ -443,7 +530,7 @@ const LANGS = ['zh-Hant', 'en'];
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { way: 0, step: 0, beat: 1, joinBeat: 1, style: 0, modes: {}, lang: 0, motion: true };
+    this.state = { way: 3, step: 0, beat: 1, joinBeat: 1, style: 0, modes: {}, lang: 0, motion: true };
   }
   go(change) { this.setState(change); }
   forward() {
@@ -487,7 +574,12 @@ class Component extends DCLogic {
     const hints = DATA.hints[lang];
     const joining = state.motion && state.joinBeat === beat;
     const bd = {};
-    DATA.steps.forEach((item) => { bd[item.id] = this.boardFlags(item.id, item.id === step.id ? beat : item.targets.length, item.id === step.id && joining); });
+    const bdb = {};
+    DATA.steps.forEach((item) => {
+      const shown = item.id === step.id ? beat : item.targets.length;
+      bd[item.id] = this.boardFlags(item.id, shown, item.id === step.id && joining);
+      bdb[item.id] = this.boardFlags('blueprint-' + item.id, shown, item.id === step.id && joining);
+    });
     const is = {};
     DATA.steps.forEach((item) => { is[item.id] = item.id === step.id; });
     const screenIs = {};
@@ -513,6 +605,10 @@ class Component extends DCLogic {
       parts = last
         ? [{ text: step.parts[lang].join(sep), cls: 'part-plain' }, { text: hints.last, cls: 'part-hint' }]
         : [{ text: hints.more + ' · ' + beat + '/' + total, cls: 'part-hint-only' }];
+    } else if (way === 'd' && DATA.compact) {
+      // A short phone's panel holds a line or two: it keeps what has been said, and what is being said stays in the bubble
+      parts = step.parts[lang].slice(0, beat - 1).map((part, index) => ({ text: part + (index < beat - 2 ? sep : ''), cls: 'part-past' }));
+      if (beat === 1) parts.push({ text: hints.bubble, cls: 'part-hint-only' });
     } else {
       parts = step.parts[lang].slice(0, beat).map((part, index) => ({ text: part + (index < beat - 1 ? sep : ''), cls: index === beat - 1 ? 'part-now' : 'part-past' }));
       // C has nothing on the board to tap, so its first beat says so; D's bubble carries the count
@@ -526,7 +622,9 @@ class Component extends DCLogic {
       theme: style.theme,
       motionAttr: state.motion ? 'on' : 'off',
       wayAttr: way,
-      bd: bd, is: is, screenIs: screenIs, ov: ov, parts: parts,
+      bd: bd, bdb: bdb, is: is, screenIs: screenIs, ov: ov, parts: parts,
+      boardPlain: style.id !== 'blueprint',
+      boardBlueprint: style.id === 'blueprint',
       title: step.title[lang],
       counter: step.counter[0] + ' / ' + step.counter[1],
       counterLabel: zh ? '第 ' + step.counter[0] + ' 步，共 ' + step.counter[1] + ' 步' : 'Step ' + step.counter[0] + ' of ' + step.counter[1],
