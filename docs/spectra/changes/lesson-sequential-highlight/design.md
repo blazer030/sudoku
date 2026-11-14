@@ -192,6 +192,55 @@ owner 2026-11-14：箭頭不能疊在對話框上、讓邊框從底下穿過去�
 
 17 步的說明改寫成一拍一句，中英文都要，每句單獨讀也通順（玩家可能只看到格子旁那一句），照 CLAUDE.md 的中文規則（列／欄／宮、技巧名稱）。設計稿已寫好 X-Wing `caseOne`、XY 鏈 `cells`、隱性三數組 `remove` 三步；其餘 14 步實作時寫；owner 2026-11-14 授權由實作決定，在測試站驗收時一起看。每句的長度要放得進 320 寬手機的對話框（205px）與它上下的空間（設計稿為了 XY 鏈第 4 拍把英文改短過）。
 
+短句表（每列一拍；箭頭指的格子以「列,欄」記，從 1 起算）：
+
+| 步驟 | 拍 | 格子 | 中文 | English |
+| --- | --- | --- | --- | --- |
+| nakedSubset `threeCells` | 1 | 1,3 | 看第 1 列這三格。第 3 欄是 7 或 8。 | Look at three cells in row 1. Column 3 could be 7 or 8. |
+| | 2 | 1,4 | 第 4 欄是 1 或 8。 | Column 4 could be 1 or 8. |
+| | 3 | 1,9 | 第 9 欄是 1 或 7。 | Column 9 could be 1 or 7. |
+| hiddenSubset `remove` | 1 | 8,8 | 這三格只能放 5、7、8，所以第 8 列第 8 欄刪去 1。 | These three cells must take 5, 7 and 8, so row 8, column 8 loses its 1. |
+| | 2 | 8,9 | 第 8 列第 9 欄的 1 也刪去。 | Row 8, column 9 loses its 1 too. |
+| xWing `caseOne` | 1 | 1,3 | 假設第 1 列的 4 在第 3 欄。 | Say row 1's 4 is in column 3. |
+| | 2 | 7,7 | 那第 7 列的 4 就只能在第 7 欄。 | Then row 7's 4 can only be in column 7. |
+| xWing `caseTwo` | 1 | 1,7 | 反過來，假設第 1 列的 4 在第 7 欄。 | The other way round: say row 1's 4 is in column 7. |
+| | 2 | 7,3 | 那第 7 列的 4 就在第 3 欄。 | Then row 7's 4 is in column 3. |
+| fish `caseOne` | 1 | 1,1 | 假設第 1 列的 9 在第 1 欄。 | Say row 1's 9 is in column 1. |
+| | 2 | 6,4 | 第 6 列的 9 就只能在第 4 欄。 | Then row 6's 9 can only be in column 4. |
+| | 3 | 3,8 | 第 3 列的 9 也只能在第 8 欄。 | And row 3's 9 can only be in column 8. |
+| fish `caseTwo` | 1 | 1,8 | 反過來，假設第 1 列的 9 在第 8 欄。 | The other way round: say row 1's 9 is in column 8. |
+| | 2 | 3,4 | 第 3 列的 9 就在第 4 欄。 | Then row 3's 9 is in column 4. |
+| | 3 | 6,1 | 第 6 列的 9 就在第 1 欄。 | And row 6's 9 is in column 1. |
+| xyWing `ends` | 1 | 8,1 | 樞紐跟第 8 列第 1 欄在同一列，這一端是 3 或 5。 | The pivot shares its row with row 8, column 1: this end is 3 or 5. |
+| | 2 | 4,4 | 樞紐也跟第 4 列第 4 欄在同一欄，這一端是 3 或 7。兩端都有 3。 | It shares its column with row 4, column 4: 3 or 7. Both ends have a 3. |
+| xyWing `caseOne` | 1 | 8,4 | 假設樞紐是 5。 | Say the pivot is 5. |
+| | 2 | 8,1 | 那第 8 列第 1 欄就不能是 5，只能是 3。 | Then row 8, column 1 can't be 5, so it's 3. |
+| xyWing `caseTwo` | 1 | 8,4 | 換成樞紐是 7。 | Now say the pivot is 7. |
+| | 2 | 4,4 | 那第 4 列第 4 欄就不能是 7，只能是 3。 | Then row 4, column 4 can't be 7, so it's 3. |
+| wWing `caseOne` | 1 | 9,4 | 假設第 9 列第 4 欄是 8。 | Say row 9, column 4 is 8. |
+| | 2 | 5,4 | 同一欄的第 5 列第 4 欄就不能是 8，只能是 5。 | Then row 5, column 4, in the same column, can't be 8, so it's 5. |
+| wWing `caseTwo` | 1 | 9,7 | 假設第 9 列第 7 欄是 8。 | Say row 9, column 7 is 8. |
+| | 2 | 8,7 | 同一欄的第 8 列第 7 欄就不能是 8，只能是 5。 | Then row 8, column 7, in the same column, can't be 8, so it's 5. |
+| xyzWing `ends` | 1 | 7,9 | 樞紐跟第 7 列第 9 欄在同一列，這一端是 3 或 5。 | The pivot shares its row with row 7, column 9: this end is 3 or 5. |
+| | 2 | 9,1 | 樞紐也跟第 9 列第 1 欄在同一欄，這一端是 3 或 9。這三格都有 3。 | It shares its column with row 9, column 1: 3 or 9. All three cells have a 3. |
+| xChain `ends` | 1 | 1,6 | 所以鏈的兩端至少有一格是 7。這是一端：第 1 列第 6 欄。 | So at least one end of the chain is 7. One end is row 1, column 6. |
+| | 2 | 5,8 | 這是另一端：第 5 列第 8 欄。 | The other end is row 5, column 8. |
+| xyChain `cells` | 1 | 2,5 | XY 鏈走的是只有兩個候選數的格子，從第 2 列第 5 欄開始：6 或 9。 | An XY-Chain runs through cells with two candidates. It starts at row 2, column 5: 6 or 9. |
+| | 2 | 2,7 | 第 2 列第 7 欄跟上一格同一列，共用 6。 | Row 2, column 7 shares a row and the 6 with the last cell. |
+| | 3 | 3,9 | 第 3 列第 9 欄跟上一格同一宮，共用 9。 | Row 3, column 9 shares a box and the 9 with the last cell. |
+| | 4 | 5,9 | 第 5 列第 9 欄跟上一格同一欄，共用 6。 | Row 5, column 9 shares a column and the 6 with the last cell. |
+| | 5 | 7,9 | 第 7 列第 9 欄也在這一欄，跟上一格共用 5。 | Row 7, column 9 shares that column too, and the 5. |
+| | 6 | 7,1 | 最後是第 7 列第 1 欄，跟上一格同一列，共用 2。六格首尾相連。 | Last, row 7, column 1 shares a row and the 2. Six cells, end to end. |
+| xyChain `start` | 1 | 2,5 | 假設第一格第 2 列第 5 欄不是 9，那它就是 6。 | Say the first cell, row 2, column 5, isn't 9. Then it's 6. |
+| | 2 | 2,7 | 下一格第 2 列第 7 欄就不能是 6，只能是 9。 | So the next, row 2, column 7, can't be 6: it's 9. |
+| xyChain `middle` | 1 | 3,9 | 這個 9 讓第 3 列第 9 欄是 6。 | That 9 makes row 3, column 9 a 6. |
+| | 2 | 5,9 | 這個 6 讓第 5 列第 9 欄是 5。 | That 6 makes row 5, column 9 a 5. |
+| | 3 | 7,9 | 這個 5 讓第 7 列第 9 欄是 2。 | That 5 makes row 7, column 9 a 2. |
+| xyChain `ends` | 1 | 2,5 | 假設第 2 列第 5 欄不是 9。 | Say row 2, column 5 isn't 9. |
+| | 2 | 7,1 | 那第 7 列第 1 欄就是 9。所以兩端至少有一格是 9。 | Then row 7, column 1 is. So at least one end is 9. |
+
+訊息鍵：`lessons.content.<lesson>.<step>Beat<n>`（例如 `lessons.content.xWing.caseOneBeat1`）。最長的一句是 XY 鏈 `cells` 第 1 拍，設計稿已在 320 寬量過放得下；用設計稿的字寬估算，其他句都不比它長（中文的 xyzWing `ends` 第 2 拍估起來一樣長），實際放不放得下由 11.2 的掃描量。
+
 ### 動態效果關閉時一樣點著走
 
 **Supersedes**「動態效果關閉時照順序出現」（第一版：拍的間隔與順序不變）。改成點一下前進後，動態效果關閉時一樣點著走；只是新加入的格子不帶亮起效果（直接換成那一拍的樣子），對話框沒有進場動畫，格子沒有顏色漸變。原因不變：順序本身就是在幫玩家對照文字，不是裝飾。WebKit、Gecko、Chromium 三種引擎都只用 CSS 動畫、transition、`getBoundingClientRect` 與 `ResizeObserver`（Safari 13.1 起都有）；錐形遮罩的角度用 `@property` 註冊（Safari 16.4、Firefox 128 起支援），不支援的引擎遮罩停在初值 360deg，圓相與粉筆圈直接整個出現，不會不見。
