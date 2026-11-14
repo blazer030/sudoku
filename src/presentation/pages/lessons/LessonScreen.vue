@@ -82,6 +82,8 @@
                 :secondary-disabled="secondaryDisabled"
                 :secondary-label="secondaryLabel"
                 :replayable="session.beats.count.value > 0"
+                :beat-after="session.beats.current.value < session.beats.count.value"
+                :beat-before="session.beats.current.value > 1"
                 :shows-note-toggle="session.step.value.kind === 'note' && !session.practice.value.solved"
                 :stage="session.step.value.stage"
                 :step-index="session.stepIndex.value"

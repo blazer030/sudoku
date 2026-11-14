@@ -705,23 +705,38 @@ describe("LessonScreen", () => {
     });
 
     describe("a step that lights up in beats", () => {
-        // Row 1, column 7 (from 0: [0][6]) holds a 7 and lights in the step's one beat
+        // Rows 1 and 2, column 7 (from 0: [0][6], [1][6]) hold a 7 and a 9 and light in the step's two beats
         const BEATS_LESSON: Lesson = {
             id: "xWing",
             steps: [
-                { kind: "show", stage: "explain", board: BOARD, marks: { pattern: [cell(0, 6)] }, beats: [{ textKey: "lessons.names.xyWing", points: cell(0, 6), marks: { lit: [cell(0, 6)] } }], textKey: "lessons.names.rules" },
+                {
+                    kind: "show",
+                    stage: "explain",
+                    board: BOARD,
+                    marks: { pattern: [cell(0, 6), cell(1, 6)] },
+                    beats: [
+                        { textKey: "lessons.names.xyWing", points: cell(0, 6), marks: { lit: [cell(0, 6)] } },
+                        { textKey: "lessons.names.wWing", points: cell(1, 6), marks: { lit: [cell(1, 6)] } },
+                    ],
+                    textKey: "lessons.names.rules",
+                },
                 { kind: "show", stage: "explain", board: BOARD, marks: {}, textKey: "lessons.names.fillingIn" },
             ],
         };
         const replay = (wrapper: Screen) => wrapper.find("[data-testid='lesson-replay']");
-        const variantOfLitCell = (wrapper: Screen) => wrapper.get("[data-testid='lesson-cell-0-6']").attributes("data-variant");
+        const variantOf = (wrapper: Screen, row: number) => wrapper.get(`[data-testid='lesson-cell-${row}-6']`).attributes("data-variant");
+        const variantOfLitCell = (wrapper: Screen) => variantOf(wrapper, 0);
+        const press = async (wrapper: Screen, testId: string) => {
+            await wrapper.get(`[data-testid='${testId}']`).trigger("click");
+            await flushPromises();
+        };
 
         it("should offer a replay button on a step with beats only", async () => {
             const wrapper = mountScreen(BEATS_LESSON);
             expect(replay(wrapper).exists()).toBe(true);
 
-            await wrapper.get("[data-testid='lesson-next']").trigger("click");
-            await flushPromises();
+            await press(wrapper, "lesson-next");
+            await press(wrapper, "lesson-next");
             expect(replay(wrapper).exists()).toBe(false);
         });
 
@@ -732,6 +747,41 @@ describe("LessonScreen", () => {
             await replay(wrapper).trigger("click");
             await flushPromises();
             expect(variantOfLitCell(wrapper)).toBe("answer");
+        });
+
+        it("should go through the beats on Next before the next step", async () => {
+            const wrapper = mountScreen(BEATS_LESSON);
+            expect(variantOf(wrapper, 1)).toBe("pattern");
+
+            await press(wrapper, "lesson-primary");
+            expect(variantOf(wrapper, 1)).toBe("answer");
+            expect(replay(wrapper).exists()).toBe(true);
+
+            await press(wrapper, "lesson-primary");
+            expect(replay(wrapper).exists()).toBe(false);
+        });
+
+        it("should go through the beats on the navigator's arrows, back to the step's last beat", async () => {
+            const wrapper = mountScreen(BEATS_LESSON);
+            await press(wrapper, "lesson-next");
+            await press(wrapper, "lesson-next");
+
+            await press(wrapper, "lesson-previous");
+            expect(variantOf(wrapper, 1)).toBe("answer");
+
+            await press(wrapper, "lesson-previous");
+            expect(variantOf(wrapper, 0)).toBe("answer");
+            expect(variantOf(wrapper, 1)).toBe("pattern");
+        });
+
+        it("should go back to the first beat on replay", async () => {
+            const wrapper = mountScreen(BEATS_LESSON);
+            await press(wrapper, "lesson-next");
+
+            await press(wrapper, "lesson-replay");
+
+            expect(variantOf(wrapper, 0)).toBe("answer");
+            expect(variantOf(wrapper, 1)).toBe("pattern");
         });
 
         it("should name the replay button in the player's language", async () => {

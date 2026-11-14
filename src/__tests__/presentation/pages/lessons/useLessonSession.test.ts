@@ -42,3 +42,70 @@ describe("useLessonSession showing a step's beats", () => {
         scope.stop();
     });
 });
+
+describe("useLessonSession moving through beats", () => {
+    const indexOf = (name: string) => X_WING.steps.findIndex(step => step.kind === "show" && step.textKey.endsWith(`.${name}`));
+    const start = () => {
+        const scope = effectScope();
+        const session = scope.run(() => useLessonSession(X_WING));
+        if (session === undefined) throw new Error("The scope did not run");
+        session.goTo(indexOf("caseOne"));
+        return { session, stop: () => { scope.stop(); } };
+    };
+    const where = (session: ReturnType<typeof useLessonSession>) => ({
+        step: session.stepIndex.value,
+        beat: session.beats.current.value,
+        points: session.currentBeat.value?.points,
+    });
+
+    // The spec's "moving through X-Wing's caseOne", rows and columns from 0
+    it("should go through each beat before the next step, back to the last beat, and replay from the first", () => {
+        const { session, stop } = start();
+        expect(where(session)).toEqual({ step: indexOf("caseOne"), beat: 1, points: { row: 0, column: 2 } });
+
+        session.next();
+        expect(where(session)).toEqual({ step: indexOf("caseOne"), beat: 2, points: { row: 6, column: 6 } });
+
+        session.next();
+        expect(where(session)).toEqual({ step: indexOf("caseTwo"), beat: 1, points: { row: 0, column: 6 } });
+
+        session.previous();
+        expect(where(session)).toEqual({ step: indexOf("caseOne"), beat: 2, points: { row: 6, column: 6 } });
+
+        session.beats.replay();
+        expect(where(session)).toEqual({ step: indexOf("caseOne"), beat: 1, points: { row: 0, column: 2 } });
+        stop();
+    });
+
+    it("should show a beat gone back to without lighting any cell up", () => {
+        const { session, stop } = start();
+        session.next();
+
+        session.previous();
+
+        expect(session.beats.current.value).toBe(1);
+        expect(session.cellViews.value.flat().some(view => view.joining === true)).toBe(false);
+        stop();
+    });
+
+    it("should light up the cells of a beat reached going forward", () => {
+        const { session, stop } = start();
+
+        session.next();
+
+        expect(session.cellViews.value[6][6].joining).toBe(true);
+        expect(session.cellViews.value[0][2].joining).toBe(false);
+        stop();
+    });
+
+    it("should leave a step without beats as it was, going straight to the next step", () => {
+        const { session, stop } = start();
+        session.goTo(indexOf("rowTwo"));
+
+        session.next();
+
+        expect(where(session)).toEqual({ step: indexOf("caseOne"), beat: 1, points: { row: 0, column: 2 } });
+        stop();
+    });
+});
+

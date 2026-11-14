@@ -29,6 +29,8 @@
                 </button>
             </div>
             <StepNavigator
+                :beat-after="beatAfter"
+                :beat-before="beatBefore"
                 :next-disabled="!canGoNext"
                 :step-index="stepIndex"
                 :total-steps="totalSteps"
@@ -154,6 +156,9 @@ const props = defineProps<{
     primaryDisabled: boolean;
     /** The step lights up in beats, which the player can play again. */
     replayable: boolean;
+    /** A beat of this step lies before or after the one shown, so the arrows go to it. */
+    beatBefore: boolean;
+    beatAfter: boolean;
 }>();
 
 const emit = defineEmits<{

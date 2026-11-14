@@ -4,7 +4,7 @@
             v-press
             :aria-label="t('stepPanel.previousStep')"
             :data-testid="`${testIdPrefix}-previous`"
-            :disabled="stepIndex <= 0"
+            :disabled="stepIndex <= 0 && !beatBefore"
             class="step-arrow"
             data-skin="step-arrow"
             @click="emit('previous')"
@@ -46,7 +46,7 @@
             v-press
             :aria-label="t('stepPanel.nextStep')"
             :data-testid="`${testIdPrefix}-next`"
-            :disabled="stepIndex >= totalSteps - 1 || nextDisabled"
+            :disabled="(stepIndex >= totalSteps - 1 && !beatAfter) || nextDisabled"
             class="step-arrow"
             data-skin="step-arrow"
             @click="emit('next')"
@@ -73,6 +73,10 @@ const props = defineProps<{
     testIdPrefix: string;
     /** The way on is closed until this step is done; a lesson's practice. */
     nextDisabled?: boolean;
+    /** A lesson step's beat lies before this one, so the way back is open even on the first step. */
+    beatBefore?: boolean;
+    /** A lesson step's beat lies after this one, so the way on is open even at the last step. */
+    beatAfter?: boolean;
 }>();
 
 const emit = defineEmits<{

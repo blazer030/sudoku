@@ -1,6 +1,6 @@
 import { computed, ref } from "vue";
 import { PuzzleCell } from "@/domain/board/PuzzleCell";
-import { isPracticeStep, type Lesson, type LessonHint, type StepMarks } from "@/domain/lessons/Lesson";
+import { isPracticeStep, type Lesson, type LessonBeat, type LessonHint, type StepMarks } from "@/domain/lessons/Lesson";
 import { boardGrid } from "@/domain/lessons/lessonBoard";
 import { freshPracticeState, hintsFor, practiceReducer, type PracticeAction, type PracticeFeedback, type PracticeState } from "@/domain/lessons/practice";
 import { mergeMarks } from "@/domain/lessons/stepMarks";
@@ -43,6 +43,11 @@ export const useLessonSession = (lesson: Lesson) => {
     });
 
     const beats = useLessonBeats(step);
+    const currentBeat = computed((): LessonBeat | null => {
+        const current = step.value;
+        if (current.kind !== "show" || beats.current.value === 0) return null;
+        return current.beats?.[beats.current.value - 1] ?? null;
+    });
     // The step's base marks with the first `count` of its beats added
     const marksWithBeats = (count: number): StepMarks => {
         const current = shownStep.value;
@@ -97,7 +102,8 @@ export const useLessonSession = (lesson: Lesson) => {
         const candidate = lesson.steps[index];
         return !isPracticeStep(candidate) || practiceAt(index).solved;
     };
-    const canGoNext = computed(() => stepIndex.value < lesson.steps.length - 1 && canLeave(stepIndex.value));
+    const hasBeatAhead = computed(() => beats.current.value < beats.count.value);
+    const canGoNext = computed(() => hasBeatAhead.value || (stepIndex.value < lesson.steps.length - 1 && canLeave(stepIndex.value)));
 
     const canReach = (index: number): boolean => lesson.steps.slice(0, index).every((_, earlier) => canLeave(earlier));
 
@@ -112,8 +118,17 @@ export const useLessonSession = (lesson: Lesson) => {
         forgetMisses(stepIndex.value);
         stepIndex.value = index;
     };
-    const next = () => { goTo(stepIndex.value + 1); };
-    const previous = () => { goTo(stepIndex.value - 1); };
+    // A step's beats come first: Next goes through them before the step after, and back from the first beat goes to
+    // the step before, at its last beat when it has beats
+    const next = () => {
+        if (!beats.forward()) goTo(stepIndex.value + 1);
+    };
+    const previous = () => {
+        if (beats.back()) return;
+        const from = stepIndex.value;
+        goTo(from - 1);
+        if (stepIndex.value !== from) beats.showLast();
+    };
 
     // Only explanations lie between here and the next practice, so nothing unsolved is passed on the way
     const nextPracticeIndex = computed(() => lesson.steps.findIndex((candidate, index) => index > stepIndex.value && isPracticeStep(candidate)));
@@ -143,6 +158,7 @@ export const useLessonSession = (lesson: Lesson) => {
         practice,
         marks,
         beats,
+        currentBeat,
         cellViews,
         puzzleCells,
         message,

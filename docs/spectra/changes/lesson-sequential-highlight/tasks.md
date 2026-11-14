@@ -89,7 +89,7 @@
 - [x] 9.1 [after: 8.2] 依「點一下前進一拍」改寫 `src/presentation/pages/lessons/useLessonBeats.ts`：進入是第 1 拍、`forward`、`back`、`replay`、總拍數、這一拍是否往前走來的；拿掉計時器與 `BEAT_MS`，`styleCoverage.test.ts` 的效果上限改用測試裡自己的 700ms 常數。
   - 先改 `useLessonBeats.test.ts`：進入第 1 拍、前進到最後一拍為止、後退到第 1 拍為止、重播回第 1 拍、沒有計時器（假計時器跑 5000ms 也不前進）、練習步驟沒有拍（新測試先失敗）。
   - 驗證：全部測試綠。
-- [ ] 9.2 [after: 9.1] 完成 Arguments light up a beat at a time, each told beside its cell 的前進與後退：`useLessonSession` 的 `next`／`previous` 先走拍再換步：最後一拍前進換到下一步的第 1 拍；第 1 拍後退回上一步（有拍就停在最後一拍）；`goTo` 進到第 1 拍；重播鈕回第 1 拍；`joining` 只在往前走來的那一拍標出。
+- [x] 9.2 [after: 9.1] 完成 Arguments light up a beat at a time, each told beside its cell 的前進與後退：`useLessonSession` 的 `next`／`previous` 先走拍再換步：最後一拍前進換到下一步的第 1 拍；第 1 拍後退回上一步（有拍就停在最後一拍）；`goTo` 進到第 1 拍；重播鈕回第 1 拍；`joining` 只在往前走來的那一拍標出。
   - 先在 `useLessonSession.test.ts` 寫 spec「moving through X-Wing's caseOne」表的每一列，與「Going back shows the beat without its effect」；`LessonScreen.test.ts` 寫按面板「下一步」與導覽左右箭頭的行為（新測試先失敗）。
   - 驗證：全部測試綠。
 
