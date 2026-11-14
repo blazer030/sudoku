@@ -122,6 +122,9 @@ export const lessonContentMediumEn = {
     },
     nakedSubset: {
         threeCells: "Look at three cells in row 1. Column 3 could be 7 or 8, column 4 could be 1 or 8, and column 9 could be 1 or 7.",
+        threeCellsBeat1: "Look at three cells in row 1. Column 3 could be 7 or 8.",
+        threeCellsBeat2: "Column 4 could be 1 or 8.",
+        threeCellsBeat3: "Column 9 could be 1 or 7.",
         threeDigits: "Together they hold only 1, 7 and 8, though no cell has all three. They use them all: a naked triple.",
         othersCannot: "These three cells take 1, 7 and 8, so no other cell in row 1 can be any of them.",
         remove: "Row 1, column 7 could be 1, 6 or 9. The triple has taken the 1, so this cell loses it.",
@@ -155,6 +158,8 @@ export const lessonContentMediumEn = {
         threeDigits: "Look at 5, 7 and 8 in row 8. They are candidates in only three cells: columns 2, 8 and 9.",
         onlyPlaces: "Row 8 needs all three digits, and only these cells can hold them. So they're 5, 7 and 8: a hidden triple.",
         remove: "These cells have no room for anything else, so row 8, column 8 and row 8, column 9 both lose their 1.",
+        removeBeat1: "These three cells must take 5, 7 and 8, so row 8, column 8 loses its 1.",
+        removeBeat2: "Row 8, column 9 loses its 1 too.",
         complement: "Now look at row 8's other empty cells, columns 4, 5 and 6. Between them they hold only 1, 6 and 9: a naked triple.",
         complementWhy: "That's no accident. A hidden group always leaves a naked one in the rest of its row, column or box.",
         complementSize: "With nine cells, one of the two has four cells or fewer, so you never need a bigger group. If a hidden one is hard to spot, look for the smaller naked one.",

@@ -55,6 +55,13 @@ export interface StepMarks {
     refuted?: readonly CellReference[];
 }
 
+/** One beat of an explanation: the marks it adds, its sentence, and the cell its bubble points at. */
+export interface LessonBeat {
+    marks: StepMarks;
+    textKey: string;
+    points: CellReference;
+}
+
 export interface LessonHint {
     textKey: string;
     params?: Record<string, number>;
@@ -74,7 +81,7 @@ export interface ShowStep extends LessonStepBase {
     kind: "show";
     textKey: string;
     /** Marks added one at a time after the base marks, in the order the text tells them; all of them make the step's full marks. */
-    beats?: readonly StepMarks[];
+    beats?: readonly LessonBeat[];
     /** When set, the marks' eliminations are checked against this technique. */
     technique?: TechniqueId;
     /** Claims that, with every supposed digit on the board, the range has no place left for the digit. */

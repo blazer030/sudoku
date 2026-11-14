@@ -1,4 +1,4 @@
-import { at, boxOf, candidateBoard, cells, columnOf, key, removal, rowOf } from "@/domain/lessons/content/helpers";
+import { at, beat, boxOf, candidateBoard, cells, columnOf, key, removal, rowOf } from "@/domain/lessons/content/helpers";
 import type { Lesson, LessonBoard } from "@/domain/lessons/Lesson";
 
 const POINTING_SHOW_BOARD = candidateBoard("508469700400083956690025480105874690946352178870916504784531269369247815251698347");
@@ -524,7 +524,11 @@ const NAKED_SUBSET: Lesson = {
             stage: "explain",
             board: NAKED_TRIPLE_SHOW_BOARD,
             marks: { emphasized: [1, 7, 8], dimOthers: true },
-            beats: NAKED_TRIPLE_SHOW_PATTERN.map(cell => ({ pattern: [cell] })),
+            beats: [
+                beat(key("nakedSubset", "threeCellsBeat1"), [1, 3], { pattern: [at(1, 3)] }),
+                beat(key("nakedSubset", "threeCellsBeat2"), [1, 4], { pattern: [at(1, 4)] }),
+                beat(key("nakedSubset", "threeCellsBeat3"), [1, 9], { pattern: [at(1, 9)] }),
+            ],
             textKey: key("nakedSubset", "threeCells"),
         },
         {
@@ -725,7 +729,10 @@ const HIDDEN_SUBSET: Lesson = {
                 emphasized: [5, 7, 8],
                 dimOthers: true,
             },
-            beats: [{ eliminated: [removal(8, 8, 1)] }, { eliminated: [removal(8, 9, 1)] }],
+            beats: [
+                beat(key("hiddenSubset", "removeBeat1"), [8, 8], { eliminated: [removal(8, 8, 1)] }),
+                beat(key("hiddenSubset", "removeBeat2"), [8, 9], { eliminated: [removal(8, 9, 1)] }),
+            ],
             textKey: key("hiddenSubset", "remove"),
             technique: "hiddenTriple",
         },

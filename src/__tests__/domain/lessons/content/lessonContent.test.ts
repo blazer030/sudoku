@@ -4,7 +4,7 @@ import { ALL_LESSON_IDS } from "@/domain/lessons/curriculum";
 import type { Lesson, LessonStep, PracticeStep, ShowStep, StepMarks } from "@/domain/lessons/Lesson";
 import { boardState } from "@/domain/lessons/lessonBoard";
 import { freshPracticeState, practiceReducer, practiceValueAt, type PracticeAction, type PracticeState } from "@/domain/lessons/practice";
-import { fullMarks } from "@/domain/lessons/stepMarks";
+import { fullMarks, mergeMarks } from "@/domain/lessons/stepMarks";
 import { verifyLessonStep } from "@/domain/lessons/verifyLesson";
 import { arePeers } from "@/domain/solver/cellRelations";
 import type { CellReference } from "@/domain/solver/SolveStep";
@@ -21,7 +21,7 @@ const stringAt = (messages: object, key: string): unknown =>
     key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], messages);
 
 const keysOf = (step: LessonStep): string[] => {
-    if (step.kind === "show") return [step.textKey];
+    if (step.kind === "show") return [step.textKey, ...(step.beats ?? []).map(beat => beat.textKey)];
     if (step.kind === "done") return [step.takeawayKey];
     const keys = [step.promptKey, step.successKey, ...step.hints.map(hint => hint.textKey)];
     if (step.kind === "remove") keys.push(step.keepKey, step.wrongKey);
@@ -691,5 +691,26 @@ describe("steps that light up in beats", () => {
 
     it.each(Object.keys(MARKS_BEFORE_BEATS))("should light %s up in beats", name => {
         expect(stepNamed(name).beats?.length ?? 0).toBeGreaterThan(1);
+    });
+
+    it.each(Object.keys(MARKS_BEFORE_BEATS))("should give every beat of %s its words in both languages", name => {
+        for (const [index, beat] of (stepNamed(name).beats ?? []).entries()) {
+            expect(typeof stringAt(en, beat.textKey), `beat ${index + 1} in English`).toBe("string");
+            expect(typeof stringAt(zhHant, beat.textKey), `beat ${index + 1} in Chinese`).toBe("string");
+        }
+    });
+
+    // The bubble stands at the cell a beat adds, so that cell must look different once the beat is on the board
+    it.each(Object.keys(MARKS_BEFORE_BEATS))("should point every beat of %s at a cell it changes", name => {
+        const step = stepNamed(name);
+        const beats = step.beats ?? [];
+        const withBeats = (count: number): StepMarks => beats.slice(0, count).map(beat => beat.marks).reduce(mergeMarks, step.marks);
+
+        for (const [index, beat] of beats.entries()) {
+            const { row, column } = beat.points;
+            const before = lessonCellViews(step.board, withBeats(index), freshPracticeState())[row][column];
+            const after = lessonCellViews(step.board, withBeats(index + 1), freshPracticeState())[row][column];
+            expect(after, `beat ${index + 1}`).not.toEqual(before);
+        }
     });
 });

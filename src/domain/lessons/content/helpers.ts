@@ -1,5 +1,5 @@
 import { boxHouse, columnHouse, rowHouse } from "@/domain/solver/houses";
-import type { LessonBoard } from "@/domain/lessons/Lesson";
+import type { LessonBeat, LessonBoard, StepMarks } from "@/domain/lessons/Lesson";
 import type { CellReference, ChainLink, Elimination } from "@/domain/solver/SolveStep";
 
 // Rows, columns and boxes count from 1 here, as the lessons' copy does.
@@ -32,4 +32,11 @@ export const candidateBoard = (values: string, ...removedCandidates: readonly El
     values,
     showsCandidates: true,
     ...(removedCandidates.length > 0 ? { removedCandidates } : {}),
+});
+
+/** A beat of an explanation: its sentence, the cell its bubble points at (counted from 1) and the marks it adds. */
+export const beat = (textKey: string, cell: readonly [number, number], marks: StepMarks): LessonBeat => ({
+    textKey,
+    points: at(cell[0], cell[1]),
+    marks,
 });

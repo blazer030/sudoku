@@ -80,7 +80,7 @@
 ## 8. 每拍的短句與資料
 
 - [x] 8.1 依「每拍的短句」寫出 17 步每一拍的短句，中英文都要：設計稿已有 X-Wing `caseOne`、XY 鏈 `cells`、隱性三數組 `remove`，其餘 14 步照各步現有的 `beats` 與現行整句的意思寫，每句單獨讀也通順，照 CLAUDE.md 的中文規則。驗證：短句表寫進 design.md「每拍的短句」一節，每句在 320 寬對話框（205px）的長度不超過設計稿裡最長的那句。owner 2026-11-14 授權短句由實作決定、在 11.3 驗收時一起看，不必先確認。
-- [ ] 8.2 [after: 8.1] 依「標示分拍：基本標示加上依序疊上的幾拍，每拍一句、指著一格」把 `ShowStep.beats` 改成 `readonly LessonBeat[]`（`marks`、`textKey`、`points`），17 步的內容搬過去，`fullMarks` 與 `useLessonSession` 跟著改，每拍的短句加進 `src/presentation/i18n/messages/lessons/en.ts`、`zh-Hant.ts`；整句的 `textKey` 先保留（11.1 再拿掉）。
+- [x] 8.2 [after: 8.1] 依「標示分拍：基本標示加上依序疊上的幾拍，每拍一句、指著一格」把 `ShowStep.beats` 改成 `readonly LessonBeat[]`（`marks`、`textKey`、`points`），17 步的內容搬過去，`fullMarks` 與 `useLessonSession` 跟著改，每拍的短句加進 `src/presentation/i18n/messages/lessons/en.ts`、`zh-Hant.ts`；整句的 `textKey` 先保留（11.1 再拿掉）。
   - 先在 `lessonContent.test.ts` 寫測試：每拍的 `textKey` 兩種語言都有；每拍的 `points` 是這一拍改了樣子的格子之一（新測試先失敗）。
   - 驗證：`marksBeforeBeats.ts` 的完整畫面比對、`verifyLessonStep`、全部測試綠。
 

@@ -133,7 +133,10 @@ describe("verifyLessonStep", () => {
                 showsCandidates: false,
             },
             marks: {},
-            beats: [{ lit: [{ row: 0, column: 0 }] }, { answers: [{ cell: { row: 2, column: 2 }, digit }] }],
+            beats: [
+                { textKey: "first", points: { row: 0, column: 0 }, marks: { lit: [{ row: 0, column: 0 }] } },
+                { textKey: "second", points: { row: 2, column: 2 }, marks: { answers: [{ cell: { row: 2, column: 2 }, digit }] } },
+            ],
             textKey: "text",
         });
 

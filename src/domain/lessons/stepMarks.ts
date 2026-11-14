@@ -23,4 +23,4 @@ export const mergeMarks = (marks: StepMarks, hint: StepMarks | undefined): StepM
 
 /** What a step shows once every beat has been added. */
 export const fullMarks = (step: LessonStep): StepMarks =>
-    step.kind === "show" ? (step.beats ?? []).reduce(mergeMarks, step.marks) : step.marks;
+    step.kind === "show" ? (step.beats ?? []).map(beat => beat.marks).reduce(mergeMarks, step.marks) : step.marks;

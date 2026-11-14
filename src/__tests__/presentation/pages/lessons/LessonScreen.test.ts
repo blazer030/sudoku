@@ -709,7 +709,7 @@ describe("LessonScreen", () => {
         const BEATS_LESSON: Lesson = {
             id: "xWing",
             steps: [
-                { kind: "show", stage: "explain", board: BOARD, marks: { pattern: [cell(0, 6)] }, beats: [{ lit: [cell(0, 6)] }], textKey: "lessons.names.rules" },
+                { kind: "show", stage: "explain", board: BOARD, marks: { pattern: [cell(0, 6)] }, beats: [{ textKey: "lessons.names.xyWing", points: cell(0, 6), marks: { lit: [cell(0, 6)] } }], textKey: "lessons.names.rules" },
                 { kind: "show", stage: "explain", board: BOARD, marks: {}, textKey: "lessons.names.fillingIn" },
             ],
         };

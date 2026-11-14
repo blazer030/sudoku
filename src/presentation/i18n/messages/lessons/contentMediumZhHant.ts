@@ -124,6 +124,9 @@ export const lessonContentMediumZhHant: typeof lessonContentMediumEn = {
     },
     nakedSubset: {
         threeCells: "看第 1 列的三格：第 3 欄是 7 或 8，第 4 欄是 1 或 8，第 9 欄是 1 或 7。",
+        threeCellsBeat1: "看第 1 列這三格。第 3 欄是 7 或 8。",
+        threeCellsBeat2: "第 4 欄是 1 或 8。",
+        threeCellsBeat3: "第 9 欄是 1 或 7。",
         threeDigits: "三格合起來只有 1、7、8，不必每格都有全部三個。三格用三個數字，一定全部用掉，這就是顯性三數組。",
         othersCannot: "1、7、8 既然被這三格占走，第 1 列其他格就不能再是這三個數字。",
         remove: "第 1 列第 7 欄原本有 1、6、9。1 已經被這組三數組占走，所以這格可以刪去 1。",
@@ -157,6 +160,8 @@ export const lessonContentMediumZhHant: typeof lessonContentMediumEn = {
         threeDigits: "看第 8 列的 5、7、8。它們只出現在三格：第 2、8、9 欄。",
         onlyPlaces: "第 8 列一定要有這三個數字，卻只有這三格能放，所以這三格一定就是 5、7、8，這就是隱性三數組。",
         remove: "這三格放不下別的數字，所以第 8 列第 8 欄和第 8 列第 9 欄都刪去 1。",
+        removeBeat1: "這三格只能放 5、7、8，所以第 8 列第 8 欄刪去 1。",
+        removeBeat2: "第 8 列第 9 欄的 1 也刪去。",
         complement: "再看第 8 列其他的空格：第 4、5、6 欄。三格加起來只有 1、6、9，這是顯性三數組。",
         complementWhy: "這不是巧合。隱性數組所在的列、欄或宮裡，其他空格一定組成一個顯性數組。",
         complementSize: "一個區域只有 9 格，兩組裡一定有一組不超過 4 格，所以不必找更大的組合。隱性的難找，就找比較小的顯性那一組。",

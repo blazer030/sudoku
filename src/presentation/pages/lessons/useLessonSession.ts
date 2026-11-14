@@ -46,7 +46,7 @@ export const useLessonSession = (lesson: Lesson) => {
     // The step's base marks with the first `count` of its beats added
     const marksWithBeats = (count: number): StepMarks => {
         const current = shownStep.value;
-        const added = current.kind === "show" ? (current.beats ?? []).slice(0, count) : [];
+        const added = current.kind === "show" ? (current.beats ?? []).slice(0, count).map(beat => beat.marks) : [];
         return added.reduce(mergeMarks, current.marks);
     };
 
