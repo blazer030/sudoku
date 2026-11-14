@@ -718,7 +718,6 @@ describe("LessonScreen", () => {
                         { textKey: "lessons.names.nakedPair", points: cell(0, 6), marks: { lit: [cell(0, 6)] } },
                         { textKey: "lessons.names.hiddenPair", points: cell(1, 6), marks: { lit: [cell(1, 6)] } },
                     ],
-                    textKey: "lessons.names.rules",
                 },
                 { kind: "show", stage: "explain", board: BOARD, marks: {}, textKey: "lessons.names.fillingIn" },
             ],

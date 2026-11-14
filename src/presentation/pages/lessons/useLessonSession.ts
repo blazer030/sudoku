@@ -82,7 +82,7 @@ export const useLessonSession = (lesson: Lesson) => {
 
     const message = computed((): LessonMessage => {
         const current = step.value;
-        if (current.kind === "show") return { kind: "plain", key: current.textKey };
+        if (current.kind === "show") return { kind: "plain", key: current.beats === undefined ? current.textKey : current.beats[Math.max(0, beats.current.value - 1)].textKey };
         if (current.kind === "done") return { kind: "plain", key: current.takeawayKey };
         const state = practice.value;
         if (state.solved) return { kind: "plain", key: current.successKey };

@@ -123,7 +123,6 @@ export const lessonContentMediumZhHant: typeof lessonContentMediumEn = {
         takeaway: "同一列、欄或宮裡，兩個數字只能放在同樣兩格，這兩格的其他候選數就能刪掉。",
     },
     nakedSubset: {
-        threeCells: "看第 1 列的三格：第 3 欄是 7 或 8，第 4 欄是 1 或 8，第 9 欄是 1 或 7。",
         threeCellsBeat1: "看第 1 列這三格。第 3 欄是 7 或 8。",
         threeCellsBeat2: "第 4 欄是 1 或 8。",
         threeCellsBeat3: "第 9 欄是 1 或 7。",
@@ -159,7 +158,6 @@ export const lessonContentMediumZhHant: typeof lessonContentMediumEn = {
     hiddenSubset: {
         threeDigits: "看第 8 列的 5、7、8。它們只出現在三格：第 2、8、9 欄。",
         onlyPlaces: "第 8 列一定要有這三個數字，卻只有這三格能放，所以這三格一定就是 5、7、8，這就是隱性三數組。",
-        remove: "這三格放不下別的數字，所以第 8 列第 8 欄和第 8 列第 9 欄都刪去 1。",
         removeBeat1: "這三格只能放 5、7、8，所以第 8 列第 8 欄刪去 1。",
         removeBeat2: "第 8 列第 9 欄的 1 也刪去。",
         complement: "再看第 8 列其他的空格：第 4、5、6 欄。三格加起來只有 1、6、9，這是顯性三數組。",

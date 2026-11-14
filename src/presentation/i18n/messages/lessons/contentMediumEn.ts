@@ -121,7 +121,6 @@ export const lessonContentMediumEn = {
         takeaway: "When two digits in a row, column or box can only go in the same two cells, those cells lose every other candidate.",
     },
     nakedSubset: {
-        threeCells: "Look at three cells in row 1. Column 3 could be 7 or 8, column 4 could be 1 or 8, and column 9 could be 1 or 7.",
         threeCellsBeat1: "Look at three cells in row 1. Column 3 could be 7 or 8.",
         threeCellsBeat2: "Column 4 could be 1 or 8.",
         threeCellsBeat3: "Column 9 could be 1 or 7.",
@@ -157,7 +156,6 @@ export const lessonContentMediumEn = {
     hiddenSubset: {
         threeDigits: "Look at 5, 7 and 8 in row 8. They are candidates in only three cells: columns 2, 8 and 9.",
         onlyPlaces: "Row 8 needs all three digits, and only these cells can hold them. So they're 5, 7 and 8: a hidden triple.",
-        remove: "These cells have no room for anything else, so row 8, column 8 and row 8, column 9 both lose their 1.",
         removeBeat1: "These three cells must take 5, 7 and 8, so row 8, column 8 loses its 1.",
         removeBeat2: "Row 8, column 9 loses its 1 too.",
         complement: "Now look at row 8's other empty cells, columns 4, 5 and 6. Between them they hold only 1, 6 and 9: a naked triple.",

@@ -43,7 +43,6 @@ export const X_WING: Lesson = {
                 beat(key("xWing", "caseOneBeat1"), [1, 3], { lit: [at(1, 3)] }),
                 beat(key("xWing", "caseOneBeat2"), [7, 7], { lit: [at(7, 7)] }),
             ],
-            textKey: key("xWing", "caseOne"),
         },
         {
             kind: "show",
@@ -54,7 +53,6 @@ export const X_WING: Lesson = {
                 beat(key("xWing", "caseTwoBeat1"), [1, 7], { lit: [at(1, 7)] }),
                 beat(key("xWing", "caseTwoBeat2"), [7, 3], { lit: [at(7, 3)] }),
             ],
-            textKey: key("xWing", "caseTwo"),
         },
         {
             kind: "show",
@@ -227,7 +225,6 @@ export const FISH: Lesson = {
                 beat(key("fish", "caseOneBeat2"), [6, 4], { lit: [at(6, 4)] }),
                 beat(key("fish", "caseOneBeat3"), [3, 8], { lit: [at(3, 8)] }),
             ],
-            textKey: key("fish", "caseOne"),
         },
         {
             kind: "show",
@@ -239,7 +236,6 @@ export const FISH: Lesson = {
                 beat(key("fish", "caseTwoBeat2"), [3, 4], { lit: [at(3, 4)] }),
                 beat(key("fish", "caseTwoBeat3"), [6, 1], { lit: [at(6, 1)] }),
             ],
-            textKey: key("fish", "caseTwo"),
         },
         {
             kind: "show",
@@ -424,7 +420,6 @@ export const XY_WING: Lesson = {
                 beat(key("xyWing", "endsBeat1"), [8, 1], { pattern: [at(8, 1)], links: [link([8, 4], [8, 1], 5)] }),
                 beat(key("xyWing", "endsBeat2"), [4, 4], { pattern: [at(4, 4)], links: [link([8, 4], [4, 4], 7)] }),
             ],
-            textKey: key("xyWing", "ends"),
         },
         {
             kind: "show",
@@ -435,7 +430,6 @@ export const XY_WING: Lesson = {
                 beat(key("xyWing", "caseOneBeat1"), [8, 4], { lit: [at(8, 4)] }),
                 beat(key("xyWing", "caseOneBeat2"), [8, 1], { lit: [at(8, 1)] }),
             ],
-            textKey: key("xyWing", "caseOne"),
         },
         {
             kind: "show",
@@ -446,7 +440,6 @@ export const XY_WING: Lesson = {
                 beat(key("xyWing", "caseTwoBeat1"), [8, 4], { lit: [at(8, 4)] }),
                 beat(key("xyWing", "caseTwoBeat2"), [4, 4], { lit: [at(4, 4)] }),
             ],
-            textKey: key("xyWing", "caseTwo"),
         },
         {
             kind: "show",
@@ -606,7 +599,6 @@ export const W_WING: Lesson = {
                 beat(key("wWing", "caseOneBeat1"), [9, 4], { lit: [at(9, 4)] }),
                 beat(key("wWing", "caseOneBeat2"), [5, 4], { lit: [at(5, 4)] }),
             ],
-            textKey: key("wWing", "caseOne"),
         },
         {
             kind: "show",
@@ -617,7 +609,6 @@ export const W_WING: Lesson = {
                 beat(key("wWing", "caseTwoBeat1"), [9, 7], { lit: [at(9, 7)] }),
                 beat(key("wWing", "caseTwoBeat2"), [8, 7], { lit: [at(8, 7)] }),
             ],
-            textKey: key("wWing", "caseTwo"),
         },
         {
             kind: "show",
@@ -767,7 +758,6 @@ export const XYZ_WING: Lesson = {
                 beat(key("xyzWing", "endsBeat1"), [7, 9], { pattern: [at(7, 9)], links: [link([7, 1], [7, 9], 5)] }),
                 beat(key("xyzWing", "endsBeat2"), [9, 1], { pattern: [at(9, 1)], links: [link([7, 1], [9, 1], 9)] }),
             ],
-            textKey: key("xyzWing", "ends"),
         },
         {
             kind: "show",
@@ -958,7 +948,6 @@ export const X_CHAIN: Lesson = {
                 beat(key("xChain", "endsBeat1"), [1, 6], { lit: [at(1, 6)] }),
                 beat(key("xChain", "endsBeat2"), [5, 8], { lit: [at(5, 8)] }),
             ],
-            textKey: key("xChain", "ends"),
         },
         {
             kind: "show",
@@ -1080,7 +1069,6 @@ export const XY_CHAIN: Lesson = {
                 points: cell,
                 marks: { pattern: [cell], links: XY_CHAIN_SHOW_LINKS.slice(index - 1, index) },
             })),
-            textKey: key("xyChain", "cells"),
         },
         {
             kind: "show",
@@ -1091,7 +1079,6 @@ export const XY_CHAIN: Lesson = {
                 beat(key("xyChain", "startBeat1"), [2, 5], { lit: [at(2, 5)] }),
                 beat(key("xyChain", "startBeat2"), [2, 7], { lit: [at(2, 7)], links: XY_CHAIN_SHOW_LINKS.slice(0, 1) }),
             ],
-            textKey: key("xyChain", "start"),
         },
         {
             kind: "show",
@@ -1103,7 +1090,6 @@ export const XY_CHAIN: Lesson = {
                 beat(key("xyChain", "middleBeat2"), [5, 9], { lit: [at(5, 9)], links: XY_CHAIN_SHOW_LINKS.slice(2, 3) }),
                 beat(key("xyChain", "middleBeat3"), [7, 9], { lit: [at(7, 9)], links: XY_CHAIN_SHOW_LINKS.slice(3, 4) }),
             ],
-            textKey: key("xyChain", "middle"),
         },
         {
             kind: "show",
@@ -1121,7 +1107,6 @@ export const XY_CHAIN: Lesson = {
                 beat(key("xyChain", "endsBeat1"), [2, 5], { lit: [at(2, 5)] }),
                 beat(key("xyChain", "endsBeat2"), [7, 1], { lit: [at(7, 1)] }),
             ],
-            textKey: key("xyChain", "ends"),
         },
         {
             kind: "show",

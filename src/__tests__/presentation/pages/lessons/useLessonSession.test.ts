@@ -2,6 +2,7 @@ import { effectScope, nextTick } from "vue";
 import { X_WING } from "@/domain/lessons/content/hard";
 import type { Lesson } from "@/domain/lessons/Lesson";
 import { useLessonSession } from "@/presentation/pages/lessons/useLessonSession";
+import { showStepName } from "@/__tests__/fixtures/lessonSteps";
 
 const BOARD = {
     values: "000260701680070090190004500820100040004602900050003028009300074040050036703018000",
@@ -31,7 +32,7 @@ describe("useLessonSession showing a step's beats", () => {
         const scope = effectScope();
         const session = scope.run(() => useLessonSession(X_WING));
         if (session === undefined) throw new Error("The scope did not run");
-        session.goTo(X_WING.steps.findIndex(step => step.kind === "show" && step.textKey.endsWith(".caseOne")));
+        session.goTo(X_WING.steps.findIndex(step => showStepName(step)?.endsWith(".caseOne")));
         await nextTick();
 
         // Rows and columns from 0: row 1, column 3 is [0][2]; row 7, column 7 is [6][6]
@@ -44,7 +45,7 @@ describe("useLessonSession showing a step's beats", () => {
 });
 
 describe("useLessonSession moving through beats", () => {
-    const indexOf = (name: string) => X_WING.steps.findIndex(step => step.kind === "show" && step.textKey.endsWith(`.${name}`));
+    const indexOf = (name: string) => X_WING.steps.findIndex(step => showStepName(step)?.endsWith(`.${name}`));
     const start = () => {
         const scope = effectScope();
         const session = scope.run(() => useLessonSession(X_WING));

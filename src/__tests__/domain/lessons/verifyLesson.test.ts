@@ -137,7 +137,6 @@ describe("verifyLessonStep", () => {
                 { textKey: "first", points: { row: 0, column: 0 }, marks: { lit: [{ row: 0, column: 0 }] } },
                 { textKey: "second", points: { row: 2, column: 2 }, marks: { answers: [{ cell: { row: 2, column: 2 }, digit }] } },
             ],
-            textKey: "text",
         });
 
         expect(verifyLessonStep(showing(7))).toEqual([]);

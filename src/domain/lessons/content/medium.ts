@@ -529,7 +529,6 @@ const NAKED_SUBSET: Lesson = {
                 beat(key("nakedSubset", "threeCellsBeat2"), [1, 4], { pattern: [at(1, 4)] }),
                 beat(key("nakedSubset", "threeCellsBeat3"), [1, 9], { pattern: [at(1, 9)] }),
             ],
-            textKey: key("nakedSubset", "threeCells"),
         },
         {
             kind: "show",
@@ -733,7 +732,6 @@ const HIDDEN_SUBSET: Lesson = {
                 beat(key("hiddenSubset", "removeBeat1"), [8, 8], { eliminated: [removal(8, 8, 1)] }),
                 beat(key("hiddenSubset", "removeBeat2"), [8, 9], { eliminated: [removal(8, 9, 1)] }),
             ],
-            textKey: key("hiddenSubset", "remove"),
             technique: "hiddenTriple",
         },
         {

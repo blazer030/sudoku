@@ -47,7 +47,6 @@ describe("fullMarks", () => {
                 { textKey: "first", points: cell(0, 0), marks: { lit: [cell(0, 0)] } },
                 { textKey: "second", points: cell(4, 4), marks: { lit: [cell(4, 4)], keepDigit: 4 } },
             ],
-            textKey: "text",
         };
 
         const marks = fullMarks(step);

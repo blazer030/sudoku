@@ -76,17 +76,30 @@ interface LessonStepBase {
     marks: StepMarks;
 }
 
-/** One idea of an explanation; nothing to do but read it. */
-export interface ShowStep extends LessonStepBase {
+interface ShowStepBase extends LessonStepBase {
     kind: "show";
-    textKey: string;
-    /** Marks added one at a time after the base marks, in the order the text tells them; all of them make the step's full marks. */
-    beats?: readonly LessonBeat[];
     /** When set, the marks' eliminations are checked against this technique. */
     technique?: TechniqueId;
     /** Claims that, with every supposed digit on the board, the range has no place left for the digit. */
     contradiction?: Contradiction;
 }
+
+/** One idea of an explanation, told at once; nothing to do but read it. */
+export interface WholeShowStep extends ShowStepBase {
+    textKey: string;
+    beats?: undefined;
+}
+
+/**
+ * An argument told a beat at a time, in the order its text goes from cell to cell: each beat adds its marks to the
+ * base marks, tells its sentence and points at its cell; all of them make the step's full marks.
+ */
+export interface BeatShowStep extends ShowStepBase {
+    beats: readonly LessonBeat[];
+    textKey?: undefined;
+}
+
+export type ShowStep = WholeShowStep | BeatShowStep;
 
 export interface Contradiction {
     digit: number;

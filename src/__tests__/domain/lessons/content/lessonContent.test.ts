@@ -12,6 +12,7 @@ import { en } from "@/presentation/i18n/messages/en";
 import { zhHant } from "@/presentation/i18n/messages/zh-Hant";
 import { lessonCellViews } from "@/presentation/pages/lessons/lessonCellView";
 import { MARKS_BEFORE_BEATS } from "@/__tests__/domain/lessons/content/marksBeforeBeats";
+import { showStepName } from "@/__tests__/fixtures/lessonSteps";
 
 const lessons: Lesson[] = Object.values(LESSONS);
 
@@ -21,7 +22,7 @@ const stringAt = (messages: object, key: string): unknown =>
     key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], messages);
 
 const keysOf = (step: LessonStep): string[] => {
-    if (step.kind === "show") return [step.textKey, ...(step.beats ?? []).map(beat => beat.textKey)];
+    if (step.kind === "show") return step.beats === undefined ? [step.textKey] : step.beats.map(beat => beat.textKey);
     if (step.kind === "done") return [step.takeawayKey];
     const keys = [step.promptKey, step.successKey, ...step.hints.map(hint => hint.textKey)];
     if (step.kind === "remove") keys.push(step.keepKey, step.wrongKey);
@@ -318,7 +319,7 @@ describe("the W-Wing lesson", () => {
 
 describe("the Hidden Single lesson", () => {
     const steps = LESSONS.hiddenSingle.steps;
-    const tipAt = steps.findIndex(step => step.kind === "show" && step.textKey === "lessons.content.hiddenSingle.tapToLight");
+    const tipAt = steps.findIndex(step => showStepName(step) === "lessons.content.hiddenSingle.tapToLight");
 
     it("should teach lighting a digit before the first practice", () => {
         expect(tipAt).toBeGreaterThan(-1);
@@ -359,7 +360,7 @@ describe("the Hidden Single lesson", () => {
 
 describe("hidden singles in a row", () => {
     const steps = LESSONS.hiddenSingle.steps;
-    const tipAt = steps.findIndex(step => step.kind === "show" && step.textKey === "lessons.content.hiddenSingle.tapToLight");
+    const tipAt = steps.findIndex(step => showStepName(step) === "lessons.content.hiddenSingle.tapToLight");
     const cellsOfRow = (row: number): CellReference[] => Array.from({ length: BOARD_SIZE }, (_, column) => ({ row, column }));
     const cellsOfBox = ({ row, column }: CellReference): CellReference[] => Array.from({ length: BOARD_SIZE }, (_, index) => ({
         row: Math.floor(row / 3) * 3 + Math.floor(index / 3),
@@ -392,7 +393,7 @@ describe("hidden singles in a row", () => {
 
         expect(sortedCells(example.marks.crossed ?? [])).toEqual(sortedCells(othersEmpty));
         const next = steps[exampleAt + 1];
-        expect(next.kind === "show" && next.textKey).toBe("lessons.content.hiddenSingle.boxesFirst");
+        expect(showStepName(next)).toBe("lessons.content.hiddenSingle.boxesFirst");
     });
 
     it("should have the player place a digit that only its row gives", () => {
@@ -408,7 +409,7 @@ describe("hidden singles in a row", () => {
 
 describe("following a supposed digit to a dead end", () => {
     const steps = LESSONS.hiddenSingle.steps;
-    const indexOf = (name: string) => steps.findIndex(step => step.kind === "show" && step.textKey === `lessons.content.hiddenSingle.${name}`);
+    const indexOf = (name: string) => steps.findIndex(step => showStepName(step) === `lessons.content.hiddenSingle.${name}`);
     const supposing = steps.flatMap((step, index) => ((step.marks.supposed ?? []).length > 0 ? [index] : []));
 
     it("should come after the row explanation and before the tip on lighting digits", () => {
@@ -463,7 +464,7 @@ describe("the step into the Medium group", () => {
 
 describe("counter-examples", () => {
     const showStep = (lesson: Lesson, name: string): LessonStep | undefined =>
-        lesson.steps.find(step => step.kind === "show" && step.textKey === `lessons.content.${lesson.id}.${name}`);
+        lesson.steps.find(step => showStepName(step) === `lessons.content.${lesson.id}.${name}`);
     const distinct = (values: number[]) => new Set(values).size;
     const boxNumber = ({ row, column }: CellReference) => Math.floor(row / 3) * 3 + Math.floor(column / 3);
 
@@ -504,7 +505,7 @@ describe("counter-examples", () => {
 
 describe("search tips", () => {
     const showStep = (lesson: Lesson, name: string): LessonStep | undefined =>
-        lesson.steps.find(step => step.kind === "show" && step.textKey === `lessons.content.${lesson.id}.${name}`);
+        lesson.steps.find(step => showStepName(step) === `lessons.content.${lesson.id}.${name}`);
     const allCells = Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, index) => ({ row: Math.floor(index / BOARD_SIZE), column: index % BOARD_SIZE }));
 
     it("should mark only rows where X-Wing's digit has exactly two places, and those places", () => {
@@ -553,7 +554,7 @@ describe("search tips", () => {
 
 describe("complementary subsets", () => {
     const steps = LESSONS.hiddenSubset.steps;
-    const indexOf = (name: string) => steps.findIndex(step => step.kind === "show" && step.textKey === `lessons.content.hiddenSubset.${name}`);
+    const indexOf = (name: string) => steps.findIndex(step => showStepName(step) === `lessons.content.hiddenSubset.${name}`);
 
     it("should mark, after the hidden triple, the house's other empty cells as a naked group of two to four", () => {
         const at = indexOf("complement");
@@ -578,7 +579,7 @@ describe("complementary subsets", () => {
 
 describe("one claim per explanation step", () => {
     const indexOf = (lesson: Lesson, name: string) =>
-        lesson.steps.findIndex(step => step.kind === "show" && step.textKey === `lessons.content.${lesson.id}.${name}`);
+        lesson.steps.findIndex(step => showStepName(step) === `lessons.content.${lesson.id}.${name}`);
 
     it.each(["caseFive", "caseNine"])("should light only XYZ-Wing's pivot and the end its %s step names", (name) => {
         const lesson = LESSONS.xyzWing;
@@ -613,7 +614,7 @@ describe("one claim per explanation step", () => {
 
         expect(at).toBeGreaterThan(-1);
         expect(pattern.marks.eliminated).toBeUndefined();
-        expect(removal.kind === "show" && removal.textKey).toBe(`lessons.content.${id}.${removalName}`);
+        expect(showStepName(removal)).toBe(`lessons.content.${id}.${removalName}`);
         expect(removal.kind === "show" && removal.technique).toBe(technique);
         expect(removal.marks.eliminated?.length).toBeGreaterThan(0);
     });
@@ -627,7 +628,7 @@ describe("one claim per explanation step", () => {
         const columnsIn = (row: number) => (search.marks.pattern ?? []).filter(cell => cell.row === row).map(cell => cell.column).join();
         const [first, ...others] = rowsOf(match.marks.pattern ?? []);
 
-        expect(match.kind === "show" && match.textKey).toBe("lessons.content.xWing.findMatch");
+        expect(showStepName(match)).toBe("lessons.content.xWing.findMatch");
         expect(others).toHaveLength(1);
         expect(columnsIn(others[0])).toBe(columnsIn(first));
         expect(sortedCells(match.marks.pattern ?? [])).toEqual(sortedCells((search.marks.pattern ?? []).filter(cell => cell.row === first || cell.row === others[0])));
@@ -646,7 +647,7 @@ describe("one claim per explanation step", () => {
         const next = lesson.steps[at + 1];
 
         expect(at).toBeGreaterThan(-1);
-        expect(next.kind === "show" && next.textKey).toBe(`lessons.content.${id}.${nextName}`);
+        expect(showStepName(next)).toBe(`lessons.content.${id}.${nextName}`);
         expect(next.board).toBe(step.board);
         expect(next.marks).toEqual(step.marks);
     });
@@ -674,7 +675,7 @@ describe("steps that light up in beats", () => {
     const showSteps = lessons.flatMap(lesson => lesson.steps.flatMap(step => (step.kind === "show" ? [{ lesson, step }] : [])));
     const stepNamed = (name: string): ShowStep => {
         const [lessonId, stepName] = name.split(".");
-        const found = showSteps.filter(({ lesson, step }) => lesson.id === lessonId && step.textKey === `lessons.content.${lessonId}.${stepName}`);
+        const found = showSteps.filter(({ lesson, step }) => lesson.id === lessonId && showStepName(step) === `lessons.content.${lessonId}.${stepName}`);
         expect(found, name).toHaveLength(1);
         return found[0].step;
     };
@@ -691,6 +692,15 @@ describe("steps that light up in beats", () => {
 
     it.each(Object.keys(MARKS_BEFORE_BEATS))("should light %s up in beats", name => {
         expect(stepNamed(name).beats?.length ?? 0).toBeGreaterThan(1);
+    });
+
+    // Told a beat at a time, a step's words are its beats' sentences; there is no whole-step sentence beside them
+    it.each(Object.keys(MARKS_BEFORE_BEATS))("should tell %s only through its beats", name => {
+        const [lessonId, stepName] = name.split(".");
+
+        expect(stepNamed(name).textKey).toBeUndefined();
+        expect(stringAt(en, `lessons.content.${lessonId}.${stepName}`)).toBeUndefined();
+        expect(stringAt(zhHant, `lessons.content.${lessonId}.${stepName}`)).toBeUndefined();
     });
 
     it.each(Object.keys(MARKS_BEFORE_BEATS))("should give every beat of %s its words in both languages", name => {

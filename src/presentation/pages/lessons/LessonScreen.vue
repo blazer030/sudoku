@@ -244,7 +244,8 @@ const nudge = computed((): "flash" | "still" | null => {
 const nudgeText = computed(() => (stuck.value && session.message.value.kind !== "hint" ? t("lessons.common.nudge") : null));
 
 // A new message swaps in; the same message on a new step does too
-const messageKey = computed(() => `${session.stepIndex.value}-${messageText.value}`);
+// A step told in beats keeps its panel in place while its sentences gather
+const messageKey = computed(() => (beatSentences.value !== null ? `${session.stepIndex.value}-beats` : `${session.stepIndex.value}-${messageText.value}`));
 
 const progress = computed(() => {
     const step = session.step.value;
