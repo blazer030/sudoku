@@ -323,6 +323,24 @@
   transform: translateY(-4px);
 }
 
+/* A lesson beat's bubble: each style sets its look through these (design D); this is the plain card */
+[data-skin~="coach"] {
+  --coach-line: var(--color-primary);
+  --coach-fill: var(--color-card);
+}
+
+/* It comes in with a short rise, only while motion is allowed */
+.lesson-coach-enter {
+  animation: lesson-coach-in 180ms ease-out;
+}
+
+@keyframes lesson-coach-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
 /* A step's lines pass under the digits they cross, so the digits stay readable */
 .has-step-links .cell-digit {
   position: relative;
@@ -422,6 +440,10 @@
   [data-step-joining]::before,
   [data-step-joining]::after {
     animation: none !important;
+  }
+
+  .lesson-coach-enter {
+    animation: none;
   }
 }
 

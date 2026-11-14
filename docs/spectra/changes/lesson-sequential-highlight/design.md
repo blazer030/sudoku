@@ -172,7 +172,7 @@ owner 2026-11-14 幾輪回饋定案（不要對話框跑出去讓賽博龐克的
 
 ### 對話框畫在盤面裁切層之外
 
-賽博龐克的盤面和格線各有一層 `clip-path`。對話框若畫在盤面裡，靠邊時會被裁掉。所以 `LessonScreen` 在 `BoardFrame` 外面包一個 `position: relative` 的容器（不改版面：盤面、格線、格子、說明欄的位置跟改之前一樣，驗收時量），對話框層是這個容器的子元素、蓋在盤面正上方（`pointer-events: none`，對話框本身 `pointer-events: auto`）。位置用目標格的 `getBoundingClientRect()` 減去容器的 `getBoundingClientRect()` 算出格子中心；離螢幕邊 12px 的限制用容器相對於視窗的位置算。盤面的 clip-path 與切角完全不動，對話框與它的光暈也不會被裁。
+賽博龐克的盤面和格線各有一層 `clip-path`。對話框若畫在盤面裡，靠邊時會被裁掉。所以對話框層放在盤面之外。設計稿建議在 `BoardFrame` 外面包一個 `position: relative` 的容器；實作時改成掛在 `LessonScreen` 的根元素上（根元素加 `relative`，對話框層 `absolute inset-0`，`pointer-events: none`，對話框本身 `pointer-events: auto`）：盤面在頁面的 flex 欄裡，多包一層會改變它的排法，掛在根元素上則盤面完全不動。位置用目標格、第 1 列第 1 欄與第 9 列第 9 欄格子的 `getBoundingClientRect()` 減去根元素的 `getBoundingClientRect()` 算出格線與格子中心；盤面外框是藍圖的圖框（`board-frame`）或盤面本身；離螢幕邊 12px 的限制用根元素相對於視窗的位置算。盤面的 clip-path 與切角完全不動，對話框與它的光暈也不會被裁。
 
 對話框只在課程用，所以元件與定位放在 `src/presentation/pages/lessons/`；遊戲頁與解題演示沒有對話框（「game 與 Walkthrough 共用的東西放同一個模組」這條規則不適用）。
 

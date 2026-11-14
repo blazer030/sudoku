@@ -1,6 +1,7 @@
 <template>
     <div
-        class="flex flex-col gap-(--game-page-gap) h-full overflow-hidden pt-(--game-page-top) pb-(--game-page-bottom) px-5 bg-background"
+        ref="screen"
+        class="relative flex flex-col gap-(--game-page-gap) h-full overflow-hidden pt-(--game-page-top) pb-(--game-page-bottom) px-5 bg-background"
         data-skin="page"
         data-testid="lesson-screen"
     >
@@ -50,7 +51,7 @@
                         :interactive="isPractising"
                         :puzzle-cell="puzzleCell"
                         :row="rowIndex"
-                        @click="session.tapCell(rowIndex, columnIndex)"
+                        @click="tapCell(rowIndex, columnIndex)"
                     />
                 </template>
                 <StepLinkOverlay :links="links" />
@@ -98,6 +99,26 @@
             />
         </div>
 
+        <!-- A beat's bubble lies on its own layer over the whole screen, outside the board and its clip (cyber's), so it
+             can stand past the board's edge -->
+        <div
+            aria-live="polite"
+            class="absolute inset-0 z-30 pointer-events-none"
+            data-testid="lesson-coach-layer"
+        >
+            <LessonCoach
+                v-if="session.currentBeat.value !== null"
+                :key="`${session.stepIndex.value}-${session.beats.current.value}`"
+                :animated="session.beats.forwards.value && motionAllowed()"
+                :count="session.beats.count.value"
+                :number="session.beats.current.value"
+                :placement="coachPlacement.placement.value"
+                :text="t(session.currentBeat.value.textKey)"
+                :width="coachPlacement.width.value"
+                @advance="session.next"
+            />
+        </div>
+
         <LessonCompleteDialog
             :action-label="finishLabel"
             :lesson-id="lesson.id"
@@ -111,7 +132,7 @@
 
 <script lang="ts" setup>
 import { NO_DIGITS_USED_UP } from "@/presentation/components/digit-pad/digitKeys";
-import { computed, watch } from "vue";
+import { computed, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Difficulty } from "@/domain/generator/SudokuGenerator";
 import { ALL_LESSON_IDS, groupOfLesson } from "@/domain/lessons/curriculum";
@@ -126,11 +147,14 @@ import { ChevronLeft } from "@/presentation/components/icon";
 import StepLinkOverlay from "@/presentation/components/step-presentation/StepLinkOverlay.vue";
 import { useMotionAllowed } from "@/presentation/composables/useMotionAllowed";
 import { useDifficultyLabel } from "@/presentation/i18n/difficultyLabels";
+import LessonCoach from "@/presentation/pages/lessons/LessonCoach.vue";
 import LessonCompleteDialog from "@/presentation/pages/lessons/LessonCompleteDialog.vue";
 import LessonPanel from "@/presentation/pages/lessons/LessonPanel.vue";
+import { useCoachPlacement } from "@/presentation/pages/lessons/useCoachPlacement";
 import { useStuckNudge } from "@/presentation/pages/lessons/useStuckNudge";
 import { useLessonSession } from "@/presentation/pages/lessons/useLessonSession";
 import { useLessonStore } from "@/stores/lessonStore";
+import { useSettingsStore } from "@/stores/settingsStore";
 
 const props = defineProps<{ lesson: Lesson }>();
 
@@ -150,6 +174,24 @@ const session = useLessonSession(props.lesson);
 const isPractising = computed(() => isPracticeStep(session.step.value));
 
 const links = computed(() => [...(session.marks.value.links ?? [])]);
+
+// On a step told in beats, a tap on the board goes on a beat, as a tap on its bubble does
+const tapCell = (row: number, column: number) => {
+    if (session.currentBeat.value !== null) session.next();
+    else session.tapCell(row, column);
+};
+
+const screen = useTemplateRef<HTMLElement>("screen");
+const settingsStore = useSettingsStore();
+const { locale } = useI18n();
+const coachPlacement = useCoachPlacement({
+    screen,
+    bubble: () => screen.value?.querySelector<HTMLElement>("[data-testid='lesson-coach']") ?? null,
+    target: computed(() => session.currentBeat.value?.points ?? null),
+    cellViews: session.cellViews,
+    links,
+    alsoWatch: [locale, () => settingsStore.style],
+});
 
 const frameTarget = computed((): CellReference | null =>
     session.padCell.value ?? session.marks.value.answers?.[0]?.cell ?? session.marks.value.lit?.[0] ?? null);

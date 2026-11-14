@@ -715,8 +715,8 @@ describe("LessonScreen", () => {
                     board: BOARD,
                     marks: { pattern: [cell(0, 6), cell(1, 6)] },
                     beats: [
-                        { textKey: "lessons.names.xyWing", points: cell(0, 6), marks: { lit: [cell(0, 6)] } },
-                        { textKey: "lessons.names.wWing", points: cell(1, 6), marks: { lit: [cell(1, 6)] } },
+                        { textKey: "lessons.names.nakedPair", points: cell(0, 6), marks: { lit: [cell(0, 6)] } },
+                        { textKey: "lessons.names.hiddenPair", points: cell(1, 6), marks: { lit: [cell(1, 6)] } },
                     ],
                     textKey: "lessons.names.rules",
                 },
@@ -782,6 +782,52 @@ describe("LessonScreen", () => {
 
             expect(variantOf(wrapper, 0)).toBe("answer");
             expect(variantOf(wrapper, 1)).toBe("pattern");
+        });
+
+        const bubble = (wrapper: Screen) => wrapper.find("[data-testid='lesson-coach']");
+
+        it("should tell the beat beside its cell in a bubble, with its count", () => {
+            const wrapper = mountScreen(BEATS_LESSON);
+
+            expect(bubble(wrapper).text()).toContain(nameOf("nakedPair"));
+            expect(bubble(wrapper).text()).toContain("1/2");
+            expect(bubble(wrapper).attributes("data-skin")?.split(" ")).toContain("coach");
+        });
+
+        it("should go on a beat when the bubble is tapped", async () => {
+            const wrapper = mountScreen(BEATS_LESSON);
+
+            await press(wrapper, "lesson-coach");
+
+            expect(variantOf(wrapper, 1)).toBe("answer");
+            expect(bubble(wrapper).text()).toContain(nameOf("hiddenPair"));
+            expect(bubble(wrapper).text()).toContain("2/2");
+        });
+
+        it("should go on a beat when the board is tapped, and on to the next step from the last", async () => {
+            const wrapper = mountScreen(BEATS_LESSON);
+
+            await tap(wrapper, 4, 4);
+            expect(variantOf(wrapper, 1)).toBe("answer");
+
+            await tap(wrapper, 4, 4);
+            expect(bubble(wrapper).exists()).toBe(false);
+            expect(replay(wrapper).exists()).toBe(false);
+        });
+
+        it("should have no bubble on a step without beats or on practice", () => {
+            expect(bubble(mountScreen()).exists()).toBe(false);
+            expect(bubble(mountScreen(PICK_LESSON)).exists()).toBe(false);
+        });
+
+        it("should tell the beat in the player's language", async () => {
+            const wrapper = mountScreen(BEATS_LESSON);
+            const english = bubble(wrapper).text();
+
+            i18n.global.locale.value = "zh-Hant";
+            await flushPromises();
+
+            expect(bubble(wrapper).text()).not.toBe(english);
         });
 
         it("should name the replay button in the player's language", async () => {
