@@ -72,3 +72,31 @@ With motion effects off in Settings, or the system asking for reduced motion, a 
 #### Scenario: Motion allowed
 - **WHEN** motion effects are on and a step marks a cell
 - **THEN** the cell's colours change over 300 ms
+
+### Requirement: The lesson bubble stands beside its cell in each style's own hand
+The bubble of a lesson beat SHALL be drawn in each of the nine styles with that style's card language: a solid fill, a real border and the style's own card corners, never shrunk. Its tail SHALL join the border as one continuous outline, with no gap and not laid over it; pixel's tail SHALL be a staircase of its 4px squares and blueprint's SHALL join both lines of its double frame; chalkboard's bubble SHALL have its chalk border in both of its modes. The bubble SHALL take one of six places: left, centre or right as its cell lies in columns 1–3, 4–6 or 7–9, and above or below the cell, on a side where the whole bubble fits within the board's outer box, choosing the side that covers less of what the step marks. A left or right tail SHALL stand a fifth of the bubble's width in from that end, or as far in as a 12px margin from the screen's edge allows; its tip SHALL stand over the cell's middle. The bubble SHALL never cover its own cell and SHALL keep 12px from the screen's left and right edges. It SHALL lie on a layer over the board, outside the board's clipping, so cyber's board keeps its cut corners and its clip while the bubble and its glow show whole.
+
+#### Scenario: A cell in the first columns
+- **WHEN** a beat points at a cell in column 2 of a 390 × 844 window
+- **THEN** the bubble lies to the right of the cell, its tail a fifth of its width in from its left end, the tip over the cell's middle
+
+##### Example: where the bubble goes by column
+| Cell's column | Bubble | Tail |
+| ------------- | ------ | ---- |
+| 1 | left, 12px from the screen's edge | as far in as that margin allows |
+| 2–3 | left | a fifth of the width from the left end |
+| 4–6 | centre | the middle |
+| 7–8 | right | a fifth of the width from the right end |
+| 9 | right, 12px from the screen's edge | as far in as that margin allows |
+
+#### Scenario: The side that covers less
+- **WHEN** the bubble fits both above and below its cell, and below it would cover a marked cell that above it would not
+- **THEN** the bubble goes above the cell
+
+#### Scenario: Cyber keeps its corners
+- **WHEN** a beat points at a cell in column 9 in the cyber style
+- **THEN** the board keeps its cut corners and its clip, and the bubble's border and glow show whole
+
+#### Scenario: One outline in every style
+- **WHEN** the bubble is shown in each of the nine styles, with its tail up and down
+- **THEN** the tail and the border make one continuous outline and the style's corners are whole

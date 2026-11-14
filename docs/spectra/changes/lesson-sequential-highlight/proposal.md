@@ -1,20 +1,31 @@
 ## Why
 
-技巧教學有些講解步驟的文字是順著一條推論、一格接一格講下去（「如果樞紐是 5，第 8 列第 1 欄就只能是 3」、XY 鏈一路推下去），但盤面一進到這步就把所有格子同時亮出來，玩家得自己對照列欄，才知道文字講到哪一格。lesson-refinement 把能拆的步驟都拆了，這些步驟拆了會打斷推論，所以留給這個 change：讓格子照文字的順序依序亮起。
+技巧教學有些講解步驟的文字是順著一條推論、一格接一格講下去（「如果樞紐是 5，第 8 列第 1 欄就只能是 3」、XY 鏈一路推下去），但盤面一進到這步就把所有格子同時亮出來，玩家得自己對照列欄，才知道文字講到哪一格。lesson-refinement 把能拆的步驟都拆了，這些步驟拆了會打斷推論，所以留給這個 change：讓格子照文字的順序一格一格出現。
 
-做設計稿時也看到：紙本與黑板的「亮起」格（answer）沒有框，播完停住時四個角只差底色深淺，看不出文字講的是哪兩格。owner 決定這兩種風格也加框（圈），跟其他 7 種一致，一起在這個 change 做。
+第一版（每 700ms 自動加一拍、說明在盤面下方）在 NAS 測試站試用後，owner 2026-11-14 覺得效果不如預期：眼睛要在上面的格子和下面的說明之間來回，還是不知道要注意哪裡；自動的節奏也跟每個人的閱讀速度對不上。owner 從設計稿選了 D：像一般新手教學，說明出現在那一格旁邊的對話框裡，點一下才往下一拍；說明欄同時一句一句長出來，想回頭看也找得到。課程已經在線上，owner 要這一版盡量做到完美，多花時間沒關係。
+
+做第一版的設計稿時也看到：紙本與黑板的「亮起」格（answer）沒有框，播完時四個角只差底色深淺。owner 決定這兩種風格也加框（圈），跟其他 7 種一致，一起在這個 change 做（已完成）。
 
 ## What Changes
 
-- **依序亮起**：講解步驟可以把它的標示分成依序出現的幾拍。一進到這步，先顯示這步的基本標示，接著照文字講到的順序一拍一拍加上去，最後停在完整畫面；完整畫面跟現在這步的樣子一樣（紙本、黑板另加下面的框或圈）。
-- **重播鈕**：有依序亮起的步驟，面板最上面一列的階段標籤旁有一個重播鈕，按下從第一拍重新播一次。沒有依序亮起的步驟不顯示這個鈕。
-- **動態效果關閉時**：設定的動態效果關閉，或系統要求減少動態時，各拍仍照順序出現，只是不帶亮起的效果；格子直接換樣子，不再有 300ms 的顏色漸變（遊戲提示模式、解題演示、遊戲回顧的 hint 盤面也一樣）；重播鈕照樣能用。
-- **9 種風格各自的亮起效果**：每拍加上去的格子用該風格自己的效果亮起，owner 從設計稿挑定：極簡收束光圈、實體方塊按下回彈、紙本螢光筆劃過、8-bit 游標跳入、賽博龐克掃描鎖定、水墨圓相落筆、黑板粉筆圈點、藍圖十字定位、極光光暈綻放。效果本身是框或圈的（極簡、8-bit、水墨、黑板）直接收成框或圈；其他風格的框等效果結束才出現，底色在亮起那一刻就換。
-- **紙本、黑板的亮起格加框**：紙本的 answer 格在有候選數時加一個手畫的鉛筆方框（整個一起出現），黑板的 answer 格加一個歪橢圓粉筆圈（白板是麥克筆），都畫在候選數與它的小圈下面。answer 是共用標示，所以講解、練習、遊戲提示模式、解題演示、遊戲回顧的盤面都會跟著有；只有課程依序亮起那一拍的格子會延後出框。
-- **套用的步驟**：lesson-refinement 設計裡列為「等動畫」的步驟（顯性三數組 `threeCells`、隱性三數組 `remove`、X-Wing 與 Swordfish 的 `caseOne`／`caseTwo`、XY-Wing 的 `ends`／`caseOne`／`caseTwo`、W-Wing 的 `caseOne`／`caseTwo`、XYZ-Wing 的 `ends`、X 鏈的 `ends`、XY 鏈的 `cells`／`start`／`middle`／`ends`），逐步對照文案排出每拍的順序。
-- **驗證跟著擴充**：內容測試確認每個依序亮起的步驟，所有拍疊完後跟原本的標示相同，且解題器對刪除的檢查照舊。
+- **一拍一句，點一下前進**：講解步驟可以分成依序出現的幾拍，每一拍有自己的一句短句和它指著的那一格。進到這步就是第 1 拍；點對話框、點盤面、按「下一步」或步驟導覽的右箭頭，前進一拍；最後一拍再前進就換到下一步。導覽的左箭頭回上一拍，第 1 拍時回上一步的最後一拍。重播鈕回到第 1 拍。不再自動播。
+- **對話框指著格子（設計稿 D）**：每一拍的那句放在一個對話框裡，箭頭指著這一拍的格子，旁邊有「第幾拍／共幾拍」。對話框有 6 種位置：水平依格子在第 1–3、4–6、7–9 欄靠左、置中、靠右，垂直放格子上方或下方，看哪邊蓋到這一步標出的格子和連線比較少，而且上下都不超出盤面外框。箭頭跟對話框是同一條連續的外框；靠左、靠右時箭頭在離對話框那一端 1/5 寬的地方（第 1、9 欄因為離螢幕太近，停在螢幕留白允許的最內側），各風格用 App 卡片原本的圓角。對話框畫在盤面裁切層之外的一層，所以賽博龐克盤面的切角和裁切都保留。
+- **說明欄一句一句長出來**：一般螢幕的說明欄跟著拍顯示到目前為止的句子，現在這句用亮起格的顏色標著，前面的變淡；走完就是整段說明。螢幕矮、說明欄只放得下一兩行時，說明欄改成只放「講過的句子」（第 1 拍是一行「講過的句子會留在這裡」），正在講的那句只在對話框裡，不重複。
+- **每拍的短句**：17 個講解步驟的說明改寫成一拍一句，中英文都有，每句單獨讀也通順；原本的一整句不再用。
+- **動態效果關閉時**：設定的動態效果關閉，或系統要求減少動態時，每拍照樣點一下前進，只是格子不帶亮起的效果、對話框不帶進場動畫，格子直接換樣子，沒有 300ms 的顏色漸變（遊戲提示模式、解題演示、遊戲回顧的 hint 盤面也一樣）。
+- **9 種風格各自的亮起效果與對話框**：每拍加上去的格子用該風格挑定的效果亮起（已完成：極簡收束光圈、實體方塊按下回彈、紙本螢光筆劃過、8-bit 游標跳入、賽博龐克掃描鎖定、水墨圓相落筆、黑板粉筆圈點、藍圖十字定位、極光光暈綻放；效果本身是框或圈的直接收成框或圈，其他的框等效果結束才出現）。對話框也照各風格的卡片語彙畫（設計稿 D 的 9 種風格）。
+- **紙本、黑板的亮起格加框**（已完成）：紙本的 answer 格在有候選數時加鉛筆方框，黑板的 answer 格加歪橢圓粉筆圈，都在候選數下面；answer 是共用標示，講解、練習、遊戲提示模式、解題演示、遊戲回顧都跟著有。
+- **套用的步驟**：顯性三數組 `threeCells`、隱性三數組 `remove`、X-Wing 與 Swordfish 的 `caseOne`／`caseTwo`、XY-Wing 的 `ends`／`caseOne`／`caseTwo`、W-Wing 的 `caseOne`／`caseTwo`、XYZ-Wing 的 `ends`、X 鏈的 `ends`、XY 鏈的 `cells`／`start`／`middle`／`ends`，共 17 步（分拍已完成）。
+- **驗證跟著擴充**：內容測試確認每個分拍步驟所有拍疊完後跟原本的標示相同、解題器對刪除的檢查照舊（已完成），並加上每拍都有短句與它指著的那一格。
 
-**影響的風格**：亮起效果 9 種風格各自設計（minimal、tactile、paper、pixel、cyber、ink、chalkboard、blueprint、aurora）；完整畫面除了 paper、chalkboard 的 answer 格多了框（圈）之外不變。**玩家看得到**：歸在 `UNRELEASED_CHANGES` 已有的「技巧教學內容優化」那一行，不另加；紙本、黑板提示格的框（圈）也歸在這一行。
+**影響的風格**：亮起效果、對話框、紙本與黑板的框，9 種風格各自設計（minimal、tactile、paper、pixel、cyber、ink、chalkboard、blueprint、aurora）。**玩家看得到**：歸在 `UNRELEASED_CHANGES` 已有的「技巧教學內容優化」那一行，不另加；紙本、黑板提示格的框（圈）也歸在這一行。
+
+## Non-Goals
+
+- 練習步驟（跟著做、自己找）與提示：不分拍、沒有對話框。
+- 遊戲提示模式、解題演示、遊戲回顧：不分拍、沒有對話框。
+- 改變步驟的切法：步驟數不變，只把一步的說明拆成一拍一句。
+- 不採用的設計稿做法：A（只有對話框，說明欄在走完時才出現整段）、B（對話框固定在盤面上下，用虛線連到格子）、C（只在說明欄分段標色），以及第一版的自動 700ms 播放。
 
 ## Capabilities
 
@@ -24,17 +35,17 @@
 
 ### Modified Capabilities
 
-- `technique-lessons`：一格接一格推論的講解步驟依序亮起，有重播鈕，動態效果關閉時仍照順序出現、沒有顏色漸變；內容驗證涵蓋依序亮起的步驟。
-- `lesson-board-marks`：依序亮起的格子用各風格挑定的亮起效果與框的時機；紙本、黑板的 answer 格加框（圈），在每個顯示步驟的盤面上都有；動態效果關閉時 hint 格子沒有顏色漸變。
+- `technique-lessons`：一格接一格推論的講解步驟分拍，每拍一句短句，對話框指著那一格，點一下前進，說明欄一句一句長出來（螢幕矮時只放講過的句子），有重播鈕；動態效果關閉時一樣點著走、沒有效果；內容驗證涵蓋分拍與每拍的短句。
+- `lesson-board-marks`：分拍時加入的格子用各風格挑定的亮起效果與框的時機；對話框照各風格的卡片語彙、箭頭與外框連成一條；紙本、黑板的 answer 格加框（圈）；動態效果關閉時 hint 格子沒有顏色漸變。
 
 ## Impact
 
-- **課程模型**：`src/domain/lessons/Lesson.ts`（講解步驟的標示可分拍）。
+- **課程模型**：`src/domain/lessons/Lesson.ts`（`ShowStep.beats` 從標示清單改成每拍「標示＋短句＋指著的格子」）、`src/domain/lessons/stepMarks.ts`。
 - **課程內容**：`src/domain/lessons/content/medium.ts`、`src/domain/lessons/content/hard.ts`。
 - **驗證**：`src/domain/lessons/verifyLesson.ts`，`src/__tests__/domain/lessons/content/lessonContent.test.ts`。
-- **盤面呈現與播放**：`src/presentation/pages/lessons/lessonCellView.ts`、`src/presentation/pages/lessons/useLessonSession.ts`、`src/presentation/pages/lessons/LessonPanel.vue`、`src/presentation/pages/lessons/LessonScreen.vue`，新的播放 composable 放在 `src/presentation/pages/lessons/`。
-- **共用格子**：`src/presentation/components/board-cell/Cell.vue`（`data-step-joining`、動態效果關閉時不帶顏色漸變）、`src/presentation/components/board-cell/BoardCell.vue`（略過 `*-step-join-*` 的 `animationend`）；遊戲提示模式、解題演示、遊戲回顧的盤面跟著受影響。
-- **風格**：`src/style/styles/<id>/skin.css` 各加亮起效果與框的時機；`paper/skin.css`、`chalkboard/skin.css` 加 answer 格的框（圈）；`src/style/index.css` 的減少動態區塊。
-- **文案**：重播鈕的無障礙名稱，`src/presentation/i18n/messages/lessons/en.ts`、`src/presentation/i18n/messages/lessons/zh-Hant.ts`。
-- **設計稿**：數獨風格研究畫布（`feature/style-research` 分支的 `docs/style-research/`）的「依序亮起・X-Wing 情況一」設計板，owner 挑定的版本 ddf8c6d2。
+- **播放與畫面**：`src/presentation/pages/lessons/useLessonBeats.ts`（改成點著走）、`useLessonSession.ts`、`lessonCellView.ts`、`LessonPanel.vue`、`LessonScreen.vue`，新的對話框元件與定位放在 `src/presentation/pages/lessons/`（只有課程用）。
+- **共用格子**：`src/presentation/components/board-cell/Cell.vue`、`BoardCell.vue`（已完成）；遊戲提示模式、解題演示、遊戲回顧的盤面跟著受影響（框、顏色漸變）。
+- **風格**：`src/style/styles/<id>/skin.css` 各加亮起效果與框的時機（已完成）、對話框的樣式；`paper/skin.css`、`chalkboard/skin.css` 的 answer 框（圈）（已完成）；`src/style/index.css` 的減少動態區塊。
+- **文案**：17 步每拍的短句、對話框與說明欄的提示、重播鈕的無障礙名稱，`src/presentation/i18n/messages/lessons/en.ts`、`zh-Hant.ts`。
+- **設計稿**：數獨風格研究畫布（develop 的 `docs/style-research/`）：第一版的「依序亮起・X-Wing 情況一」設計板（ddf8c6d2）與 owner 選定的「說明跟著拍走」D（`StepCoach390.dc.html`、`StepCoach320.dc.html`，e196dede）。
 - 不需要新的相依套件。

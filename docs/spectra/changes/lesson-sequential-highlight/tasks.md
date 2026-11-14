@@ -70,4 +70,45 @@
 ## 7. 驗收
 
 - [x] 7.1 [after: 3.3, 4.4, 5.1, 6.1, 6.2] 依「重播鈕放在階段標籤旁」在 360×640 與 320 寬、兩種語言、9 種風格下走過 17 個步驟，動態效果開、關各一次。驗證：講解文字不因重播鈕而要捲動；完整畫面跟改動前相同，只有紙本、黑板的 answer 格多了框（圈）；動態效果關閉時沒有亮起效果與顏色漸變。
-- [ ] 7.2 [after: 7.1] 部署到 NAS 測試站，照實際閱讀速度調拍的間隔，調整後的值記進 design.md「播放」一節；在 Chromium、WebKit、Firefox 各看一次效果與動態效果關閉的樣子。驗證：owner 試過後確認間隔與效果，以及「實作時的調整（2026-11-13）」裡的重播鈕位置與 pattern 格的收尾。
+
+> 變更紀錄（2026-11-14，owner 選定設計稿 D）：
+> - 原 7.2「部署到 NAS 測試站，照實際閱讀速度調拍的間隔」取消，沒有完成：改成點一下前進後已沒有間隔可調，由 11.3 的 owner 試用取代。
+> - 已完成的 4.1（每 700ms 自動加一拍）被「點一下前進一拍」取代，由 9.1 改寫。
+> - 已完成的 2.3、3.1–3.3 的 `beats` 形狀（只有標示）由 8.2 擴充成每拍有短句與箭頭指的格子；分拍的內容本身沿用。
+> - 已完成的 5.1 重播鈕沿用，改成回到第 1 拍（9.2）。
+
+## 8. 每拍的短句與資料
+
+- [ ] 8.1 依「每拍的短句」寫出 17 步每一拍的短句，中英文都要：設計稿已有 X-Wing `caseOne`、XY 鏈 `cells`、隱性三數組 `remove`，其餘 14 步照各步現有的 `beats` 與現行整句的意思寫，每句單獨讀也通順，照 CLAUDE.md 的中文規則。驗證：短句表寫進 design.md「每拍的短句」一節，每句在 320 寬對話框（205px）的長度不超過設計稿裡最長的那句；owner 在對話中看過並確認。
+- [ ] 8.2 [after: 8.1] 依「標示分拍：基本標示加上依序疊上的幾拍，每拍一句、指著一格」把 `ShowStep.beats` 改成 `readonly LessonBeat[]`（`marks`、`textKey`、`points`），17 步的內容搬過去，`fullMarks` 與 `useLessonSession` 跟著改，每拍的短句加進 `src/presentation/i18n/messages/lessons/en.ts`、`zh-Hant.ts`；整句的 `textKey` 先保留（11.1 再拿掉）。
+  - 先在 `lessonContent.test.ts` 寫測試：每拍的 `textKey` 兩種語言都有；每拍的 `points` 是這一拍改了樣子的格子之一（新測試先失敗）。
+  - 驗證：`marksBeforeBeats.ts` 的完整畫面比對、`verifyLessonStep`、全部測試綠。
+
+## 9. 點一下前進
+
+- [ ] 9.1 [after: 8.2] 依「點一下前進一拍」改寫 `src/presentation/pages/lessons/useLessonBeats.ts`：進入是第 1 拍、`forward`、`back`、`replay`、總拍數、這一拍是否往前走來的；拿掉計時器與 `BEAT_MS`，`styleCoverage.test.ts` 的效果上限改用測試裡自己的 700ms 常數。
+  - 先改 `useLessonBeats.test.ts`：進入第 1 拍、前進到最後一拍為止、後退到第 1 拍為止、重播回第 1 拍、沒有計時器（假計時器跑 5000ms 也不前進）、練習步驟沒有拍（新測試先失敗）。
+  - 驗證：全部測試綠。
+- [ ] 9.2 [after: 9.1] 完成 Arguments light up a beat at a time, each told beside its cell 的前進與後退：`useLessonSession` 的 `next`／`previous` 先走拍再換步：最後一拍前進換到下一步的第 1 拍；第 1 拍後退回上一步（有拍就停在最後一拍）；`goTo` 進到第 1 拍；重播鈕回第 1 拍；`joining` 只在往前走來的那一拍標出。
+  - 先在 `useLessonSession.test.ts` 寫 spec「moving through X-Wing's caseOne」表的每一列，與「Going back shows the beat without its effect」；`LessonScreen.test.ts` 寫按面板「下一步」與導覽左右箭頭的行為（新測試先失敗）。
+  - 驗證：全部測試綠。
+
+## 10. 對話框與說明欄
+
+- [ ] 10.1 [after: 8.2] 依「對話框的位置：6 種，水平看欄、垂直看哪邊擋得少」在 `src/presentation/pages/lessons/` 新增算位置的純函式：輸入格子、格線與盤面外框的矩形、容器相對視窗的位置、視窗寬、對話框寬高、這一拍的標示與連線；輸出水平對齊、上下、左上角與箭頭在對話框上的位置；對話框寬為格線寬 × 73.5%、最多 255px。
+  - 先寫單元測試：spec「where the bubble goes by column」表的每一列（390 寬）、320 寬的第 1、9 欄、上下只挑放得進的一側、擋得少的一側、一樣多放上方、都放不進挑超出少的（新測試先失敗）。
+  - 驗證：單元測試綠。
+- [ ] 10.2 [after: 9.2, 10.1] 依「對話框指著格子」與「對話框畫在盤面裁切層之外」新增課程的對話框元件，在 `LessonScreen` 的 `BoardFrame` 外包 `position: relative` 的容器，對話框層蓋在盤面上：顯示這一拍的短句與「n/總數」，點對話框或點盤面前進，`aria-live="polite"`，用格子的 `getBoundingClientRect` 與 `ResizeObserver` 定位（換拍、換語言、換風格、字型載入時重算），進場動畫 `lesson-coach-in` 只在動態效果允許時，掛 `data-skin~="coach"`，箭頭的形狀照各風格（`Record<StyleId, …>`：平滑、階梯、雙線）。
+  - 先在 `LessonScreen.test.ts` 寫測試：有拍的步驟出現對話框與短句、計數；點對話框與點盤面都前進；沒有拍的步驟與練習步驟沒有對話框；切換語言短句跟著換（新測試先失敗）。
+  - 驗證：全部測試綠；在開發版的 X-Wing `caseOne` 看到對話框指著第 1 列第 3 欄。
+- [ ] 10.3 [after: 9.2] 完成 The panel keeps the sentences told so far：依「對話框指著格子，說明欄一句一句長出來」的說明欄兩條（螢幕夠高、螢幕矮）改 `LessonPanel` 的講解：高度 720px 以上顯示到這一拍為止的句子、現在這句標色、前面變淡；不到 720px 只放講過的句子，第 1 拍顯示提示（新的兩種語言文案）；段落由下往上長；有拍的步驟說明欄不報讀。
+  - 先在 `LessonScreen.test.ts` 寫 spec「The panel keeps the sentences told so far」的三個情境（新測試先失敗）。
+  - 驗證：全部測試綠。
+- [ ] 10.4 [after: 10.2] 完成 The lesson bubble stands beside its cell in each style's own hand：依「對話框與箭頭是同一條外框，照各風格的卡片語彙」與「Design Source」的表，在 9 種風格的 `src/style/styles/<id>/skin.css` 寫對話框與箭頭的樣式，寫死的顏色改成色票；`styleCoverage.test.ts` 的 `REQUIRED_SELECTORS` 每種風格加對話框的規則；`reducedMotion.test.ts` 涵蓋 `lesson-coach-in`。
+  - 驗證：兩個測試先失敗再轉綠；寫死顏色的檢查通過；在開發版用無頭瀏覽器截 9 種風格（各自的模式）、390 × 844 與 320 × 568、箭頭朝上朝下、靠左置中靠右，放大比對設計稿 D：外框連成一條、圓角完整、賽博龐克的切角與裁切都在。
+
+## 11. 收尾與驗收
+
+- [ ] 11.1 [after: 10.3, 10.4] 拿掉有拍的步驟的整句：`ShowStep` 分成沒有拍（有 `textKey`）與有拍（有 `beats`、沒有 `textKey`）兩種，17 句整句的文案從兩種語言移除。驗證：`vue-tsc` 通過；`lessonContent.test.ts` 的文案檢查涵蓋每拍短句、不再要求整句；全部測試綠。
+- [ ] 11.2 [after: 11.1] 驗收掃描：9 種風格（各自的模式）× 中英文 × 390 × 844 與 320 × 568，走過 17 步每一拍，量：對話框離螢幕左右至少 12px、箭頭尖端對準格子中心、上下在盤面外框內、不蓋那一格；盤面、格線、說明欄的位置跟包容器之前一樣；動態效果關閉時沒有效果與進場動畫；用本機的 Chromium、WebKit、Firefox 各跑一次。驗證：掃描腳本回報零個違反，WebKit 與 Firefox 的截圖看過。
+- [ ] 11.3 [after: 11.2] 部署到 NAS 測試站給 owner 試用：點著走、對話框、說明欄、9 種風格，以及第一版「實作時的調整（2026-11-13）」留下的重播鈕位置與 pattern 格的收尾。驗證：owner 試過後確認。
