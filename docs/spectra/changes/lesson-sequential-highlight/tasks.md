@@ -104,7 +104,7 @@
 - [x] 10.3 [after: 9.2] 完成 The panel keeps the sentences told so far：依「對話框指著格子，說明欄一句一句長出來」的說明欄兩條（螢幕夠高、螢幕矮）改 `LessonPanel` 的講解：高度 720px 以上顯示到這一拍為止的句子、現在這句標色、前面變淡；不到 720px 只放講過的句子，第 1 拍顯示提示（新的兩種語言文案）；段落由下往上長；有拍的步驟說明欄不報讀。
   - 先在 `LessonScreen.test.ts` 寫 spec「The panel keeps the sentences told so far」的三個情境（新測試先失敗）。
   - 驗證：全部測試綠。
-- [ ] 10.4 [after: 10.2] 完成 The lesson bubble stands beside its cell in each style's own hand：依「對話框與箭頭是同一條外框，照各風格的卡片語彙」與「Design Source」的表，在 9 種風格的 `src/style/styles/<id>/skin.css` 寫對話框與箭頭的樣式，寫死的顏色改成色票；`styleCoverage.test.ts` 的 `REQUIRED_SELECTORS` 每種風格加對話框的規則；`reducedMotion.test.ts` 涵蓋 `lesson-coach-in`。
+- [x] 10.4 [after: 10.2] 完成 The lesson bubble stands beside its cell in each style's own hand：依「對話框與箭頭是同一條外框，照各風格的卡片語彙」與「Design Source」的表，在 9 種風格的 `src/style/styles/<id>/skin.css` 寫對話框與箭頭的樣式，寫死的顏色改成色票；`styleCoverage.test.ts` 的 `REQUIRED_SELECTORS` 每種風格加對話框的規則；`reducedMotion.test.ts` 涵蓋 `lesson-coach-in`。
   - 驗證：兩個測試先失敗再轉綠；寫死顏色的檢查通過；在開發版用無頭瀏覽器截 9 種風格（各自的模式）、390 × 844 與 320 × 568、箭頭朝上朝下、靠左置中靠右，放大比對設計稿 D：外框連成一條、圓角完整、賽博龐克的切角與裁切都在。
 
 ## 11. 收尾與驗收

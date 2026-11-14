@@ -463,3 +463,14 @@
 [data-style="tactile"] [data-skin~="cell-cross"] {
     color: var(--color-error);
 }
+
+/* A lesson beat's bubble (design D, the owner's pick 2026-11-14): the raised card, its 12px corners, sheen and soft drop; no thick foot, which a tail pointing down would meet, with a real border its tail carries on as one
+   outline (the tail's size is the style's entry in COACH_TAILS) */
+[data-style="tactile"] [data-skin~="coach"] {
+    --coach-line: color-mix(in srgb, var(--color-foreground) 26%, var(--color-card));
+    --coach-fill: var(--color-card);
+    border-radius: 12px;
+    box-shadow:
+        inset 0 1px 0 var(--tactile-highlight),
+        0 10px 22px -6px color-mix(in srgb, var(--color-shadow) 32%, transparent);
+}

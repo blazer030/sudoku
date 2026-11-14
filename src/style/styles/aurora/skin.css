@@ -1516,3 +1516,13 @@
     color: var(--color-on-primary);
     box-shadow: 0 0 22px color-mix(in srgb, var(--color-primary) 60%, transparent);
 }
+
+/* A lesson beat's bubble (design D, the owner's pick 2026-11-14): a dialog's glass laid opaque over the page colour (it lies over the board), 16px corners and a glow of the primary, with a real border its tail carries on as one
+   outline (the tail's size is the style's entry in COACH_TAILS) */
+[data-style="aurora"] [data-skin~="coach"] {
+    --coach-line: color-mix(in srgb, var(--color-primary) 55%, var(--color-background));
+    --coach-fill: var(--color-background);
+    --coach-sheet: var(--aurora-glass-dialog-fill);
+    border-radius: 16px;
+    box-shadow: 0 8px 28px color-mix(in srgb, var(--color-primary) 30%, transparent);
+}

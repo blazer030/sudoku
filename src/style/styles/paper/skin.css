@@ -795,3 +795,12 @@
 [data-style="paper"] [data-skin~="cell-cross"] {
     color: var(--color-error);
 }
+
+/* A lesson beat's bubble (design D, the owner's pick 2026-11-14): the notebook card in the primary's ink, its uneven corners and offset hard shadow, which stops short of the tail, with a real border its tail carries on as one
+   outline (the tail's size is the style's entry in COACH_TAILS) */
+[data-style="paper"] [data-skin~="coach"] {
+    --coach-line: color-mix(in srgb, var(--color-primary) 72%, var(--color-foreground));
+    --coach-fill: var(--color-card);
+    border-radius: 5px 4px 6px 4px;
+    box-shadow: 3px 4px 0 color-mix(in srgb, var(--color-foreground-secondary) 30%, transparent);
+}

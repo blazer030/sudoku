@@ -265,3 +265,12 @@
         0 2px 8px color-mix(in srgb, var(--color-shadow) 60%, transparent),
         0 16px 36px color-mix(in srgb, var(--color-shadow) 85%, transparent);
 }
+
+/* A lesson beat's bubble (design D, the owner's pick 2026-11-14): the card in the primary's line, 12px corners, with a real border its tail carries on as one
+   outline (the tail's size is the style's entry in COACH_TAILS) */
+[data-style="minimal"] [data-skin~="coach"] {
+    --coach-line: var(--color-primary);
+    --coach-fill: var(--color-card);
+    border-radius: 12px;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--color-shadow) 16%, transparent);
+}

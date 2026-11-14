@@ -1216,3 +1216,12 @@
 [data-style="cyber"] [data-skin~="cell-cross"] {
     color: var(--color-error);
 }
+
+/* A lesson beat's bubble (design D, the owner's pick 2026-11-14): square, not the card's cut corners (a clip would cut its tail off), a cyan line and a 3px glow kept clear of the board's clip, with a real border its tail carries on as one
+   outline (the tail's size is the style's entry in COACH_TAILS) */
+[data-style="cyber"] [data-skin~="coach"] {
+    --coach-line: var(--color-accent);
+    --coach-fill: var(--color-card);
+    border-radius: 0;
+    box-shadow: 0 0 3px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}

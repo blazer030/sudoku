@@ -1347,3 +1347,17 @@
         inset 0 0 0 2px var(--color-primary);
     color: var(--color-primary);
 }
+
+/* A lesson beat's bubble (design D, the owner's pick 2026-11-14): square, a 1px outer line and the inner frame drawn in, the tail joining both, with a real border its tail carries on as one
+   outline (the tail's size is the style's entry in COACH_TAILS) */
+[data-style="blueprint"] [data-skin~="coach"] {
+    --coach-line: var(--color-border);
+    --coach-inner: var(--color-foreground);
+    --coach-fill: var(--color-background);
+    --coach-padding: 11px 14px;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 0 3.25px var(--color-background),
+        inset 0 0 0 4.75px var(--color-foreground),
+        0 18px 30px -18px color-mix(in srgb, var(--color-shadow) 45%, transparent);
+}
