@@ -3,7 +3,11 @@
          It stays mounted across steps, so it can announce each new explanation. -->
     <div
         ref="box"
-        :class="[clipped ? 'step-explanation-fade' : '', compact ? 'min-h-[1.45rem]' : 'min-h-[4.6rem]', anchorEnd ? 'flex flex-col-reverse' : '']"
+        :class="[
+            clipped ? (anchorEnd ? 'step-explanation-fade-top' : 'step-explanation-fade') : '',
+            compact ? 'min-h-[1.45rem]' : 'min-h-[4.6rem]',
+            anchorEnd ? 'flex flex-col-reverse' : '',
+        ]"
         data-step-explanation
         :data-testid="`${testIdPrefix}-explanation-region`"
         :aria-live="live ? 'polite' : undefined"
@@ -28,9 +32,9 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, onUpdated, ref, useTemplateRef } from "vue";
+import { onBeforeUnmount, onMounted, onUpdated, ref, useTemplateRef } from "vue";
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
     stepKey: string | number;
     testIdPrefix: string;
     /** Reserve one line instead of three, for explanations that always fit one. */
@@ -45,18 +49,31 @@ withDefaults(defineProps<{
 const box = useTemplateRef<HTMLElement>("box");
 const clipped = ref(false);
 
+// Kept to its end, a reversed column scrolls from 0 at its end to minus the overflow at its start, so what lies
+// hidden is above it rather than below
 const updateClipped = () => {
     const element = box.value;
     if (element === null) return;
-    clipped.value = element.scrollTop + element.clientHeight < element.scrollHeight - 1;
+    const hidden = props.anchorEnd
+        ? element.scrollHeight - element.clientHeight + element.scrollTop
+        : element.scrollHeight - element.clientHeight - element.scrollTop;
+    clipped.value = hidden > 1;
 };
 
 const scrollToTop = () => {
     if (box.value !== null) box.value.scrollTop = 0;
 };
 
-onMounted(updateClipped);
+// Words can grow inside the slot without this drawing itself again (a lesson beat's next sentence), so it watches them
+let watcher: MutationObserver | null = null;
+onMounted(() => {
+    updateClipped();
+    if (box.value === null || typeof MutationObserver === "undefined") return;
+    watcher = new MutationObserver(updateClipped);
+    watcher.observe(box.value, { childList: true, subtree: true, characterData: true });
+});
 onUpdated(updateClipped);
+onBeforeUnmount(() => { watcher?.disconnect(); });
 
 defineExpose({ updateClipped });
 </script>
@@ -72,5 +89,9 @@ defineExpose({ updateClipped });
 .step-explanation-fade {
     /* The mask only reads alpha, so any opaque token works */
     mask-image: linear-gradient(to bottom, var(--color-foreground) calc(100% - 1.5rem), transparent);
+}
+
+.step-explanation-fade-top {
+    mask-image: linear-gradient(to top, var(--color-foreground) calc(100% - 1.5rem), transparent);
 }
 </style>
