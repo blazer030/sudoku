@@ -830,6 +830,64 @@ describe("LessonScreen", () => {
             expect(bubble(wrapper).text()).not.toBe(english);
         });
 
+        describe("the panel's sentences", () => {
+            const stubWindowHeight = (short: boolean) => {
+                vi.stubGlobal("matchMedia", (query: string) => ({
+                    matches: short && query === "(max-height: 719.98px)",
+                    media: query,
+                    addEventListener: () => undefined,
+                    removeEventListener: () => undefined,
+                }));
+            };
+            const told = (wrapper: Screen) => wrapper.findAll("[data-beat-sentence]").map(sentence => ({
+                text: sentence.text(),
+                now: sentence.attributes("data-beat-sentence") === "now",
+            }));
+            const region = (wrapper: Screen) => wrapper.get("[data-testid='lesson-explanation-region']");
+
+            afterEach(() => { vi.unstubAllGlobals(); });
+
+            it("should grow the paragraph a sentence at a time in a tall window, the current one marked", async () => {
+                stubWindowHeight(false);
+                const wrapper = mountScreen(BEATS_LESSON);
+                expect(told(wrapper)).toEqual([{ text: nameOf("nakedPair"), now: true }]);
+
+                await press(wrapper, "lesson-coach");
+
+                expect(told(wrapper)).toEqual([{ text: nameOf("nakedPair"), now: false }, { text: nameOf("hiddenPair"), now: true }]);
+            });
+
+            it("should keep only what was said in a short window, the current sentence left to the bubble", async () => {
+                stubWindowHeight(true);
+                const wrapper = mountScreen(BEATS_LESSON);
+                expect(told(wrapper)).toEqual([]);
+                expect(wrapper.find("[data-testid='lesson-told-hint']").exists()).toBe(true);
+
+                await press(wrapper, "lesson-coach");
+
+                expect(told(wrapper)).toEqual([{ text: nameOf("nakedPair"), now: false }]);
+                expect(wrapper.find("[data-testid='lesson-told-hint']").exists()).toBe(false);
+            });
+
+            it("should leave reading the current sentence out to the bubble", () => {
+                stubWindowHeight(false);
+                const wrapper = mountScreen(BEATS_LESSON);
+
+                expect(region(wrapper).attributes("aria-live")).toBeUndefined();
+                expect(wrapper.get("[data-testid='lesson-coach-layer']").attributes("aria-live")).toBe("polite");
+            });
+
+            it("should keep reading out the panel on a step without beats", async () => {
+                stubWindowHeight(false);
+                const wrapper = mountScreen(BEATS_LESSON);
+
+                await press(wrapper, "lesson-next");
+                await press(wrapper, "lesson-next");
+
+                expect(region(wrapper).attributes("aria-live")).toBe("polite");
+            });
+        });
+
         it("should name the replay button in the player's language", async () => {
             const wrapper = mountScreen(BEATS_LESSON);
             const english = replay(wrapper).attributes("aria-label");

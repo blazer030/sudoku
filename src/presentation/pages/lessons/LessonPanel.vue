@@ -42,12 +42,26 @@
         </div>
 
         <StepExplanation
+            :anchor-end="beatSentences !== null"
             compact
+            :live="beatSentences === null"
             :step-key="messageKey"
             test-id-prefix="lesson"
         >
+            <template v-if="beatSentences !== null">
+                <span
+                    v-for="(sentence, index) in beatSentences"
+                    :key="index"
+                    :class="sentence.now ? 'lesson-beat-now' : 'lesson-beat-told'"
+                    :data-beat-sentence="sentence.now ? 'now' : 'told'"
+                >{{ sentence.text }}</span><span
+                    v-if="toldHint !== null"
+                    class="lesson-told-hint"
+                    data-testid="lesson-told-hint"
+                >{{ toldHint }}</span>
+            </template>
             <span
-                v-if="messageKind === 'wrong'"
+                v-else-if="messageKind === 'wrong'"
                 class="inline-flex items-start gap-1.5 text-error"
                 data-testid="lesson-wrong"
                 role="alert"
@@ -159,6 +173,10 @@ const props = defineProps<{
     /** A beat of this step lies before or after the one shown, so the arrows go to it. */
     beatBefore: boolean;
     beatAfter: boolean;
+    /** A step told in beats: its sentences so far, in place of the message, the one being told marked. */
+    beatSentences: readonly { text: string; now: boolean }[] | null;
+    /** Said where the told sentences will gather, before there are any. */
+    toldHint: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -188,6 +206,20 @@ const tagLabel = computed(() => {
 
 .lesson-replay {
     @apply size-[var(--step-panel-row,2rem)] shrink-0 rounded-full flex items-center justify-center text-foreground-secondary cursor-pointer transition-all duration-200 hover:bg-foreground/5;
+}
+
+.lesson-beat-now {
+    @apply text-foreground bg-primary-light rounded-[3px] px-0.5 shadow-[inset_0_-2px_0_var(--color-primary)];
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+.lesson-beat-told {
+    @apply text-foreground-secondary;
+}
+
+.lesson-told-hint {
+    @apply block text-[13px] leading-[1.6] text-foreground-secondary;
 }
 
 .hint-primary {

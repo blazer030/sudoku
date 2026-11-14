@@ -3,10 +3,10 @@
          It stays mounted across steps, so it can announce each new explanation. -->
     <div
         ref="box"
-        :class="[clipped ? 'step-explanation-fade' : '', compact ? 'min-h-[1.45rem]' : 'min-h-[4.6rem]']"
+        :class="[clipped ? 'step-explanation-fade' : '', compact ? 'min-h-[1.45rem]' : 'min-h-[4.6rem]', anchorEnd ? 'flex flex-col-reverse' : '']"
         data-step-explanation
         :data-testid="`${testIdPrefix}-explanation-region`"
-        aria-live="polite"
+        :aria-live="live ? 'polite' : undefined"
         class="step-explanation-box shrink! overflow-y-auto"
         @scroll="updateClipped"
     >
@@ -35,7 +35,11 @@ withDefaults(defineProps<{
     testIdPrefix: string;
     /** Reserve one line instead of three, for explanations that always fit one. */
     compact?: boolean;
-}>(), { compact: false });
+    /** Reads each new explanation out; off where something else says it first (a lesson beat's bubble). */
+    live?: boolean;
+    /** Keeps the end in view as the explanation grows, rather than its start. */
+    anchorEnd?: boolean;
+}>(), { compact: false, live: true, anchorEnd: false });
 
 // When the panel is height-capped, fade the cut-off edge so a long explanation reads as scrollable.
 const box = useTemplateRef<HTMLElement>("box");

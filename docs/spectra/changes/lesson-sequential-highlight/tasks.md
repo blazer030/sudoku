@@ -101,7 +101,7 @@
 - [x] 10.2 [after: 9.2, 10.1] 依「對話框指著格子」與「對話框畫在盤面裁切層之外」新增課程的對話框元件，對話框層掛在 `LessonScreen` 的根元素上、蓋在盤面上（設計稿建議包在 `BoardFrame` 外的容器，見「對話框畫在盤面裁切層之外」的實作說明）：顯示這一拍的短句與「n/總數」，點對話框或點盤面前進，`aria-live="polite"`，用格子的 `getBoundingClientRect` 與 `ResizeObserver` 定位（換拍、換語言、換風格、字型載入時重算），進場動畫 `lesson-coach-in` 只在動態效果允許時，掛 `data-skin~="coach"`，箭頭的形狀照各風格（`Record<StyleId, …>`：平滑、階梯、雙線）。
   - 先在 `LessonScreen.test.ts` 寫測試：有拍的步驟出現對話框與短句、計數；點對話框與點盤面都前進；沒有拍的步驟與練習步驟沒有對話框；切換語言短句跟著換（新測試先失敗）。
   - 驗證：全部測試綠；在開發版的 X-Wing `caseOne` 看到對話框指著第 1 列第 3 欄。
-- [ ] 10.3 [after: 9.2] 完成 The panel keeps the sentences told so far：依「對話框指著格子，說明欄一句一句長出來」的說明欄兩條（螢幕夠高、螢幕矮）改 `LessonPanel` 的講解：高度 720px 以上顯示到這一拍為止的句子、現在這句標色、前面變淡；不到 720px 只放講過的句子，第 1 拍顯示提示（新的兩種語言文案）；段落由下往上長；有拍的步驟說明欄不報讀。
+- [x] 10.3 [after: 9.2] 完成 The panel keeps the sentences told so far：依「對話框指著格子，說明欄一句一句長出來」的說明欄兩條（螢幕夠高、螢幕矮）改 `LessonPanel` 的講解：高度 720px 以上顯示到這一拍為止的句子、現在這句標色、前面變淡；不到 720px 只放講過的句子，第 1 拍顯示提示（新的兩種語言文案）；段落由下往上長；有拍的步驟說明欄不報讀。
   - 先在 `LessonScreen.test.ts` 寫 spec「The panel keeps the sentences told so far」的三個情境（新測試先失敗）。
   - 驗證：全部測試綠。
 - [ ] 10.4 [after: 10.2] 完成 The lesson bubble stands beside its cell in each style's own hand：依「對話框與箭頭是同一條外框，照各風格的卡片語彙」與「Design Source」的表，在 9 種風格的 `src/style/styles/<id>/skin.css` 寫對話框與箭頭的樣式，寫死的顏色改成色票；`styleCoverage.test.ts` 的 `REQUIRED_SELECTORS` 每種風格加對話框的規則；`reducedMotion.test.ts` 涵蓋 `lesson-coach-in`。
