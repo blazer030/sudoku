@@ -814,6 +814,27 @@ describe("LessonScreen", () => {
             expect(replay(wrapper).exists()).toBe(false);
         });
 
+        // Fonts load and words wrap after a bubble is placed, so its own size is watched: each beat's bubble anew
+        it("should watch the size of the bubble on the board, beat after beat", async () => {
+            const watched = new Set<Element>();
+            vi.stubGlobal("ResizeObserver", class {
+                observe(element: Element) { watched.add(element); }
+                unobserve(element: Element) { watched.delete(element); }
+                disconnect() { watched.clear(); }
+            });
+            try {
+                const wrapper = mountScreen(BEATS_LESSON);
+                await flushPromises();
+                expect(watched.has(bubble(wrapper).element)).toBe(true);
+
+                await press(wrapper, "lesson-coach");
+
+                expect(watched.has(bubble(wrapper).element)).toBe(true);
+            } finally {
+                vi.unstubAllGlobals();
+            }
+        });
+
         it("should have no bubble on a step without beats or on practice", () => {
             expect(bubble(mountScreen()).exists()).toBe(false);
             expect(bubble(mountScreen(PICK_LESSON)).exists()).toBe(false);

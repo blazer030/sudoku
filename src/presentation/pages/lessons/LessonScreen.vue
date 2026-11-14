@@ -113,6 +113,7 @@
                 :key="`${session.stepIndex.value}-${session.beats.current.value}`"
                 :animated="session.beats.forwards.value && motionAllowed()"
                 :count="session.beats.count.value"
+                :data-cell="`${session.currentBeat.value.points.row}-${session.currentBeat.value.points.column}`"
                 :number="session.beats.current.value"
                 :placement="coachPlacement.placement.value"
                 :text="t(session.currentBeat.value.textKey)"

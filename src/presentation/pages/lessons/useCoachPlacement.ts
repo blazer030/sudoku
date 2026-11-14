@@ -28,6 +28,16 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
     const width = ref(0);
     const placement = ref<CoachPlacement | null>(null);
 
+    // Each beat mounts a new bubble, so the one watched for its size follows the one on the board
+    const resizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { void measure(); });
+    let watchedBubble: HTMLElement | null = null;
+    const watchBubble = (element: HTMLElement) => {
+        if (element === watchedBubble) return;
+        if (watchedBubble !== null) resizes?.unobserve(watchedBubble);
+        resizes?.observe(element);
+        watchedBubble = element;
+    };
+
     const measure = async () => {
         const root = screen.value;
         const cell = target.value;
@@ -53,6 +63,7 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         await nextTick();
         const element = bubble();
         if (element === null) return;
+        watchBubble(element);
         placement.value = placeCoach({
             viewportWidth: document.documentElement.clientWidth,
             containerLeft: rootRect.left,
@@ -67,11 +78,9 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
 
     watch([target, cellViews, ...alsoWatch], () => { void nextTick(measure); }, { immediate: true });
 
-    const resizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { void measure(); });
-    watch([screen, () => bubble()], ([root, element]) => {
-        resizes?.disconnect();
+    watch(screen, (root, before) => {
+        if (before !== null && before !== undefined) resizes?.unobserve(before);
         if (root !== null) resizes?.observe(root);
-        if (element !== null) resizes?.observe(element);
     }, { immediate: true, flush: "post" });
     onScopeDispose(() => { resizes?.disconnect(); });
 
