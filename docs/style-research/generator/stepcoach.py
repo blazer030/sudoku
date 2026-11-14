@@ -189,6 +189,9 @@ def template_board(step, framed=False):
     hashes = [(f'data-v-{BLUEPRINT_HASH_CAPTURED}', f'data-v-{BLUEPRINT_HASH_BUILT}')]
     shell, slots = data['shell'], data['slots']
     shell = shell.replace('@@links@@', '@@links@@@@overlay@@')
+    # While the bubble runs past the grid, the board says so, so a skin that clips the board lifts the clip (cyber), as
+    # it does for the floating digit pad's data-floating-pad-past
+    shell = shell.replace('data-testid="lesson-board"', 'data-testid="lesson-board" data-coach-past="{{ov.past}}"', 1)
     for captured, built in hashes:
         shell = shell.replace(captured, built)
         for slot in slots.values():
@@ -260,6 +263,8 @@ def beat_marks(step):
 
 BUBBLE_GAP = 13
 TAIL_MARGIN = 30
+# The tail and the bubble's shadow or glow reach a little past its box
+TAIL_ROOM = 14
 
 
 def text_lines(text, language, bubble):
@@ -300,7 +305,10 @@ def place_bubble(phone, marks, target, text, language):
         score += (max(0.0, above - phone['above']) + max(0.0, below - phone['below'])) / size * 6
         if best is None or score < best[0] - 1e-6:
             best = (score, side)
-    return dict(side=best[1], tail=round(tail, 1), score=round(best[0], 2), lines=text_lines(text, language, width))
+    side = best[1]
+    top = (row + 1) * size + BUBBLE_GAP if side == 'below' else row * size - BUBBLE_GAP - height
+    past = left < 0 or left + width > phone['grid'] or top - TAIL_ROOM < 0 or top + height + TAIL_ROOM > phone['grid']
+    return dict(side=side, tail=round(tail, 1), score=round(best[0], 2), lines=text_lines(text, language, width), past=past)
 
 
 def bubble_css(phone_key, phone, steps):
@@ -324,7 +332,7 @@ def bubble_css(phone_key, phone, steps):
             tallest = max(text_lines(step['parts'][language][beat - 1], language, phone['grid']) for language in LANGUAGES) * 20 + 34
             dock = 'above' if row <= 3 and phone['above'] >= tallest else 'below'
             name = f'pb-{step["id"]}-{beat}'
-            placements[name] = dict(side=dock)
+            placements[name] = dict(side=dock, past=True)
             # The docked bubble spans the grid; its tail sits in its padding box, the grid less its borders
             rules.append(f'.coach-dock.{name} .coach-tail{{left:calc({x:.4f}% + var(--coach-b) * {2 * x / 100 - 1:.4f} - var(--tail-half))}}')
             if dock == 'below':
@@ -385,6 +393,10 @@ COACH_CSS = '''
 .part-plain{color:var(--color-foreground)}
 .part-hint{display:block;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--color-foreground-secondary)}
 .part-hint-only{display:block;font-size:13px;line-height:1.6;color:var(--color-foreground-secondary)}
+/* Cyber clips its board and the grid inside it; a bubble running past the grid lifts both clips, as the floating pad does.
+   In the app this is one more selector on cyber's data-floating-pad-past rule. No other style clips what the board holds. */
+.lsh-root[data-style="cyber"] [data-skin~="board"][data-coach-past],
+.lsh-root[data-style="cyber"] [data-skin~="board"][data-coach-past] > div{clip-path:none}
 /* C and D grow the explanation a part at a time; where it outgrows the panel (a short phone), the newest part stays in view */
 .lsh-root:is([data-way="c"], [data-way="d"]) [data-testid="lesson-explanation-region"]{display:flex;flex-direction:column-reverse}
 '''
@@ -484,6 +496,7 @@ def build(phone_key):
     side = ('<div class="side">'
             f'<h1>說明跟著拍走・{phone["label"]}</h1>'
             '<p class="sub">owner 選了 D。每一拍點一下才前進；對話框和箭頭是一個外框，9 種風格各用自己的卡片語彙。A／B／C 留作對照。盤面、標題列、說明欄都取自 App 開發版，樣式是正式建置。</p>'
+            '<p class="sub">對話框可以超出盤面的內框：超出時盤面帶 data-coach-past，賽博龐克（唯一會裁切盤面內容的風格）看到它就解除盤面和格線的裁切，跟浮動數字鍵盤超出時的 data-floating-pad-past 同一條規則，這段時間盤面的切角會變直角。碰到盤面左右邊時對話框往內縮、箭頭仍對準格子。</p>'
             '<p class="lab">做法</p><div class="row" role="group" aria-label="做法"><sc-for list="{{ways}}" as="way" hint-placeholder-count="4">'
             '<button type="button" class="{{way.cls}}" aria-pressed="{{way.pressed}}" onClick="{{way.pick}}">{{way.label}}</button></sc-for></div>'
             '<div class="card"><sc-for list="{{wayNotes}}" as="note" hint-placeholder-count="3"><p>{{note.text}}</p></sc-for></div>'
@@ -507,7 +520,8 @@ def build(phone_key):
     script = SCRIPT.replace('__DATA__', json.dumps(dict(
         steps=[dict(id=step['id'], label=step['label'], counter=step['counter'], title=step['title'], parts=step['parts'], was=step['was'],
                     targets=step['targets']) for step in STEPS],
-        ways=WAYS, wayNotes=dict(WAY_NOTES, d=WAY_NOTES['d_compact'] if phone_key == '320' else WAY_NOTES['d']), hints=HINTS, compact=phone_key == '320', flags=flags, placements={name: place['side'] for name, place in placements.items()},
+        ways=WAYS, wayNotes=dict(WAY_NOTES, d=WAY_NOTES['d_compact'] if phone_key == '320' else WAY_NOTES['d']), hints=HINTS, compact=phone_key == '320', flags=flags,
+        placements={name: place['side'] for name, place in placements.items()}, past={name: place['past'] for name, place in placements.items()},
         styles=[dict(id=style['id'], label=style['label'], modes=[dict(label=label, dark=dark) for label, dark in style['modes']],
                      theme=screens[f'{style["id"]}-zh-Hant']['root'].get('data-color-theme')) for style in STYLES],
     ), ensure_ascii=False))
@@ -597,6 +611,7 @@ class Component extends DCLogic {
       count: beat + '/' + total,
       label: text,
       leader: way === 'b',
+      past: bubbleWay && DATA.past[way === 'b' ? placeB : placeA] ? '' : null,
       leaderCls: 'coach-leader ' + placeB + ' ' + (sideB === 'below' ? 'up' : 'down')
     };
     const sep = lang === 'en' ? ' ' : '';
