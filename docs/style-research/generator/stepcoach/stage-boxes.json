@@ -1,0 +1,78 @@
+{
+ "390": {
+  "minimal": {
+   "left": 20,
+   "top": 156.39
+  },
+  "tactile": {
+   "left": 20,
+   "top": 156.39
+  },
+  "paper": {
+   "left": 20,
+   "top": 156.39
+  },
+  "pixel": {
+   "left": 20,
+   "top": 156.39
+  },
+  "cyber": {
+   "left": 20,
+   "top": 156.39
+  },
+  "ink": {
+   "left": 20,
+   "top": 156.39
+  },
+  "chalkboard": {
+   "left": 20,
+   "top": 156.39
+  },
+  "blueprint": {
+   "left": 20,
+   "top": 150.67
+  },
+  "aurora": {
+   "left": 20,
+   "top": 156.39
+  }
+ },
+ "320": {
+  "minimal": {
+   "left": 20,
+   "top": 43.91
+  },
+  "tactile": {
+   "left": 20,
+   "top": 43.91
+  },
+  "paper": {
+   "left": 20,
+   "top": 43.91
+  },
+  "pixel": {
+   "left": 20,
+   "top": 43.91
+  },
+  "cyber": {
+   "left": 20,
+   "top": 43.91
+  },
+  "ink": {
+   "left": 20,
+   "top": 43.91
+  },
+  "chalkboard": {
+   "left": 20,
+   "top": 43.91
+  },
+  "blueprint": {
+   "left": 20,
+   "top": 43.91
+  },
+  "aurora": {
+   "left": 20,
+   "top": 43.91
+  }
+ }
+}

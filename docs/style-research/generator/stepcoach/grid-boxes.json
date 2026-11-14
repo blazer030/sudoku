@@ -1,0 +1,114 @@
+{
+ "390": {
+  "minimal": {
+   "left": 19,
+   "top": 167.39,
+   "width": 352,
+   "height": 352
+  },
+  "tactile": {
+   "left": 19,
+   "top": 167.39,
+   "width": 352,
+   "height": 352
+  },
+  "paper": {
+   "left": 19,
+   "top": 167.39,
+   "width": 352,
+   "height": 352
+  },
+  "pixel": {
+   "left": 19,
+   "top": 167.39,
+   "width": 352,
+   "height": 352
+  },
+  "cyber": {
+   "left": 19,
+   "top": 167.39,
+   "width": 352,
+   "height": 352
+  },
+  "ink": {
+   "left": 19,
+   "top": 167.39,
+   "width": 352,
+   "height": 352
+  },
+  "chalkboard": {
+   "left": 19,
+   "top": 167.39,
+   "width": 352,
+   "height": 352
+  },
+  "blueprint": {
+   "left": 33,
+   "top": 171.67,
+   "width": 334,
+   "height": 334
+  },
+  "aurora": {
+   "left": 19,
+   "top": 167.39,
+   "width": 352,
+   "height": 352
+  }
+ },
+ "320": {
+  "minimal": {
+   "left": 19,
+   "top": 54.91,
+   "width": 282,
+   "height": 282
+  },
+  "tactile": {
+   "left": 19,
+   "top": 54.91,
+   "width": 282,
+   "height": 282
+  },
+  "paper": {
+   "left": 19,
+   "top": 54.91,
+   "width": 282,
+   "height": 282
+  },
+  "pixel": {
+   "left": 19,
+   "top": 54.91,
+   "width": 282,
+   "height": 282
+  },
+  "cyber": {
+   "left": 19,
+   "top": 54.91,
+   "width": 282,
+   "height": 282
+  },
+  "ink": {
+   "left": 19,
+   "top": 54.91,
+   "width": 282,
+   "height": 282
+  },
+  "chalkboard": {
+   "left": 19,
+   "top": 54.91,
+   "width": 282,
+   "height": 282
+  },
+  "blueprint": {
+   "left": 37,
+   "top": 64.91,
+   "width": 256,
+   "height": 256
+  },
+  "aurora": {
+   "left": 19,
+   "top": 54.91,
+   "width": 282,
+   "height": 282
+  }
+ }
+}

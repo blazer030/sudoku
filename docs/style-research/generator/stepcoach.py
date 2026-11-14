@@ -25,8 +25,8 @@ ASSETS = os.path.join(HERE, 'stepjoin', 'assets.json')
 # there, above and below the room between the grid and the header, and between the grid and the panel (measured on these
 # boards' screenshots), bubble the coach bubble's width.
 PHONES = {
-    '390': dict(width=390, height=844, grid=346.0, above=100, below=140, bubble=236, label='390 × 844'),
-    '320': dict(width=320, height=568, grid=280.0, above=8, below=60, bubble=206, label='320 × 568'),
+    '390': dict(key='390', width=390, height=844, grid=346.0, above=100, below=140, bubble=255, label='390 × 844'),
+    '320': dict(key='320', width=320, height=568, grid=280.0, above=8, below=60, bubble=205, label='320 × 568'),
 }
 
 LANGUAGES = ['zh-Hant', 'en']
@@ -36,31 +36,31 @@ LANGUAGES = ['zh-Hant', 'en']
 # (blueprint's double frame); line and fill are CSS colours, fill2 a second fill laid over the first (aurora's glass).
 STYLES = [
     dict(id='minimal', label='極簡動態', modes=[('淺色', False), ('深色', True)],
-         tail='smooth', b=1.5, w=16, h=9, radius='4px', base=15, was='12px', line='var(--color-primary)', fill='var(--color-card)',
+         tail='smooth', b=1.5, w=16, h=9, radius='12px', corners=(12, 12, 12, 12), line='var(--color-primary)', fill='var(--color-card)',
          extra='box-shadow:0 6px 18px rgba(0,0,0,.16)'),
     dict(id='tactile', label='實體方塊', modes=[('淺色', False), ('深色', True)],
-         tail='smooth', b=2, w=16, h=9, radius='4px', base=15, was='12px', line='color-mix(in srgb,var(--color-foreground) 26%,var(--color-card))', fill='var(--color-card)',
+         tail='smooth', b=2, w=16, h=9, radius='12px', corners=(12, 12, 12, 12), line='color-mix(in srgb,var(--color-foreground) 26%,var(--color-card))', fill='var(--color-card)',
          extra='box-shadow:inset 0 1px 0 color-mix(in srgb,#FFFFFF 50%,transparent),0 10px 22px -6px rgba(42,39,36,.32)'),
     dict(id='paper', label='紙本筆記', modes=[('淺色', False)],
-         tail='smooth', b=1.5, w=16, h=10, radius='4px 3px 4px 3px', base=15, was='5px 4px 6px 4px', line='color-mix(in srgb,var(--color-primary) 72%,var(--color-foreground))', fill='var(--color-card)',
+         tail='smooth', b=1.5, w=16, h=10, radius='5px 4px 6px 4px', corners=(5, 4, 6, 4), line='color-mix(in srgb,var(--color-primary) 72%,var(--color-foreground))', fill='var(--color-card)',
          extra='box-shadow:3px 4px 0 color-mix(in srgb,var(--color-foreground-secondary) 30%,transparent)'),
     dict(id='pixel', label='8-bit 電玩', modes=[('掌機', False), ('紅白機', True)],
-         tail='steps', b=4, w=12, h=8, radius='0', base=14, line='var(--color-foreground)', fill='var(--color-card)',
+         tail='steps', b=4, w=12, h=8, radius='0', corners=(0, 0, 0, 0), line='var(--color-foreground)', fill='var(--color-card)',
          extra='box-shadow:4px 4px 0 color-mix(in srgb,var(--color-foreground) 35%,transparent);padding:8px 10px'),
     dict(id='cyber', label='賽博龐克', modes=[('深色', True)],
-         tail='smooth', b=1.5, w=16, h=9, radius='0', base=15, line='var(--color-accent)', fill='var(--color-card)',
+         tail='smooth', b=1.5, w=16, h=9, radius='0', corners=(0, 0, 0, 0), line='var(--color-accent)', fill='var(--color-card)',
          extra='box-shadow:0 0 3px color-mix(in srgb,var(--color-accent) 55%,transparent)'),
     dict(id='ink', label='水墨和紙', modes=[('淺色', False)],
-         tail='smooth', b=1, w=16, h=9, radius='3px', base=14, line='var(--color-border)', fill='var(--color-card)',
+         tail='smooth', b=1, w=16, h=9, radius='3px', corners=(3, 3, 3, 3), line='var(--color-border)', fill='var(--color-card)',
          extra='box-shadow:0 14px 28px -14px rgba(30,27,22,.42)'),
     dict(id='chalkboard', label='黑板粉筆', modes=[('黑板', True), ('白板', False)],
-         tail='smooth', b=2, w=16, h=10, radius='3px 4px 3px 4px / 4px 3px 4px 3px', base=15, was='9–16px（手繪不規則）', line='var(--color-border)', fill='var(--color-background)',
+         tail='smooth', b=2, w=16, h=10, radius='var(--chalkboard-wob)', corners=(9, 14, 10, 16), line='var(--color-border)', fill='var(--color-background)',
          extra='box-shadow:0 10px 24px -14px color-mix(in srgb,var(--color-shadow) 60%,transparent)'),
     dict(id='blueprint', label='藍圖工程', modes=[('藍曬圖', True), ('製圖紙', False)],
-         tail='double', b=1, w=14, h=10, radius='0', base=15, line='var(--color-border)', inner='var(--color-foreground)', fill='var(--color-background)',
+         tail='double', b=1, w=18, h=10, radius='0', corners=(6, 6, 6, 6), line='var(--color-border)', inner='var(--color-foreground)', fill='var(--color-background)',
          extra='box-shadow:inset 0 0 0 3.25px var(--color-background),inset 0 0 0 4.75px var(--color-foreground),0 18px 30px -18px color-mix(in srgb,var(--color-shadow) 45%,transparent);padding:11px 14px'),
     dict(id='aurora', label='極光玻璃', modes=[('夜空', True), ('晨光', False)],
-         tail='smooth', b=1.5, w=16, h=9, radius='4px', base=15, was='16px', line='color-mix(in srgb,var(--color-primary) 55%,var(--color-background))',
+         tail='smooth', b=1.5, w=16, h=9, radius='16px', corners=(16, 16, 16, 16), line='color-mix(in srgb,var(--color-primary) 55%,var(--color-background))',
          fill='var(--color-background)', fill2='var(--aurora-glass-dialog-fill)',
          extra='box-shadow:0 8px 28px color-mix(in srgb,var(--color-primary) 30%,transparent)'),
 ]
@@ -80,8 +80,6 @@ def tail_svg(style):
         paper = [(1, 1), (1, 2)]
         rects = ''.join(f'<rect x="{x * unit}" y="{y * unit}" width="{unit}" height="{unit}" style="fill:{fills[0]}"></rect>' for x, y in paper)
         rects += ''.join(f'<rect x="{x * unit}" y="{y * unit}" width="{unit}" height="{unit}" style="fill:{style["line"]}"></rect>' for x, y in ink)
-        # Where the tip can't stand over the cell's middle, a dot beside it makes the tip two dots wide, leaning half a dot
-        rects += ''.join(f'<rect class="hook-{side}" x="{x * unit}" y="0" width="{unit}" height="{unit}" style="fill:{style["line"]}"></rect>' for side, x in (('left', 0), ('right', 2)))
         height = 3 * unit
         return (f'<svg class="tail tail-{style["id"]}" width="{3 * unit}" height="{height}" viewBox="0 0 {3 * unit} {height}" shape-rendering="crispEdges" aria-hidden="true">{rects}</svg>'), 2 * unit + b, 3 * unit / 2
     center = h + b / 2
@@ -104,20 +102,10 @@ def tail_svg(style):
     return (f'<svg class="tail tail-{style["id"]}" width="{w}" height="{height}" viewBox="0 0 {w} {height}" aria-hidden="true">{filled(fill)}{line}</svg>'), h + b, w / 2
 
 
-def tail_origin(style):
-    """How far the tail's base line (the border's middle) sits above the SVG's bottom, and the tip's height over it."""
-    b, h = style['b'], style['h']
-    if style['tail'] == 'steps':
-        return b / 2, 2 * b + b / 2
-    if style['tail'] == 'double':
-        return 6 + b / 2, h
-    return 1 + b / 2, h
-
-
 def style_bubble_css(style):
     _, rise, half = tail_svg(style)
     background = style['fill'] if not style.get('fill2') else f'linear-gradient({style["fill2"]},{style["fill2"]}),{style["fill"]}'
-    return (f'.lsh-root[data-style="{style["id"]}"] .coach{{--coach-b:{style["b"]}px;--tail-rise:{rise}px;--tail-half:{half}px;--tail-origin:{tail_origin(style)[0]}px;'
+    return (f'.lsh-root[data-style="{style["id"]}"] .coach{{--coach-b:{style["b"]}px;--tail-rise:{rise}px;--tail-half:{half}px;'
             f'border:{style["b"]}px solid {style["line"]};border-radius:{style["radius"]};background:{background};{style["extra"]}}}'
             f'.lsh-root[data-style="{style["id"]}"] .coach-tail > .tail-{style["id"]}{{display:block}}')
 
@@ -201,7 +189,6 @@ def template_board(step, framed=False):
     data = json.load(open(os.path.join(DATA, f'board-{"blueprint-" if framed else ""}{step["id"]}.json')))
     hashes = [(f'data-v-{BLUEPRINT_HASH_CAPTURED}', f'data-v-{BLUEPRINT_HASH_BUILT}')]
     shell, slots = data['shell'], data['slots']
-    shell = shell.replace('@@links@@', '@@links@@@@overlay@@')
     for captured, built in hashes:
         shell = shell.replace(captured, built)
         for slot in slots.values():
@@ -272,10 +259,22 @@ def beat_marks(step):
 # step marks; the cell itself is never covered.
 
 BUBBLE_GAP = 13
-# How far the bubble keeps from the grid's sides (its border, shadow and glow stay inside: cyber clips the grid), and
-# from its top and bottom (cyber also cuts the grid's corners 8px)
-EDGE = 4
-EDGE_VERTICAL = 6
+# Above and below, the bubble stays within the board's outer box (blueprint's: its frame), clear of the header and the
+# panel; on its own layer nothing clips it there
+EDGE_VERTICAL = 0
+# How far the board's outer box (blueprint's frame) reaches above and below its grid, measured with the grid boxes
+OUTER_ROOM = {'blueprint': (21, 27)}
+PLAIN_ROOM = (11, 11)
+# The bubble may run past the grid and the board at the sides (owner, 2026-11-14), keeping this far from the screen's
+# edges: the page's content keeps 20px, the board itself reaches 8px from the edge, the bubble 12px
+SCREEN_MARGIN = 12
+# A side tail sits a fifth of the bubble's width in from its end, or as far in as the screen margin lets it
+TAIL_FRACTION = 1 / 5
+# The board's inner grid (its padding box: the cells) on each phone and style, from the phone's top left, measured in a
+# browser on these boards; blueprint's frame makes its grid smaller and further in
+GRID_BOXES = json.load(open(os.path.join(DATA, 'grid-boxes.json')))
+# Where the bubble's layer sits: the stage round the board, from the phone's top left, measured the same way
+STAGE_BOXES = json.load(open(os.path.join(DATA, 'stage-boxes.json'))) if os.path.exists(os.path.join(DATA, 'stage-boxes.json')) else {}
 
 
 def text_lines(text, language, bubble):
@@ -285,55 +284,73 @@ def text_lines(text, language, bubble):
 
 
 def bubble_geometry(phone):
-    """The bubble's width for the three alignments (owner, 2026-11-14): left for the first three columns, the tail at the
-    bubble's left side so the bubble lies to the right; centre for the middle three; right for the last three. Each style
-    sets its tail's base clear of its corners (its 'base', from the bubble's end); the bubble stays inside the board's grid,
-    EDGE from it, in every column."""
-    size = phone['grid'] / 9
-    smallest_base = min(style['base'] for style in STYLES)
-    widest_centre = 2 * (3.5 * size - EDGE)
-    widest_side = phone['grid'] - EDGE - 2.5 * size + smallest_base
-    return dict(size=size, width=math.floor(min(widest_centre, widest_side)) - 4)
-
-
-def tail_note(phone):
-    """The side note on where each style's tail sits, which corners shrank, and where a tail must lean."""
-    bases = '、'.join(f'{style["label"]} {style["base"]}px' for style in STYLES)
-    shrunk = '、'.join(f'{style["label"]} {style["was"]} → {style["radius"]}' for style in STYLES if style.get('was'))
-    # Columns 1 and 9 mirror each other, so one list serves both
-    leans = [f'{style["label"]} {abs(style_place(phone, "left", 0, style)["lean"]):.1f}px' for style in STYLES
-             if abs(style_place(phone, 'left', 0, style)['lean']) > 0.05]
-    text = (f'靠左、靠右時箭頭整個在直邊上，避開圓角：箭頭中心離對話框邊 {bases}。為了放進格線，圓角整體縮小（四角一起，縮到夠用為止）：{shrunk}；'
-            '8-bit、賽博龐克、藍圖本來就是直角，水墨 3px 不變；藍圖的箭頭改窄成 14px，避開內框的角。')
-    if leans:
-        text += ('【待 owner 決定】這支手機第 1、9 欄的格子中心離格線太近：對話框不能再往外，箭頭直立就會擠到角邊，所以尖端往格子斜一點：'
-                 + '、'.join(leans) + '（尖端要偏的量，箭頭高約 9–10px；8-bit 不斜，改在尖端旁多一格，尖端變兩格寬、偏半格 2px）。其他做法：這兩欄改成箭頭在對話框正上／下方的角落（會吃掉圓角），或讓對話框超出格線一點（賽博龐克會被裁）。')
-    return text
-
-
-def tail_lean_css(style, lean):
-    """How a tail reaches a cell's middle that its base can't stand under: a smooth or framed tail leans (skewX round its
-    base line); 8-bit's grows a dot beside its tip, on the cell's side, half a dot (2px) over."""
-    if abs(lean) <= 0.05:
-        return '--tail-skew:0deg'
-    if style['tail'] == 'steps':
-        return f'--hook-{"left" if lean < 0 else "right"}:block'
-    return f'--tail-skew:{math.degrees(math.atan(-lean / tail_origin(style)[1])):.2f}deg'
+    """The bubble's width (fixed per phone, which its measured heights assume) and the cells' size in the common grid."""
+    return dict(size=GRID_BOXES[phone['key']]['minimal']['width'] / 9, width=phone['bubble'])
 
 
 def style_place(phone, align, column, style):
-    """Where a style's bubble sits (its left from the grid's left) and its tail base, for a cell's column; and how far the
-    tip must lean from the base to reach the cell's middle when the bubble can't move further out."""
-    geometry = bubble_geometry(phone)
-    size, width, base = geometry['size'], geometry['width'], style['base']
+    """Where a style's bubble sits for a cell's column, from its grid's left, and its tail base from the bubble's left.
+    Left alignment (columns 1–3) puts the tail a fifth of the width in from the bubble's left end, so the bubble lies to
+    the right; right alignment mirrors it; centre puts it in the middle. Near the screen's edge the bubble stops
+    SCREEN_MARGIN short of it and the tail comes as far in as that allows. The tip always stands over the cell's middle."""
+    box = GRID_BOXES[phone['key']][style['id']]
+    size, width = box['width'] / 9, phone['bubble']
     centre = (column + 0.5) * size
+    on_screen = box['left'] + centre
     if align == 'center':
-        left, tail_base = centre - width / 2, width / 2
+        base = width / 2
     elif align == 'left':
-        left, tail_base = max(EDGE, centre - base), base
+        base = min(TAIL_FRACTION * width, on_screen - SCREEN_MARGIN)
     else:
-        left, tail_base = min(phone['grid'] - EDGE, centre + base) - width, width - base
-    return dict(left=left, base=tail_base, lean=centre - (left + tail_base), offset=centre - left)
+        base = width - min(TAIL_FRACTION * width, phone['width'] - SCREEN_MARGIN - on_screen)
+    left = centre - base
+    screen_left = box['left'] + left
+    assert screen_left >= SCREEN_MARGIN - 0.01 and screen_left + width <= phone['width'] - SCREEN_MARGIN + 0.01, (style['id'], column, screen_left)
+    return dict(left=left, base=base, end=min(base, width - base), size=size, screen_left=screen_left)
+
+
+def tail_clearance(phone, align, column, side, style):
+    """How far a side tail's edge stands clear of the curve of the corner beside it (negative: it starts on the curve).
+    corners are the horizontal radii top left, top right, bottom right, bottom left."""
+    if align == 'center':
+        return None
+    corner = style['corners'][{('left', 'below'): 0, ('right', 'below'): 1, ('right', 'above'): 2, ('left', 'above'): 3}[(align, side)]]
+    half = tail_svg(style)[2] + (style['b'] / 2 if style['tail'] != 'steps' else 0)
+    return style_place(phone, align, column, style)['end'] - half - corner
+
+
+def coach_notes(phone):
+    """The side notes on where the bubble goes on this phone, with the numbers it was laid out by."""
+    width = phone['bubble']
+    plain, framed = STYLES[0], next(style for style in STYLES if style['id'] == 'blueprint')
+    first, framed_first, framed_last = (style_place(phone, 'left', 0, plain), style_place(phone, 'left', 0, framed),
+                                        style_place(phone, 'right', 8, framed))
+    box = GRID_BOXES[phone['key']]['minimal']
+    past_grid = box['left'] - first['screen_left']
+    tight = []
+    for style in STYLES:
+        cases = []
+        for align, column in (('left', 0), ('right', 8)):
+            for side, word in (('below', '朝上'), ('above', '朝下')):
+                clear = tail_clearance(phone, align, column, side, style)
+                if clear < 0:
+                    cases.append(f'第 {column + 1} 欄箭頭{word}時壓進 {-clear:.1f}px')
+        if cases:
+            tight.append(f'{style["label"]}（' + '、'.join(cases) + '）')
+    notes = [
+        f'對話框有 6 種位置：水平依格子在第 1–3、4–6、7–9 欄分靠左、置中、靠右，垂直放格子上方或下方（看哪邊蓋到的標示少，且上下不超出盤面外框，藍圖不超出它的圖框）。'
+        f'對話框寬 {width}px，尖端一律對準格子中心。',
+        f'箭頭：置中時在正中間；靠左、靠右時在離對話框那一端 1/5 寬的地方（{TAIL_FRACTION * width:.0f}px），9 種風格同一套比例，圓角都是 App 卡片原本的。'
+        f'第 1、9 欄的格子太靠螢幕邊，對話框往盤面外延伸，最多超出格線 {past_grid:.1f}px，離螢幕邊留 {SCREEN_MARGIN}px'
+        f'（App 頁面內容留白 20px；盤面本身外伸到離螢幕 8px，所以對話框仍在盤面外框以內，只蓋到盤面的邊框和留白）；這時箭頭在離對話框端 {first["end"]:.1f}px（藍圖的圖框讓格線偏右，第 1 欄 {framed_first["end"]:.1f}px、第 9 欄 {framed_last["end"]:.1f}px）。第 2–3、7–8 欄照 1/5。',
+        '賽博龐克：對話框不畫在盤面裡，而是盤面外的一層。盤面外包一個定位容器（不改版面），對話框層是它的子元素、蓋在格線正上方，所以盤面的裁切和切角完全不動，對話框和光暈也不會被裁。'
+        'App 裡的接法：盤面外包 position: relative 的容器，對話框層放在盤面（含藍圖的外框）旁邊而不是格線裡面；位置用目標格的 getBoundingClientRect() 減去容器的 getBoundingClientRect() 算出格子中心，'
+        '盤面尺寸改變（ResizeObserver）或換拍時重算；離螢幕邊的限制用容器相對於視窗的位置算。設計板上的格線位置是在瀏覽器量好寫進去的。',
+    ]
+    if tight:
+        notes.append('【待 owner 決定】箭頭邊緣碰到圓角開頭的情況：' + '、'.join(tight) + '。格子中心離螢幕邊太近，箭頭再往內，對話框就會吃進螢幕留白；圓角沒有縮，外框仍連成一條。'
+                     '其他做法：這兩欄的螢幕留白從 12px 減到 8px（和盤面外框齊），箭頭就能完全離開圓角。')
+    return notes
 
 
 # Each bubble's height in the style that makes it tallest (8-bit's wide pixel face, mostly), measured in a browser with
@@ -347,9 +364,8 @@ def place_bubble(phone, marks, target, text, language, key):
     height = BUBBLE_HEIGHTS[key]
     row, column = target
     align = 'left' if column <= 2 else 'center' if column <= 5 else 'right'
-    # The vertical choice is shared by every style: it reads the bubble's span with the tail base widest from the end
-    worst = max(STYLES, key=lambda style: style['base'])
-    left = style_place(phone, align, column, worst)['left']
+    # The vertical choice is shared by every style, read in the common grid
+    left = style_place(phone, align, column, STYLES[0])['left']
     options = []
     for side in ['below', 'above']:
         top = (row + 1) * size + BUBBLE_GAP if side == 'below' else row * size - BUBBLE_GAP - height
@@ -366,14 +382,20 @@ def place_bubble(phone, marks, target, text, language, key):
                 y = (y1 + (y2 - y1) * step / 12) * size
                 if rectangle[0] <= x <= rectangle[2] and rectangle[1] <= y <= rectangle[3]:
                     score += 0.15
-        # Only a side the bubble fits on inside the grid counts; it never runs past the board's inner frame
-        overflow = max(0.0, EDGE_VERTICAL - top) + max(0.0, top + height - (phone['grid'] - EDGE_VERTICAL))
+        # Only a side the bubble fits on between the grid's top and bottom counts, in every style's grid (blueprint's is
+        # smaller)
+        overflow = 0.0
+        for style in STYLES:
+            box_size = GRID_BOXES[phone['key']][style['id']]['height'] / 9
+            box_top = (row + 1) * box_size + BUBBLE_GAP if side == 'below' else row * box_size - BUBBLE_GAP - height
+            room_above, room_below = OUTER_ROOM.get(style['id'], PLAIN_ROOM)
+            overflow = max(overflow, max(0.0, EDGE_VERTICAL - room_above - box_top)
+                           + max(0.0, box_top + height - (9 * box_size + room_below - EDGE_VERTICAL)))
         options.append((overflow > 0, overflow, score, side))
     fits, overflow, score, side = min(options)
-    assert left >= EDGE - 0.01 and left + width <= phone['grid'] - EDGE + 0.01, (target, left, width)
-    leans = {style['id']: round(style_place(phone, align, column, style)['lean'], 2) for style in STYLES}
+    clear = {style['id']: round(tail_clearance(phone, align, column, side, style), 2) for style in STYLES if align != 'center'}
     return dict(side=side, align=align, score=round(score, 2), height=height, fits=not fits, overflow=round(overflow, 1),
-                leans={key: value for key, value in leans.items() if abs(value) > 0.05})
+                tight={key: value for key, value in clear.items() if value < 2})
 
 
 def bubble_css(phone_key, phone, steps):
@@ -393,8 +415,8 @@ def bubble_css(phone_key, phone, steps):
                 rules.append(f'.coach.{name}{{{vertical};width:{bubble_geometry(phone)["width"]}px}}')
                 for style in STYLES:
                     spot = style_place(phone, place['align'], column, style)
-                    rules.append(f'.lsh-root[data-style="{style["id"]}"] .coach.{name}{{left:calc({x:.4f}% - {spot["offset"]:.2f}px);'
-                                 f'--tail-base:{spot["base"]:.2f}px;{tail_lean_css(style, spot["lean"])}}}')
+                    rules.append(f'.lsh-root[data-style="{style["id"]}"] .coach.{name}{{left:calc({x:.4f}% - {spot["base"]:.2f}px);'
+                                 f'--tail-base:{spot["base"]:.2f}px}}')
             # B: docked above the board for the top rows, where there is room for it under the header, below it otherwise,
             # with a leader line down the cell's column
             tallest = max(text_lines(step['parts'][language][beat - 1], language, phone['grid']) for language in LANGUAGES) * 20 + 34
@@ -407,6 +429,12 @@ def bubble_css(phone_key, phone, steps):
                 rules.append(f'.coach-leader.{name}{{left:calc({x:.4f}% - 1px);top:calc({(row + 1) / 9 * 100:.4f}% - 2px);bottom:-14px}}')
             else:
                 rules.append(f'.coach-leader.{name}{{left:calc({x:.4f}% - 1px);top:-14px;bottom:calc({(9 - row) / 9 * 100:.4f}% - 2px)}}')
+    # The layer the bubble rides on lies over each style's grid, outside the board (cyber clips the board and its grid)
+    for style in STYLES:
+        box = GRID_BOXES[phone_key][style['id']]
+        stage = STAGE_BOXES.get(phone_key, {}).get(style['id'], dict(left=0, top=0))
+        rules.append(f'.lsh-root[data-style="{style["id"]}"] .coach-layer{{left:{box["left"] - stage["left"]:.2f}px;top:{box["top"] - stage["top"]:.2f}px;'
+                     f'width:{box["width"]}px;height:{box["height"]}px}}')
     return '\n'.join(rules), placements
 
 
@@ -440,13 +468,15 @@ GATES = ['data-paper-fonts', 'data-chalkboard-fonts', 'data-pixel-fonts', 'data-
          'data-blueprint-fonts', 'data-aurora-fonts']
 
 COACH_CSS = '''
-.coach{position:absolute;z-index:30;display:flex;align-items:flex-end;gap:8px;margin:0;padding:9px 12px;color:var(--color-foreground);font:inherit;font-size:14px;line-height:20px;text-align:left;cursor:pointer;animation:coach-in 180ms ease-out}
+/* The bubble's own layer: the board keeps its place in the page inside a stage that lays it out as the page did; the
+   layer lies over the grid, outside the board and its clips, so the bubble can run past them */
+.coach-stage{position:relative;display:flex;flex-direction:column;flex-shrink:0;align-self:stretch}
+.coach-layer{position:absolute;z-index:30;pointer-events:none}
+.coach{position:absolute;z-index:30;pointer-events:auto;display:flex;align-items:flex-end;gap:8px;margin:0;padding:9px 12px;color:var(--color-foreground);font:inherit;font-size:14px;line-height:20px;text-align:left;cursor:pointer;animation:coach-in 180ms ease-out}
 .coach-text{flex:1 1 auto;min-width:0}
 .coach-count{flex:none;font-size:12px;line-height:20px;font-weight:600;color:var(--color-foreground-secondary);font-variant-numeric:tabular-nums}
 .coach-tail{position:absolute;display:block;line-height:0;pointer-events:none}
-.coach-tail .hook-left{display:var(--hook-left,none)}
-.coach-tail .hook-right{display:var(--hook-right,none)}
-.coach-tail > .tail{display:none;overflow:visible;transform:skewX(var(--tail-skew,0deg));transform-origin:50% calc(100% - var(--tail-origin))}
+.coach-tail > .tail{display:none;overflow:visible}
 .coach .coach-tail{left:calc(var(--tail-base) - var(--coach-b) - var(--tail-half))}
 .coach.below .coach-tail{top:calc(-1 * var(--tail-rise))}
 .coach.above .coach-tail{bottom:calc(-1 * var(--tail-rise));transform:scaleY(-1)}
@@ -504,7 +534,7 @@ WAY_NOTES = {
     'b': ['<b>前進</b>：同 A。對話框固定在盤面上方或下方，一條虛線從對話框沿著那一欄連到格子。',
           '<b>對話框放哪</b>：390 寬時，第 1–4 列的格子放盤面上方，其餘放下方；320 × 568 上方沒有空間，一律放下方。',
           '<b>走完時</b>：同 A。',
-          '<b>取捨</b>：盤面內部只多一條虛線。但格子在上半部而對話框在下方時，虛線要穿過大半個盤面；320 × 568 時對話框疊在說明欄上緣。眼睛仍要在盤面邊緣和格子之間移動。B 的對話框在格線外面，賽博龐克會把它裁掉（只作對照，沒有處理）。'],
+          '<b>取捨</b>：盤面內部只多一條虛線。但格子在上半部而對話框在下方時，虛線要穿過大半個盤面；320 × 568 時對話框疊在說明欄上緣。眼睛仍要在盤面邊緣和格子之間移動。B 的對話框跟 A、D 一樣畫在盤面外的那一層，賽博龐克不會裁到它。'],
     'c': ['<b>前進</b>：點盤面，或按「下一步」／右箭頭；左箭頭回上一拍。盤面上不加任何東西，點的次數同 A。',
           '<b>走完時</b>：說明欄是整段完整的說明，最後一句用亮起格的顏色標著，前面的變淡。',
           '<b>取捨</b>：完全不擋盤面，最接近現在的畫面；但眼睛還是要在盤面和下面的說明欄之間來回，只是靠顏色幫忙對照。320 × 568 時說明欄只放得下一兩行，前面的句子會捲出去，只看得到最新那句。'],
@@ -537,7 +567,7 @@ def build(phone_key):
         for framed in (False, True):
             shell, step_flags = template_board(step, framed)
             flags[('blueprint-' if framed else '') + step['id']] = step_flags
-            shell = shell.replace('@@overlay@@', overlay)
+            shell = f'<div class="coach-stage">{shell}<div class="coach-layer">{overlay}</div></div>'
             group = 'boardBlueprint' if framed else 'boardPlain'
             boards.append(f'<sc-if value="{{{{is.{step["id"]}}}}}" hint-placeholder-val="{{{{false}}}}"><sc-if value="{{{{{group}}}}}" hint-placeholder-val="{{{{false}}}}">{shell}</sc-if></sc-if>')
 
@@ -563,9 +593,8 @@ def build(phone_key):
     side = ('<div class="side">'
             f'<h1>說明跟著拍走・{phone["label"]}</h1>'
             '<p class="sub">owner 選了 D。每一拍點一下才前進；對話框和箭頭是一個外框，9 種風格各用自己的卡片語彙。A／B／C 留作對照。盤面、標題列、說明欄都取自 App 開發版，樣式是正式建置。</p>'
-            f'<p class="sub">對話框有 6 種位置：水平分左、中、右，各配格子上方或下方（看哪邊蓋到的標示少，且放得進格線）。第 1–3 欄靠左（箭頭在對話框左端，對話框往右），第 4–6 欄置中，第 7–9 欄靠右；對話框寬 {bubble_geometry(phone)["width"]}px，尖端對準格子中心。對話框整個留在格線裡（離左右 {EDGE}px、上下 {EDGE_VERTICAL}px），所以賽博龐克的裁切和切角都不用動。</p>'
-            f'<p class="sub">{tail_note(phone)}</p>'
-            '<p class="lab">做法</p><div class="row" role="group" aria-label="做法"><sc-for list="{{ways}}" as="way" hint-placeholder-count="4">'
+            + ''.join(f'<p class="sub">{line}</p>' for line in coach_notes(phone))
+            + '<p class="lab">做法</p><div class="row" role="group" aria-label="做法"><sc-for list="{{ways}}" as="way" hint-placeholder-count="4">'
             '<button type="button" class="{{way.cls}}" aria-pressed="{{way.pressed}}" onClick="{{way.pick}}">{{way.label}}</button></sc-for></div>'
             '<div class="card"><sc-for list="{{wayNotes}}" as="note" hint-placeholder-count="3"><p>{{note.text}}</p></sc-for></div>'
             '<p class="lab">步驟</p><div class="row" role="group" aria-label="步驟"><sc-for list="{{steps}}" as="item" hint-placeholder-count="3">'
