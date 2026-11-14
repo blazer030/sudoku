@@ -716,9 +716,6 @@ describe("LessonScreen", () => {
         const replay = (wrapper: Screen) => wrapper.find("[data-testid='lesson-replay']");
         const variantOfLitCell = (wrapper: Screen) => wrapper.get("[data-testid='lesson-cell-0-6']").attributes("data-variant");
 
-        beforeEach(() => { vi.useFakeTimers(); });
-        afterEach(() => { vi.useRealTimers(); });
-
         it("should offer a replay button on a step with beats only", async () => {
             const wrapper = mountScreen(BEATS_LESSON);
             expect(replay(wrapper).exists()).toBe(true);
@@ -728,17 +725,11 @@ describe("LessonScreen", () => {
             expect(replay(wrapper).exists()).toBe(false);
         });
 
-        it("should go back to the base marks on replay and play the beat again", async () => {
+        it("should show the step's first beat at once, and keep it on replay", async () => {
             const wrapper = mountScreen(BEATS_LESSON);
-            vi.advanceTimersByTime(700);
-            await flushPromises();
             expect(variantOfLitCell(wrapper)).toBe("answer");
 
             await replay(wrapper).trigger("click");
-            await flushPromises();
-            expect(variantOfLitCell(wrapper)).toBe("pattern");
-
-            vi.advanceTimersByTime(700);
             await flushPromises();
             expect(variantOfLitCell(wrapper)).toBe("answer");
         });

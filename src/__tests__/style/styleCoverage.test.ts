@@ -1,6 +1,5 @@
 import { readFileSync } from "fs";
 import postcss from "postcss";
-import { BEAT_MS } from "@/presentation/pages/lessons/useLessonBeats";
 import { STYLE_IDS, type StyleId } from "@/theme/themeIds";
 
 // Press feedback every style must give the v-press states and the segmented indicator
@@ -290,11 +289,14 @@ describe("style coverage", () => {
         expect(pressed.get("z-index")).toBeUndefined();
     });
 
-    // A beat's effect, and the frame it holds back, must end before the next beat adds the next cells
-    it.each(STYLE_IDS)("%s.css ends a lesson beat's light-up within one beat", (style) => {
+    // A beat's effect, and the frame it holds back, end within 700ms, so even a quick tap on to the next beat sees it through
+const STEP_JOIN_MAX_MS = 700;
+
+// A beat's effect, and the frame it holds back, must end before a quick tap adds the next cells
+    it.each(STYLE_IDS)("%s.css ends a lesson beat's light-up within 700ms", (style) => {
         const timings = stepJoinTimings(style);
 
         expect(timings.length).toBeGreaterThan(0);
-        expect(timings.filter(({ ms }) => ms > BEAT_MS)).toEqual([]);
+        expect(timings.filter(({ ms }) => ms > STEP_JOIN_MAX_MS)).toEqual([]);
     });
 });

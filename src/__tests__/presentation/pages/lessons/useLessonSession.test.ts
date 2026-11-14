@@ -26,11 +26,8 @@ describe("useLessonSession", () => {
     });
 });
 
-describe("useLessonSession playing a step's beats", () => {
-    beforeEach(() => { vi.useFakeTimers(); });
-    afterEach(() => { vi.useRealTimers(); });
-
-    it("should show X-Wing's caseOne base marks first, then light row 1, column 3 after a beat", async () => {
+describe("useLessonSession showing a step's beats", () => {
+    it("should show X-Wing's caseOne first beat at once, lighting row 1, column 3 as it joins", async () => {
         const scope = effectScope();
         const session = scope.run(() => useLessonSession(X_WING));
         if (session === undefined) throw new Error("The scope did not run");
@@ -38,19 +35,10 @@ describe("useLessonSession playing a step's beats", () => {
         await nextTick();
 
         // Rows and columns from 0: row 1, column 3 is [0][2]; row 7, column 7 is [6][6]
-        expect(session.cellViews.value[0][2].highlight).toBe("pattern");
-        expect(session.cellViews.value[6][6].highlight).toBe("pattern");
-
-        vi.advanceTimersByTime(700);
         expect(session.cellViews.value[0][2].highlight).toBe("answer");
         expect(session.cellViews.value[0][2].joining).toBe(true);
         expect(session.cellViews.value[6][6].highlight).toBe("pattern");
         expect(session.cellViews.value[6][6].joining).toBe(false);
-
-        vi.advanceTimersByTime(700);
-        expect(session.cellViews.value[6][6].highlight).toBe("answer");
-        expect(session.cellViews.value[6][6].joining).toBe(true);
-        expect(session.cellViews.value[0][2].joining).toBe(false);
         scope.stop();
     });
 });

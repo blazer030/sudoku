@@ -52,11 +52,12 @@ export const useLessonSession = (lesson: Lesson) => {
 
     const marks = computed((): StepMarks => {
         if (step.value.kind === "done") return EMPTY_MARKS;
-        return mergeMarks(marksWithBeats(beats.shown.value), hint.value?.marks);
+        return mergeMarks(marksWithBeats(beats.current.value), hint.value?.marks);
     });
 
     const cellViews = computed(() => {
-        const beforeBeat = beats.shown.value > 0 ? marksWithBeats(beats.shown.value - 1) : undefined;
+        // A beat reached going forward lights up the cells it adds; one gone back to shows as it is
+        const beforeBeat = beats.forwards.value && beats.current.value > 0 ? marksWithBeats(beats.current.value - 1) : undefined;
         return lessonCellViews(shownStep.value.board, marks.value, practice.value, beforeBeat);
     });
 

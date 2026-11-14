@@ -1,13 +1,13 @@
-import { effectScope, nextTick, ref } from "vue";
+import { effectScope, ref } from "vue";
 import { X_WING } from "@/domain/lessons/content/hard";
 import type { LessonStep } from "@/domain/lessons/Lesson";
-import { BEAT_MS, useLessonBeats } from "@/presentation/pages/lessons/useLessonBeats";
-import { useSettingsStore } from "@/stores/settingsStore";
+import { useLessonBeats } from "@/presentation/pages/lessons/useLessonBeats";
 
 // X-Wing's caseOne lights two corners, one beat each; the step before it has no beats
 const caseOne = X_WING.steps.find(step => step.kind === "show" && step.textKey.endsWith(".caseOne"));
 const rowTwo = X_WING.steps.find(step => step.kind === "show" && step.textKey.endsWith(".rowTwo"));
-if (caseOne === undefined || rowTwo === undefined) throw new Error("X-Wing has no caseOne or rowTwo step");
+const practice = X_WING.steps.find(step => step.kind !== "show" && step.kind !== "done");
+if (caseOne === undefined || rowTwo === undefined || practice === undefined) throw new Error("X-Wing lacks a step these tests use");
 
 const start = (first: LessonStep) => {
     const step = ref<LessonStep>(first);
@@ -18,108 +18,92 @@ const start = (first: LessonStep) => {
 };
 
 describe("useLessonBeats", () => {
-    beforeEach(() => { vi.useFakeTimers(); });
-    afterEach(() => {
-        vi.useRealTimers();
-        localStorage.clear();
-    });
+    afterEach(() => { vi.useRealTimers(); });
 
-    it("should wait a beat between each and stay on the last", () => {
+    it("should enter a step on its first beat, reached going forward", () => {
         const { beats, stop } = start(caseOne);
 
-        expect(BEAT_MS).toBe(700);
-        expect(beats.shown.value).toBe(0);
-        vi.advanceTimersByTime(699);
-        expect(beats.shown.value).toBe(0);
-        vi.advanceTimersByTime(1);
-        expect(beats.shown.value).toBe(1);
-        vi.advanceTimersByTime(700);
-        expect(beats.shown.value).toBe(2);
-        vi.advanceTimersByTime(3600);
-        expect(beats.shown.value).toBe(2);
+        expect(beats.current.value).toBe(1);
+        expect(beats.count.value).toBe(2);
+        expect(beats.forwards.value).toBe(true);
         stop();
     });
 
-    it("should show every beat of a step without beats at once", () => {
-        const { beats, stop } = start(rowTwo);
+    it("should go forward a beat at a time, and say when there is none left", () => {
+        const { beats, stop } = start(caseOne);
 
-        expect(beats.shown.value).toBe(0);
-        expect(beats.count.value).toBe(0);
-        expect(beats.playing.value).toBe(false);
+        expect(beats.forward()).toBe(true);
+        expect(beats.current.value).toBe(2);
+        expect(beats.forwards.value).toBe(true);
+        expect(beats.forward()).toBe(false);
+        expect(beats.current.value).toBe(2);
         stop();
     });
 
-    it("should have no beats on a practice step", () => {
-        const practice = X_WING.steps.find(step => step.kind !== "show" && step.kind !== "done");
-        if (practice === undefined) throw new Error("X-Wing has no practice step");
-        const { beats, stop } = start(practice);
+    it("should go back a beat at a time, not going forward, and say when it is at the first", () => {
+        const { beats, stop } = start(caseOne);
+        beats.forward();
 
-        expect(beats.count.value).toBe(0);
-        expect(beats.playing.value).toBe(false);
+        expect(beats.back()).toBe(true);
+        expect(beats.current.value).toBe(1);
+        expect(beats.forwards.value).toBe(false);
+        expect(beats.back()).toBe(false);
+        expect(beats.current.value).toBe(1);
         stop();
     });
 
-    it("should add no beat while another step is shown, and play again from the start on coming back", async () => {
+    it("should replay from the first beat, going forward", () => {
+        const { beats, stop } = start(caseOne);
+        beats.forward();
+        beats.back();
+
+        beats.replay();
+
+        expect(beats.current.value).toBe(1);
+        expect(beats.forwards.value).toBe(true);
+        stop();
+    });
+
+    it("should show a step's last beat when it is come back to", () => {
+        const { beats, stop } = start(caseOne);
+
+        beats.showLast();
+
+        expect(beats.current.value).toBe(2);
+        expect(beats.forwards.value).toBe(false);
+        stop();
+    });
+
+    it("should start a step on its first beat each time it is shown", () => {
         const { step, beats, stop } = start(caseOne);
-        vi.advanceTimersByTime(700);
+        beats.forward();
 
         step.value = rowTwo;
-        await nextTick();
-        vi.advanceTimersByTime(5000);
-        expect(beats.shown.value).toBe(0);
-
+        expect(beats.current.value).toBe(0);
         step.value = caseOne;
-        await nextTick();
-        expect(beats.shown.value).toBe(0);
-        vi.advanceTimersByTime(700);
-        expect(beats.shown.value).toBe(1);
+
+        expect(beats.current.value).toBe(1);
+        expect(beats.forwards.value).toBe(true);
         stop();
     });
 
-    it("should go back to the base marks on replay and play every beat again", () => {
+    it("should never move on by itself", () => {
+        vi.useFakeTimers();
         const { beats, stop } = start(caseOne);
-        vi.advanceTimersByTime(1400);
-        expect(beats.playing.value).toBe(false);
 
-        beats.replay();
-        expect(beats.shown.value).toBe(0);
-        expect(beats.playing.value).toBe(true);
-        vi.advanceTimersByTime(700);
-        expect(beats.shown.value).toBe(1);
-        vi.advanceTimersByTime(700);
-        expect(beats.shown.value).toBe(2);
+        vi.advanceTimersByTime(5000);
+
+        expect(beats.current.value).toBe(1);
         stop();
     });
 
-    it("should start over when replayed halfway", () => {
-        const { beats, stop } = start(caseOne);
-        vi.advanceTimersByTime(700);
+    it.each([["an explanation without beats", rowTwo], ["a practice step", practice]])("should have no beats on %s", (_, without) => {
+        const { beats, stop } = start(without);
 
-        beats.replay();
-        vi.advanceTimersByTime(699);
-        expect(beats.shown.value).toBe(0);
-        vi.advanceTimersByTime(1);
-        expect(beats.shown.value).toBe(1);
+        expect(beats.count.value).toBe(0);
+        expect(beats.current.value).toBe(0);
+        expect(beats.forward()).toBe(false);
+        expect(beats.back()).toBe(false);
         stop();
-    });
-
-    it("should keep the same order and times with motion effects off", () => {
-        useSettingsStore().setMotionEffects(false);
-        const { beats, stop } = start(caseOne);
-
-        expect(beats.shown.value).toBe(0);
-        vi.advanceTimersByTime(700);
-        expect(beats.shown.value).toBe(1);
-        vi.advanceTimersByTime(700);
-        expect(beats.shown.value).toBe(2);
-        stop();
-    });
-
-    it("should stop its timer when its scope ends", () => {
-        const { beats, stop } = start(caseOne);
-
-        stop();
-        vi.advanceTimersByTime(1400);
-        expect(beats.shown.value).toBe(0);
     });
 });
