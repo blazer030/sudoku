@@ -1466,8 +1466,6 @@
 [data-style="chalkboard"] .chalkboard-loader-duster { animation: chalkboard-loader-duster 5.2s linear infinite both; }
 [data-style="chalkboard"] .chalkboard-loader-smear { animation: chalkboard-loader-smear 5.2s linear infinite both; }
 
-/* Reduced motion: no scaling or sliding; the press wash stays */
-
 /* A lesson beat's light-up (the owner's pick from the design drafts, 2026-11-13): the cells a beat adds carry
    data-step-joining, set only while motion is allowed, until the next beat. The lit cell's chalk circle (an orange marker on 白板) is drawn by its stroke (a conic mask swept round, 650ms) and stays, with no gap; a cell with no circle has the same circle drawn over it and then lets it fade. The sweep's angle is a registered property: where it is not, the mask stays whole and the circle shows at once. Every effect is shorter than a
    beat and named chalkboard-step-join-…, which never settles a digit's arrival. */
@@ -1544,6 +1542,7 @@
     to { --chalkboard-step-join-sweep: 360deg; }
 }
 
+/* Reduced motion: no scaling or sliding; the press wash stays */
 @media (prefers-reduced-motion: reduce) {
     [data-style="chalkboard"] [data-skin~="step-frame"][data-frame-joining]::after {
         animation: none;

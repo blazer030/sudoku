@@ -1079,8 +1079,6 @@
 [data-style="ink"] .ink-loader-digit[data-step="3"] { animation: ink-dg3 4.2s ease-out infinite both; }
 [data-style="ink"] .ink-loader-seal { animation: ink-seal 4.2s ease-out infinite both; }
 
-/* Reduced motion: no scaling or sliding; the press wash stays */
-
 /* A lesson beat's light-up (the owner's pick from the design drafts, 2026-11-13): the cells a beat adds carry
    data-step-joining, set only while motion is allowed, until the next beat. The vermilion 圓相 is drawn by its stroke from where the brush sets down (a conic mask swept round, 550ms) and stays as the lit cell's 圓相, with no gap; a cell with no 圓相 has it drawn and then lets it fade. The sweep's angle is a registered property: where it is not, the mask stays whole and the 圓相 shows at once. Every effect is shorter than a
    beat and named ink-step-join-…, which never settles a digit's arrival. */
@@ -1163,6 +1161,7 @@
     to { --ink-step-join-sweep: 360deg; }
 }
 
+/* Reduced motion: no scaling or sliding; the press wash stays */
 @media (prefers-reduced-motion: reduce) {
     [data-style="ink"] [data-skin~="step-frame"][data-frame-joining]::after {
         animation: none;

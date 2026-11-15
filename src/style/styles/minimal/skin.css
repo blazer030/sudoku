@@ -173,9 +173,6 @@
     animation: minimal-trophy-bounce 300ms ease-out 1060ms both;
 }
 
-/* Reduced motion: no scaling, bouncing or sliding; the press overlay stays. The loader holds a still
-   pattern; the group effect and the celebration never start without motion, so they are only stopped. */
-
 /* A lesson beat's light-up (the owner's pick from the design drafts, 2026-11-13): the cells a beat adds carry
    data-step-joining, set only while motion is allowed, until the next beat. A ring of the answer frame closes in from 1.35 times the cell and stops at its edge as the frame (450ms), where the cell's own frame takes over on the same frame, with no gap; a cell with no frame lets the ring go as it lands. Every effect is shorter than a
    beat and named minimal-step-join-…, which never settles a digit's arrival. */
@@ -238,6 +235,8 @@
     100% { outline-offset: -2px; outline-color: var(--color-primary); }
 }
 
+/* Reduced motion: no scaling, bouncing or sliding; the press overlay stays. The loader holds a still
+   pattern; the group effect and the celebration never start without motion, so they are only stopped. */
 @media (prefers-reduced-motion: reduce) {
     [data-style="minimal"] [data-skin~="step-frame"][data-frame-joining] {
         animation: none;

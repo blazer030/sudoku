@@ -1052,14 +1052,6 @@
     transition: transform 200ms steps(4, end);
 }
 
-/* Reduced motion: no dropping, jumping, blinking, sliding, popping or bursting. A pressed piece stays
-   where it is but still loses its drop shadow, a change of look rather than a movement, and the press
-   overlay stays; hint mode keeps its doubled frame and the selection its cursor, held still, an
-   error's digit stays lit over its hatch, and a hint's answer shows its colour still instead of
-   flashing. The loader holds a still mark, its dots and a part-filled bar; the group effect and the
-   celebration never start without motion, so they are only stopped, and a completed group shows
-   nothing. */
-
 /* A lesson beat's light-up (the owner's pick from the design drafts, 2026-11-13): the cells a beat adds carry
    data-step-joining, set only while motion is allowed, until the next beat. The cursor jumps in from outside in three steps (300ms) and lands as the lit cell's cursor, blinking from there, with no gap; a cell with no cursor shows the jump and then drops it. Every effect is shorter than a
    beat and named pixel-step-join-…, which never settles a digit's arrival. */
@@ -1143,6 +1135,13 @@
     to { --pixel-step-frame-out: 0px; }
 }
 
+/* Reduced motion: no dropping, jumping, blinking, sliding, popping or bursting. A pressed piece stays
+   where it is but still loses its drop shadow, a change of look rather than a movement, and the press
+   overlay stays; hint mode keeps its doubled frame and the selection its cursor, held still, an
+   error's digit stays lit over its hatch, and a hint's answer shows its colour still instead of
+   flashing. The loader holds a still mark, its dots and a part-filled bar; the group effect and the
+   celebration never start without motion, so they are only stopped, and a completed group shows
+   nothing. */
 @media (prefers-reduced-motion: reduce) {
     [data-style="pixel"] [data-skin~="step-frame"]::before,
     [data-style="pixel"] [data-skin~="step-frame"][data-frame-joining]::before {

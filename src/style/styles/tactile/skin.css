@@ -344,10 +344,6 @@
     transform: translateY(4px);
 }
 
-/* Reduced motion: no sinking, springing, popping, dropping or sliding; the overlay stays. The loader
-   holds four tiles in the tray; the group effect and the celebration never start without motion, so
-   they are only stopped. */
-
 /* A lesson beat's light-up (the owner's pick from the design drafts, 2026-11-13): the cells a beat adds carry
    data-step-joining, set only while motion is allowed, until the next beat. A key pressed: the cell sinks 3px and shrinks a little, a shadow pressed into it, and springs back (450ms); a lit cell's frame waits for it. Every effect is shorter than a
    beat and named tactile-step-join-…, which never settles a digit's arrival. */
@@ -425,6 +421,9 @@
     100% { opacity: 0; }
 }
 
+/* Reduced motion: no sinking, springing, popping, dropping or sliding; the overlay stays. The loader
+   holds four tiles in the tray; the group effect and the celebration never start without motion, so
+   they are only stopped. */
 @media (prefers-reduced-motion: reduce) {
     [data-style="tactile"] [data-skin~="step-frame"][data-frame-joining],
     [data-style="tactile"] [data-skin~="step-frame"][data-frame-joining]::after {

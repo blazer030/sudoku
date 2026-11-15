@@ -1038,8 +1038,6 @@
     transition: transform 160ms ease-out;
 }
 
-/* Reduced motion: no scaling or sliding; the press wash stays */
-
 /* A lesson beat's light-up (the owner's pick from the design drafts, 2026-11-13): the cells a beat adds carry
    data-step-joining, set only while motion is allowed, until the next beat. A glowing scan line of the signal runs down the cell from top to bottom (420ms); a lit cell's yellow frame waits for it. Every effect is shorter than a
    beat and named cyber-step-join-…, which never settles a digit's arrival. */
@@ -1135,6 +1133,7 @@
     from, to { opacity: 0; }
 }
 
+/* Reduced motion: no scaling or sliding; the press wash stays */
 @media (prefers-reduced-motion: reduce) {
     [data-style="cyber"] [data-skin~="step-frame"][data-frame-joining]::before,
     [data-style="cyber"] [data-skin~="step-frame"][data-frame-joining]::after {
