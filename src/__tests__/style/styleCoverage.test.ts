@@ -12,6 +12,7 @@ const LESSON_TOGGLE = ['[data-skin~="lesson-toggle"][aria-pressed="true"]'] as c
 const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
     minimal: [
         "[data-step-joining]",
+        '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
         '[data-skin~="floating-pad"]',
         ...PRESS,
@@ -24,6 +25,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
     ],
     tactile: [
         "[data-step-joining]",
+        '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
@@ -46,6 +48,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
     ],
     paper: [
         "[data-step-joining]",
+        '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
@@ -76,6 +79,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
     ],
     pixel: [
         "[data-step-joining]",
+        '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
         ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
@@ -92,6 +96,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
     ],
     cyber: [
         "[data-step-joining]",
+        '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
         ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
@@ -110,6 +115,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
     ],
     ink: [
         "[data-step-joining]",
+        '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
         ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
@@ -133,6 +139,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
     ],
     chalkboard: [
         "[data-step-joining]",
+        '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
         ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
@@ -172,6 +179,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
     // The press hooks, the shared pieces and the board for now; the moments add theirs
     blueprint: [
         "[data-step-joining]",
+        '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
         ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
@@ -202,6 +210,7 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
     // The press hooks and the drifting lights for now; the board, the moments and the pages add theirs
     aurora: [
         "[data-step-joining]",
+        '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
         ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',

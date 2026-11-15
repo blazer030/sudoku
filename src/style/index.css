@@ -415,6 +415,59 @@
   }
 }
 
+/* A lesson beat's frame (the owner's design canvas 「課程逐步分解」, 2026-11-15): one round each run of cells the
+   beat looks at, laid over the grid. Each style draws its own and plays its light-up on it while it carries
+   data-frame-joining; this is the plain frame. */
+[data-skin~="step-frame"] {
+  border-radius: 8px;
+  outline: 2.5px solid var(--color-primary);
+  outline-offset: -2.5px;
+}
+
+/* Where a practice asks to be tapped: light blue rings spreading from the cell over a still disc, again and again,
+   the same in every style. The player needs them to know what to do, so they are the one lesson animation that
+   keeps moving with reduced motion or motion effects off (the owner's call, 2026-11-15). */
+[data-skin~="tap-ripple"]::before {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  border: 2px solid var(--color-tap-ripple);
+  background: color-mix(in srgb, var(--color-tap-ripple) 22%, transparent);
+}
+
+[data-skin~="tap-ripple"] > span {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 2.5px solid var(--color-tap-ripple);
+  background: color-mix(in srgb, var(--color-tap-ripple) 18%, transparent);
+  opacity: 0;
+  animation: tap-ripple-spread 1800ms cubic-bezier(0.1, 0.5, 0.4, 1) infinite;
+}
+
+[data-skin~="tap-ripple"] > span[data-ring="2"] {
+  animation-delay: 600ms;
+}
+
+[data-skin~="tap-ripple"] > span[data-ring="3"] {
+  animation-delay: 1200ms;
+}
+
+@keyframes tap-ripple-spread {
+  0% {
+  scale: 1;
+  opacity: 1;
+  }
+  50% {
+  opacity: 0.8;
+  }
+  100% {
+  scale: 2.4;
+  opacity: 0;
+  }
+}
+
 /* Reduced motion: no scaling, bouncing or sliding; colour changes and fades stay.
    Enter and leave transitions (modals, popups, toasts, hint steps) keep their opacity
    fade but lose their movement, including the ones in component styles. Each style's
@@ -438,7 +491,10 @@
   /* Only ever set while motion is allowed; should reduced motion come on mid-beat, the light-up stops at once */
   [data-step-joining],
   [data-step-joining]::before,
-  [data-step-joining]::after {
+  [data-step-joining]::after,
+  [data-frame-joining],
+  [data-frame-joining]::before,
+  [data-frame-joining]::after {
     animation: none !important;
   }
 

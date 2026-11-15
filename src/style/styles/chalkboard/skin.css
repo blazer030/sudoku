@@ -1508,7 +1508,47 @@
     100% { --chalkboard-step-join-sweep: 360deg; opacity: 0; }
 }
 
+/* A lesson beat's frame (the owner's design canvas 「課程逐步分解」, 2026-11-15): one round each run of cells the beat
+   looks at, over the grid; data-shape is cell for one cell and run for more. The style's light-up (the owner's pick,
+   2026-11-13) plays on the whole frame while it carries data-frame-joining (not a cell's data-step-joining, whose rules
+   would also catch it), set only while motion is allowed, on the beat that brings it. The chalk circle (an orange marker on 白板) is drawn round the frame by its stroke (a conic mask swept round, 650ms) and stays. Named chalkboard-step-frame-…, every effect is shorter than a beat. */
+[data-style="chalkboard"] [data-skin~="step-frame"] {
+    outline: none;
+    border-radius: 0;
+}
+
+/* The answer cell's lopsided chalk oval; round a run, it goes round the whole run, barely tilted */
+[data-style="chalkboard"] [data-skin~="step-frame"]::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    pointer-events: none;
+    border-radius: 48% 52% 45% 55% / 55% 45% 52% 48%;
+    box-shadow: inset 0 0 0 2.4px var(--color-primary);
+    transform: rotate(-9deg);
+}
+
+[data-style="chalkboard"] [data-skin~="step-frame"][data-shape="run"]::after {
+    inset: -4px -2px;
+    transform: rotate(-1.5deg);
+}
+
+[data-style="chalkboard"] [data-skin~="step-frame"][data-frame-joining]::after {
+    -webkit-mask: conic-gradient(from 300deg, var(--color-foreground) var(--chalkboard-step-join-sweep), transparent 0);
+    mask: conic-gradient(from 300deg, var(--color-foreground) var(--chalkboard-step-join-sweep), transparent 0);
+    animation: chalkboard-step-frame-draw 650ms ease-out both;
+}
+
+@keyframes chalkboard-step-frame-draw {
+    from { --chalkboard-step-join-sweep: 0deg; }
+    to { --chalkboard-step-join-sweep: 360deg; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    [data-style="chalkboard"] [data-skin~="step-frame"][data-frame-joining]::after {
+        animation: none;
+    }
+
     [data-style="chalkboard"] .segmented-indicator-motion {
         transition: none;
     }

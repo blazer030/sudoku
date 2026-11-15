@@ -4,6 +4,7 @@ import { isPracticeStep, type Lesson, type LessonBeat, type LessonHint, type Ste
 import { boardGrid } from "@/domain/lessons/lessonBoard";
 import { freshPracticeState, hintsFor, practiceReducer, type PracticeAction, type PracticeFeedback, type PracticeState } from "@/domain/lessons/practice";
 import { marksWithBeats as stepMarksWithBeats, mergeMarks } from "@/domain/lessons/stepMarks";
+import { sameCell } from "@/domain/solver/cellRelations";
 import type { CellReference } from "@/domain/solver/SolveStep";
 import { lessonCellViews } from "@/presentation/pages/lessons/lessonCellView";
 import { useLessonBeats } from "@/presentation/pages/lessons/useLessonBeats";
@@ -60,6 +61,28 @@ export const useLessonSession = (lesson: Lesson) => {
         // A beat reached going forward lights up the cells it adds; one gone back to shows as it is
         const beforeBeat = beats.forwards.value && beats.current.value > 0 ? marksWithBeats(beats.current.value - 1) : undefined;
         return lessonCellViews(shownStep.value.board, marks.value, practice.value, beforeBeat);
+    });
+
+    // Where the shown beat looks; a frame lights up only on the beat that brings it, reached going forward
+    const sameFrame = (first: StepMarks, second: StepMarks): boolean =>
+        JSON.stringify(first.framed ?? []) === JSON.stringify(second.framed ?? []);
+    const frameStart = computed((): number => {
+        let start = beats.current.value;
+        while (start > 0 && sameFrame(marksWithBeats(start - 1), marksWithBeats(beats.current.value))) start--;
+        return start;
+    });
+    const frame = computed(() => ({
+        cells: step.value.kind === "done" ? [] : marks.value.framed ?? [],
+        // Changes with each new frame, so it is drawn afresh
+        key: `${stepIndex.value}-${frameStart.value}`,
+        joining: beats.forwards.value && beats.current.value > 0 && frameStart.value === beats.current.value,
+    }));
+
+    // Where a practice asks to be tapped, until it is: the cell chosen or the practice solved
+    const tapHere = computed((): readonly CellReference[] => {
+        if (!isPracticeStep(step.value) || practice.value.solved) return [];
+        const selected = practice.value.selected;
+        return (marks.value.tapHere ?? []).filter(cell => selected === null || !sameCell(cell, selected));
     });
 
     const puzzleCells = computed((): PuzzleCell[][] => {
@@ -156,6 +179,8 @@ export const useLessonSession = (lesson: Lesson) => {
         beats,
         currentBeat,
         cellViews,
+        frame,
+        tapHere,
         puzzleCells,
         message,
         padCell,

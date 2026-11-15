@@ -691,7 +691,69 @@
     from, to { opacity: 0; }
 }
 
+/* A lesson beat's frame (the owner's design canvas 「課程逐步分解」, 2026-11-15): one round each run of cells the beat
+   looks at, over the grid; data-shape is cell for one cell and run for more. The style's light-up (the owner's pick,
+   2026-11-13) plays on the whole frame while it carries data-frame-joining (not a cell's data-step-joining, whose rules
+   would also catch it), set only while motion is allowed, on the beat that brings it. A highlighter stroke of the primary runs across the frame from left to right, laid on the paper under the ink (the first 45%), then fades (650ms); the pencil circle round a cell, or the pencil frame round a run, waits for it and comes whole. Named paper-step-frame-…, every effect is shorter than a beat. */
+[data-style="paper"] [data-skin~="step-frame"] {
+    outline: none;
+    border-radius: 0;
+}
+
+/* A cell is circled by hand like the answer cell; a run gets a pencil frame, a little crooked */
+[data-style="paper"] [data-skin~="step-frame"]::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+}
+
+[data-style="paper"] [data-skin~="step-frame"][data-shape="cell"]::after {
+    inset: 1px;
+    background-color: var(--color-primary);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M30 7.5C23 3.5 11 4.5 6 11.5S3.5 29 11 33.5 30 37.5 35 30 37 13 27 6.8' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M30 7.5C23 3.5 11 4.5 6 11.5S3.5 29 11 33.5 30 37.5 35 30 37 13 27 6.8' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    rotate: -4deg;
+}
+
+[data-style="paper"] [data-skin~="step-frame"][data-shape="run"]::after {
+    inset: 1px;
+    border: 2px solid var(--color-primary);
+    border-radius: 4px 10px 5px 9px / 9px 5px 10px 4px;
+    rotate: -0.4deg;
+}
+
+[data-style="paper"] [data-skin~="step-frame"][data-frame-joining]::before {
+    content: "";
+    position: absolute;
+    inset: 22% -3px;
+    pointer-events: none;
+    border-radius: 3px 6px 4px 7px;
+    background: color-mix(in srgb, var(--color-primary) 32%, transparent);
+    mix-blend-mode: multiply;
+    rotate: -1deg;
+    animation: paper-step-frame-marker 650ms ease-out both;
+}
+
+[data-style="paper"] [data-skin~="step-frame"][data-frame-joining]::after {
+    animation: paper-step-frame-hold 650ms linear;
+}
+
+@keyframes paper-step-frame-marker {
+    0% { clip-path: inset(0 100% 0 0); opacity: 1; }
+    45% { clip-path: inset(0 0 0 0); opacity: 1; }
+    100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+
+@keyframes paper-step-frame-hold {
+    from, to { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    [data-style="paper"] [data-skin~="step-frame"][data-frame-joining]::before,
+    [data-style="paper"] [data-skin~="step-frame"][data-frame-joining]::after {
+        animation: none;
+    }
+
     [data-style="paper"] [data-press-motion],
     [data-style="paper"] [data-press-motion][data-pressed],
     [data-style="paper"] [data-press-bounce] {

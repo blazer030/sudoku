@@ -82,6 +82,22 @@ describe("reduced motion", () => {
         }
     });
 
+    // A frame lights up only while motion is allowed too, by its own hook
+    it("should stop a lesson frame's light-up", () => {
+        const [block] = reducedMotionBlocks(css);
+
+        for (const selector of ["[data-frame-joining]", "[data-frame-joining]::before", "[data-frame-joining]::after"]) {
+            expect(block).toContain(selector);
+        }
+    });
+
+    // The tap rings show where to tap, which the player needs even with motion off (the owner's call, 2026-11-15)
+    it("should keep the tap rings moving", () => {
+        const [block] = reducedMotionBlocks(css);
+
+        expect(block).not.toContain("tap-ripple");
+    });
+
     it("should bring a lesson beat's bubble in without its rise", () => {
         const [block] = reducedMotionBlocks(css);
 

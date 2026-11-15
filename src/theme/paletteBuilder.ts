@@ -16,6 +16,8 @@ export const PALETTE_TOKENS = [
     "primary-ink", "signal", "signal-surface",
     // A lesson board's digits and notes that have nothing to do with the step
     "lesson-dim",
+    // The rings a lesson spreads from the cell it asks the player to tap: one light blue in every style
+    "tap-ripple",
 ] as const;
 export type PaletteToken = typeof PALETTE_TOKENS[number];
 // Colours only one style paints: chalkboard's chalk tray (its top, its shaded foot and its lit edge) and the duster
@@ -50,7 +52,7 @@ export type DarkThemeColors = Pick<Palette, "primary" | "primary-hover" | "accen
 type DerivedToken = "primary-light" | "highlight" | "cell-focus" | "cell-scope" | "cell-pattern" | "cell-peer";
 // Tokens that repeat another token of the same palette unless a style sets its own
 type AliasToken = "note" | "cell-selected" | "featured" | "on-featured" | "rule" | "margin-line"
-    | "primary-ink" | "signal" | "signal-surface" | "lesson-dim";
+    | "primary-ink" | "signal" | "signal-surface" | "lesson-dim" | "tap-ripple";
 // A style's own values for aliases, for the same-digit fill, the primary's light surface and the board
 // tints where a fixed palette sets them rather than tinting the primary, and for its own colours
 type StyleExtras = Partial<Pick<Palette,
@@ -71,6 +73,9 @@ const DARK_TINTS = {
 
 // A lesson's unrelated digits are the text colour this far over the card, unless a style sets its own
 const LESSON_DIM_STRENGTH = 0.3;
+
+// The owner's light blue for the tap rings (design canvas 「課程逐步分解」, 2026-11-15), the same in every style
+const TAP_RIPPLE = "#3F7BEA";
 
 const tintsOf = <Token extends DerivedToken>(primary: string, card: string, strengths: Readonly<Record<Token, number>>) =>
     Object.fromEntries(Object.entries<number>(strengths).map(([token, alpha]) =>
@@ -96,6 +101,7 @@ const withAliases = (palette: Omit<Palette, AliasToken>, extras: StyleExtras): P
         "signal": extras.signal ?? settled.highlight,
         "signal-surface": extras["signal-surface"] ?? settled["primary-light"],
         "lesson-dim": extras["lesson-dim"] ?? mixColors(settled.foreground, LESSON_DIM_STRENGTH, settled.card),
+        "tap-ripple": TAP_RIPPLE,
     };
 };
 

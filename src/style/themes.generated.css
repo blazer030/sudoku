@@ -37,6 +37,7 @@
     --color-signal: #84DDA8;
     --color-signal-surface: #C8F0D8;
     --color-lesson-dim: #BABABA;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="minimal"][data-color-theme="green"] {
@@ -77,6 +78,7 @@
     --color-signal: #84DDA8;
     --color-signal-surface: #C8F0D8;
     --color-lesson-dim: #BABABA;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root.dark[data-style="minimal"][data-color-theme="green"] {
@@ -117,6 +119,7 @@
     --color-signal: #344639;
     --color-signal-surface: #2E3B30;
     --color-lesson-dim: #5D5D5A;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="minimal"][data-color-theme="blue"] {
@@ -157,6 +160,7 @@
     --color-signal: #ABCEF1;
     --color-signal-surface: #D0E4F7;
     --color-lesson-dim: #BABABA;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root.dark[data-style="minimal"][data-color-theme="blue"] {
@@ -197,6 +201,7 @@
     --color-signal: #374350;
     --color-signal-surface: #303841;
     --color-lesson-dim: #5D5D5A;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="minimal"][data-color-theme="purple"] {
@@ -237,6 +242,7 @@
     --color-signal: #D6C3E8;
     --color-signal-surface: #E4D8F0;
     --color-lesson-dim: #BABABA;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root.dark[data-style="minimal"][data-color-theme="purple"] {
@@ -277,6 +283,7 @@
     --color-signal: #463F50;
     --color-signal-surface: #3B3541;
     --color-lesson-dim: #5D5D5A;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="minimal"][data-color-theme="orange"] {
@@ -317,6 +324,7 @@
     --color-signal: #ECC395;
     --color-signal-surface: #F5E0C8;
     --color-lesson-dim: #BABABA;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root.dark[data-style="minimal"][data-color-theme="orange"] {
@@ -357,6 +365,7 @@
     --color-signal: #4E3F2F;
     --color-signal-surface: #40362A;
     --color-lesson-dim: #5D5D5A;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="minimal"][data-color-theme="pink"] {
@@ -397,6 +406,7 @@
     --color-signal: #F3BCCC;
     --color-signal-surface: #F7D4DE;
     --color-lesson-dim: #BABABA;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root.dark[data-style="minimal"][data-color-theme="pink"] {
@@ -437,6 +447,7 @@
     --color-signal: #513C41;
     --color-signal-surface: #423436;
     --color-lesson-dim: #5D5D5A;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="minimal"][data-color-theme="teal"] {
@@ -477,6 +488,7 @@
     --color-signal: #86D8D8;
     --color-signal-surface: #D0F0F0;
     --color-lesson-dim: #BABABA;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root.dark[data-style="minimal"][data-color-theme="teal"] {
@@ -517,6 +529,7 @@
     --color-signal: #334544;
     --color-signal-surface: #2D3A38;
     --color-lesson-dim: #5D5D5A;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="tactile"][data-color-theme="green"] {
@@ -557,6 +570,7 @@
     --color-signal: #8FD3A8;
     --color-signal-surface: #D3EBDB;
     --color-lesson-dim: #BDBBB8;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root.dark[data-style="tactile"][data-color-theme="green"] {
@@ -597,6 +611,7 @@
     --color-signal: #455851;
     --color-signal-surface: #3D4B48;
     --color-lesson-dim: #636466;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="tactile"][data-color-theme="blue"] {
@@ -637,6 +652,7 @@
     --color-signal: #A8C8EE;
     --color-signal-surface: #D5E3F4;
     --color-lesson-dim: #BDBBB8;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root.dark[data-style="tactile"][data-color-theme="blue"] {
@@ -677,6 +693,7 @@
     --color-signal: #495461;
     --color-signal-surface: #404853;
     --color-lesson-dim: #636466;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="tactile"][data-color-theme="rust"] {
@@ -717,6 +734,7 @@
     --color-signal: #EFBAA4;
     --color-signal-surface: #F4DDD3;
     --color-lesson-dim: #BDBBB8;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root.dark[data-style="tactile"][data-color-theme="rust"] {
@@ -757,6 +775,7 @@
     --color-signal: #5C4E4B;
     --color-signal-surface: #4D4444;
     --color-lesson-dim: #636466;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="tactile"][data-color-theme="slate"] {
@@ -797,6 +816,7 @@
     --color-signal: #B3C5DA;
     --color-signal-surface: #DAE2EC;
     --color-lesson-dim: #BDBBB8;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root.dark[data-style="tactile"][data-color-theme="slate"] {
@@ -837,6 +857,7 @@
     --color-signal: #4C535D;
     --color-signal-surface: #424851;
     --color-lesson-dim: #636466;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="paper"][data-color-theme="blueInk"] {
@@ -877,6 +898,7 @@
     --color-signal: #AFC3E2;
     --color-signal-surface: #DCE4F0;
     --color-lesson-dim: #BEBAB7;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="paper"][data-color-theme="greenInk"] {
@@ -917,6 +939,7 @@
     --color-signal: #9ECFAF;
     --color-signal-surface: #D8EBDD;
     --color-lesson-dim: #BEBAB7;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="paper"][data-color-theme="redInk"] {
@@ -957,6 +980,7 @@
     --color-signal: #EDB8BF;
     --color-signal-surface: #F5DCDF;
     --color-lesson-dim: #BEBAB7;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="pixel"][data-color-theme="classic"] {
@@ -997,6 +1021,7 @@
     --color-signal: #8BAC0F;
     --color-signal-surface: #8BAC0F;
     --color-lesson-dim: #306230;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root.dark[data-style="pixel"][data-color-theme="classic"] {
@@ -1037,6 +1062,7 @@
     --color-signal: #0058F8;
     --color-signal-surface: #1E1E3C;
     --color-lesson-dim: #6C6C6C;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root.dark[data-style="cyber"][data-color-theme="neon"] {
@@ -1077,6 +1103,7 @@
     --color-signal: #FCEE0A;
     --color-signal-surface: #3A3506;
     --color-lesson-dim: #4F5460;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="ink"][data-color-theme="vermilion"] {
@@ -1117,6 +1144,7 @@
     --color-signal: #EBD6CA;
     --color-signal-surface: #F2DED5;
     --color-lesson-dim: #B9B5AD;
+    --color-tap-ripple: #3F7BEA;
 }
 
 :root[data-style="chalkboard"][data-color-theme="classic"] {
@@ -1157,6 +1185,7 @@
     --color-signal: #EFE8E0;
     --color-signal-surface: #EFE8E0;
     --color-lesson-dim: #BABBBC;
+    --color-tap-ripple: #3F7BEA;
     --color-tray: #D7DADF;
     --color-tray-shade: #B5BAC2;
     --color-tray-edge: #E6E8EB;
@@ -1206,6 +1235,7 @@
     --color-signal: #4A5D44;
     --color-signal-surface: #4A5D44;
     --color-lesson-dim: #6B8072;
+    --color-tap-ripple: #3F7BEA;
     --color-tray: #8A5A34;
     --color-tray-shade: #5E3B20;
     --color-tray-edge: #A06C42;
@@ -1255,6 +1285,7 @@
     --color-signal: #F4EDE8;
     --color-signal-surface: #F4EDE8;
     --color-lesson-dim: #B6C4D5;
+    --color-tap-ripple: #3F7BEA;
     --color-grid-minor: #E6EDF6;
     --color-grid-major: #D6E1EF;
     --color-hatch: #E7ECF1;
@@ -1299,6 +1330,7 @@
     --color-signal: #385675;
     --color-signal-surface: #2E5176;
     --color-lesson-dim: #5C7CA4;
+    --color-tap-ripple: #3F7BEA;
     --color-grid-minor: #214B81;
     --color-grid-major: #2E5688;
     --color-hatch: #2D5588;
@@ -1343,6 +1375,7 @@
     --color-signal: #F4EDE8;
     --color-signal-surface: #F4EDE8;
     --color-lesson-dim: #B5CCD0;
+    --color-tap-ripple: #3F7BEA;
     --color-grid-minor: #E6EDF6;
     --color-grid-major: #D6E1EF;
     --color-hatch: #E7ECF1;
@@ -1387,6 +1420,7 @@
     --color-signal: #35625E;
     --color-signal-surface: #2B5D5D;
     --color-lesson-dim: #598592;
+    --color-tap-ripple: #3F7BEA;
     --color-grid-minor: #1E5967;
     --color-grid-major: #2B6270;
     --color-hatch: #296170;
@@ -1431,6 +1465,7 @@
     --color-signal: #F4EDE8;
     --color-signal-surface: #F4EDE8;
     --color-lesson-dim: #BFC4CA;
+    --color-tap-ripple: #3F7BEA;
     --color-grid-minor: #E6EDF6;
     --color-grid-major: #D6E1EF;
     --color-hatch: #E7ECF1;
@@ -1475,6 +1510,7 @@
     --color-signal: #4D5252;
     --color-signal-surface: #444C51;
     --color-lesson-dim: #6C7888;
+    --color-tap-ripple: #3F7BEA;
     --color-grid-minor: #39475A;
     --color-grid-major: #445263;
     --color-hatch: #435163;
@@ -1519,6 +1555,7 @@
     --color-signal: #F4EDE8;
     --color-signal-surface: #F4EDE8;
     --color-lesson-dim: #D2C4BC;
+    --color-tap-ripple: #3F7BEA;
     --color-grid-minor: #E6EDF6;
     --color-grid-major: #D6E1EF;
     --color-hatch: #E7ECF1;
@@ -1563,6 +1600,7 @@
     --color-signal: #74522D;
     --color-signal-surface: #6E4C2A;
     --color-lesson-dim: #8D786B;
+    --color-tap-ripple: #3F7BEA;
     --color-grid-minor: #654730;
     --color-grid-major: #6E523D;
     --color-hatch: #6C513D;
@@ -1607,6 +1645,7 @@
     --color-signal: #E2E2F5;
     --color-signal-surface: #EFEEFA;
     --color-lesson-dim: #B4B6BE;
+    --color-tap-ripple: #3F7BEA;
     --color-aurora-1: #E2DDFF;
     --color-aurora-2: #D2E1FE;
     --color-aurora-3: #FFCCEE;
@@ -1657,6 +1696,7 @@
     --color-signal: #2A2848;
     --color-signal-surface: #1A1D37;
     --color-lesson-dim: #525667;
+    --color-tap-ripple: #3F7BEA;
     --color-aurora-1: #4A039B;
     --color-aurora-2: #21238E;
     --color-aurora-3: #8B1787;
@@ -1707,6 +1747,7 @@
     --color-signal: #DCE6EB;
     --color-signal-surface: #EAF1F3;
     --color-lesson-dim: #B4B6BE;
+    --color-tap-ripple: #3F7BEA;
     --color-aurora-1: #ACF8E2;
     --color-aurora-2: #CFECFF;
     --color-aurora-3: #A4F3FD;
@@ -1757,6 +1798,7 @@
     --color-signal: #16393A;
     --color-signal-surface: #132332;
     --color-lesson-dim: #525667;
+    --color-tap-ripple: #3F7BEA;
     --color-aurora-1: #004A42;
     --color-aurora-2: #0E519E;
     --color-aurora-3: #08748F;
@@ -1807,6 +1849,7 @@
     --color-signal: #EADFEB;
     --color-signal-surface: #F5EBF2;
     --color-lesson-dim: #B4B6BE;
+    --color-tap-ripple: #3F7BEA;
     --color-aurora-1: #C5FFDC;
     --color-aurora-2: #F2EDFF;
     --color-aurora-3: #C1FDFF;
@@ -1857,6 +1900,7 @@
     --color-signal: #3D263B;
     --color-signal-surface: #211C33;
     --color-lesson-dim: #525667;
+    --color-tap-ripple: #3F7BEA;
     --color-aurora-1: #4F0031;
     --color-aurora-2: #02484F;
     --color-aurora-3: #9F39B5;
@@ -1907,6 +1951,7 @@
     --color-signal: #E8E3E4;
     --color-signal-surface: #F3EEED;
     --color-lesson-dim: #B4B6BE;
+    --color-tap-ripple: #3F7BEA;
     --color-aurora-1: #B3FFD6;
     --color-aurora-2: #FFEDBA;
     --color-aurora-3: #D9F2FF;
@@ -1957,6 +2002,7 @@
     --color-signal: #3D3027;
     --color-signal-surface: #211F2C;
     --color-lesson-dim: #525667;
+    --color-tap-ripple: #3F7BEA;
     --color-aurora-1: #4F1700;
     --color-aurora-2: #01644D;
     --color-aurora-3: #7A56C7;

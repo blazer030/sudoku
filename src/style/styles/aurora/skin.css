@@ -1378,7 +1378,57 @@
     100% { transform: scale(1.3); opacity: 0; }
 }
 
+/* A lesson beat's frame (the owner's design canvas 「課程逐步分解」, 2026-11-15): one round each run of cells the beat
+   looks at, over the grid; data-shape is cell for one cell and run for more. The style's light-up (the owner's pick,
+   2026-11-13) plays on the whole frame while it carries data-frame-joining (not a cell's data-step-joining, whose rules
+   would also catch it), set only while motion is allowed, on the beat that brings it. A soft glow of the primary blooms from the frame's middle past its edge and fades (600ms); the light frame waits for it. Named aurora-step-frame-…, every effect is shorter than a beat. */
+[data-style="aurora"] [data-skin~="step-frame"] {
+    outline: none;
+    border-radius: 5px;
+}
+
+/* The answer cell's 2px inner line of the primary and its glow */
+[data-style="aurora"] [data-skin~="step-frame"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow:
+        inset 0 0 0 2px var(--color-primary),
+        0 0 10px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+[data-style="aurora"] [data-skin~="step-frame"][data-frame-joining]::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-primary) 55%, transparent) 0, color-mix(in srgb, var(--color-primary) 20%, transparent) 60%, transparent 100%);
+    animation: aurora-step-frame-bloom 600ms ease-out both;
+}
+
+[data-style="aurora"] [data-skin~="step-frame"][data-frame-joining]::after {
+    animation: aurora-step-frame-hold 600ms linear;
+}
+
+@keyframes aurora-step-frame-bloom {
+    0% { transform: scale(0.3); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: scale(1.3); opacity: 0; }
+}
+
+@keyframes aurora-step-frame-hold {
+    from, to { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    [data-style="aurora"] [data-skin~="step-frame"][data-frame-joining]::before,
+    [data-style="aurora"] [data-skin~="step-frame"][data-frame-joining]::after {
+        animation: none;
+    }
+
     [data-style="aurora"] body::before,
     [data-style="aurora"] body::after,
     [data-style="aurora"] .app-safe-area::before {

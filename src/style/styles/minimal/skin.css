@@ -218,7 +218,31 @@
     100% { transform: scale(1); opacity: 0; }
 }
 
+/* A lesson beat's frame (the owner's design canvas 「課程逐步分解」, 2026-11-15): one round each run of cells the beat
+   looks at, over the grid; data-shape is cell for one cell and run for more. The style's light-up (the owner's pick,
+   2026-11-13) plays on the whole frame while it carries data-frame-joining (not a cell's data-step-joining, whose rules
+   would also catch it), set only while motion is allowed, on the beat that brings it. A ring of the answer frame closes in from further out, the same distance all round, and stays as the frame (450ms). Named minimal-step-frame-…, every effect is shorter than a beat. */
+[data-style="minimal"] [data-skin~="step-frame"] {
+    border-radius: 6px;
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+}
+
+[data-style="minimal"] [data-skin~="step-frame"][data-frame-joining] {
+    animation: minimal-step-frame-ring 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes minimal-step-frame-ring {
+    0% { outline-offset: 12px; outline-color: transparent; }
+    45% { outline-color: var(--color-primary); }
+    100% { outline-offset: -2px; outline-color: var(--color-primary); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    [data-style="minimal"] [data-skin~="step-frame"][data-frame-joining] {
+        animation: none;
+    }
+
     [data-style="minimal"] .segmented-indicator-motion {
         transition: none;
     }

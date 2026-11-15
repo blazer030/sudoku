@@ -127,8 +127,8 @@
 ## 13. 第三輪：隱藏唯一數逐步設計
 
 - [x] 13.1 依「第三輪：隱藏唯一數逐步設計」的「框」與範圍：`StepMarks.framed`（後給的取代先給的，不累加）、`LessonBeat.range`（有給時從這一拍起取代範圍）、`stepMarks.ts` 的 `addBeat` 讓 `fullMarks` 與 `useLessonSession` 共用；`lessonCellViews` 在標示有 `framed` 時不標 `joining`。先在 `stepMarks` 與 `lessonCellView` 的測試寫：框取代不累加、一拍換掉範圍與清空範圍、有框時沒有格子 `joining`（新測試先失敗）。驗證：全部測試綠。
-- [ ] 13.2 [after: 13.1] 依同一節的「點擊提示」：`StepMarks.tapHere`；課程盤面的框圖層（每段相連格子一個 `data-skin~="step-frame"` 元素，量格子位置；這一拍往前走來且動態效果允許時帶 `data-step-joining`）與同心圓圖層（`data-skin~="tap-ripple"`，點了那格或答對就消失，減少動態時照樣播）。先在 `LessonScreen.test.ts` 寫：框的個數與位置、往前走來才帶 `data-step-joining`、後退沒有、同心圓出現與消失（新測試先失敗）。驗證：全部測試綠。
+- [x] 13.2 [after: 13.1] 依同一節的「點擊提示」：`StepMarks.tapHere`；課程盤面的框圖層（每段相連格子一個 `data-skin~="step-frame"` 元素，量格子位置；這一拍往前走來且動態效果允許時帶 `data-step-joining`）與同心圓圖層（`data-skin~="tap-ripple"`，點了那格或答對就消失，減少動態時照樣播）。先在 `LessonScreen.test.ts` 寫：框的個數與位置、往前走來才帶 `data-step-joining`、後退沒有、同心圓出現與消失（新測試先失敗）。驗證：全部測試綠。
 - [x] 13.3 [after: 13.1] 依同一節的兩張表改隱藏唯一數（17 步）與填數字與筆記（8 步）的內容與中英文短句，拿掉不用的文案；`marksBeforeBeats.ts` 拿掉隱藏唯一數；內容測試加上「有框的拍指著框裡的格子」；`npm run generate:fonts`。驗證：內容測試、`verifyLessonStep`、全部測試、`vue-tsc`、lint 通過。
-- [ ] 13.4 [after: 13.2] 九種風格的框與框上的亮起效果（`<style>-step-frame-…`，不超過一拍，減少動態時停）、點擊提示的共用樣式；`styleCoverage.test.ts` 與 `reducedMotion.test.ts` 跟著擴充（同心圓是例外）。驗證：兩個測試先失敗再轉綠；九種風格截圖放在新的驗收成品上給 owner 看。
+- [x] 13.4 [after: 13.2] 九種風格的框與框上的亮起效果（`<style>-step-frame-…`，掛在框自己的 `data-frame-joining` 上，免得格子的 `data-step-joining` 規則也套到框；不超過一拍，減少動態時停）、點擊提示的共用樣式；`styleCoverage.test.ts` 與 `reducedMotion.test.ts` 跟著擴充（同心圓是例外）。驗證：兩個測試先失敗再轉綠；九種風格截圖放在新的驗收成品上給 owner 看。
 - [ ] 13.5 [after: 13.3, 13.4] 驗收掃描：隱藏唯一數與填數字與筆記的每一拍，9 種風格 × 中英文 × 390 × 844 與 320 × 568，在 Chromium、WebKit、Firefox 各跑一次，對話框照 11.2 的標準零違反。
 - [ ] 13.6 [after: 13.5] `UNRELEASED_CHANGES` 確認已有的「技巧教學內容優化」涵蓋；更新設計畫布的說明，標明已實作。

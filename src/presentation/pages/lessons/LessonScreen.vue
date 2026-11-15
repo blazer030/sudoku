@@ -55,6 +55,12 @@
                     />
                 </template>
                 <StepLinkOverlay :links="links" />
+                <LessonFrames
+                    :cells="session.frame.value.cells"
+                    :frame-key="session.frame.value.key"
+                    :joining="session.frame.value.joining && motionAllowed()"
+                />
+                <LessonTaps :cells="session.tapHere.value" />
                 <FloatingDigitPad
                     v-if="session.padCell.value !== null"
                     :cell="session.padCell.value"
@@ -152,6 +158,8 @@ import { useMotionAllowed } from "@/presentation/composables/useMotionAllowed";
 import { useDifficultyLabel } from "@/presentation/i18n/difficultyLabels";
 import LessonCoach from "@/presentation/pages/lessons/LessonCoach.vue";
 import LessonCompleteDialog from "@/presentation/pages/lessons/LessonCompleteDialog.vue";
+import LessonFrames from "@/presentation/pages/lessons/LessonFrames.vue";
+import LessonTaps from "@/presentation/pages/lessons/LessonTaps.vue";
 import LessonPanel from "@/presentation/pages/lessons/LessonPanel.vue";
 import { useCoachPlacement } from "@/presentation/pages/lessons/useCoachPlacement";
 import { useShortWindow } from "@/presentation/pages/lessons/useShortWindow";

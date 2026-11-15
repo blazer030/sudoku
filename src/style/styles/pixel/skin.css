@@ -1100,7 +1100,55 @@
     to { opacity: 0; }
 }
 
+/* A lesson beat's frame (the owner's design canvas 「課程逐步分解」, 2026-11-15): one round each run of cells the beat
+   looks at, over the grid; data-shape is cell for one cell and run for more. The style's light-up (the owner's pick,
+   2026-11-13) plays on the whole frame while it carries data-frame-joining (not a cell's data-step-joining, whose rules
+   would also catch it), set only while motion is allowed, on the beat that brings it. The cursor jumps in from further out in three steps, the same distance all round (300ms), and lands as the frame's cursor, blinking from there. Named pixel-step-frame-…, every effect is shorter than a beat. */
+[data-style="pixel"] [data-skin~="step-frame"] {
+    outline: none;
+    border-radius: 0;
+}
+
+/* How far further out the cursor jumps in from; registered, so it steps (where it is not, the cursor simply lands) */
+@property --pixel-step-frame-out {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+/* The answer cell's cursor: four corner brackets just outside the frame, over the grid lines, blinking */
+[data-style="pixel"] [data-skin~="step-frame"]::before {
+    content: "";
+    position: absolute;
+    inset: calc(-7px - var(--pixel-step-frame-out));
+    pointer-events: none;
+    background:
+        linear-gradient(var(--color-primary), var(--color-primary)) top left / 12px 4px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) top left / 4px 12px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) top right / 12px 4px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) top right / 4px 12px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) bottom left / 12px 4px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) bottom left / 4px 12px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) bottom right / 12px 4px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) bottom right / 4px 12px no-repeat;
+    animation: pixel-blink 1000ms steps(2, jump-none) infinite;
+}
+
+[data-style="pixel"] [data-skin~="step-frame"][data-frame-joining]::before {
+    animation: pixel-step-frame-cursor 300ms steps(3, jump-end) both, pixel-blink 1000ms steps(2, jump-none) 300ms infinite;
+}
+
+@keyframes pixel-step-frame-cursor {
+    from { --pixel-step-frame-out: 12px; }
+    to { --pixel-step-frame-out: 0px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    [data-style="pixel"] [data-skin~="step-frame"]::before,
+    [data-style="pixel"] [data-skin~="step-frame"][data-frame-joining]::before {
+        animation: none;
+    }
+
     [data-style="pixel"] .segmented-indicator-motion {
         transition: none;
     }

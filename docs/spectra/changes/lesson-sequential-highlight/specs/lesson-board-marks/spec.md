@@ -100,3 +100,29 @@ The bubble of a lesson beat SHALL be drawn in each of the nine styles with that 
 #### Scenario: One outline in every style
 - **WHEN** the bubble is shown in each of the nine styles, with its tail up and down
 - **THEN** the tail and the border make one continuous outline and the style's corners are whole
+
+### Requirement: A lesson beat's frame in each style's own hand
+On a lesson board, the cells a beat (or a step without beats) frames SHALL be drawn as one frame round each run of adjacent cells, laid over the grid as an element carrying `data-skin~="step-frame"` and `data-shape` (`cell` for one cell, `run` for more), never as one frame per cell. A frame SHALL carry `data-frame-joining` only on the beat that brings it, reached going forward, and only while motion is allowed; a beat that keeps the frame before it, a beat gone back to, a practice step and motion off SHALL show the frame at once. Each of the nine styles SHALL draw the frame in its answer cell's language and play the light-up the owner picked on the whole frame: minimal a ring closing in to the frame, tactile a key press, paper a highlighter stroke before its pencil circle or frame, pixel the cursor jumping in and blinking, cyber a scan line before its yellow frame, ink the vermilion 圓相 drawn round it, chalkboard the chalk circle drawn round it, blueprint closing crosshairs before its solid frame, and aurora a blooming glow before its light frame. The light-ups SHALL be named `<style>-step-frame-…`, last no longer than a beat, and stop under reduced motion. A cell inside a frame SHALL NOT carry `data-step-joining`.
+
+#### Scenario: One frame round a run
+- **WHEN** Hidden Single's `firstRow` reaches its second beat
+- **THEN** one frame with `data-shape="run"` goes round row 1, columns 1–3, and no cell carries `data-step-joining`
+
+#### Scenario: A beat that keeps its frame
+- **WHEN** the player moves from `onlyCell`'s first beat to its second with motion allowed
+- **THEN** the frame round row 3, column 3 stays and does not carry `data-frame-joining`
+
+#### Scenario: Every style draws it
+- **WHEN** the style coverage test runs
+- **THEN** it fails if any of the nine styles has no rule for `[data-skin~="step-frame"][data-frame-joining]`
+
+### Requirement: A practice shows where to tap
+A practice step MAY name cells to tap (`tapHere`); each SHALL show light blue rings spreading from the cell over a still disc, again and again, the same in every style (the `tap-ripple` colour), until the cell is chosen or the practice is solved. The rings SHALL keep moving with motion effects off or reduced motion, as the player needs them to know what to do.
+
+#### Scenario: Gone once tapped
+- **WHEN** the player taps the 3 the ripple shows on Hidden Single's lighting practice
+- **THEN** the practice is solved and the ripple is gone
+
+#### Scenario: Motion off
+- **WHEN** motion effects are off and a practice names a cell to tap
+- **THEN** the rings still spread from it

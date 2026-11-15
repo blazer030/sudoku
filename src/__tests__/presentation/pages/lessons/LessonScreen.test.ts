@@ -704,6 +704,145 @@ describe("LessonScreen", () => {
         });
     });
 
+    describe("frames and taps", () => {
+        // Row 1 (from 0: [0]) holds 2 and 6 at columns 4 and 5, a 7 at column 7; the frames follow the beats
+        const FRAMES_LESSON: Lesson = {
+            id: "hiddenSingle",
+            steps: [
+                {
+                    kind: "show",
+                    stage: "explain",
+                    board: BOARD,
+                    marks: { range: [cell(0, 0), cell(0, 1), cell(0, 2)] },
+                    beats: [
+                        { textKey: "lessons.names.nakedPair", points: cell(0, 1), marks: { framed: [cell(0, 0), cell(0, 1), cell(0, 2)] } },
+                        { textKey: "lessons.names.hiddenPair", points: cell(0, 1), marks: {} },
+                        { textKey: "lessons.names.xWing", points: cell(0, 6), marks: { targets: [cell(0, 6), cell(1, 4)], framed: [cell(0, 6), cell(1, 4)] } },
+                    ],
+                },
+                {
+                    kind: "light",
+                    stage: "follow",
+                    board: BOARD,
+                    marks: { tapHere: [cell(0, 6)] },
+                    digit: 7,
+                    answer: cell(0, 6),
+                    wrongKey: "lessons.names.fish",
+                    promptKey: "lessons.names.pointing",
+                    successKey: "lessons.names.claiming",
+                    hints: [],
+                },
+                {
+                    kind: "fill",
+                    stage: "follow",
+                    board: BOARD,
+                    marks: { framed: [cell(2, 3)], tapHere: [cell(2, 3)] },
+                    rule: "answer",
+                    required: 1,
+                    area: [cell(2, 3)],
+                    promptKey: "lessons.names.xWing",
+                    successKey: "lessons.names.fish",
+                    hints: [],
+                },
+            ],
+        };
+        const frames = (wrapper: Screen) => wrapper.findAll("[data-skin~='step-frame']");
+        const ripples = (wrapper: Screen) => wrapper.findAll("[data-testid^='lesson-tap-']");
+        const press = async (wrapper: Screen, testId: string) => {
+            await wrapper.get(`[data-testid='${testId}']`).trigger("click");
+            await flushPromises();
+        };
+        // Through the three beats to the practice
+        const toLight = async (wrapper: Screen) => {
+            for (let beat = 0; beat < 3; beat++) await press(wrapper, "lesson-primary");
+        };
+
+        it("should draw one frame round a run of adjacent cells, placed over them", () => {
+            const wrapper = mountScreen(FRAMES_LESSON);
+
+            expect(frames(wrapper)).toHaveLength(1);
+            const style = frames(wrapper)[0].attributes("style");
+            expect(style).toContain("left: 0%");
+            expect(style).toContain("top: 0%");
+            expect(style).toContain(`width: ${(3 / 9) * 100}%`);
+            expect(style).toContain(`height: ${(1 / 9) * 100}%`);
+            expect(frames(wrapper)[0].attributes("data-shape")).toBe("run");
+        });
+
+        it("should draw a frame for each cell apart from the others", async () => {
+            const wrapper = mountScreen(FRAMES_LESSON);
+            await press(wrapper, "lesson-next");
+            await press(wrapper, "lesson-next");
+
+            expect(frames(wrapper)).toHaveLength(2);
+            expect(frames(wrapper).map(frame => frame.attributes("data-shape"))).toEqual(["cell", "cell"]);
+        });
+
+        it("should light a frame up as its beat is reached going forward, and not again on a beat that keeps it", async () => {
+            const wrapper = mountScreen(FRAMES_LESSON);
+            expect(frames(wrapper)[0].attributes("data-frame-joining")).toBe("");
+
+            await press(wrapper, "lesson-next");
+            expect(frames(wrapper)[0].attributes("data-frame-joining")).toBeUndefined();
+
+            await press(wrapper, "lesson-next");
+            expect(frames(wrapper).every(frame => frame.attributes("data-frame-joining") === "")).toBe(true);
+        });
+
+        it("should show a frame gone back to without lighting it up", async () => {
+            const wrapper = mountScreen(FRAMES_LESSON);
+            await press(wrapper, "lesson-next");
+            await press(wrapper, "lesson-next");
+
+            await press(wrapper, "lesson-previous");
+
+            expect(frames(wrapper)).toHaveLength(1);
+            expect(frames(wrapper)[0].attributes("data-frame-joining")).toBeUndefined();
+        });
+
+        it("should never light a frame up with motion off", () => {
+            useSettingsStore().motionEffects = false;
+            const wrapper = mountScreen(FRAMES_LESSON);
+
+            expect(frames(wrapper)).toHaveLength(1);
+            expect(frames(wrapper)[0].attributes("data-frame-joining")).toBeUndefined();
+        });
+
+        it("should show where to tap until it is tapped", async () => {
+            const wrapper = mountScreen(FRAMES_LESSON);
+            expect(ripples(wrapper)).toHaveLength(0);
+
+            await toLight(wrapper);
+            expect(ripples(wrapper).map(ripple => ripple.attributes("data-testid"))).toEqual(["lesson-tap-0-6"]);
+
+            await tap(wrapper, 0, 6);
+            expect(ripples(wrapper)).toHaveLength(0);
+        });
+
+        // The player needs it to know what to do, so it keeps moving with motion off
+        it("should show where to tap with motion off too", async () => {
+            useSettingsStore().motionEffects = false;
+            const wrapper = mountScreen(FRAMES_LESSON);
+
+            await toLight(wrapper);
+
+            expect(ripples(wrapper)).toHaveLength(1);
+        });
+
+        it("should stop showing where to tap once that cell is chosen", async () => {
+            const wrapper = mountScreen(FRAMES_LESSON);
+            await toLight(wrapper);
+            await tap(wrapper, 0, 6);
+            await press(wrapper, "lesson-primary");
+            expect(ripples(wrapper).map(ripple => ripple.attributes("data-testid"))).toEqual(["lesson-tap-2-3"]);
+            expect(frames(wrapper)[0].attributes("data-frame-joining")).toBeUndefined();
+
+            await tap(wrapper, 2, 3);
+
+            expect(ripples(wrapper)).toHaveLength(0);
+        });
+    });
+
     describe("a step that lights up in beats", () => {
         // Rows 1 and 2, column 7 (from 0: [0][6], [1][6]) hold a 7 and a 9 and light in the step's two beats
         const BEATS_LESSON: Lesson = {
