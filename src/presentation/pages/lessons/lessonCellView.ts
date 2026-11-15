@@ -52,17 +52,26 @@ const viewsOf = (board: LessonBoard, marks: StepMarks, practice: PracticeState):
     }));
 };
 
-const sameView = (first: StepCellView, second: StepCellView): boolean => JSON.stringify(first) === JSON.stringify(second);
+// What a beat can point a cell out by: the house it frames and the dimming it lifts only say where to look
+const pointedOut = (view: StepCellView) => ({
+    ...view,
+    highlight: view.highlight === "scope" ? "none" : view.highlight,
+    dimmed: false,
+    dimmedNotes: [],
+});
+
+const samePointing = (first: StepCellView, second: StepCellView): boolean =>
+    JSON.stringify(pointedOut(first)) === JSON.stringify(pointedOut(second));
 
 /**
  * How each cell of a lesson's board shows the current step, indexed [row][column].
- * Given the marks before the latest beat, the cells that beat changed are joining.
+ * Given the marks before the latest beat, the cells that beat points out are joining: not those it only frames.
  */
 export const lessonCellViews = (board: LessonBoard, marks: StepMarks, practice: PracticeState, beforeBeat?: StepMarks): StepCellView[][] => {
     const views = viewsOf(board, marks, practice);
     const before = beforeBeat === undefined ? null : viewsOf(board, beforeBeat, practice);
     return views.map((row, rowIndex) => row.map((view, column) => ({
         ...view,
-        joining: before !== null && !sameView(view, before[rowIndex][column]),
+        joining: before !== null && !samePointing(view, before[rowIndex][column]),
     })));
 };

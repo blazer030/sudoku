@@ -727,7 +727,9 @@ describe("steps that light up in beats", () => {
             if (index > 0 && JSON.stringify(after) === JSON.stringify(before) && linkKeys(withBeats(index + 1).links).join() === linkKeys(withBeats(index).links).join()) {
                 expect(beat.points, `beat ${index + 1} adds nothing`).toEqual(beats[index - 1].points);
             } else {
-                expect(after[row][column], `beat ${index + 1}`).not.toEqual(before[row][column]);
+                // The cell the beat points out, lit by its effect, not one it only frames
+                const joining = lessonCellViews(step.board, withBeats(index + 1), freshPracticeState(), withBeats(index));
+                expect(joining[row][column].joining, `beat ${index + 1}`).toBe(true);
             }
         }
     });

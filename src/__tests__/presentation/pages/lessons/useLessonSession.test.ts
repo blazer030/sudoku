@@ -1,4 +1,5 @@
 import { effectScope, nextTick } from "vue";
+import { HIDDEN_SINGLE } from "@/domain/lessons/content/basicsAndEasy";
 import { X_WING } from "@/domain/lessons/content/hard";
 import type { Lesson } from "@/domain/lessons/Lesson";
 import { useLessonSession } from "@/presentation/pages/lessons/useLessonSession";
@@ -40,6 +41,21 @@ describe("useLessonSession showing a step's beats", () => {
         expect(session.cellViews.value[0][2].joining).toBe(true);
         expect(session.cellViews.value[6][6].highlight).toBe("pattern");
         expect(session.cellViews.value[6][6].joining).toBe(false);
+        scope.stop();
+    });
+});
+
+describe("useLessonSession lighting what a beat names", () => {
+    it("should light only row 1's 7 on Hidden Single's firstRow, not the rest of the row it frames", async () => {
+        const scope = effectScope();
+        const session = scope.run(() => useLessonSession(HIDDEN_SINGLE));
+        if (session === undefined) throw new Error("The scope did not run");
+        session.goTo(HIDDEN_SINGLE.steps.findIndex(step => showStepName(step)?.endsWith(".firstRow")));
+        await nextTick();
+
+        // Rows and columns from 0: the 7 is at [0][6]; the row runs out of box 1 from [0][3]
+        const joining = session.cellViews.value.flatMap((row, rowIndex) => row.flatMap((view, column) => (view.joining === true ? [`${rowIndex},${column}`] : [])));
+        expect(joining).toEqual(["0,6"]);
         scope.stop();
     });
 });

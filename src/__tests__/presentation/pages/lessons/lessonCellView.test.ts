@@ -166,6 +166,18 @@ describe("lessonCellViews joining a beat", () => {
         expect(views[4][4].joining).toBe(false);
     });
 
+    // A house framed with the cell a beat names is where to look, not what it points at
+    it("should not mark the cells a beat only frames, or stops dimming, as joining", () => {
+        const before = { range: [cell(0, 0)], dimOthers: true };
+        const after = { range: [cell(0, 0), cell(0, 1), cell(0, 2), cell(0, 6)], targets: [cell(0, 6)], dimOthers: true };
+
+        const views = lessonCellViews(BOARD, after, freshPracticeState(), before);
+
+        expect(views[0][6].joining).toBe(true);
+        expect(views[0][1].joining).toBe(false);
+        expect(views[0][2].joining).toBe(false);
+    });
+
     it("should mark no cell as joining without a beat before", () => {
         const views = lessonCellViews(BOARD, { lit: [cell(0, 6)] }, freshPracticeState());
 
