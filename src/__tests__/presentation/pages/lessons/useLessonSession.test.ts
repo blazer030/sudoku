@@ -45,17 +45,18 @@ describe("useLessonSession showing a step's beats", () => {
     });
 });
 
-describe("useLessonSession lighting what a beat names", () => {
-    it("should light only row 1's 7 on Hidden Single's firstRow, not the rest of the row it frames", async () => {
+describe("useLessonSession framing what a beat names", () => {
+    it("should frame only row 1's 7 on Hidden Single's firstRow, the row coloured, and light no cell of its own", async () => {
         const scope = effectScope();
         const session = scope.run(() => useLessonSession(HIDDEN_SINGLE));
         if (session === undefined) throw new Error("The scope did not run");
         session.goTo(HIDDEN_SINGLE.steps.findIndex(step => showStepName(step)?.endsWith(".firstRow")));
         await nextTick();
 
-        // Rows and columns from 0: the 7 is at [0][6]; the row runs out of box 1 from [0][3]
-        const joining = session.cellViews.value.flatMap((row, rowIndex) => row.flatMap((view, column) => (view.joining === true ? [`${rowIndex},${column}`] : [])));
-        expect(joining).toEqual(["0,6"]);
+        // Rows and columns from 0: the 7 is at [0][6]
+        expect(session.marks.value.framed).toEqual([{ row: 0, column: 6 }]);
+        expect(session.cellViews.value[0].every(view => view.highlight !== "none")).toBe(true);
+        expect(session.cellViews.value.flat().some(view => view.joining === true)).toBe(false);
         scope.stop();
     });
 });

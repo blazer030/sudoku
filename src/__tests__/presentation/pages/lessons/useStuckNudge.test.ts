@@ -4,13 +4,18 @@ import type { Lesson } from "@/domain/lessons/Lesson";
 import { useLessonSession } from "@/presentation/pages/lessons/useLessonSession";
 import { STUCK_IDLE_MS, useStuckNudge } from "@/presentation/pages/lessons/useStuckNudge";
 
-// The lesson's first practice: light a 3 on the board
-const firstPractice = HIDDEN_SINGLE.steps.findIndex(step => step.kind === "light");
+// The lesson's first practice with hints: find box 2's 3 (lighting a 3 before it shows where to tap, with no hint)
+const firstPractice = HIDDEN_SINGLE.steps.findIndex(step => step.kind === "place");
 
 const start = (lesson: Lesson = HIDDEN_SINGLE) => {
     const scope = effectScope();
     const result = scope.run(() => {
         const session = useLessonSession(lesson);
+        // Lighting a 3 comes first, and has to be done to go on
+        const light = lesson.steps.findIndex(step => step.kind === "light");
+        const lightStep = lesson.steps[light];
+        session.goTo(light);
+        if (lightStep.kind === "light") session.tapCell(lightStep.answer.row, lightStep.answer.column);
         session.goTo(firstPractice);
         return { session, nudged: useStuckNudge(session) };
     });
@@ -18,7 +23,7 @@ const start = (lesson: Lesson = HIDDEN_SINGLE) => {
     return { ...result, stop: () => { scope.stop(); } };
 };
 
-// An empty cell: lighting needs a filled one, so this brings a correcting message
+// An empty cell outside box 2, so this brings a correcting message
 const tapEmpty = (session: ReturnType<typeof useLessonSession>) => { session.tapCell(0, 0); };
 
 describe("useStuckNudge", () => {
@@ -63,7 +68,7 @@ describe("useStuckNudge", () => {
 
     it("should count the ten seconds again after a key that changes nothing", async () => {
         const { session, nudged, stop } = start();
-        // A digit means nothing on a step that lights a digit; the first keeps the step's state from then on
+        // A digit means nothing on a step that places a digit by tapping; the first keeps the step's state from then on
         session.pressDigit(5);
         await nextTick();
         vi.advanceTimersByTime(STUCK_IDLE_MS - 1000);
@@ -113,7 +118,7 @@ describe("useStuckNudge", () => {
         await nextTick();
         expect(nudged.value).toBe(true);
 
-        if (step.kind === "light") session.tapCell(step.answer.row, step.answer.column);
+        if (step.kind === "place") session.tapCell(step.answer.row, step.answer.column);
         await nextTick();
         vi.advanceTimersByTime(STUCK_IDLE_MS);
 
@@ -135,7 +140,7 @@ describe("useStuckNudge", () => {
     it("should not nudge once every hint is used", async () => {
         const { session, nudged, stop } = start();
         const step = HIDDEN_SINGLE.steps[firstPractice];
-        const hints = step.kind === "light" ? step.hints.length : 0;
+        const hints = step.kind === "place" ? step.hints.length : 0;
         for (let level = 0; level < hints; level++) session.requestHint();
         tapEmpty(session);
         tapEmpty(session);

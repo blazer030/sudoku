@@ -1,9 +1,10 @@
-import { at, cells, link, removal } from "@/domain/lessons/content/helpers";
+import { cells, link, removal } from "@/domain/lessons/content/helpers";
 import type { StepMarks } from "@/domain/lessons/Lesson";
 
 /**
  * The marks of the steps that light up in beats, as each step showed them before it had beats (2026-11-13),
- * keyed `<lesson>.<step>`. A step's base marks with every beat added must show the same board.
+ * keyed `<lesson>.<step>`. A step's base marks with every beat added must show the same board. Hidden Single is not
+ * here: the owner laid it out again step by step, beat by beat (2026-11-15), so its pictures changed on purpose.
  */
 export const MARKS_BEFORE_BEATS: Readonly<Record<string, StepMarks>> = {
     "nakedSubset.threeCells": {
@@ -123,80 +124,6 @@ export const MARKS_BEFORE_BEATS: Readonly<Record<string, StepMarks>> = {
         lit: cells([2, 5], [7, 1]),
         links: [link([2, 5], [2, 7], 6), link([2, 7], [3, 9], 9), link([3, 9], [5, 9], 6), link([5, 9], [7, 9], 5), link([7, 9], [7, 1], 2)],
         emphasized: [9],
-    },
-    "hiddenSingle.firstRow": {
-        keepDigit: 7,
-        dimOthers: true,
-        range: cells([1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [3, 1], [3, 2], [3, 3], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9]),
-        targets: cells([1, 7]),
-        crossed: cells([1, 1], [1, 2], [1, 3]),
-    },
-    "hiddenSingle.secondRow": {
-        keepDigit: 7,
-        dimOthers: true,
-        range: cells([1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [3, 1], [3, 2], [3, 3], [2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9]),
-        targets: cells([1, 7], [2, 5]),
-        crossed: cells([1, 1], [1, 2], [1, 3], [2, 3]),
-    },
-    "hiddenSingle.onlyCell": {
-        keepDigit: 7,
-        dimOthers: true,
-        range: cells([1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [3, 1], [3, 2], [3, 3]),
-        targets: cells([1, 7], [2, 5]),
-        crossed: cells([1, 1], [1, 2], [1, 3], [2, 3]),
-        answers: [{ cell: at(3, 3), digit: 7 }],
-    },
-    "hiddenSingle.rowColumn": {
-        keepDigit: 6,
-        dimOthers: true,
-        range: cells([9, 1], [9, 2], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7], [9, 8], [9, 9], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4]),
-        targets: cells([5, 4]),
-        crossed: cells([9, 4]),
-    },
-    "hiddenSingle.rowBox": {
-        keepDigit: 6,
-        dimOthers: true,
-        range: cells([9, 1], [9, 2], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7], [9, 8], [9, 9], [7, 7], [7, 8], [7, 9], [8, 7], [8, 8], [8, 9], [9, 7], [9, 8], [9, 9]),
-        targets: cells([5, 4], [8, 9]),
-        crossed: cells([9, 4], [9, 7], [9, 8], [9, 9]),
-    },
-    "hiddenSingle.rowOnly": {
-        keepDigit: 6,
-        dimOthers: true,
-        range: cells([9, 1], [9, 2], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7], [9, 8], [9, 9]),
-        targets: cells([5, 4], [8, 9]),
-        crossed: cells([9, 4], [9, 7], [9, 8], [9, 9]),
-        answers: [{ cell: at(9, 2), digit: 6 }],
-    },
-    "hiddenSingle.boxesFirst": {
-        keepDigit: 6,
-        dimOthers: true,
-        range: cells([9, 1], [9, 2], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7], [9, 8], [9, 9], [7, 7], [7, 8], [7, 9], [8, 7], [8, 8], [8, 9], [9, 7], [9, 8], [9, 9]),
-        targets: cells([8, 9]),
-        crossed: cells([9, 7], [9, 8], [9, 9]),
-    },
-    "hiddenSingle.supposeFits": {
-        keepDigit: 7,
-        dimOthers: true,
-        range: cells([8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 6], [8, 7], [8, 8], [8, 9], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4], [7, 4], [7, 5], [7, 6], [8, 4], [8, 5], [8, 6], [9, 4], [9, 5], [9, 6]),
-        supposed: [{ cell: at(8, 4), digit: 7 }],
-    },
-    "hiddenSingle.supposeFollows": {
-        keepDigit: 7,
-        dimOthers: true,
-        range: cells([6, 1], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6], [6, 7], [6, 8], [6, 9]),
-        targets: cells([9, 1], [2, 5], [1, 7]),
-        crossed: cells([6, 1], [6, 4], [6, 5], [6, 7]),
-        supposed: [{ cell: at(8, 4), digit: 7 }, { cell: at(6, 3), digit: 7 }],
-    },
-    "hiddenSingle.supposeFails": {
-        keepDigit: 7,
-        dimOthers: true,
-        range: cells([1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [3, 1], [3, 2], [3, 3]),
-        targets: cells([1, 7], [2, 5]),
-        crossed: cells([1, 1], [1, 2], [1, 3], [2, 3], [3, 3]),
-        supposed: [{ cell: at(8, 4), digit: 7 }, { cell: at(6, 3), digit: 7 }],
-        refuted: cells([8, 4]),
     },
     "pointing.sameLine": {
         range: cells([1, 7], [1, 8], [1, 9], [2, 7], [2, 8], [2, 9], [3, 7], [3, 8], [3, 9]),

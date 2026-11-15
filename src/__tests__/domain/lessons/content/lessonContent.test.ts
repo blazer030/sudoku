@@ -4,7 +4,7 @@ import { ALL_LESSON_IDS } from "@/domain/lessons/curriculum";
 import type { Lesson, LessonStep, PracticeStep, ShowStep, StepMarks } from "@/domain/lessons/Lesson";
 import { boardState } from "@/domain/lessons/lessonBoard";
 import { freshPracticeState, practiceReducer, practiceValueAt, type PracticeAction, type PracticeState } from "@/domain/lessons/practice";
-import { fullMarks, mergeMarks } from "@/domain/lessons/stepMarks";
+import { fullMarks, marksWithBeats } from "@/domain/lessons/stepMarks";
 import { verifyLessonStep } from "@/domain/lessons/verifyLesson";
 import { arePeers } from "@/domain/solver/cellRelations";
 import type { CellReference } from "@/domain/solver/SolveStep";
@@ -322,12 +322,6 @@ describe("the W-Wing lesson", () => {
 
 describe("the Hidden Single lesson", () => {
     const steps = LESSONS.hiddenSingle.steps;
-    const tipAt = steps.findIndex(step => showStepName(step) === "lessons.content.hiddenSingle.tapToLight");
-
-    it("should teach lighting a digit before the first practice", () => {
-        expect(tipAt).toBeGreaterThan(-1);
-        expect(tipAt).toBeLessThan(steps.findIndex(isPractice));
-    });
 
     it("should have the player light the digit, then look for its place with that digit held", () => {
         const [first, second] = steps.filter(isPractice);
@@ -341,29 +335,27 @@ describe("the Hidden Single lesson", () => {
         expect(second.holdsDigit).toBe(true);
     });
 
+    // The ripple shows where to tap, so lighting needs no hint
+    it("should show where to tap to light the digit", () => {
+        const light = steps.find(isPractice);
+
+        expect(light?.kind).toBe("light");
+        if (light?.kind !== "light") return;
+        expect(light.marks.tapHere).toEqual([light.answer]);
+        expect(light.hints).toEqual([]);
+    });
+
     it("should leave the digit free to change when the player is on their own", () => {
         const alone = steps.find(step => step.stage === "alone");
 
         expect(alone?.kind).toBe("place");
         if (alone?.kind === "place") expect(alone.holdsDigit).toBeUndefined();
     });
-
-    it("should show the tip lighting every 7 on the board", () => {
-        const { board, marks } = steps[tipAt];
-        const sevens: CellReference[] = [];
-        for (let row = 0; row < BOARD_SIZE; row++) {
-            for (let column = 0; column < BOARD_SIZE; column++) {
-                if (board.values[row * BOARD_SIZE + column] === "7") sevens.push({ row, column });
-            }
-        }
-
-        expect(marks.targets).toEqual(sevens);
-    });
 });
 
 describe("hidden singles in a row", () => {
     const steps = LESSONS.hiddenSingle.steps;
-    const tipAt = steps.findIndex(step => showStepName(step) === "lessons.content.hiddenSingle.tapToLight");
+    const firstPracticeAt = steps.findIndex(isPractice);
     const cellsOfRow = (row: number): CellReference[] => Array.from({ length: BOARD_SIZE }, (_, column) => ({ row, column }));
     const cellsOfBox = ({ row, column }: CellReference): CellReference[] => Array.from({ length: BOARD_SIZE }, (_, index) => ({
         row: Math.floor(row / 3) * 3 + Math.floor(index / 3),
@@ -378,14 +370,14 @@ describe("hidden singles in a row", () => {
     const isRowOnly = (step: LessonStep, cell: CellReference, digit: number): boolean =>
         placesOf(step, digit, cellsOfRow(cell.row)).length === 1 && placesOf(step, digit, cellsOfBox(cell)).length >= 2;
 
-    it("should show a hidden single that only its row gives, before the tip on lighting digits", () => {
-        const rowExamples = steps.slice(0, tipAt).filter(step => (fullMarks(step).answers ?? [])
+    it("should show a hidden single that only its row gives, before the first practice", () => {
+        const rowExamples = steps.slice(0, firstPracticeAt).filter(step => (fullMarks(step).answers ?? [])
             .some(({ cell, digit }) => isRowOnly(step, cell, digit)));
 
         expect(rowExamples.length).toBeGreaterThan(0);
     });
 
-    it("should cross out the row's other empty cells in its example, then say why boxes come first", () => {
+    it("should cross out the row's other empty cells in its example", () => {
         const exampleAt = steps.findIndex(step => step.kind === "show" && (fullMarks(step).answers ?? [])
             .some(({ cell, digit }) => isRowOnly(step, cell, digit)));
         const example = steps[exampleAt];
@@ -395,8 +387,6 @@ describe("hidden singles in a row", () => {
             .filter(cell => cell.column !== answer.column && state.candidatesOf(cell.row, cell.column).length > 0);
 
         expect(sortedCells(fullMarks(example).crossed ?? [])).toEqual(sortedCells(othersEmpty));
-        const next = steps[exampleAt + 1];
-        expect(showStepName(next)).toBe("lessons.content.hiddenSingle.boxesFirst");
     });
 
     it("should have the player place a digit that only its row gives", () => {
@@ -415,10 +405,10 @@ describe("following a supposed digit to a dead end", () => {
     const indexOf = (name: string) => steps.findIndex(step => showStepName(step) === `lessons.content.hiddenSingle.${name}`);
     const supposing = steps.flatMap((step, index) => ((fullMarks(step).supposed ?? []).length > 0 ? [index] : []));
 
-    it("should come after the row explanation and before the tip on lighting digits", () => {
+    it("should come after the row explanation and before the first practice", () => {
         expect(supposing.length).toBeGreaterThan(0);
-        expect(supposing[0]).toBeGreaterThan(indexOf("boxesFirst"));
-        expect(supposing[supposing.length - 1]).toBeLessThan(indexOf("tapToLight"));
+        expect(supposing[0]).toBeGreaterThan(indexOf("rowOnly"));
+        expect(supposing[supposing.length - 1]).toBeLessThan(steps.findIndex(isPractice));
     });
 
     it("should suppose one digit, add one at each step, and end on a contradiction that refutes the first", () => {
@@ -668,6 +658,28 @@ describe("the Filling in lesson", () => {
         }
     });
 
+    it("should show the tip lighting every 7 on the board, each in its own frame, then have the player light a digit", () => {
+        const steps = LESSONS.fillingIn.steps;
+        const tipAt = steps.findIndex(step => showStepName(step) === "lessons.content.fillingIn.tapToLight");
+        const { board, marks } = steps[tipAt];
+        const sevens: CellReference[] = [];
+        for (let row = 0; row < BOARD_SIZE; row++) {
+            for (let column = 0; column < BOARD_SIZE; column++) {
+                if (board.values[row * BOARD_SIZE + column] === "7") sevens.push({ row, column });
+            }
+        }
+
+        expect(marks.targets).toEqual(sevens);
+        expect(marks.framed).toEqual(sevens);
+        expect(steps[tipAt + 1].kind).toBe("light");
+    });
+
+    it("should show where to tap on every practice", () => {
+        for (const step of LESSONS.fillingIn.steps.filter(isPractice)) {
+            expect(step.marks.tapHere?.length ?? 0, step.kind).toBeGreaterThan(0);
+        }
+    });
+
     it("should dim nothing, as working out a cell takes the digits around it", () => {
         for (const step of LESSONS.fillingIn.steps) {
             expect(step.marks.dimOthers).toBeUndefined();
@@ -718,7 +730,7 @@ describe("steps that light up in beats", () => {
     it.each(Object.keys(MARKS_BEFORE_BEATS))("should point every beat of %s at a cell it changes, or at the last one", name => {
         const step = stepNamed(name);
         const beats = step.beats ?? [];
-        const withBeats = (count: number): StepMarks => beats.slice(0, count).map(beat => beat.marks).reduce(mergeMarks, step.marks);
+        const withBeats = (count: number): StepMarks => marksWithBeats(step, count);
 
         for (const [index, beat] of beats.entries()) {
             const { row, column } = beat.points;
@@ -731,6 +743,38 @@ describe("steps that light up in beats", () => {
                 const joining = lessonCellViews(step.board, withBeats(index + 1), freshPracticeState(), withBeats(index));
                 expect(joining[row][column].joining, `beat ${index + 1}`).toBe(true);
             }
+        }
+    });
+});
+
+// Laid out on the owner's design canvas, step by step: each beat frames the place it is about
+describe("steps that frame where each beat looks", () => {
+    const FRAMED_STEPS = {
+        hiddenSingle: ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"],
+    } as const;
+    const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
+        const step = LESSONS[lessonId as keyof typeof FRAMED_STEPS].steps.find(candidate => showStepName(candidate) === `lessons.content.${lessonId}.${name}`);
+        return [`${lessonId}.${name}`, step] as const;
+    }));
+
+    it.each(framedSteps)("should tell %s in beats, each with its words in both languages", (_, step) => {
+        expect(step?.kind).toBe("show");
+        const beats = step?.kind === "show" ? step.beats ?? [] : [];
+        expect(beats.length).toBeGreaterThan(0);
+        for (const [index, beat] of beats.entries()) {
+            expect(typeof stringAt(en, beat.textKey), `beat ${index + 1} in English`).toBe("string");
+            expect(typeof stringAt(zhHant, beat.textKey), `beat ${index + 1} in Chinese`).toBe("string");
+        }
+    });
+
+    // The bubble points into the frame its beat draws
+    it.each(framedSteps)("should frame a place on every beat of %s, the bubble pointing into it", (_, step) => {
+        if (step === undefined) throw new Error("No such step");
+        const beats = step.kind === "show" ? step.beats ?? [] : [];
+        for (const [index, beat] of beats.entries()) {
+            const framed = marksWithBeats(step, index + 1).framed ?? [];
+            expect(framed.length, `beat ${index + 1}`).toBeGreaterThan(0);
+            expect(framed.some(cell => cell.row === beat.points.row && cell.column === beat.points.column), `beat ${index + 1}`).toBe(true);
         }
     });
 });
