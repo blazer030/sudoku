@@ -436,6 +436,8 @@ owner 在測試站看了第二輪的隱藏唯一數，覺得「反而變的有�
 
 拿掉的文案：hiddenSingle `rowOnlyBeat2`、`boxesFirstBeat1`、`boxesFirstBeat2`，以及搬走的 `tapToLight`、`lightPrompt`、`lightSuccess`、`lightHintColumn`、`lightHintAnswer`（`lightWrong` 兩課都留）。
 
+**驗收（2026-11-15，任務 13.5）**：隱藏唯一數每一拍 × 9 種風格 × 中英文 × 390 × 844 與 320 × 568，Chromium、WebKit、Firefox 各 1200 次，只有 ink 英文 320 寬的第 5、7 步各一次「蓋到格子」，是字型還沒載完量到的高度，等 1.5 秒重量三種引擎都是 0。九種風格逐拍的截圖放在驗收成品 `1Ym4sfVbFmYQ4T3rhwiwA6`。
+
 **驗證跟著改**：隱藏唯一數的完整畫面是 owner 逐步重新定的，不再跟改動前相同，`marksBeforeBeats.ts` 拿掉它的 10 步；內容測試加上：有框的拍，對話框指著的格子在框裡。
 
 ### 動態效果關閉時一樣點著走
