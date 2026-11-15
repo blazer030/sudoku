@@ -841,6 +841,19 @@ describe("LessonScreen", () => {
 
             expect(ripples(wrapper)).toHaveLength(0);
         });
+
+        // A chosen cell draws its own frame, so the beat's frame round it would be a second
+        it("should leave a cell framed alone to its own frame once it is chosen", async () => {
+            const wrapper = mountScreen(FRAMES_LESSON);
+            await toLight(wrapper);
+            await tap(wrapper, 0, 6);
+            await press(wrapper, "lesson-primary");
+            expect(frames(wrapper)).toHaveLength(1);
+
+            await tap(wrapper, 2, 3);
+
+            expect(frames(wrapper)).toHaveLength(0);
+        });
     });
 
     describe("a step that lights up in beats", () => {

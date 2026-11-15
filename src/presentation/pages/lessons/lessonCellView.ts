@@ -63,16 +63,31 @@ const pointedOut = (view: StepCellView) => ({
 const samePointing = (first: StepCellView, second: StepCellView): boolean =>
     JSON.stringify(pointedOut(first)) === JSON.stringify(pointedOut(second));
 
+const drawsOwnFrame = (view: StepCellView): boolean => view.highlight === "answer" || view.highlight === "wrong";
+
+const isBeside = (first: CellReference, second: CellReference): boolean =>
+    Math.abs(first.row - second.row) + Math.abs(first.column - second.column) === 1;
+
+/**
+ * The framed cells whose own frame goes round them: an answer or a wrong cell framed alone, with no framed cell
+ * beside it. A beat's frame round one of them would be a second frame, so it is left to the cell (the owner's
+ * catch, 2026-11-15).
+ */
+export const framedByThemselves = (framed: readonly CellReference[], views: readonly (readonly StepCellView[])[]): CellReference[] =>
+    framed.filter(cell => drawsOwnFrame(views[cell.row][cell.column]) && !framed.some(other => isBeside(other, cell)));
+
 /**
  * How each cell of a lesson's board shows the current step, indexed [row][column].
  * Given the marks before the latest beat, the cells that beat points out are joining: not those it only frames.
- * A beat that frames where it looks lights its frame instead, so none of its cells is joining.
+ * A beat that frames where it looks lights its frame instead, so of its cells only those framed by themselves join.
  */
 export const lessonCellViews = (board: LessonBoard, marks: StepMarks, practice: PracticeState, beforeBeat?: StepMarks): StepCellView[][] => {
     const views = viewsOf(board, marks, practice);
-    const before = beforeBeat === undefined || marks.framed !== undefined ? null : viewsOf(board, beforeBeat, practice);
+    const before = beforeBeat === undefined ? null : viewsOf(board, beforeBeat, practice);
+    const ownFrames = marks.framed === undefined ? null : framedByThemselves(marks.framed, views);
+    const mayJoin = (cell: CellReference) => ownFrames === null || has(ownFrames, cell);
     return views.map((row, rowIndex) => row.map((view, column) => ({
         ...view,
-        joining: before !== null && !samePointing(view, before[rowIndex][column]),
+        joining: before !== null && mayJoin({ row: rowIndex, column }) && !samePointing(view, before[rowIndex][column]),
     })));
 };

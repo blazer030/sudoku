@@ -102,15 +102,19 @@ The bubble of a lesson beat SHALL be drawn in each of the nine styles with that 
 - **THEN** the tail and the border make one continuous outline and the style's corners are whole
 
 ### Requirement: A lesson beat's frame in each style's own hand
-On a lesson board, the cells a beat (or a step without beats) frames SHALL be drawn as one frame round each run of adjacent cells, laid over the grid as an element carrying `data-skin~="step-frame"` and `data-shape` (`cell` for one cell, `run` for more), never as one frame per cell. A frame SHALL carry `data-frame-joining` only on the beat that brings it, reached going forward, and only while motion is allowed; a beat that keeps the frame before it, a beat gone back to, a practice step and motion off SHALL show the frame at once. Each of the nine styles SHALL draw the frame in its answer cell's language and play the light-up the owner picked on the whole frame: minimal a ring closing in to the frame, tactile a key press, paper a highlighter stroke before its pencil circle or frame, pixel the cursor jumping in and blinking, cyber a scan line before its yellow frame, ink the vermilion 圓相 drawn round it, chalkboard the chalk circle drawn round it, blueprint closing crosshairs before its solid frame, and aurora a blooming glow before its light frame. The light-ups SHALL be named `<style>-step-frame-…`, last no longer than a beat, and stop under reduced motion. A cell inside a frame SHALL NOT carry `data-step-joining`.
+On a lesson board, the cells a beat (or a step without beats) frames SHALL be drawn as one frame round each run of adjacent cells, laid over the grid as an element carrying `data-skin~="step-frame"` and `data-shape` (`cell` for one cell, `run` for more), never as one frame per cell. A frame SHALL carry `data-frame-joining` only on the beat that brings it, reached going forward, and only while motion is allowed; a beat that keeps the frame before it, a beat gone back to, a practice step and motion off SHALL show the frame at once. Each of the nine styles SHALL draw the frame in its answer cell's language and play the light-up the owner picked on the whole frame: minimal a ring closing in to the frame, tactile a key press, paper a highlighter stroke before its pencil circle or frame, pixel the cursor jumping in and blinking, cyber a scan line before its yellow frame, ink the vermilion 圓相 drawn round it, chalkboard the chalk circle drawn round it, blueprint closing crosshairs before its solid frame, and aurora a blooming glow before its light frame. The light-ups SHALL be named `<style>-step-frame-…`, last no longer than a beat, and stop under reduced motion. A cell inside a frame SHALL NOT carry `data-step-joining`, except one that frames itself: an answer or a wrong cell framed alone, with no framed cell beside it, already draws its own frame, so the beat SHALL draw no `step-frame` round it and the cell SHALL carry `data-step-joining` on the beat it changes in, as a cell outside the frames does (the owner's catch, 2026-11-15: two frames on one cell). This holds in a practice too: once the player chooses a cell framed alone, its frame SHALL give way to the chosen cell's own.
 
 #### Scenario: One frame round a run
 - **WHEN** Hidden Single's `firstRow` reaches its second beat
 - **THEN** one frame with `data-shape="run"` goes round row 1, columns 1–3, and no cell carries `data-step-joining`
 
+#### Scenario: A cell that frames itself is framed once
+- **WHEN** Hidden Single's onlyCell step shows its first beat, which frames row 3, column 3 alone as the 7's answer
+- **THEN** no `step-frame` is drawn, and the cell shows its own answer frame and carries `data-step-joining` while motion is allowed
+
 #### Scenario: A beat that keeps its frame
-- **WHEN** the player moves from `onlyCell`'s first beat to its second with motion allowed
-- **THEN** the frame round row 3, column 3 stays and does not carry `data-frame-joining`
+- **WHEN** the player moves, with motion allowed, to a beat that frames the same cells as the beat before, cells that draw no frame of their own
+- **THEN** the frame stays and does not carry `data-frame-joining`
 
 #### Scenario: Every style draws it
 - **WHEN** the style coverage test runs

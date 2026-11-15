@@ -1,6 +1,6 @@
 import type { LessonBoard } from "@/domain/lessons/Lesson";
 import { freshPracticeState } from "@/domain/lessons/practice";
-import { lessonCellViews } from "@/presentation/pages/lessons/lessonCellView";
+import { framedByThemselves, lessonCellViews } from "@/presentation/pages/lessons/lessonCellView";
 
 /*
  . . .  2 6 .  7 . 1
@@ -183,16 +183,50 @@ describe("lessonCellViews joining a beat", () => {
     // The frame carries the light-up, so no cell plays its own
     it("should mark no cell as joining on a beat that frames where it looks", () => {
         const before = { range: rowOf0 };
-        const after = { range: rowOf0, lit: [cell(0, 6)], framed: [cell(0, 6)] };
+        const after = { range: rowOf0, targets: [cell(0, 6)], framed: [cell(0, 6)] };
 
         const views = lessonCellViews(BOARD, after, freshPracticeState(), before);
 
         expect(views.flat().some(view => view.joining === true)).toBe(false);
     });
 
+    // An answer or a wrong cell already draws a frame, which is the beat's frame when it is framed alone
+    it("should let a cell framed alone that draws its own frame join, as its frame is the beat's", () => {
+        const before = { range: rowOf0 };
+        const after = { range: rowOf0, lit: [cell(0, 6)], framed: [cell(0, 6)] };
+
+        const views = lessonCellViews(BOARD, after, freshPracticeState(), before);
+
+        expect(views[0][6].joining).toBe(true);
+        expect(views[0][0].joining).toBe(false);
+    });
+
     it("should mark no cell as joining without a beat before", () => {
         const views = lessonCellViews(BOARD, { lit: [cell(0, 6)] }, freshPracticeState());
 
         expect(views.flat().some(view => view.joining === true)).toBe(false);
+    });
+});
+
+describe("framedByThemselves", () => {
+    const viewsWith = (marks: Parameters<typeof lessonCellViews>[1]) => lessonCellViews(BOARD, marks, freshPracticeState());
+
+    it("should give the answer and wrong cells framed alone, whose own frames go round them", () => {
+        const framed = [cell(0, 6), cell(2, 2)];
+        const views = viewsWith({ lit: [cell(0, 6)], refuted: [cell(2, 2)], framed });
+
+        expect(framedByThemselves(framed, views)).toEqual([cell(0, 6), cell(2, 2)]);
+    });
+
+    it("should leave a framed cell that draws no frame of its own to the frames", () => {
+        const framed = [cell(0, 6)];
+
+        expect(framedByThemselves(framed, viewsWith({ targets: [cell(0, 6)], framed }))).toEqual([]);
+    });
+
+    it("should leave an answer cell framed with the cells beside it to the frames", () => {
+        const framed = [cell(0, 5), cell(0, 6)];
+
+        expect(framedByThemselves(framed, viewsWith({ lit: [cell(0, 6)], framed }))).toEqual([]);
     });
 });

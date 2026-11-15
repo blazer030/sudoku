@@ -6,7 +6,7 @@ import { freshPracticeState, hintsFor, practiceReducer, type PracticeAction, typ
 import { marksWithBeats as stepMarksWithBeats, mergeMarks } from "@/domain/lessons/stepMarks";
 import { sameCell } from "@/domain/solver/cellRelations";
 import type { CellReference } from "@/domain/solver/SolveStep";
-import { lessonCellViews } from "@/presentation/pages/lessons/lessonCellView";
+import { framedByThemselves, lessonCellViews } from "@/presentation/pages/lessons/lessonCellView";
 import { useLessonBeats } from "@/presentation/pages/lessons/useLessonBeats";
 
 export type LessonMessage =
@@ -71,8 +71,14 @@ export const useLessonSession = (lesson: Lesson) => {
         while (start > 0 && sameFrame(marksWithBeats(start - 1), marksWithBeats(beats.current.value))) start--;
         return start;
     });
+    // A cell framed by its own frame (an answer or a wrong one, framed alone) is left out, or it would be framed twice
+    const framedCells = computed((): CellReference[] => {
+        const framed = step.value.kind === "done" ? [] : marks.value.framed ?? [];
+        const ownFrames = framedByThemselves(framed, cellViews.value);
+        return framed.filter(cell => !ownFrames.some(own => sameCell(own, cell)));
+    });
     const frame = computed(() => ({
-        cells: step.value.kind === "done" ? [] : marks.value.framed ?? [],
+        cells: framedCells.value,
         // Changes with each new frame, so it is drawn afresh
         key: `${stepIndex.value}-${frameStart.value}`,
         joining: beats.forwards.value && beats.current.value > 0 && frameStart.value === beats.current.value,
