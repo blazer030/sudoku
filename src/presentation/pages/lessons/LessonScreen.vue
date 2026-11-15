@@ -124,7 +124,7 @@
                 :placement="coachPlacement.placement.value"
                 :text="t(session.currentBeat.value.textKey)"
                 :width="coachPlacement.width.value"
-                @advance="session.next"
+                @advance="advanceFromBubble"
             />
         </div>
 
@@ -141,7 +141,7 @@
 
 <script lang="ts" setup>
 import { NO_DIGITS_USED_UP } from "@/presentation/components/digit-pad/digitKeys";
-import { computed, useTemplateRef, watch } from "vue";
+import { computed, nextTick, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Difficulty } from "@/domain/generator/SudokuGenerator";
 import { ALL_LESSON_IDS, groupOfLesson } from "@/domain/lessons/curriculum";
@@ -209,10 +209,21 @@ const beatSentences = computed((): { text: string; now: boolean }[] | null => {
 const toldHint = computed(() => (beatSentences.value !== null && beatSentences.value.length === 0 ? t("lessons.common.toldHint") : null));
 
 const screen = useTemplateRef<HTMLElement>("screen");
+const bubbleElement = () => screen.value?.querySelector<HTMLElement>("[data-testid='lesson-coach']") ?? null;
+
+// Each beat brings a bubble of its own, so a keyboard's focus on the bubble goes on to the next beat's, and to Next
+// once the step's beats are told
+const advanceFromBubble = async () => {
+    const hadFocus = document.activeElement !== null && document.activeElement === bubbleElement();
+    session.next();
+    if (!hadFocus) return;
+    await nextTick();
+    (bubbleElement() ?? screen.value?.querySelector<HTMLElement>("[data-testid='lesson-primary']"))?.focus();
+};
 const settingsStore = useSettingsStore();
 const coachPlacement = useCoachPlacement({
     screen,
-    bubble: () => screen.value?.querySelector<HTMLElement>("[data-testid='lesson-coach']") ?? null,
+    bubble: bubbleElement,
     target: computed(() => session.currentBeat.value?.points ?? null),
     cellViews: session.cellViews,
     links,
@@ -269,9 +280,11 @@ const progress = computed(() => {
     return null;
 });
 
+// Before a step's last beat, Next only moves a beat on, so the practice is next only from the last
 const nextIsPractice = computed(() => {
     const following = props.lesson.steps[session.stepIndex.value + 1] as LessonStep | undefined;
-    return session.step.value.kind === "show" && following !== undefined && isPracticeStep(following);
+    const beatsLeft = session.beats.current.value < session.beats.count.value;
+    return session.step.value.kind === "show" && !beatsLeft && following !== undefined && isPracticeStep(following);
 });
 
 const isDone = computed(() => session.step.value.kind === "done");

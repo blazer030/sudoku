@@ -213,6 +213,32 @@ describe("LessonScreen", () => {
             expect(wrapper.find("[data-testid='lesson-secondary']").exists()).toBe(false);
         });
 
+        // Next only moves a beat on until the last: the practice is what the last beat's Next opens
+        it("should offer the practice only on the last beat of a step told in beats", async () => {
+            const wrapper = mountScreen({
+                id: "fillingIn",
+                steps: [
+                    {
+                        kind: "show",
+                        stage: "explain",
+                        board: BOARD,
+                        marks: {},
+                        beats: [
+                            { textKey: "lessons.names.nakedPair", points: cell(0, 6), marks: { lit: [cell(0, 6)] } },
+                            { textKey: "lessons.names.hiddenPair", points: cell(1, 6), marks: { lit: [cell(1, 6)] } },
+                        ],
+                    },
+                    place("lessons.names.pointing"),
+                ],
+            });
+            expect(primary(wrapper).text()).toBe(action("next"));
+
+            await primary(wrapper).trigger("click");
+            await flushPromises();
+
+            expect(primary(wrapper).text()).toBe(action("tryIt"));
+        });
+
         it("should not offer to skip when no practice is left", async () => {
             const wrapper = mountScreen(ALTERNATING);
             await toPractice(wrapper);
@@ -971,6 +997,35 @@ describe("LessonScreen", () => {
             expect(variantOf(wrapper, 1)).toBe("answer");
             expect(bubble(wrapper).text()).toContain(nameOf("hiddenPair"));
             expect(bubble(wrapper).text()).toContain("2/2");
+        });
+
+        // Each beat brings a bubble of its own, so a keyboard's focus is handed on, to Next once the beats are told
+        it("should keep the keyboard's focus on the bubble beat after beat, then hand it to Next", async () => {
+            // A step after the one past the beats, so its Next is not disabled
+            const lesson: Lesson = { ...BEATS_LESSON, steps: [...BEATS_LESSON.steps, BEATS_LESSON.steps[1]] };
+            const wrapper = mount(LessonScreen, { props: { lesson }, attachTo: document.body });
+            try {
+                (bubble(wrapper).element as HTMLElement).focus();
+
+                await press(wrapper, "lesson-coach");
+                expect(document.activeElement).toBe(bubble(wrapper).element);
+
+                await press(wrapper, "lesson-coach");
+                expect(document.activeElement).toBe(primary(wrapper).element);
+            } finally {
+                wrapper.unmount();
+            }
+        });
+
+        it("should leave the focus alone when the bubble is tapped without it", async () => {
+            const wrapper = mount(LessonScreen, { props: { lesson: BEATS_LESSON }, attachTo: document.body });
+            try {
+                await press(wrapper, "lesson-coach");
+
+                expect(document.activeElement).toBe(document.body);
+            } finally {
+                wrapper.unmount();
+            }
         });
 
         it("should go on a beat when the board is tapped, and on to the next step from the last", async () => {
