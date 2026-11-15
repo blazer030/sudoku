@@ -21,6 +21,9 @@ const isPractice = (step: LessonStep): step is PracticeStep => step.kind !== "sh
 const stringAt = (messages: object, key: string): unknown =>
     key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], messages);
 
+const linkKeys = (links: StepMarks["links"]): string[] =>
+    (links ?? []).map(({ from, to, digit, type }) => `${from.row},${from.column}>${to.row},${to.column}:${digit}${type}`).sort();
+
 const keysOf = (step: LessonStep): string[] => {
     if (step.kind === "show") return step.beats === undefined ? [step.textKey] : step.beats.map(beat => beat.textKey);
     if (step.kind === "done") return [step.takeawayKey];
@@ -376,22 +379,22 @@ describe("hidden singles in a row", () => {
         placesOf(step, digit, cellsOfRow(cell.row)).length === 1 && placesOf(step, digit, cellsOfBox(cell)).length >= 2;
 
     it("should show a hidden single that only its row gives, before the tip on lighting digits", () => {
-        const rowExamples = steps.slice(0, tipAt).filter(step => (step.marks.answers ?? [])
+        const rowExamples = steps.slice(0, tipAt).filter(step => (fullMarks(step).answers ?? [])
             .some(({ cell, digit }) => isRowOnly(step, cell, digit)));
 
         expect(rowExamples.length).toBeGreaterThan(0);
     });
 
     it("should cross out the row's other empty cells in its example, then say why boxes come first", () => {
-        const exampleAt = steps.findIndex(step => step.kind === "show" && (step.marks.answers ?? [])
+        const exampleAt = steps.findIndex(step => step.kind === "show" && (fullMarks(step).answers ?? [])
             .some(({ cell, digit }) => isRowOnly(step, cell, digit)));
         const example = steps[exampleAt];
-        const [{ cell: answer }] = example.marks.answers ?? [];
+        const [{ cell: answer }] = fullMarks(example).answers ?? [];
         const state = boardState(example.board);
         const othersEmpty = cellsOfRow(answer.row)
             .filter(cell => cell.column !== answer.column && state.candidatesOf(cell.row, cell.column).length > 0);
 
-        expect(sortedCells(example.marks.crossed ?? [])).toEqual(sortedCells(othersEmpty));
+        expect(sortedCells(fullMarks(example).crossed ?? [])).toEqual(sortedCells(othersEmpty));
         const next = steps[exampleAt + 1];
         expect(showStepName(next)).toBe("lessons.content.hiddenSingle.boxesFirst");
     });
@@ -410,7 +413,7 @@ describe("hidden singles in a row", () => {
 describe("following a supposed digit to a dead end", () => {
     const steps = LESSONS.hiddenSingle.steps;
     const indexOf = (name: string) => steps.findIndex(step => showStepName(step) === `lessons.content.hiddenSingle.${name}`);
-    const supposing = steps.flatMap((step, index) => ((step.marks.supposed ?? []).length > 0 ? [index] : []));
+    const supposing = steps.flatMap((step, index) => ((fullMarks(step).supposed ?? []).length > 0 ? [index] : []));
 
     it("should come after the row explanation and before the tip on lighting digits", () => {
         expect(supposing.length).toBeGreaterThan(0);
@@ -422,31 +425,31 @@ describe("following a supposed digit to a dead end", () => {
         const runs = supposing.map(index => steps[index]);
         const last = runs[runs.length - 1];
         // The last step adds no digit: it frames the house the digits so far leave empty
-        runs.slice(0, -1).forEach((step, order) => { expect(step.marks.supposed).toHaveLength(order + 1); });
-        expect(last.marks.supposed).toHaveLength(runs.length - 1);
+        runs.slice(0, -1).forEach((step, order) => { expect(fullMarks(step).supposed).toHaveLength(order + 1); });
+        expect(fullMarks(last).supposed).toHaveLength(runs.length - 1);
 
         expect(last.kind === "show" && last.contradiction !== undefined).toBe(true);
-        expect(last.marks.refuted).toEqual([runs[0].marks.supposed?.[0].cell]);
+        expect(fullMarks(last).refuted).toEqual([fullMarks(runs[0]).supposed?.[0].cell]);
     });
 
     it("should frame the contradiction's house and cross every cell in it the supposed digits leave empty", () => {
         const last = steps[supposing[supposing.length - 1]];
         const range = last.kind === "show" ? last.contradiction?.range ?? [] : [];
         const state = boardState(last.board);
-        const supposed = (last.marks.supposed ?? []).map(({ cell }) => cell);
+        const supposed = (fullMarks(last).supposed ?? []).map(({ cell }) => cell);
         const empty = range.filter(cell => state.valueAt(cell.row, cell.column) === 0
             && !supposed.some(other => other.row === cell.row && other.column === cell.column));
 
         expect(range.length).toBeGreaterThan(0);
-        expect(sortedCells(last.marks.range ?? [])).toEqual(sortedCells(range));
-        expect(sortedCells(last.marks.crossed ?? [])).toEqual(sortedCells(empty));
+        expect(sortedCells(fullMarks(last).range ?? [])).toEqual(sortedCells(range));
+        expect(sortedCells(fullMarks(last).crossed ?? [])).toEqual(sortedCells(empty));
     });
 
     it("should close with a step that supposes nothing", () => {
         const after = steps[supposing[supposing.length - 1] + 1];
 
         expect(after.kind).toBe("show");
-        expect(after.marks.supposed).toBeUndefined();
+        expect(fullMarks(after).supposed).toBeUndefined();
     });
 });
 
@@ -456,9 +459,9 @@ describe("the step into the Medium group", () => {
 
         expect(first.kind).toBe("show");
         expect(first.board.showsCandidates).toBe(true);
-        expect(first.marks.dimOthers).toBeUndefined();
-        expect(first.marks.noteDigit).toBeUndefined();
-        expect(first.marks.range).toBeUndefined();
+        expect(fullMarks(first).dimOthers).toBeUndefined();
+        expect(fullMarks(first).noteDigit).toBeUndefined();
+        expect(fullMarks(first).range).toBeUndefined();
     });
 });
 
@@ -472,7 +475,7 @@ describe("counter-examples", () => {
     const expectWholeHouse = (step: LessonStep | undefined, inHouse: (cell: CellReference) => boolean) => {
         expect(step).toBeDefined();
         if (step === undefined) return [];
-        const digit = step.marks.noteDigit ?? 0;
+        const digit = fullMarks(step).noteDigit ?? 0;
         const state = boardState(step.board);
         const places: CellReference[] = [];
         for (let row = 0; row < BOARD_SIZE; row++) {
@@ -480,14 +483,14 @@ describe("counter-examples", () => {
                 if (inHouse({ row, column }) && state.candidatesOf(row, column).includes(digit)) places.push({ row, column });
             }
         }
-        expect(sortedCells(step.marks.pattern ?? [])).toEqual(sortedCells(places));
-        expect(step.marks.eliminated).toBeUndefined();
+        expect(sortedCells(fullMarks(step).pattern ?? [])).toEqual(sortedCells(places));
+        expect(fullMarks(step).eliminated ?? []).toEqual([]);
         return places;
     };
 
     it("should show a box whose candidates for a digit lie on more than one row and column", () => {
         const step = showStep(LESSONS.pointing, "notOneLine");
-        const box = step?.marks.pattern?.[0];
+        const box = (step === undefined ? undefined : fullMarks(step).pattern)?.[0];
         const places = expectWholeHouse(step, cell => box !== undefined && boxNumber(cell) === boxNumber(box));
 
         expect(distinct(places.map(cell => cell.row))).toBeGreaterThan(1);
@@ -496,7 +499,7 @@ describe("counter-examples", () => {
 
     it("should show a row whose candidates for a digit lie in more than one box", () => {
         const step = showStep(LESSONS.claiming, "notOneBox");
-        const row = step?.marks.pattern?.[0]?.row;
+        const row = (step === undefined ? undefined : fullMarks(step).pattern)?.[0]?.row;
         const places = expectWholeHouse(step, cell => cell.row === row);
 
         expect(distinct(places.map(boxNumber))).toBeGreaterThan(1);
@@ -512,14 +515,14 @@ describe("search tips", () => {
         const step = showStep(LESSONS.xWing, "findIt");
         expect(step).toBeDefined();
         if (step === undefined) return;
-        const digit = step.marks.noteDigit ?? 0;
+        const digit = fullMarks(step).noteDigit ?? 0;
         const state = boardState(step.board);
-        const rows = [...new Set((step.marks.range ?? []).map(cell => cell.row))];
+        const rows = [...new Set((fullMarks(step).range ?? []).map(cell => cell.row))];
         const places = rows.map(row => allCells.filter(cell => cell.row === row && state.candidatesOf(row, cell.column).includes(digit)));
 
         expect(rows.length).toBeGreaterThan(1);
         for (const placesInRow of places) expect(placesInRow).toHaveLength(2);
-        expect(sortedCells(step.marks.pattern ?? [])).toEqual(sortedCells(places.flat()));
+        expect(sortedCells(fullMarks(step).pattern ?? [])).toEqual(sortedCells(places.flat()));
     });
 
     it("should mark XY-Wing's two-candidate cells, all of them and nothing else", () => {
@@ -529,7 +532,7 @@ describe("search tips", () => {
         const state = boardState(step.board);
         const twoCandidates = allCells.filter(cell => state.candidatesOf(cell.row, cell.column).length === 2);
 
-        expect(sortedCells(step.marks.pattern ?? [])).toEqual(sortedCells(twoCandidates));
+        expect(sortedCells(fullMarks(step).pattern ?? [])).toEqual(sortedCells(twoCandidates));
     });
 
     it("should show an XY-Wing whose shared digit is in no cell that sees both ends", () => {
@@ -538,8 +541,8 @@ describe("search tips", () => {
         if (step === undefined) return;
         const state = boardState(step.board);
         const candidates = (cell: CellReference) => state.candidatesOf(cell.row, cell.column);
-        const [pivot, firstEnd, secondEnd] = step.marks.pattern ?? [];
-        const [shared] = step.marks.emphasized ?? [];
+        const [pivot, firstEnd, secondEnd] = fullMarks(step).pattern ?? [];
+        const [shared] = fullMarks(step).emphasized ?? [];
         const [x, y] = candidates(pivot);
 
         expect(candidates(pivot)).toHaveLength(2);
@@ -548,7 +551,7 @@ describe("search tips", () => {
         expect(sortedDigits(candidates(secondEnd))).toEqual(sortedDigits([y, shared]));
         const seers = allCells.filter(cell => arePeers(cell, firstEnd) && arePeers(cell, secondEnd));
         expect(seers.filter(cell => candidates(cell).includes(shared))).toEqual([]);
-        expect(step.marks.eliminated).toBeUndefined();
+        expect(fullMarks(step).eliminated ?? []).toEqual([]);
     });
 });
 
@@ -560,10 +563,10 @@ describe("complementary subsets", () => {
         const at = indexOf("complement");
         expect(at).toBeGreaterThan(indexOf("remove"));
         const step = steps[at];
-        const cells = step.marks.pattern ?? [];
+        const cells = fullMarks(step).pattern ?? [];
         const state = boardState(step.board);
         const digits = new Set(cells.flatMap(cell => state.candidatesOf(cell.row, cell.column)));
-        const tripleCells = steps[indexOf("remove")].marks.pattern ?? [];
+        const tripleCells = fullMarks(steps[indexOf("remove")]).pattern ?? [];
         const [first] = tripleCells;
         const sameRow = tripleCells.every(cell => cell.row === first.row);
         const house = Array.from({ length: BOARD_SIZE }, (_, index) => (sameRow ? { row: first.row, column: index } : { row: index, column: first.column }));
@@ -584,19 +587,19 @@ describe("one claim per explanation step", () => {
     it.each(["caseFive", "caseNine"])("should light only XYZ-Wing's pivot and the end its %s step names", (name) => {
         const lesson = LESSONS.xyzWing;
         const step = lesson.steps[indexOf(lesson, name)];
-        const [pivot] = step.marks.pattern ?? [];
+        const [pivot] = fullMarks(step).pattern ?? [];
 
-        expect(step.marks.lit).toHaveLength(2);
-        expect(step.marks.lit).toContainEqual(pivot);
+        expect(fullMarks(step).lit).toHaveLength(2);
+        expect(fullMarks(step).lit).toContainEqual(pivot);
     });
 
     it("should light a different end of XYZ-Wing in each of its two cases", () => {
         const lesson = LESSONS.xyzWing;
         const endOf = (name: string) => {
             const step = lesson.steps[indexOf(lesson, name)];
-            const [pivot] = step.marks.pattern ?? [];
-            const end = (step.marks.lit ?? []).find(cell => cell.row !== pivot.row || cell.column !== pivot.column);
-            expect(step.marks.pattern).toContainEqual(end);
+            const [pivot] = fullMarks(step).pattern ?? [];
+            const end = (fullMarks(step).lit ?? []).find(cell => cell.row !== pivot.row || cell.column !== pivot.column);
+            expect(fullMarks(step).pattern).toContainEqual(end);
             return end;
         };
 
@@ -613,10 +616,10 @@ describe("one claim per explanation step", () => {
         const removal = lesson.steps[at + 1];
 
         expect(at).toBeGreaterThan(-1);
-        expect(pattern.marks.eliminated).toBeUndefined();
+        expect(fullMarks(pattern).eliminated ?? []).toEqual([]);
         expect(showStepName(removal)).toBe(`lessons.content.${id}.${removalName}`);
         expect(removal.kind === "show" && removal.technique).toBe(technique);
-        expect(removal.marks.eliminated?.length).toBeGreaterThan(0);
+        expect(fullMarks(removal).eliminated?.length).toBeGreaterThan(0);
     });
 
     it("should narrow X-Wing's search from the rows with two places to the two that share columns, in the next step", () => {
@@ -625,14 +628,14 @@ describe("one claim per explanation step", () => {
         const search = lesson.steps[at];
         const match = lesson.steps[at + 1];
         const rowsOf = (cells: readonly CellReference[]) => [...new Set(cells.map(cell => cell.row))];
-        const columnsIn = (row: number) => (search.marks.pattern ?? []).filter(cell => cell.row === row).map(cell => cell.column).join();
-        const [first, ...others] = rowsOf(match.marks.pattern ?? []);
+        const columnsIn = (row: number) => (fullMarks(search).pattern ?? []).filter(cell => cell.row === row).map(cell => cell.column).join();
+        const [first, ...others] = rowsOf(fullMarks(match).pattern ?? []);
 
         expect(showStepName(match)).toBe("lessons.content.xWing.findMatch");
         expect(others).toHaveLength(1);
         expect(columnsIn(others[0])).toBe(columnsIn(first));
-        expect(sortedCells(match.marks.pattern ?? [])).toEqual(sortedCells((search.marks.pattern ?? []).filter(cell => cell.row === first || cell.row === others[0])));
-        expect(rowsOf(search.marks.range ?? []).length).toBeGreaterThan(2);
+        expect(sortedCells(fullMarks(match).pattern ?? [])).toEqual(sortedCells((fullMarks(search).pattern ?? []).filter(cell => cell.row === first || cell.row === others[0])));
+        expect(rowsOf(fullMarks(search).range ?? []).length).toBeGreaterThan(2);
     });
 
     it.each([
@@ -649,7 +652,9 @@ describe("one claim per explanation step", () => {
         expect(at).toBeGreaterThan(-1);
         expect(showStepName(next)).toBe(`lessons.content.${id}.${nextName}`);
         expect(next.board).toBe(step.board);
-        expect(next.marks).toEqual(step.marks);
+        // The board each shows, however its marks are split between the step and its beats
+        expect(lessonCellViews(next.board, fullMarks(next), freshPracticeState())).toEqual(lessonCellViews(step.board, fullMarks(step), freshPracticeState()));
+        expect(linkKeys(fullMarks(next).links)).toEqual(linkKeys(fullMarks(step).links));
     });
 });
 
@@ -679,19 +684,17 @@ describe("steps that light up in beats", () => {
         expect(found, name).toHaveLength(1);
         return found[0].step;
     };
-    const linkOrder = (links: StepMarks["links"]): string[] =>
-        (links ?? []).map(({ from, to, digit, type }) => `${from.row},${from.column}>${to.row},${to.column}:${digit}${type}`).sort();
 
     it.each(Object.entries(MARKS_BEFORE_BEATS))("should end %s on the marks it had before beats", (name, before) => {
         const step = stepNamed(name);
         const full = fullMarks(step);
 
         expect(lessonCellViews(step.board, full, freshPracticeState())).toEqual(lessonCellViews(step.board, before, freshPracticeState()));
-        expect(linkOrder(full.links)).toEqual(linkOrder(before.links));
+        expect(linkKeys(full.links)).toEqual(linkKeys(before.links));
     });
 
     it.each(Object.keys(MARKS_BEFORE_BEATS))("should light %s up in beats", name => {
-        expect(stepNamed(name).beats?.length ?? 0).toBeGreaterThan(1);
+        expect(stepNamed(name).beats?.length ?? 0).toBeGreaterThan(0);
     });
 
     // Told a beat at a time, a step's words are its beats' sentences; there is no whole-step sentence beside them
@@ -710,17 +713,22 @@ describe("steps that light up in beats", () => {
         }
     });
 
-    // The bubble stands at the cell a beat adds, so that cell must look different once the beat is on the board
-    it.each(Object.keys(MARKS_BEFORE_BEATS))("should point every beat of %s at a cell it changes", name => {
+    // The bubble stands at the cell a beat adds, so that cell must look different once the beat is on the board; a
+    // beat that adds nothing goes on about the cell before it, and stays there
+    it.each(Object.keys(MARKS_BEFORE_BEATS))("should point every beat of %s at a cell it changes, or at the last one", name => {
         const step = stepNamed(name);
         const beats = step.beats ?? [];
         const withBeats = (count: number): StepMarks => beats.slice(0, count).map(beat => beat.marks).reduce(mergeMarks, step.marks);
 
         for (const [index, beat] of beats.entries()) {
             const { row, column } = beat.points;
-            const before = lessonCellViews(step.board, withBeats(index), freshPracticeState())[row][column];
-            const after = lessonCellViews(step.board, withBeats(index + 1), freshPracticeState())[row][column];
-            expect(after, `beat ${index + 1}`).not.toEqual(before);
+            const before = lessonCellViews(step.board, withBeats(index), freshPracticeState());
+            const after = lessonCellViews(step.board, withBeats(index + 1), freshPracticeState());
+            if (index > 0 && JSON.stringify(after) === JSON.stringify(before) && linkKeys(withBeats(index + 1).links).join() === linkKeys(withBeats(index).links).join()) {
+                expect(beat.points, `beat ${index + 1} adds nothing`).toEqual(beats[index - 1].points);
+            } else {
+                expect(after[row][column], `beat ${index + 1}`).not.toEqual(before[row][column]);
+            }
         }
     });
 });

@@ -4,11 +4,11 @@ import type { LessonStep } from "@/domain/lessons/Lesson";
 import { useLessonBeats } from "@/presentation/pages/lessons/useLessonBeats";
 import { showStepName } from "@/__tests__/fixtures/lessonSteps";
 
-// X-Wing's caseOne lights two corners, one beat each; the step before it has no beats
+// X-Wing's caseOne lights two corners, one beat each; bothCases, two steps on, has no beats
 const caseOne = X_WING.steps.find(step => showStepName(step)?.endsWith(".caseOne"));
-const rowTwo = X_WING.steps.find(step => showStepName(step)?.endsWith(".rowTwo"));
+const bothCases = X_WING.steps.find(step => showStepName(step)?.endsWith(".bothCases"));
 const practice = X_WING.steps.find(step => step.kind !== "show" && step.kind !== "done");
-if (caseOne === undefined || rowTwo === undefined || practice === undefined) throw new Error("X-Wing lacks a step these tests use");
+if (caseOne === undefined || bothCases === undefined || practice === undefined) throw new Error("X-Wing lacks a step these tests use");
 
 const start = (first: LessonStep) => {
     const step = ref<LessonStep>(first);
@@ -79,7 +79,7 @@ describe("useLessonBeats", () => {
         const { step, beats, stop } = start(caseOne);
         beats.forward();
 
-        step.value = rowTwo;
+        step.value = bothCases;
         expect(beats.current.value).toBe(0);
         step.value = caseOne;
 
@@ -98,7 +98,7 @@ describe("useLessonBeats", () => {
         stop();
     });
 
-    it.each([["an explanation without beats", rowTwo], ["a practice step", practice]])("should have no beats on %s", (_, without) => {
+    it.each([["an explanation without beats", bothCases], ["a practice step", practice]])("should have no beats on %s", (_, without) => {
         const { beats, stop } = start(without);
 
         expect(beats.count.value).toBe(0);

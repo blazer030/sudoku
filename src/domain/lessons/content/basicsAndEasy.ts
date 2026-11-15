@@ -1,4 +1,4 @@
-import { at, boxOf, cells, columnOf, key, rowOf } from "@/domain/lessons/content/helpers";
+import { at, beat, boxOf, cells, columnOf, key, rowOf } from "@/domain/lessons/content/helpers";
 import type { Lesson, LessonBoard } from "@/domain/lessons/Lesson";
 
 /*
@@ -106,25 +106,21 @@ export const HIDDEN_SINGLE: Lesson = {
             kind: "show",
             stage: "explain",
             board: EASY_BOARD,
-            marks: {
-                ...SEVENS_OF_BOX_ONE,
-                range: [...boxOf(1), ...rowOf(1)],
-                targets: [at(1, 7)],
-                crossed: cells([1, 1], [1, 2], [1, 3]),
-            },
-            textKey: key("hiddenSingle", "firstRow"),
+            marks: { ...SEVENS_OF_BOX_ONE, range: boxOf(1) },
+            beats: [
+                beat(key("hiddenSingle", "firstRowBeat1"), [1, 7], { range: rowOf(1), targets: [at(1, 7)] }),
+                beat(key("hiddenSingle", "firstRowBeat2"), [1, 2], { crossed: cells([1, 1], [1, 2], [1, 3]) }),
+            ],
         },
         {
             kind: "show",
             stage: "explain",
             board: EASY_BOARD,
-            marks: {
-                ...SEVENS_OF_BOX_ONE,
-                range: [...boxOf(1), ...rowOf(2)],
-                targets: cells([1, 7], [2, 5]),
-                crossed: cells([1, 1], [1, 2], [1, 3], [2, 3]),
-            },
-            textKey: key("hiddenSingle", "secondRow"),
+            marks: { ...SEVENS_OF_BOX_ONE, range: boxOf(1), targets: [at(1, 7)], crossed: cells([1, 1], [1, 2], [1, 3]) },
+            beats: [
+                beat(key("hiddenSingle", "secondRowBeat1"), [2, 5], { range: rowOf(2), targets: [at(2, 5)] }),
+                beat(key("hiddenSingle", "secondRowBeat2"), [2, 3], { crossed: [at(2, 3)] }),
+            ],
         },
         {
             kind: "show",
@@ -135,9 +131,12 @@ export const HIDDEN_SINGLE: Lesson = {
                 range: boxOf(1),
                 targets: cells([1, 7], [2, 5]),
                 crossed: cells([1, 1], [1, 2], [1, 3], [2, 3]),
-                answers: [{ cell: at(3, 3), digit: 7 }],
             },
-            textKey: key("hiddenSingle", "onlyCell"),
+            beats: [
+                beat(key("hiddenSingle", "onlyCellBeat1"), [3, 3], { answers: [{ cell: at(3, 3), digit: 7 }] }),
+                beat(key("hiddenSingle", "onlyCellBeat2"), [3, 3], {}),
+                beat(key("hiddenSingle", "onlyCellBeat3"), [3, 3], {}),
+            ],
         },
         {
             kind: "show",
@@ -150,15 +149,21 @@ export const HIDDEN_SINGLE: Lesson = {
             kind: "show",
             stage: "explain",
             board: EASY_BOARD,
-            marks: { ...SIXES_OF_ROW_NINE, range: [...rowOf(9), ...columnOf(4)], targets: [at(5, 4)], crossed: [at(9, 4)] },
-            textKey: key("hiddenSingle", "rowColumn"),
+            marks: { ...SIXES_OF_ROW_NINE, range: rowOf(9) },
+            beats: [
+                beat(key("hiddenSingle", "rowColumnBeat1"), [5, 4], { range: columnOf(4), targets: [at(5, 4)] }),
+                beat(key("hiddenSingle", "rowColumnBeat2"), [9, 4], { crossed: [at(9, 4)] }),
+            ],
         },
         {
             kind: "show",
             stage: "explain",
             board: EASY_BOARD,
-            marks: { ...SIXES_OF_ROW_NINE, range: [...rowOf(9), ...boxOf(9)], targets: cells([5, 4], [8, 9]), crossed: ROW_NINE_CROSSED_BY_BOX },
-            textKey: key("hiddenSingle", "rowBox"),
+            marks: { ...SIXES_OF_ROW_NINE, range: rowOf(9), targets: [at(5, 4)], crossed: [at(9, 4)] },
+            beats: [
+                beat(key("hiddenSingle", "rowBoxBeat1"), [8, 9], { range: boxOf(9), targets: [at(8, 9)] }),
+                beat(key("hiddenSingle", "rowBoxBeat2"), [9, 8], { crossed: cells([9, 7], [9, 8], [9, 9]) }),
+            ],
         },
         {
             kind: "show",
@@ -169,23 +174,31 @@ export const HIDDEN_SINGLE: Lesson = {
                 range: rowOf(9),
                 targets: cells([5, 4], [8, 9]),
                 crossed: ROW_NINE_CROSSED_BY_BOX,
-                answers: [{ cell: at(9, 2), digit: 6 }],
             },
-            textKey: key("hiddenSingle", "rowOnly"),
+            beats: [
+                beat(key("hiddenSingle", "rowOnlyBeat1"), [9, 2], { answers: [{ cell: at(9, 2), digit: 6 }] }),
+                beat(key("hiddenSingle", "rowOnlyBeat2"), [9, 2], {}),
+            ],
         },
         {
             kind: "show",
             stage: "explain",
             board: EASY_BOARD,
-            marks: { ...SIXES_OF_ROW_NINE, range: [...rowOf(9), ...boxOf(9)], targets: [at(8, 9)], crossed: cells([9, 7], [9, 8], [9, 9]) },
-            textKey: key("hiddenSingle", "boxesFirst"),
+            marks: { ...SIXES_OF_ROW_NINE, range: [...rowOf(9), ...boxOf(9)] },
+            beats: [
+                beat(key("hiddenSingle", "boxesFirstBeat1"), [8, 9], { targets: [at(8, 9)] }),
+                beat(key("hiddenSingle", "boxesFirstBeat2"), [9, 8], { crossed: cells([9, 7], [9, 8], [9, 9]) }),
+            ],
         },
         {
             kind: "show",
             stage: "explain",
             board: EASY_BOARD,
-            marks: { ...SEVENS, range: [...rowOf(8), ...columnOf(4), ...boxOf(8)], supposed: [SUPPOSED_SEVEN] },
-            textKey: key("hiddenSingle", "supposeFits"),
+            marks: { ...SEVENS, range: [...rowOf(8), ...columnOf(4), ...boxOf(8)] },
+            beats: [
+                beat(key("hiddenSingle", "supposeFitsBeat1"), [8, 4], { supposed: [SUPPOSED_SEVEN] }),
+                beat(key("hiddenSingle", "supposeFitsBeat2"), [8, 4], {}),
+            ],
         },
         {
             kind: "show",
@@ -195,10 +208,13 @@ export const HIDDEN_SINGLE: Lesson = {
                 ...SEVENS,
                 range: rowOf(6),
                 targets: cells([9, 1], [2, 5], [1, 7]),
-                crossed: cells([6, 1], [6, 4], [6, 5], [6, 7]),
-                supposed: [SUPPOSED_SEVEN, FOLLOWING_SEVEN],
+                crossed: cells([6, 1], [6, 5], [6, 7]),
+                supposed: [SUPPOSED_SEVEN],
             },
-            textKey: key("hiddenSingle", "supposeFollows"),
+            beats: [
+                beat(key("hiddenSingle", "supposeFollowsBeat1"), [6, 4], { crossed: [at(6, 4)] }),
+                beat(key("hiddenSingle", "supposeFollowsBeat2"), [6, 3], { supposed: [FOLLOWING_SEVEN] }),
+            ],
         },
         {
             kind: "show",
@@ -208,12 +224,14 @@ export const HIDDEN_SINGLE: Lesson = {
                 ...SEVENS,
                 range: boxOf(1),
                 targets: cells([1, 7], [2, 5]),
-                crossed: cells([1, 1], [1, 2], [1, 3], [2, 3], [3, 3]),
+                crossed: cells([1, 1], [1, 2], [1, 3], [2, 3]),
                 supposed: [SUPPOSED_SEVEN, FOLLOWING_SEVEN],
-                refuted: [SUPPOSED_SEVEN.cell],
             },
             contradiction: { digit: 7, range: boxOf(1) },
-            textKey: key("hiddenSingle", "supposeFails"),
+            beats: [
+                beat(key("hiddenSingle", "supposeFailsBeat1"), [3, 3], { crossed: [at(3, 3)] }),
+                beat(key("hiddenSingle", "supposeFailsBeat2"), [8, 4], { refuted: [SUPPOSED_SEVEN.cell] }),
+            ],
         },
         {
             kind: "show",

@@ -101,11 +101,11 @@ describe("useLessonSession moving through beats", () => {
 
     it("should leave a step without beats as it was, going straight to the next step", () => {
         const { session, stop } = start();
-        session.goTo(indexOf("rowTwo"));
+        session.goTo(indexOf("bothCases"));
 
         session.next();
 
-        expect(where(session)).toEqual({ step: indexOf("caseOne"), beat: 1, points: { row: 0, column: 2 } });
+        expect(where(session)).toEqual({ step: indexOf("remove"), beat: 1, points: { row: 8, column: 6 } });
         stop();
     });
 });
