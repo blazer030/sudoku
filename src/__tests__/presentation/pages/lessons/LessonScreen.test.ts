@@ -785,6 +785,24 @@ describe("LessonScreen", () => {
 
         const bubble = (wrapper: Screen) => wrapper.find("[data-testid='lesson-coach']");
 
+        // One cell to point at, one sentence: a count of 1/1 and a replay of the same say nothing
+        it("should tell a step of one beat in a bubble, with no count and no replay", () => {
+            const wrapper = mountScreen({
+                id: "xWing",
+                steps: [{
+                    kind: "show",
+                    stage: "explain",
+                    board: BOARD,
+                    marks: {},
+                    beats: [{ textKey: "lessons.names.nakedPair", points: cell(0, 6), marks: { lit: [cell(0, 6)] } }],
+                }],
+            });
+
+            expect(bubble(wrapper).text()).toContain(nameOf("nakedPair"));
+            expect(bubble(wrapper).find(".lesson-coach-count").exists()).toBe(false);
+            expect(replay(wrapper).exists()).toBe(false);
+        });
+
         it("should tell the beat beside its cell in a bubble, with its count", () => {
             const wrapper = mountScreen(BEATS_LESSON);
 

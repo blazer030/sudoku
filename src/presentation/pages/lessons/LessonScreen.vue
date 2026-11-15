@@ -82,7 +82,7 @@
                 :progress="progress"
                 :secondary-disabled="secondaryDisabled"
                 :secondary-label="secondaryLabel"
-                :replayable="session.beats.count.value > 0"
+                :replayable="session.beats.count.value > 1"
                 :beat-after="session.beats.current.value < session.beats.count.value"
                 :beat-before="session.beats.current.value > 1"
                 :beat-sentences="beatSentences"

@@ -13,6 +13,7 @@
     >
         <span class="lesson-coach-text">{{ text }}</span>
         <span
+            v-if="count > 1"
             aria-hidden="true"
             class="lesson-coach-count"
         >{{ number }}/{{ count }}</span>
