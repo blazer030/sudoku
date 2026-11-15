@@ -49,14 +49,19 @@ const props = withDefaults(defineProps<{
 const box = useTemplateRef<HTMLElement>("box");
 const clipped = ref(false);
 
+// The words' laid-out height, not the scroll height: a paragraph sliding in reaches past the box by its transform, which
+// WebKit can still hold when the slide has ended, and a fade judged by it then stayed on words that fit
+const textHeight = (element: HTMLElement): number =>
+    Array.from(element.children).reduce((sum, child) => sum + (child as HTMLElement).offsetHeight, 0);
+
 // Kept to its end, a reversed column scrolls from 0 at its end to minus the overflow at its start, so what lies
 // hidden is above it rather than below
 const updateClipped = () => {
     const element = box.value;
     if (element === null) return;
     const hidden = props.anchorEnd
-        ? element.scrollHeight - element.clientHeight + element.scrollTop
-        : element.scrollHeight - element.clientHeight - element.scrollTop;
+        ? textHeight(element) - element.clientHeight + element.scrollTop
+        : textHeight(element) - element.clientHeight - element.scrollTop;
     clipped.value = hidden > 1;
 };
 
@@ -64,16 +69,36 @@ const scrollToTop = () => {
     if (box.value !== null) box.value.scrollTop = 0;
 };
 
-// Words can grow inside the slot without this drawing itself again (a lesson beat's next sentence), so it watches them
+// Words can grow inside the slot without this drawing itself again (a lesson beat's next sentence), so it watches them;
+// and the box and its words can change size with no word changing (the panel's room, a face loading), so it watches
+// their sizes too, each new paragraph as it comes
 let watcher: MutationObserver | null = null;
+let sizes: ResizeObserver | null = null;
+const watchSizes = () => {
+    if (sizes === null || box.value === null) return;
+    sizes.disconnect();
+    sizes.observe(box.value);
+    for (const child of box.value.children) sizes.observe(child);
+};
 onMounted(() => {
     updateClipped();
-    if (box.value === null || typeof MutationObserver === "undefined") return;
-    watcher = new MutationObserver(updateClipped);
+    if (box.value === null) return;
+    if (typeof ResizeObserver !== "undefined") {
+        sizes = new ResizeObserver(updateClipped);
+        watchSizes();
+    }
+    if (typeof MutationObserver === "undefined") return;
+    watcher = new MutationObserver(() => {
+        watchSizes();
+        updateClipped();
+    });
     watcher.observe(box.value, { childList: true, subtree: true, characterData: true });
 });
 onUpdated(updateClipped);
-onBeforeUnmount(() => { watcher?.disconnect(); });
+onBeforeUnmount(() => {
+    watcher?.disconnect();
+    sizes?.disconnect();
+});
 
 defineExpose({ updateClipped });
 </script>
