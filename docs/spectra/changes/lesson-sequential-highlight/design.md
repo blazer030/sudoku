@@ -241,6 +241,143 @@ owner 2026-11-14：箭頭不能疊在對話框上、讓邊框從底下穿過去�
 
 訊息鍵：`lessons.content.<lesson>.<step>Beat<n>`（例如 `lessons.content.xWing.caseOneBeat1`）。最長的一句是 XY 鏈 `cells` 第 1 拍，設計稿已在 320 寬量過放得下；用設計稿的字寬估算，其他句都不比它長（中文的 xyzWing `ends` 第 2 拍估起來一樣長），實際放不放得下由 11.2 的掃描量。
 
+### 第二輪：所有課程重新檢視（owner 2026-11-15）
+
+owner 在測試站看了 D 之後：「有些地方感覺能用卻沒有用」，例如 X-Wing 一開始「第 1 列的 4 只剩兩個位置」可以指出是哪兩格，刪除候選數的步驟也可以指出刪的是哪一格（「刪除筆記是更難找到的」）；owner 認為應該在這次改動完成，不另開。所以 17 課的講解步驟全部重新看過一次，照下面的標準再分拍 51 步（95 拍），共 68 步、137 拍。
+
+**挑選標準**
+- **分拍**：句子點名「這一步才標出來的格子」——排除它的那個數字、被排除的格子、組成樣式的格子、答案格、刪去候選數的格子。每一拍指著它講到的那一格；一句同時講到相鄰的幾格（「第 1 列的三格」）就是一拍，指著中間那格或第一格。
+- **維持整句**：只介紹一個區域（列、欄、宮）；整個樣式一起說、沒有新的格子（「所以這兩格一定一格是 5、一格是 6」）；講道理、名稱或總結（「這叫宮區塊摒除」「只填確定必須在那裡的數字」）；找法的說明（X-Wing、XY-Wing 的 `findIt`）。
+
+**只有一拍的步驟**：刪除步驟多半只刪一格，句子也只有一句，就是一拍：對話框指著刪的那一格，不顯示「1/1」，也沒有重播鈕（同一句重播沒有意義）。說明欄照分拍步驟的規則（螢幕矮時第 1 拍是「講過的句子會留在這裡」）。
+
+**接著講的一拍**：一格講完還有一句說明（名稱、道理）時，可以多一拍不加標示，對話框留在上一拍那一格，例如隱藏唯一數 `onlyCell` 的「這就叫隱藏唯一數」。內容測試的規則跟著改：每一拍指著它改了樣子的格子；不加任何標示與連線的那一拍，指著上一拍的格子。
+
+**這次分拍的步驟**
+- 隱藏唯一數：`firstRow`、`secondRow`、`onlyCell`、`rowColumn`、`rowBox`、`rowOnly`、`boxesFirst`、`supposeFits`、`supposeFollows`、`supposeFails`。
+- 宮區塊摒除：`sameLine`、`remove`、`notOneLine`；行列區塊摒除：`sameBox`、`remove`、`notOneBox`。
+- 顯性數對：`sameTwo`、`remove`；隱性數對：`remove`。
+- 顯性數組：`remove`、`quad`、`quadRemove`；隱性數組：`threeDigits`、`complement`、`quad`、`quadRemove`。
+- X-Wing：`rowOne`、`rowTwo`、`remove`；Swordfish 與 Jellyfish：`threeRows`、`remove`、`jellyfishRemove`。
+- XY-Wing：`pivot`、`remove`、`nothingToRemove`；W-Wing：`pair`、`linkRow`、`remove`。
+- XYZ-Wing：`pivot`、`caseFive`、`caseNine`、`casePivot`、`remove`、`wxyz`、`wxyzRemove`。
+- X 鏈：`strongRow`、`strongColumn`、`follow`、`remove`；XY 鏈：`last`、`remove`。
+
+**維持整句的課與步驟**
+- 規則：三步都只介紹一個區域。
+- 填數字和筆記：另開改動換成遊戲的真實版面（`.spectra/todos.json`），這次不動。
+- 唯一候選數：整課只盯著一格，那一格亮著、其他都變淡，不用再指。
+- 其他課裡的整句：`lookAtBox`、`lookAtRow`、`lookAtLine` 這類只框一個區域的開場；`onlyCertain`、`tapToLight` 這類總結與小技巧；`lineTaken`、`boxTaken`、`oneEach`、`othersCannot`、`onlyPlaces`、`noRoom`、`threeDigits`（顯性數組）、`complementWhy`、`complementSize`、`bothCases`、`findIt`、`findMatch`、`threeColumns`、`jellyfish`、`findPivot`、`nothingWhy`、`weak` 沒有新的格子要指。
+- 隱性數對的 `firstDigit`、`secondDigit` 講到兩格，但這兩步沒有標出格子（只淡掉其他候選數）；要指就得改完整畫面，這次的規則是完整畫面不變，所以維持整句。
+
+**寫法上的取捨**
+- 完整畫面不變：51 步改動前的標示由產生器寫進 `marksBeforeBeats.ts`，內容測試逐步比對。
+- 刪除步驟的短句拿掉「原本有 1、2、3」這類候選數清單：對話框就指著那一格，看得到它的候選數；這樣句子才放得進 320 寬的對話框。
+- 隱藏唯一數 `supposeFits` 的順序倒過來：先「假設在第 8 列第 4 欄放 7」（那一拍放上假設的 7），再接「但放得下不代表就是答案」。
+- XY-Wing `remove` 原本 46 字，拆成兩拍：「第 4 列第 1 欄跟一端同列、跟另一端同欄」與「它同時看得到兩端，所以它的 3 可以刪去」。
+- WXYZ-Wing `wxyz` 第 2 拍一次加上另外三格，對話框指著第 4 列第 1 欄（三格裡居中的那格）。
+
+短句表（第二輪；格式同上）：
+
+| 步驟 | 拍 | 格子 | 中文 | English |
+| --- | --- | --- | --- | --- |
+| hiddenSingle `firstRow` | 1 | 1,7 | 第 1 列已經有 7。 | Row 1 already has a 7. |
+| | 2 | 1,2 | 所以第 1 宮在第 1 列的三格都不能放 7。 | So the three cells of box 1 in row 1 can't be 7. |
+| hiddenSingle `secondRow` | 1 | 2,5 | 第 2 列也有 7。 | Row 2 has a 7 too. |
+| | 2 | 2,3 | 所以第 2 列第 3 欄同樣不能放 7。 | So row 2, column 3 can't be 7 either. |
+| hiddenSingle `onlyCell` | 1 | 3,3 | 第 1 宮只剩第 3 列第 3 欄能放 7。 | Only row 3, column 3 is left for the 7 in box 1. |
+| | 2 | 3,3 | 這格自己可能是 2 或 7，但 7 只能來這裡。 | It could be 2 or 7, but 7 can only go here. |
+| | 3 | 3,3 | 這就叫隱藏唯一數，也有人叫摒除法。 | That's a hidden single, which some call crosshatching. |
+| hiddenSingle `rowColumn` | 1 | 5,4 | 第 4 欄有 6。 | Column 4 has a 6. |
+| | 2 | 9,4 | 所以第 9 列第 4 欄不能放 6。 | So row 9, column 4 can't be 6. |
+| hiddenSingle `rowBox` | 1 | 8,9 | 第 9 宮也有 6。 | Box 9 has a 6 too. |
+| | 2 | 9,8 | 所以第 9 列在第 9 宮的三格也不能放 6。 | So row 9's three cells in box 9 can't be 6 either. |
+| hiddenSingle `rowOnly` | 1 | 9,2 | 第 9 列只剩第 2 欄能放 6。 | Only row 9, column 2 is left for row 9's 6. |
+| | 2 | 9,2 | 第 7 宮還有兩格放得下 6，但看這一列就確定了。 | Box 7 still has two places for a 6, but the row settles it. |
+| hiddenSingle `boxesFirst` | 1 | 8,9 | 不過還是先看宮。第 9 宮有 6。 | Still, look at boxes first. Box 9 has a 6. |
+| | 2 | 9,8 | 一宮和一條線有三格重疊，所以它一次排除第 9 列的三格；兩條線只交會一格。 | A box and a line share three cells, so it rules out three in row 9. Two lines share one. |
+| hiddenSingle `supposeFits` | 1 | 8,4 | 假設在第 8 列第 4 欄放 7：它的列、欄、宮都沒有 7。 | Say we put a 7 in row 8, column 4: its row, column and box have no 7. |
+| | 2 | 8,4 | 但放得下不代表就是答案。 | But a digit that fits isn't always right. |
+| hiddenSingle `supposeFollows` | 1 | 6,4 | 這樣第 4 欄就有 7 了，第 6 列第 4 欄不能放 7。 | Then column 4 has a 7, so row 6, column 4 can't be 7. |
+| | 2 | 6,3 | 第 6 列的 7 只剩一個位置：第 6 列第 3 欄。 | Row 6's 7 has only one place left: row 6, column 3. |
+| hiddenSingle `supposeFails` | 1 | 3,3 | 第 3 列第 3 欄原本是第 1 宮唯一能放 7 的格子，現在第 3 欄已經有 7。 | Row 3, column 3 was box 1's only place for a 7, and now column 3 has a 7. |
+| | 2 | 8,4 | 第 1 宮的 7 沒地方放了，所以一開始的 7 是錯的。 | Box 1 has nowhere for its 7, so the first 7 was wrong. |
+| pointing `sameLine` | 1 | 1,8 | 第 3 宮候選數裡的 2，一個在第 1 列第 8 欄。 | Box 3's 2s: one is a candidate in row 1, column 8. |
+| | 2 | 1,9 | 另一個在第 1 列第 9 欄。兩格都在第 1 列，所以第 3 宮的 2 一定在第 1 列。 | The other is in row 1, column 9. Both are in row 1, so box 3's 2 will be in row 1. |
+| pointing `remove` | 1 | 1,2 | 第 1 列的 2 一定在第 3 宮裡，所以第 1 列第 2 欄可以刪去 2。 | Row 1's 2 has to be in box 3, so row 1, column 2 loses its 2. |
+| pointing `notOneLine` | 1 | 1,8 | 要在同一條線上才行。第 3 宮的 3 有兩格在第 1 列。 | This only works on one line. Two of box 3's 3s are in row 1. |
+| | 2 | 3,9 | 另一格在第 3 列。分在兩列、兩欄，哪一條線都不確定，所以什麼都不能刪。 | The third is in row 3. Two rows, two columns: no line is taken, so nothing can be removed. |
+| claiming `sameBox` | 1 | 3,1 | 第 3 列候選數裡的 5，一個在第 3 列第 1 欄。 | Row 3's 5s: one is a candidate in row 3, column 1. |
+| | 2 | 3,3 | 另一個在第 3 列第 3 欄。兩格都在第 1 宮，所以第 1 宮的 5 一定在第 3 列。 | The other is in row 3, column 3. Both are in box 1, so box 1's 5 will be in row 3. |
+| claiming `remove` | 1 | 2,3 | 第 1 宮的 5 一定在第 3 列，所以第 2 列第 3 欄可以刪去 5。 | Box 1's 5 has to be in row 3, so row 2, column 3 loses its 5. |
+| claiming `notOneBox` | 1 | 3,3 | 要在同一宮裡才行。第 3 列的 2 有一格在第 1 宮。 | This only works in one box. One of row 3's 2s is in box 1. |
+| | 2 | 3,7 | 另一格在第 3 宮。哪一宮都不確定，所以什麼都不能刪。 | The other is in box 3. Neither box is taken, so nothing can be removed. |
+| nakedPair `sameTwo` | 1 | 9,2 | 第 9 列第 2 欄的候選數只有 5 和 6。 | Row 9, column 2 has only 5 and 6 as candidates. |
+| | 2 | 9,8 | 第 9 列第 8 欄也只有 5 和 6。 | Row 9, column 8 has only 5 and 6 too. |
+| nakedPair `remove` | 1 | 9,7 | 5 已經被這組數對占走，所以第 9 列第 7 欄可以刪去 5。 | The pair has taken the 5, so row 9, column 7 loses it. |
+| hiddenPair `remove` | 1 | 9,8 | 第 9 列第 8 欄只能是 2 或 9，所以可以刪去 4。 | Row 9, column 8 must be 2 or 9, so it loses its 4. |
+| | 2 | 9,8 | 這次刪的是數對自己格子裡的候選數。 | This time the candidate goes from the pair's own cell. |
+| nakedSubset `remove` | 1 | 1,7 | 1 已經被這組三數組占走，所以第 1 列第 7 欄可以刪去 1。 | The triple has taken the 1, so row 1, column 7 loses it. |
+| nakedSubset `quad` | 1 | 4,2 | 四格也是一樣。先看第 4 列的第 1、2、3 欄。 | Four cells work the same way. Start with row 4, columns 1, 2 and 3. |
+| | 2 | 4,6 | 再加上第 6 欄，四格合起來只有 6、7、8、9，這就是顯性四數組。 | Add column 6: the four hold only 6, 7, 8 and 9. That's a naked quad. |
+| nakedSubset `quadRemove` | 1 | 4,9 | 第 4 列其他格不能再有這四個數字，所以第 4 列第 9 欄可以刪去 9。 | No other cell in row 4 can have those four digits, so row 4, column 9 loses its 9. |
+| hiddenSubset `threeDigits` | 1 | 8,2 | 看第 8 列的 5、7、8，它們只出現在三格。第一格在第 2 欄。 | Look at 5, 7 and 8 in row 8. They fit only three cells. The first is column 2. |
+| | 2 | 8,8 | 第二格在第 8 欄。 | The second is column 8. |
+| | 3 | 8,9 | 第三格在第 9 欄。 | The third is column 9. |
+| hiddenSubset `complement` | 1 | 8,5 | 再看第 8 列其他的空格：第 4、5、6 欄。 | Now look at row 8's other empty cells: columns 4, 5 and 6. |
+| | 2 | 8,5 | 三格加起來只有 1、6、9，這是顯性三數組。 | Between them they hold only 1, 6 and 9: a naked triple. |
+| hiddenSubset `quad` | 1 | 1,3 | 四個數字也是一樣。第 3 欄的 2、3、6、9 只出現在四格，第一格在第 1 列。 | Four digits work the same way. In column 3, 2, 3, 6 and 9 fit only four cells. The first is row 1. |
+| | 2 | 4,3 | 第二格在第 4 列。 | The second is row 4. |
+| | 3 | 5,3 | 第三格在第 5 列。 | The third is row 5. |
+| | 4 | 7,3 | 第四格在第 7 列。這就是隱性四數組。 | The fourth is row 7. That's a hidden quad. |
+| hiddenSubset `quadRemove` | 1 | 1,3 | 這四格只能是 2、3、6、9，其他候選數都可以刪去。第 1 列第 3 欄刪去 5 和 8。 | These four cells can only be 2, 3, 6 or 9, so every other candidate goes. Row 1, column 3 loses 5 and 8. |
+| | 2 | 4,3 | 第 4 列第 3 欄刪去 8。 | Row 4, column 3 loses 8. |
+| | 3 | 5,3 | 第 5 列第 3 欄刪去 5 和 7。 | Row 5, column 3 loses 5 and 7. |
+| | 4 | 7,3 | 第 7 列第 3 欄刪去 4 和 5。 | Row 7, column 3 loses 4 and 5. |
+| xWing `rowOne` | 1 | 1,3 | 只看數字 4。第 1 列的 4 只剩兩個位置，一個在第 3 欄。 | Look only at 4. In row 1, 4 has just two places left. One is column 3. |
+| | 2 | 1,7 | 另一個在第 7 欄。 | The other is column 7. |
+| xWing `rowTwo` | 1 | 7,3 | 第 7 列的 4 也只剩兩個位置，一個一樣在第 3 欄。 | In row 7, 4 also has just two places. One is column 3 again. |
+| | 2 | 7,7 | 另一個也一樣在第 7 欄。 | The other is column 7 again. |
+| xWing `remove` | 1 | 9,7 | 所以這兩欄的其他格不能是 4：第 9 列第 7 欄的 4 可以刪去。 | So the other cells of these two columns can't be 4: remove the 4 from row 9, column 7. |
+| fish `threeRows` | 1 | 1,1 | Swordfish 是同樣的道理，換成三條線。只看數字 9：第 1 列的 9 只剩兩個位置。 | A Swordfish is the same idea with three lines. Look only at 9: in row 1 it has just two places. |
+| | 2 | 3,4 | 第 3 列的 9 也只剩兩個位置。 | Row 3's 9 has just two places too. |
+| | 3 | 6,1 | 第 6 列的 9 也一樣。 | So does row 6's. |
+| fish `remove` | 1 | 2,8 | 兩種情況都會把這三欄的 9 占滿，所以第 2 列第 8 欄的 9 可以刪去。 | Either way these three rows fill the three columns' 9s, so remove the 9 from row 2, column 8. |
+| fish `jellyfishRemove` | 1 | 1,9 | 所以這四欄其他格的 6 都可以刪去，像第 1 列第 9 欄。 | So the other cells of those four columns lose their 6, like row 1, column 9. |
+| | 2 | 8,3 | 還有第 8 列第 3 欄。 | And row 8, column 3. |
+| | 3 | 8,9 | 還有第 8 列第 9 欄。 | And row 8, column 9. |
+| xyWing `pivot` | 1 | 8,4 | 看第 8 列第 4 欄。它只能是 5 或 7，我們叫它「樞紐」。 | Look at row 8, column 4. It can only be 5 or 7. We'll call it the pivot. |
+| xyWing `remove` | 1 | 4,1 | 不管哪一種，兩端總有一格是 3。第 4 列第 1 欄跟一端同列、跟另一端同欄。 | Either way one end is 3. Row 4, column 1 shares a row with one end and a column with the other. |
+| | 2 | 4,1 | 它同時看得到兩端，所以它的 3 可以刪去。 | It sees both ends, so its 3 can go. |
+| xyWing `nothingToRemove` | 1 | 3,4 | 同一個樞紐也能配第 3 列第 4 欄（3 或 5）， | The same pivot can also pair with row 3, column 4 (3 or 5)… |
+| | 2 | 8,2 | 再加上第 8 列第 2 欄（3 或 7），也組成 XY-Wing。 | …and row 8, column 2 (3 or 7). That's an XY-Wing too. |
+| wWing `pair` | 1 | 5,4 | 第 5 列第 4 欄只能是 5 或 8。 | Row 5, column 4 can only be 5 or 8. |
+| | 2 | 8,7 | 第 8 列第 7 欄也只能是 5 或 8。兩格不同列、不同欄也不同宮，彼此看不到。 | Row 8, column 7 can only be 5 or 8 too. The two share no line or box. |
+| wWing `linkRow` | 1 | 9,4 | 再看 8。第 9 列的 8 只剩兩個位置，一個在第 4 欄。 | Now look at 8. In row 9 it has just two places. One is column 4. |
+| | 2 | 9,7 | 另一個在第 7 欄，所以一定有一格是 8。 | The other is column 7, so one of the two is 8. |
+| wWing `remove` | 1 | 5,7 | 不管哪一種，兩端總有一格是 5。第 5 列第 7 欄同時看得到兩端，它的 5 可以刪去。 | Either way one end is 5. Row 5, column 7 sees both ends, so its 5 can go. |
+| xyzWing `pivot` | 1 | 7,1 | XYZ-Wing 很像 XY-Wing，只是樞紐有三個候選數：第 7 列第 1 欄。 | An XYZ-Wing is like an XY-Wing, but the pivot has three candidates: row 7, column 1. |
+| | 2 | 7,1 | 它可能是 3、5 或 9。 | It can be 3, 5 or 9. |
+| xyzWing `caseFive` | 1 | 7,1 | 假設樞紐是 5。 | Say the pivot is 5. |
+| | 2 | 7,9 | 那第 7 列第 9 欄就不能是 5，只能是 3。 | Then row 7, column 9 can't be 5, so it's 3. |
+| xyzWing `caseNine` | 1 | 7,1 | 換成樞紐是 9。 | Now say the pivot is 9. |
+| | 2 | 9,1 | 那第 9 列第 1 欄就不能是 9，只能是 3。 | Then row 9, column 1 can't be 9, so it's 3. |
+| xyzWing `casePivot` | 1 | 7,1 | 如果樞紐是 3，它自己就是 3。 | And if the pivot is 3, it's a 3 itself. |
+| | 2 | 7,1 | 所以這三格裡一定有一格是 3。 | So one of these three cells must be 3. |
+| xyzWing `remove` | 1 | 7,2 | 第 7 列第 2 欄同時看得到這三格，它的 3 可以刪去。 | Row 7, column 2 sees all three, so its 3 can go. |
+| xyzWing `wxyz` | 1 | 3,1 | 多一格就是 WXYZ-Wing：樞紐第 3 列第 1 欄有四個候選數。 | A WXYZ-Wing adds one cell: the pivot, row 3, column 1, has four candidates. |
+| | 2 | 4,1 | 加上跟它相連的三格，不管樞紐是哪個，這四格裡總有一格是 6。 | With the three cells joined to it, whatever the pivot is, one of these four is 6. |
+| xyzWing `wxyzRemove` | 1 | 1,1 | 第 1 列第 1 欄同時看得到這四格，它的 6 可以刪去。 | Row 1, column 1 sees all four, so its 6 can go. |
+| xChain `strongRow` | 1 | 1,6 | 只看數字 7。第 1 列的 7 只剩兩個位置，一個在第 6 欄。 | Look only at 7. In row 1 it has just two places. One is column 6. |
+| | 2 | 1,7 | 另一個在第 7 欄，一定有一格是 7。實線就是這個意思。 | The other is column 7, so one of them must be 7. A solid line means just that. |
+| xChain `strongColumn` | 1 | 2,8 | 第 8 欄的 7 也只剩兩個位置，一個在第 2 列。 | In column 8, 7 also has just two places. One is row 2. |
+| | 2 | 5,8 | 另一個在第 5 列，同樣畫一條實線。 | The other is row 5. That's another solid line. |
+| xChain `follow` | 1 | 1,7 | 假設第 1 列第 6 欄不是 7，第 1 列第 7 欄就是。 | Say row 1, column 6 isn't 7. Then row 1, column 7 is. |
+| | 2 | 5,8 | 那第 2 列第 8 欄就不是，第 5 列第 8 欄就是。 | So row 2, column 8 isn't, and row 5, column 8 is. |
+| xChain `remove` | 1 | 5,6 | 第 5 列第 6 欄同時看得到兩端，它的 7 可以刪去。 | Row 5, column 6 sees both ends, so its 7 can go. |
+| xyChain `last` | 1 | 7,1 | 這個 2 傳到最後一格：第 7 列第 1 欄不能是 2，只能是 9。 | And that 2 reaches the last cell: row 7, column 1 can't be 2, so it's 9. |
+| xyChain `remove` | 1 | 7,5 | 第 7 列第 5 欄同時看得到兩端，它的 9 可以刪去。 | Row 7, column 5 sees both ends, so its 9 can go. |
+
 ### 動態效果關閉時一樣點著走
 
 **Supersedes**「動態效果關閉時照順序出現」（第一版：拍的間隔與順序不變）。改成點一下前進後，動態效果關閉時一樣點著走；只是新加入的格子不帶亮起效果（直接換成那一拍的樣子），對話框沒有進場動畫，格子沒有顏色漸變。原因不變：順序本身就是在幫玩家對照文字，不是裝飾。WebKit、Gecko、Chromium 三種引擎都只用 CSS 動畫、transition、`getBoundingClientRect` 與 `ResizeObserver`（Safari 13.1 起都有）；錐形遮罩的角度用 `@property` 註冊（Safari 16.4、Firefox 128 起支援），不支援的引擎遮罩停在初值 360deg，圓相與粉筆圈直接整個出現，不會不見。
@@ -303,7 +440,7 @@ answer 是共用標示：講解步驟的 `lit`、練習時選中與填對的格�
 
 ### 重播鈕放在階段標籤旁
 
-有 `beats` 的講解步驟，在 `LessonPanel` 的階段標籤旁（實作時從講解文字旁移過來，見「實作時的調整」）顯示一個重播鈕，用現有的 `RotateCcw` 圖示，帶 `data-testid="lesson-replay"` 與兩種語言的無障礙名稱，按下回到第 1 拍（第一版是回到基本標示再自動播）。沒有 `beats` 的步驟不顯示。
+有 `beats` 的講解步驟，在 `LessonPanel` 的階段標籤旁（實作時從講解文字旁移過來，見「實作時的調整」）顯示一個重播鈕，用現有的 `RotateCcw` 圖示，帶 `data-testid="lesson-replay"` 與兩種語言的無障礙名稱，按下回到第 1 拍（第一版是回到基本標示再自動播）。沒有 `beats` 或只有一拍的步驟不顯示。
 
 ### 實作時的調整（2026-11-13）
 
@@ -323,7 +460,7 @@ answer 是共用標示：講解步驟的 `lit`、練習時選中與填對的格�
 ## Implementation Contract
 
 **玩家看到的行為：**
-- 進到 17 個分拍步驟之一：就是第 1 拍，格子用該風格的效果亮起，對話框出現在那一格旁邊、箭頭指著它，寫著這一拍的短句與「1/n」；說明欄出現第一句（螢幕矮時是提示「講過的句子會留在這裡」）。
+- 進到 68 個分拍步驟之一：就是第 1 拍，格子用該風格的效果亮起，對話框出現在那一格旁邊、箭頭指著它，寫著這一拍的短句與「1/n」（只有一拍的步驟不顯示計數）；說明欄出現第一句（螢幕矮時是提示「講過的句子會留在這裡」）。
 - 點對話框、點盤面、按「下一步」或導覽右箭頭：前進一拍，新的格子亮起、對話框移到新的格子旁；說明欄多一句（螢幕矮時，剛才那句移進說明欄）。最後一拍再前進就換到下一步。
 - 導覽左箭頭：回上一拍，不播效果；第 1 拍時回上一步（有分拍就停在它的最後一拍）。重播鈕：回到第 1 拍。
 - 走完時：完整畫面跟改動前一樣，只有紙本、黑板的 answer 格多了鉛筆方框、歪橢圓粉筆圈；說明欄（螢幕夠高時）是整段完整說明。
@@ -340,7 +477,7 @@ answer 是共用標示：講解步驟的 `lit`、練習時選中與填對的格�
 - 動畫名稱：`<style>-step-join-…`（含 `<style>-step-join-hold`）；對話框的進場動畫名稱 `lesson-coach-in`。
 
 **驗收：**
-- 內容測試：17 個步驟都有 `beats`；每步完整畫面的 `lessonCellViews` 與連線，跟改動前的標示相同；每拍的 `textKey` 在兩種語言都有；每拍的 `points` 是這一拍改了樣子的格子之一；`verifyLessonStep` 用完整畫面驗證。
+- 內容測試：68 個步驟都有 `beats`；每步完整畫面的 `lessonCellViews` 與連線，跟改動前的標示相同；每拍的 `textKey` 在兩種語言都有；每拍的 `points` 是這一拍改了樣子的格子之一，不加標示的那一拍指著上一拍的格子；`verifyLessonStep` 用完整畫面驗證。
 - `useLessonBeats` 的測試：進入是第 1 拍；前進、後退、重播、跨步的行為照上面；沒有計時器。
 - 對話框位置的單元測試：第 1、3、4、6、7、9 欄的水平對齊與箭頭位置；離螢幕 12px 的夾邊；上下的挑法（只挑放得進的、擋得少的、一樣多放上方、都放不進挑超出少的）。
 - 課程畫面測試：點對話框、點盤面、按「下一步」、導覽左右箭頭、重播鈕的行為；說明欄的段落（螢幕夠高與矮）；切換語言時短句與提示跟著換。
@@ -348,8 +485,8 @@ answer 是共用標示：講解步驟的 `lit`、練習時選中與填對的格�
 - 9 種風格（各自的模式）、390 × 844 與 320 × 568、中英文、動態效果開關：對話框位置、箭頭、圓角、外框跟設計稿 D 一致，不出螢幕，賽博龐克切角在；在 Chromium、WebKit、Firefox 各看一次。
 
 **範圍：**
-- 在內：17 個步驟的分拍與短句、點著走、對話框與它的位置、說明欄、重播、`data-step-joining` 與 9 種風格的效果與框的時機、對話框的 9 種風格、紙本與黑板 answer 格的框（圈）、動態效果關閉時拿掉 hint 格子的顏色漸變、設計稿。
-- 不在內：練習與提示的分拍、遊戲頁與解題演示的分拍與對話框、連線的各風格效果、步驟的切法、紙本沒有候選數的 answer 格。
+- 在內：68 個步驟的分拍與短句（第二輪見「第二輪：所有課程重新檢視」）、點著走、對話框與它的位置、說明欄、重播、`data-step-joining` 與 9 種風格的效果與框的時機、對話框的 9 種風格、紙本與黑板 answer 格的框（圈）、動態效果關閉時拿掉 hint 格子的顏色漸變、設計稿。
+- 不在內：填數字和筆記一課、改變任何步驟的完整畫面、練習與提示的分拍、遊戲頁與解題演示的分拍與對話框、連線的各風格效果、步驟的切法、紙本沒有候選數的 answer 格。
 
 ## Risks / Trade-offs
 
