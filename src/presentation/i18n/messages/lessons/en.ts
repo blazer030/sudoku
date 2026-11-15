@@ -21,7 +21,6 @@ export const lessonsEn = {
         stages: { explain: "Explanation", follow: "Follow along", alone: "On your own", done: "Done" },
         progress: "{stage} {done} / {total}",
         nudge: "Stuck? Tap Hint.",
-        toldHint: "What has been said stays here.",
         actions: {
             next: "Next",
             tryIt: "Your turn",

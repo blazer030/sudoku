@@ -92,7 +92,6 @@
                 :beat-after="session.beats.current.value < session.beats.count.value"
                 :beat-before="session.beats.current.value > 1"
                 :beat-sentences="beatSentences"
-                :told-hint="toldHint"
                 :shows-note-toggle="session.step.value.kind === 'note' && !session.practice.value.solved"
                 :stage="session.step.value.stage"
                 :step-index="session.stepIndex.value"
@@ -162,7 +161,6 @@ import LessonFrames from "@/presentation/pages/lessons/LessonFrames.vue";
 import LessonTaps from "@/presentation/pages/lessons/LessonTaps.vue";
 import LessonPanel from "@/presentation/pages/lessons/LessonPanel.vue";
 import { useCoachPlacement } from "@/presentation/pages/lessons/useCoachPlacement";
-import { useShortWindow } from "@/presentation/pages/lessons/useShortWindow";
 import { useStuckNudge } from "@/presentation/pages/lessons/useStuckNudge";
 import { useLessonSession } from "@/presentation/pages/lessons/useLessonSession";
 import { useLessonStore } from "@/stores/lessonStore";
@@ -193,20 +191,18 @@ const tapCell = (row: number, column: number) => {
     else session.tapCell(row, column);
 };
 
-// A step told in beats grows its panel a sentence at a time, the one being told marked; a short window's panel holds
-// a line or two, so there it keeps only the sentences already told, the one being told left to the bubble
-const shortWindow = useShortWindow();
+// A step told in beats grows its panel a sentence at a time, the one being told marked. A short window's panel scrolls,
+// kept to its end, rather than holding back the sentence the bubble says (the owner's call, 2026-11-16)
 const beatSentences = computed((): { text: string; now: boolean }[] | null => {
     const current = session.step.value;
     if (current.kind !== "show" || current.beats === undefined || session.beats.current.value === 0) return null;
-    const shown = shortWindow.value ? session.beats.current.value - 1 : session.beats.current.value;
+    const shown = session.beats.current.value;
     const between = locale.value === "zh-Hant" ? "" : " ";
     return current.beats.slice(0, shown).map((beat, index) => ({
         text: t(beat.textKey) + (index < shown - 1 ? between : ""),
-        now: !shortWindow.value && index === shown - 1,
+        now: index === shown - 1,
     }));
 });
-const toldHint = computed(() => (beatSentences.value !== null && beatSentences.value.length === 0 ? t("lessons.common.toldHint") : null));
 
 const screen = useTemplateRef<HTMLElement>("screen");
 const bubbleElement = () => screen.value?.querySelector<HTMLElement>("[data-testid='lesson-coach']") ?? null;

@@ -1102,16 +1102,17 @@ describe("LessonScreen", () => {
                 expect(told(wrapper)).toEqual([{ text: nameOf("nakedPair"), now: false }, { text: nameOf("hiddenPair"), now: true }]);
             });
 
-            it("should keep only what was said in a short window, the current sentence left to the bubble", async () => {
+            // The owner's call (2026-11-16): a short window's panel shows the same sentences and scrolls, rather than
+            // holding back the current one with a line saying where told sentences will gather
+            it("should grow the paragraph the same way in a short window", async () => {
                 stubWindowHeight(true);
                 const wrapper = mountScreen(BEATS_LESSON);
-                expect(told(wrapper)).toEqual([]);
-                expect(wrapper.find("[data-testid='lesson-told-hint']").exists()).toBe(true);
+                expect(told(wrapper)).toEqual([{ text: nameOf("nakedPair"), now: true }]);
+                expect(wrapper.find("[data-testid='lesson-told-hint']").exists()).toBe(false);
 
                 await press(wrapper, "lesson-coach");
 
-                expect(told(wrapper)).toEqual([{ text: nameOf("nakedPair"), now: false }]);
-                expect(wrapper.find("[data-testid='lesson-told-hint']").exists()).toBe(false);
+                expect(told(wrapper)).toEqual([{ text: nameOf("nakedPair"), now: false }, { text: nameOf("hiddenPair"), now: true }]);
             });
 
             it("should leave reading the current sentence out to the bubble", () => {

@@ -41,19 +41,15 @@ An explanation step whose text names cells that the step newly marks (the digit 
 - **THEN** the bubble's sentence, the panel's sentences and the replay button's accessible name switch language
 
 ### Requirement: The panel keeps the sentences told so far
-On a step with beats, the explanation panel SHALL tell the beats' sentences as they come. In a window at least 720px tall it SHALL show every sentence up to the current beat as one paragraph, the current one marked in the lit cell's colour and the earlier ones dimmed, so after the last beat it holds the whole explanation. In a window shorter than 720px it SHALL show only the sentences of the beats already passed, the newest at the bottom and kept in view, and on the first beat a line saying that told sentences stay there; the current sentence SHALL then appear only in the bubble. The bubble SHALL announce its sentence to screen readers, and the panel of a step with beats SHALL NOT announce it again.
+On a step with beats, the explanation panel SHALL tell the beats' sentences as they come. In a window of any height it SHALL show every sentence up to the current beat as one paragraph, the current one marked in the lit cell's colour and the earlier ones dimmed, so after the last beat it holds the whole explanation. Where the paragraph does not fit, the panel SHALL scroll, the newest sentence kept in view, and SHALL NOT hold back the current sentence for the bubble alone (the owner's call, 2026-11-16: a short window's line saying where told sentences gather read as odd, and the words are on the board already). The bubble SHALL announce its sentence to screen readers, and the panel of a step with beats SHALL NOT announce it again.
 
 #### Scenario: A tall window grows the paragraph
 - **WHEN** the player reaches the second beat of XY-Chain's `cells` in a 390 × 844 window
 - **THEN** the panel shows the first two sentences, the second marked and the first dimmed
 
-#### Scenario: A short window keeps what was said
+#### Scenario: A short window grows the same paragraph
 - **WHEN** the player reaches the second beat of XY-Chain's `cells` in a 320 × 568 window
-- **THEN** the panel shows only the first sentence, and the second appears only in the bubble
-
-#### Scenario: The first beat in a short window
-- **WHEN** the player enters a step with beats in a 320 × 568 window
-- **THEN** the panel shows the line saying told sentences stay there
+- **THEN** the panel shows the first two sentences, the second marked and kept in view, and scrolls back to the first
 
 ### Requirement: Beats are verified against the full marks
 The lesson content tests SHALL check every step with beats: its full marks, the base marks with every beat added, SHALL give the same board and links as the marks the step had before this change (Hidden Single excepted, as laid out again by the owner); the solver SHALL still check any removal against the full marks; every beat SHALL have its sentence in both languages; and the cell each beat points at SHALL be one of the cells that beat changes, or, for a beat that adds no marks or links, the cell of the beat before it; on a step whose beats frame where they look, the cell each beat points at SHALL lie in that beat's frame.

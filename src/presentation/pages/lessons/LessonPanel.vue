@@ -54,11 +54,7 @@
                     :key="index"
                     :class="sentence.now ? 'lesson-beat-now' : 'lesson-beat-told'"
                     :data-beat-sentence="sentence.now ? 'now' : 'told'"
-                >{{ sentence.text }}</span><span
-                    v-if="toldHint !== null"
-                    class="lesson-told-hint"
-                    data-testid="lesson-told-hint"
-                >{{ toldHint }}</span>
+                >{{ sentence.text }}</span>
             </template>
             <span
                 v-else-if="messageKind === 'wrong'"
@@ -175,8 +171,6 @@ const props = defineProps<{
     beatAfter: boolean;
     /** A step told in beats: its sentences so far, in place of the message, the one being told marked. */
     beatSentences: readonly { text: string; now: boolean }[] | null;
-    /** Said where the told sentences will gather, before there are any. */
-    toldHint: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -216,10 +210,6 @@ const tagLabel = computed(() => {
 
 .lesson-beat-told {
     @apply text-foreground-secondary;
-}
-
-.lesson-told-hint {
-    @apply block text-[13px] leading-[1.6] text-foreground-secondary;
 }
 
 .hint-primary {

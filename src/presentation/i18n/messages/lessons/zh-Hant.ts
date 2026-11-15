@@ -22,7 +22,6 @@ export const lessonsZhHant: typeof lessonsEn = {
         stages: { explain: "講解", follow: "跟著做", alone: "自己找", done: "完成" },
         progress: "{stage} {done}／{total}",
         nudge: "卡住了嗎？可以按「提示」。",
-        toldHint: "講過的句子會留在這裡。",
         actions: {
             next: "下一步",
             tryIt: "換你試試",
