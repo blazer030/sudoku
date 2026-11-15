@@ -1,4 +1,4 @@
-import type { LessonStep, StepMarks } from "@/domain/lessons/Lesson";
+import type { LessonBeat, LessonStep, StepMarks } from "@/domain/lessons/Lesson";
 
 /** A step's marks with a hint's or a beat's on top: its cells and links added, its digits taking over. */
 export const mergeMarks = (marks: StepMarks, hint: StepMarks | undefined): StepMarks => {
@@ -21,6 +21,14 @@ export const mergeMarks = (marks: StepMarks, hint: StepMarks | undefined): StepM
     };
 };
 
+/** The marks before a beat with the beat added: its own range, when it has one, in place of the range before. */
+export const addBeat = (marks: StepMarks, beat: LessonBeat): StepMarks =>
+    mergeMarks(beat.range === undefined ? marks : { ...marks, range: beat.range }, beat.marks);
+
+/** A step's base marks with its first `count` beats added. */
+export const marksWithBeats = (step: LessonStep, count: number): StepMarks =>
+    step.kind === "show" ? (step.beats ?? []).slice(0, count).reduce(addBeat, step.marks) : step.marks;
+
 /** What a step shows once every beat has been added. */
 export const fullMarks = (step: LessonStep): StepMarks =>
-    step.kind === "show" ? (step.beats ?? []).map(beat => beat.marks).reduce(mergeMarks, step.marks) : step.marks;
+    marksWithBeats(step, step.kind === "show" ? step.beats?.length ?? 0 : 0);

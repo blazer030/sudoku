@@ -3,7 +3,7 @@ import { PuzzleCell } from "@/domain/board/PuzzleCell";
 import { isPracticeStep, type Lesson, type LessonBeat, type LessonHint, type StepMarks } from "@/domain/lessons/Lesson";
 import { boardGrid } from "@/domain/lessons/lessonBoard";
 import { freshPracticeState, hintsFor, practiceReducer, type PracticeAction, type PracticeFeedback, type PracticeState } from "@/domain/lessons/practice";
-import { mergeMarks } from "@/domain/lessons/stepMarks";
+import { marksWithBeats as stepMarksWithBeats, mergeMarks } from "@/domain/lessons/stepMarks";
 import type { CellReference } from "@/domain/solver/SolveStep";
 import { lessonCellViews } from "@/presentation/pages/lessons/lessonCellView";
 import { useLessonBeats } from "@/presentation/pages/lessons/useLessonBeats";
@@ -49,11 +49,7 @@ export const useLessonSession = (lesson: Lesson) => {
         return current.beats?.[beats.current.value - 1] ?? null;
     });
     // The step's base marks with the first `count` of its beats added
-    const marksWithBeats = (count: number): StepMarks => {
-        const current = shownStep.value;
-        const added = current.kind === "show" ? (current.beats ?? []).slice(0, count).map(beat => beat.marks) : [];
-        return added.reduce(mergeMarks, current.marks);
-    };
+    const marksWithBeats = (count: number): StepMarks => stepMarksWithBeats(shownStep.value, count);
 
     const marks = computed((): StepMarks => {
         if (step.value.kind === "done") return EMPTY_MARKS;

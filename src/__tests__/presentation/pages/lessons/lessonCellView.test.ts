@@ -155,6 +155,8 @@ describe("lessonCellViews with supposed digits", () => {
 });
 
 describe("lessonCellViews joining a beat", () => {
+    const rowOf0 = Array.from({ length: 9 }, (_, column) => cell(0, column));
+
     it("should mark only the cells whose look the latest beat changed as joining", () => {
         const before = { pattern: [cell(0, 1), cell(0, 6)] };
         const after = { pattern: [cell(0, 1), cell(0, 6)], lit: [cell(0, 6)] };
@@ -176,6 +178,16 @@ describe("lessonCellViews joining a beat", () => {
         expect(views[0][6].joining).toBe(true);
         expect(views[0][1].joining).toBe(false);
         expect(views[0][2].joining).toBe(false);
+    });
+
+    // The frame carries the light-up, so no cell plays its own
+    it("should mark no cell as joining on a beat that frames where it looks", () => {
+        const before = { range: rowOf0 };
+        const after = { range: rowOf0, lit: [cell(0, 6)], framed: [cell(0, 6)] };
+
+        const views = lessonCellViews(BOARD, after, freshPracticeState(), before);
+
+        expect(views.flat().some(view => view.joining === true)).toBe(false);
     });
 
     it("should mark no cell as joining without a beat before", () => {

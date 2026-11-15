@@ -53,6 +53,13 @@ export interface StepMarks {
     supposed?: readonly Assignment[];
     /** Supposed cells shown as refuted. */
     refuted?: readonly CellReference[];
+    /**
+     * Where this beat, or a step without beats, looks: a frame round each run of adjacent cells, the place its
+     * light-up plays. A later frame takes the place of an earlier one; it never gathers.
+     */
+    framed?: readonly CellReference[];
+    /** The cells a practice asks the player to tap, each shown by a ripple until it is tapped or the practice solved. */
+    tapHere?: readonly CellReference[];
 }
 
 /** One beat of an explanation: the marks it adds, its sentence, and the cell its bubble points at. */
@@ -60,6 +67,8 @@ export interface LessonBeat {
     marks: StepMarks;
     textKey: string;
     points: CellReference;
+    /** The range from this beat on, in place of the one before it; empty for none. Without it, the beat's marks add to the range. */
+    range?: readonly CellReference[];
 }
 
 export interface LessonHint {

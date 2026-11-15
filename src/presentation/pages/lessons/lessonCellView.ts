@@ -66,10 +66,11 @@ const samePointing = (first: StepCellView, second: StepCellView): boolean =>
 /**
  * How each cell of a lesson's board shows the current step, indexed [row][column].
  * Given the marks before the latest beat, the cells that beat points out are joining: not those it only frames.
+ * A beat that frames where it looks lights its frame instead, so none of its cells is joining.
  */
 export const lessonCellViews = (board: LessonBoard, marks: StepMarks, practice: PracticeState, beforeBeat?: StepMarks): StepCellView[][] => {
     const views = viewsOf(board, marks, practice);
-    const before = beforeBeat === undefined ? null : viewsOf(board, beforeBeat, practice);
+    const before = beforeBeat === undefined || marks.framed !== undefined ? null : viewsOf(board, beforeBeat, practice);
     return views.map((row, rowIndex) => row.map((view, column) => ({
         ...view,
         joining: before !== null && !samePointing(view, before[rowIndex][column]),

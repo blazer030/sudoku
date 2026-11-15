@@ -1,4 +1,4 @@
-import { fullMarks, mergeMarks } from "@/domain/lessons/stepMarks";
+import { addBeat, fullMarks, marksWithBeats, mergeMarks } from "@/domain/lessons/stepMarks";
 
 const cell = (row: number, column: number) => ({ row, column });
 
@@ -27,6 +27,15 @@ describe("mergeMarks", () => {
         expect(merged.refuted).toEqual([cell(2, 2), cell(3, 3)]);
     });
 
+    // A frame is where this beat looks, not a mark that gathers
+    it("should let a later frame take the place of an earlier one, and keep it when none is given", () => {
+        const framed = mergeMarks({ framed: [cell(0, 0)] }, { framed: [cell(4, 4)] });
+        const kept = mergeMarks({ framed: [cell(0, 0)] }, { lit: [cell(4, 4)] });
+
+        expect(framed.framed).toEqual([cell(4, 4)]);
+        expect(kept.framed).toEqual([cell(0, 0)]);
+    });
+
     it("should leave the step's marks alone without a hint", () => {
         const marks = { range: [cell(0, 0)] };
 
@@ -34,9 +43,47 @@ describe("mergeMarks", () => {
     });
 });
 
-describe("fullMarks", () => {
-    const board = { values: "0".repeat(81), showsCandidates: false };
+const board = { values: "0".repeat(81), showsCandidates: false };
 
+describe("addBeat", () => {
+    it("should add a beat's marks to the range before it", () => {
+        const marks = addBeat({ range: [cell(0, 0)] }, { textKey: "beat", points: cell(0, 1), marks: { range: [cell(0, 1)], lit: [cell(0, 1)] } });
+
+        expect(marks.range).toEqual([cell(0, 0), cell(0, 1)]);
+    });
+
+    it("should put a beat's own range in place of the one before, an empty one clearing it", () => {
+        const before = { range: [cell(0, 0)], crossed: [cell(1, 1)] };
+        const moved = addBeat(before, { textKey: "beat", points: cell(2, 2), range: [cell(2, 2)], marks: { lit: [cell(2, 2)] } });
+        const cleared = addBeat(before, { textKey: "beat", points: cell(2, 2), range: [], marks: {} });
+
+        expect(moved.range).toEqual([cell(2, 2)]);
+        expect(moved.crossed).toEqual([cell(1, 1)]);
+        expect(cleared.range).toEqual([]);
+    });
+});
+
+describe("marksWithBeats", () => {
+    it("should add the first beats of a step to its base marks", () => {
+        const step = {
+            kind: "show" as const,
+            stage: "explain" as const,
+            board,
+            marks: { pattern: [cell(0, 0)] },
+            beats: [
+                { textKey: "first", points: cell(0, 0), range: [cell(0, 0)], marks: { framed: [cell(0, 0)] } },
+                { textKey: "second", points: cell(4, 4), range: [cell(4, 4)], marks: { framed: [cell(4, 4)] } },
+            ],
+        };
+
+        expect(marksWithBeats(step, 1)).toEqual({ ...addBeat(step.marks, step.beats[0]) });
+        expect(marksWithBeats(step, 2).range).toEqual([cell(4, 4)]);
+        expect(marksWithBeats(step, 2).framed).toEqual([cell(4, 4)]);
+        expect(marksWithBeats(step, 0)).toBe(step.marks);
+    });
+});
+
+describe("fullMarks", () => {
     it("should add an explanation step's beats to its base marks, in order", () => {
         const step = {
             kind: "show" as const,
