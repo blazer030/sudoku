@@ -265,14 +265,25 @@ const joiningCellLayers = (style: StyleId): string[] => {
 
 const milliseconds = (time: string): number => (time.endsWith("ms") ? Number(time.slice(0, -2)) : Number(time.slice(0, -1)) * 1000);
 
-// Every light-up animation (named <style>-step-join-…) and every frame held back for one, with how long each takes to end
+// A beat's effect, and the frame it holds back, must end within 700ms, so even a quick tap on to the next beat sees it
+// through
+const STEP_JOIN_MAX_MS = 700;
+
+// Every light-up animation of a beat (a joining cell's, named <style>-step-join-…, and a frame's, <style>-step-frame-…)
+// and every frame held back for one, with how long each takes to end
+const BEAT_LIGHT_UPS = [
+    { hook: "[data-step-joining]", name: "-step-join-" },
+    { hook: "[data-frame-joining]", name: "-step-frame-" },
+];
 const stepJoinTimings = (style: StyleId): { where: string; ms: number }[] => {
     const timings: { where: string; ms: number }[] = [];
     postcss.parse(readFileSync(`src/style/styles/${style}/skin.css`, "utf8")).walkDecls((declaration) => {
         const rule = declaration.parent;
-        if (rule?.type !== "rule" || !("selector" in rule) || !rule.selector.includes("[data-step-joining]")) return;
+        if (rule?.type !== "rule" || !("selector" in rule)) return;
+        const lightUp = BEAT_LIGHT_UPS.find(({ hook }) => rule.selector.includes(hook));
+        if (lightUp === undefined) return;
         if (declaration.prop === "animation") {
-            for (const item of declaration.value.split(/,(?![^(]*\))/).filter(part => part.includes("-step-join-"))) {
+            for (const item of declaration.value.split(/,(?![^(]*\))/).filter(part => part.includes(lightUp.name))) {
                 const times = item.match(/[\d.]+m?s\b/g) ?? [];
                 timings.push({ where: `${rule.selector} → ${item.trim()}`, ms: times.slice(0, 2).reduce((sum, time) => sum + milliseconds(time), 0) });
             }
@@ -307,14 +318,11 @@ describe("style coverage", () => {
         expect(pressed.get("z-index")).toBeUndefined();
     });
 
-    // A beat's effect, and the frame it holds back, end within 700ms, so even a quick tap on to the next beat sees it through
-const STEP_JOIN_MAX_MS = 700;
-
-// A beat's effect, and the frame it holds back, must end before a quick tap adds the next cells
     it.each(STYLE_IDS)("%s.css ends a lesson beat's light-up within 700ms", (style) => {
         const timings = stepJoinTimings(style);
 
         expect(timings.length).toBeGreaterThan(0);
+        expect(timings.some(({ where }) => where.includes("-step-frame-")), "a frame's light-up").toBe(true);
         expect(timings.filter(({ ms }) => ms > STEP_JOIN_MAX_MS)).toEqual([]);
     });
 });

@@ -345,6 +345,21 @@ describe("the Hidden Single lesson", () => {
         expect(light.hints).toEqual([]);
     });
 
+    // An explanation step by its name, a practice by its kind, stage and digit
+    const outline = (step: LessonStep): string => {
+        if (step.kind === "show") return showStepName(step)?.replace("lessons.content.hiddenSingle.", "") ?? "";
+        if (step.kind === "light" || step.kind === "place") return `${step.kind} ${step.stage} ${step.digit}`;
+        return step.kind;
+    };
+
+    it("should have 17 steps in the order the owner laid out", () => {
+        expect(steps.map(outline)).toEqual([
+            "lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly",
+            "supposeFits", "supposeFollows", "supposeFails", "onlyCertain",
+            "light follow 3", "place follow 3", "place follow 8", "place alone 5", "done",
+        ]);
+    });
+
     it("should leave the digit free to change when the player is on their own", () => {
         const alone = steps.find(step => step.stage === "alone");
 
@@ -674,6 +689,12 @@ describe("the Filling in lesson", () => {
         expect(steps[tipAt + 1].kind).toBe("light");
     });
 
+    it("should have 8 steps, lighting a digit between filling one in and notes", () => {
+        expect(LESSONS.fillingIn.steps.map(step => showStepName(step)?.replace("lessons.content.fillingIn.", "") ?? step.kind)).toEqual([
+            "fill", "fill", "tapToLight", "light", "notes", "note", "autoNotes", "done",
+        ]);
+    });
+
     it("should show where to tap on every practice", () => {
         for (const step of LESSONS.fillingIn.steps.filter(isPractice)) {
             expect(step.marks.tapHere?.length ?? 0, step.kind).toBeGreaterThan(0);
@@ -765,6 +786,55 @@ describe("steps that frame where each beat looks", () => {
             expect(typeof stringAt(en, beat.textKey), `beat ${index + 1} in English`).toBe("string");
             expect(typeof stringAt(zhHant, beat.textKey), `beat ${index + 1} in Chinese`).toBe("string");
         }
+    });
+
+    // Rows, columns, boxes and cells from 1, as the spec names them
+    const row = (number: number, columns = [1, 2, 3, 4, 5, 6, 7, 8, 9]) => columns.map(column => ({ row: number - 1, column: column - 1 }));
+    const column = (number: number) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(rowNumber => ({ row: rowNumber - 1, column: number - 1 }));
+    const box = (number: number) => {
+        const top = Math.floor((number - 1) / 3) * 3;
+        const left = ((number - 1) % 3) * 3;
+        return [0, 1, 2].flatMap(down => [0, 1, 2].map(across => ({ row: top + down, column: left + across })));
+    };
+    const at = (rowNumber: number, columnNumber: number) => [{ row: rowNumber - 1, column: columnNumber - 1 }];
+    const sorted = (cells: readonly CellReference[] | undefined) =>
+        [...(cells ?? [])].sort((first, second) => first.row - second.row || first.column - second.column);
+    const hiddenSingleStep = (name: string): ShowStep => {
+        const step = LESSONS.hiddenSingle.steps.find(candidate => showStepName(candidate) === `lessons.content.hiddenSingle.${name}`);
+        if (step?.kind !== "show") throw new Error(`No step ${name}`);
+        return step;
+    };
+
+    it.each([
+        ["lookAtBox", [1], box(1), box(1)],
+        ["firstRow", [2], row(1), row(1, [1, 2, 3])],
+        ["onlyCell", [1, 2, 3], box(1), at(3, 3)],
+        ["rowBox", [2], box(9), row(9, [7, 8, 9])],
+        ["supposeFits", [2], [], at(8, 4)],
+        ["supposeFails", [1], column(3), at(3, 3)],
+    ])("should colour and frame Hidden Single's %s as the spec's table has it", (name, beats, range, framed) => {
+        const step = hiddenSingleStep(name);
+        for (const beat of beats) {
+            const marks = marksWithBeats(step, beat);
+            expect(sorted(marks.range), `beat ${beat}'s range`).toEqual(sorted(range));
+            expect(sorted(marks.framed), `beat ${beat}'s frame`).toEqual(sorted(framed));
+        }
+    });
+
+    it("should frame the first row's 7 alone, the row coloured and box 1 not", () => {
+        const marks = marksWithBeats(hiddenSingleStep("firstRow"), 1);
+
+        expect(sorted(marks.range)).toEqual(row(1));
+        expect(marks.targets).toContainEqual({ row: 0, column: 6 });
+        expect(marks.framed).toEqual(at(1, 7));
+    });
+
+    it("should move supposeFollows's range from column 4 to row 6, framing row 6, column 3", () => {
+        const step = hiddenSingleStep("supposeFollows");
+
+        expect(sorted(marksWithBeats(step, 1).range)).toEqual(sorted(column(4)));
+        expect(sorted(marksWithBeats(step, 2).range)).toEqual(row(6));
+        expect(marksWithBeats(step, 2).framed).toEqual(at(6, 3));
     });
 
     // The bubble points into the frame its beat draws
