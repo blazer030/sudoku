@@ -2634,3 +2634,966 @@ tests:
   - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
   - src/__tests__/style/reducedMotion.test.ts
 -->
+
+---
+### Requirement: Arguments light up a beat at a time, each told beside its cell
+An explanation step whose text names cells that the step newly marks (the digit that rules a cell out, the crossed cells, a pattern's cells, the answer, a removal) SHALL show its marks in beats; steps that only frame a house, restate the whole marked pattern or state a rule or a name SHALL keep one sentence. Each beat SHALL carry its own short sentence and the cell it is about; a beat that adds no marks SHALL go on about the cell of the beat before it. Entering the step SHALL show its first beat: the step's base marks with the first beat added. A bubble SHALL then stand beside that beat's cell, its tail pointing at the cell's middle, holding the beat's sentence and, when the step has more than one beat, its count (such as "1/2"). The step SHALL move forward one beat when the player taps the bubble, taps the board, presses the panel's Next button or the step navigator's next arrow; moving forward from the last beat SHALL go to the next step. The navigator's previous arrow SHALL go back one beat, and from the first beat to the previous step, at its last beat when it has beats. Going back SHALL NOT play a light-up effect. The replay button beside the step's stage tag SHALL return to the first beat; a step of one beat SHALL have no replay button. Steps reached by the step dots SHALL start at their first beat. Nothing SHALL advance on a timer. After the last beat the board SHALL show the same full marks the step showed before this change, except in Hidden Single, which the owner laid out again step by step. The steps with beats SHALL be: Hidden Single `lookAtBox`, `firstRow`, `secondRow`, `onlyCell`, `lookAtRow`, `rowColumn`, `rowBox`, `rowOnly`, `supposeFits`, `supposeFollows` and `supposeFails`; Pointing `sameLine`, `remove` and `notOneLine`; Claiming `sameBox`, `remove` and `notOneBox`; Naked Pair `sameTwo` and `remove`; Hidden Pair `remove`; Naked Subset `threeCells`, `remove`, `quad` and `quadRemove`; Hidden Subset `threeDigits`, `remove`, `complement`, `quad` and `quadRemove`; X-Wing `rowOne`, `rowTwo`, `caseOne`, `caseTwo` and `remove`; Fish `threeRows`, `caseOne`, `caseTwo`, `remove` and `jellyfishRemove`; XY-Wing `pivot`, `ends`, `caseOne`, `caseTwo`, `remove` and `nothingToRemove`; W-Wing `pair`, `linkRow`, `caseOne`, `caseTwo` and `remove`; XYZ-Wing `pivot`, `ends`, `caseFive`, `caseNine`, `casePivot`, `remove`, `wxyz` and `wxyzRemove`; X-Chain `strongRow`, `strongColumn`, `follow`, `ends` and `remove`; and XY-Chain `cells`, `start`, `middle`, `last`, `ends` and `remove`. Rules, Filling in and Naked Single SHALL keep whole sentences. Practice steps, hints, the game's hint mode, the Walkthrough and Game Review SHALL have neither beats nor a bubble.
+
+#### Scenario: Entering a step shows its first beat
+- **WHEN** the player moves to X-Wing's `caseOne`
+- **THEN** row 1, column 3 is lit at once, and a bubble beside it reads the first beat's sentence and "1/2", with no timer adding the next beat
+
+##### Example: moving through X-Wing's caseOne
+| Action | Beat shown | Bubble beside |
+| ------ | ---------- | ------------- |
+| enter the step | 1 of 2 | row 1, column 3 |
+| tap the bubble | 2 of 2 | row 7, column 7 |
+| tap the board | next step, `caseTwo`, beat 1 | row 1, column 7 |
+| previous arrow | `caseOne`, beat 2 | row 7, column 7 |
+| replay | `caseOne`, beat 1 | row 1, column 3 |
+
+#### Scenario: Next goes through the beats first
+- **WHEN** the player presses Next on the first of a step's two beats, then again
+- **THEN** the first press shows the second beat, and the second goes to the next step
+
+#### Scenario: Going back shows the beat without its effect
+- **WHEN** the player presses the previous arrow on the second beat with motion allowed
+- **THEN** the first beat is shown and no cell carries `data-step-joining`
+
+#### Scenario: A step of one beat
+- **WHEN** the player moves to X-Wing's `remove`
+- **THEN** a bubble beside row 9, column 7 reads its sentence with no count, there is no replay button, and tapping the bubble goes to the next step
+
+#### Scenario: No bubble without beats
+- **WHEN** an explanation step has no beats, or the step is a practice step
+- **THEN** no bubble and no replay button are shown, and the board shows the full marks at once
+
+#### Scenario: Motion off keeps the beats
+- **WHEN** motion effects are off in Settings, or the system asks for reduced motion, and the player taps through a step with beats
+- **THEN** each tap shows the next beat at once, without a light-up effect, a bubble animation or a colour transition, and replay still works
+
+#### Scenario: The sentences follow the language
+- **WHEN** the player switches the language on a step with beats
+- **THEN** the bubble's sentence, the panel's sentences and the replay button's accessible name switch language
+
+
+<!-- @trace
+source: lesson-sequential-highlight
+updated: 2026-11-17
+code:
+  - docs/style-research/project/PickerA.dc.html
+  - docs/style-research/generator/glyphs.py
+  - docs/style-research/project/MomentsChalk.dc.html
+  - src/presentation/components/step-presentation/StepNavigator.vue
+  - docs/style-research/project/IconsAll.dc.html
+  - docs/style-research/generator/round1/Pixel.dc.html
+  - docs/style-research/generator/stepcoach/board-xWing.json
+  - src/presentation/i18n/messages/lessons/contentHardEn.ts
+  - src/style/styles/pixel/skin.css
+  - docs/style-research/project/PadMinimal.dc.html
+  - docs/style-research/project/StrokeWriting.dc.html
+  - docs/style-research/project/Blueprint.dc.html
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/index.css
+  - docs/style-research/project/PadChalk.dc.html
+  - docs/style-research/project/PadTactile.dc.html
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - docs/style-research/generator/pixelicon.py
+  - docs/style-research/generator/round1/canvas.json
+  - src/domain/lessons/verifyLesson.ts
+  - src/presentation/i18n/messages/lessons/contentHardZhHant.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/theme/paletteBuilder.ts
+  - src/style/styles/cyber/skin.css
+  - docs/style-research/project/GroupMinimal.dc.html
+  - docs/style-research/project/MomentsMinimal.dc.html
+  - docs/style-research/project/PadPaper.dc.html
+  - docs/style-research/generator/markup.py
+  - src/assets/fonts/noto-serif-tc.woff2
+  - docs/style-research/generator/lucide_icons.json
+  - docs/style-research/project/GroupChalk.dc.html
+  - docs/style-research/generator/stepjoin.py
+  - docs/style-research/generator/stepcoach/board-blueprint-xWing.json
+  - docs/style-research/project/canvas.json
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - docs/style-research/project/PickerB.dc.html
+  - docs/style-research/project/MomentsInk.dc.html
+  - docs/style-research/generator/padboards.py
+  - docs/style-research/generator/appcss.py
+  - docs/style-research/generator/stepcoach/grid-boxes.json
+  - src/domain/lessons/stepMarks.ts
+  - docs/style-research/generator/stepcoach/board-hiddenSubset.json
+  - docs/style-research/project/GroupPixel.dc.html
+  - docs/style-research/project/StepCoach320.dc.html
+  - src/presentation/i18n/messages/lessons/en.ts
+  - src/presentation/pages/lessons/LessonTaps.vue
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/presentation/pages/lessons/frameRuns.ts
+  - src/domain/lessons/content/hard.ts
+  - docs/style-research/generator/stepcoach/stage-boxes.json
+  - docs/style-research/project/StepJoin.dc.html
+  - docs/style-research/generator/stepjoin/board-blueprint.html
+  - docs/style-research/generator/stepcoach_capture.py
+  - src/style/styles/aurora/skin.css
+  - src/presentation/components/board-cell/Cell.vue
+  - docs/style-research/generator/picker.py
+  - docs/style-research/project/PadPixel.dc.html
+  - docs/style-research/generator/iconstyles.py
+  - docs/style-research/project/IconsDirection.dc.html
+  - src/presentation/pages/lessons/LessonFrames.vue
+  - src/style/styles/blueprint/skin.css
+  - docs/style-research/project/GroupInk.dc.html
+  - docs/style-research/generator/solve.py
+  - docs/style-research/generator/iconset.py
+  - docs/style-research/generator/stepjoin/roots.json
+  - docs/style-research/generator/extract.py
+  - docs/style-research/generator/logic.js
+  - src/presentation/i18n/messages/lessons/zh-Hant.ts
+  - docs/style-research/project/GroupPaper.dc.html
+  - docs/style-research/project/Chalk.dc.html
+  - docs/style-research/project/IconsMinimal.dc.html
+  - docs/style-research/project/Main.dc.html
+  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
+  - src/style/styles/tactile/skin.css
+  - docs/style-research/project/Cyber.dc.html
+  - docs/style-research/project/PadInk.dc.html
+  - src/presentation/pages/lessons/lessonCellView.ts
+  - docs/style-research/generator/stepcoach/board-blueprint-xyChain.json
+  - docs/style-research/project/GroupBlueprint.dc.html
+  - docs/style-research/generator/gen.py
+  - docs/style-research/generator/round1/Cyber.dc.html
+  - docs/style-research/project/GroupAurora.dc.html
+  - docs/style-research/project/Ink.dc.html
+  - docs/style-research/generator/stepjoin/board-default.html
+  - docs/style-research/project/MomentsPixel.dc.html
+  - docs/style-research/project/GroupCyber.dc.html
+  - docs/style-research/project/PadAurora.dc.html
+  - docs/style-research/project/PadCyber.dc.html
+  - src/assets/fonts/noto-sans-tc.woff2
+  - docs/style-research/generator/iconinventory.py
+  - docs/style-research/generator/icons.py
+  - src/style/styles/paper/skin.css
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/pages/lessons/useLessonBeats.ts
+  - docs/style-research/project/MomentsAurora.dc.html
+  - docs/style-research/project/Pixel.dc.html
+  - src/presentation/pages/lessons/LessonCoach.vue
+  - docs/style-research/generator/round1/Ink.dc.html
+  - docs/style-research/project/MomentsTactile.dc.html
+  - docs/style-research/generator/stepcoach/board-blueprint-hiddenSubset.json
+  - src/domain/lessons/content/medium.ts
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/style/styles/chalkboard/skin.css
+  - docs/style-research/generator/round1/Main.dc.html
+  - src/style/styles/ink/skin.css
+  - docs/style-research/project/StepCoach390.dc.html
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - docs/style-research/project/Aurora.dc.html
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/domain/lessons/Lesson.ts
+  - src/domain/lessons/content/helpers.ts
+  - docs/style-research/generator/export_icons.py
+  - docs/style-research/generator/round1/Aurora.dc.html
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/presentation/pages/lessons/coachTails.ts
+  - docs/style-research/project/PickerC.dc.html
+  - src/presentation/components/step-presentation/StepExplanation.vue
+  - docs/style-research/project/PickerFlow.dc.html
+  - docs/style-research/generator/stepcoach.py
+  - docs/style-research/generator/round1/Blueprint.dc.html
+  - docs/style-research/generator/flow.py
+  - docs/style-research/project/MomentsCyber.dc.html
+  - docs/style-research/generator/main.py
+  - docs/style-research/generator/skins.py
+  - docs/style-research/generator/stepcoach/bubble-heights.json
+  - docs/style-research/project/MomentsPaper.dc.html
+  - src/assets/fonts/cubic-11-characters.txt
+  - docs/style-research/generator/stepcoach/board-xyChain.json
+  - src/style/themes.generated.css
+  - docs/style-research/project/MomentsBlueprint.dc.html
+  - docs/style-research/generator/round1/Chalk.dc.html
+  - docs/style-research/generator/sharedcss.py
+  - docs/style-research/generator/stepjoin/assets.json
+  - docs/style-research/generator/stepcoach/screens.json
+  - docs/style-research/project/PadBlueprint.dc.html
+  - src/style/styles/minimal/skin.css
+  - docs/style-research/project/GroupTactile.dc.html
+  - src/presentation/components/board-cell/BoardCell.vue
+  - docs/style-research/generator/solveorder.json
+  - docs/style-research/generator/parts.json
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/step-presentation/stepCellView.ts
+tests:
+  - src/__tests__/presentation/components/board-cell/BoardCell.test.ts
+  - src/__tests__/presentation/pages/lessons/frameRuns.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
+  - src/__tests__/presentation/pages/lessons/lessonCellView.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
+  - src/__tests__/presentation/pages/lessons/useStuckNudge.test.ts
+  - src/__tests__/style/reducedMotion.test.ts
+  - src/__tests__/presentation/pages/lessons/useLessonBeats.test.ts
+  - src/__tests__/style/styles/ink/inkSkin.test.ts
+  - src/__tests__/presentation/components/board-cell/Cell.test.ts
+  - src/__tests__/style/styles/chalkboard/chalkboardSkin.test.ts
+  - src/__tests__/style/styles/paper/board.test.ts
+  - src/__tests__/domain/lessons/stepMarks.test.ts
+  - src/__tests__/presentation/components/step-presentation/StepNavigator.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
+  - src/__tests__/presentation/components/step-presentation/StepExplanation.test.ts
+-->
+
+---
+### Requirement: The panel keeps the sentences told so far
+On a step with beats, the explanation panel SHALL tell the beats' sentences as they come. In a window of any height it SHALL show every sentence up to the current beat as one paragraph, the current one marked in the lit cell's colour and the earlier ones dimmed, so after the last beat it holds the whole explanation. Where the paragraph does not fit, the panel SHALL scroll, the newest sentence kept in view, and SHALL NOT hold back the current sentence for the bubble alone (the owner's call, 2026-11-16: a short window's line saying where told sentences gather read as odd, and the words are on the board already). The bubble SHALL announce its sentence to screen readers, and the panel of a step with beats SHALL NOT announce it again.
+
+#### Scenario: A tall window grows the paragraph
+- **WHEN** the player reaches the second beat of XY-Chain's `cells` in a 390 × 844 window
+- **THEN** the panel shows the first two sentences, the second marked and the first dimmed
+
+#### Scenario: A short window grows the same paragraph
+- **WHEN** the player reaches the second beat of XY-Chain's `cells` in a 320 × 568 window
+- **THEN** the panel shows the first two sentences, the second marked and kept in view, and scrolls back to the first
+
+
+<!-- @trace
+source: lesson-sequential-highlight
+updated: 2026-11-17
+code:
+  - docs/style-research/project/PickerA.dc.html
+  - docs/style-research/generator/glyphs.py
+  - docs/style-research/project/MomentsChalk.dc.html
+  - src/presentation/components/step-presentation/StepNavigator.vue
+  - docs/style-research/project/IconsAll.dc.html
+  - docs/style-research/generator/round1/Pixel.dc.html
+  - docs/style-research/generator/stepcoach/board-xWing.json
+  - src/presentation/i18n/messages/lessons/contentHardEn.ts
+  - src/style/styles/pixel/skin.css
+  - docs/style-research/project/PadMinimal.dc.html
+  - docs/style-research/project/StrokeWriting.dc.html
+  - docs/style-research/project/Blueprint.dc.html
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/index.css
+  - docs/style-research/project/PadChalk.dc.html
+  - docs/style-research/project/PadTactile.dc.html
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - docs/style-research/generator/pixelicon.py
+  - docs/style-research/generator/round1/canvas.json
+  - src/domain/lessons/verifyLesson.ts
+  - src/presentation/i18n/messages/lessons/contentHardZhHant.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/theme/paletteBuilder.ts
+  - src/style/styles/cyber/skin.css
+  - docs/style-research/project/GroupMinimal.dc.html
+  - docs/style-research/project/MomentsMinimal.dc.html
+  - docs/style-research/project/PadPaper.dc.html
+  - docs/style-research/generator/markup.py
+  - src/assets/fonts/noto-serif-tc.woff2
+  - docs/style-research/generator/lucide_icons.json
+  - docs/style-research/project/GroupChalk.dc.html
+  - docs/style-research/generator/stepjoin.py
+  - docs/style-research/generator/stepcoach/board-blueprint-xWing.json
+  - docs/style-research/project/canvas.json
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - docs/style-research/project/PickerB.dc.html
+  - docs/style-research/project/MomentsInk.dc.html
+  - docs/style-research/generator/padboards.py
+  - docs/style-research/generator/appcss.py
+  - docs/style-research/generator/stepcoach/grid-boxes.json
+  - src/domain/lessons/stepMarks.ts
+  - docs/style-research/generator/stepcoach/board-hiddenSubset.json
+  - docs/style-research/project/GroupPixel.dc.html
+  - docs/style-research/project/StepCoach320.dc.html
+  - src/presentation/i18n/messages/lessons/en.ts
+  - src/presentation/pages/lessons/LessonTaps.vue
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/presentation/pages/lessons/frameRuns.ts
+  - src/domain/lessons/content/hard.ts
+  - docs/style-research/generator/stepcoach/stage-boxes.json
+  - docs/style-research/project/StepJoin.dc.html
+  - docs/style-research/generator/stepjoin/board-blueprint.html
+  - docs/style-research/generator/stepcoach_capture.py
+  - src/style/styles/aurora/skin.css
+  - src/presentation/components/board-cell/Cell.vue
+  - docs/style-research/generator/picker.py
+  - docs/style-research/project/PadPixel.dc.html
+  - docs/style-research/generator/iconstyles.py
+  - docs/style-research/project/IconsDirection.dc.html
+  - src/presentation/pages/lessons/LessonFrames.vue
+  - src/style/styles/blueprint/skin.css
+  - docs/style-research/project/GroupInk.dc.html
+  - docs/style-research/generator/solve.py
+  - docs/style-research/generator/iconset.py
+  - docs/style-research/generator/stepjoin/roots.json
+  - docs/style-research/generator/extract.py
+  - docs/style-research/generator/logic.js
+  - src/presentation/i18n/messages/lessons/zh-Hant.ts
+  - docs/style-research/project/GroupPaper.dc.html
+  - docs/style-research/project/Chalk.dc.html
+  - docs/style-research/project/IconsMinimal.dc.html
+  - docs/style-research/project/Main.dc.html
+  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
+  - src/style/styles/tactile/skin.css
+  - docs/style-research/project/Cyber.dc.html
+  - docs/style-research/project/PadInk.dc.html
+  - src/presentation/pages/lessons/lessonCellView.ts
+  - docs/style-research/generator/stepcoach/board-blueprint-xyChain.json
+  - docs/style-research/project/GroupBlueprint.dc.html
+  - docs/style-research/generator/gen.py
+  - docs/style-research/generator/round1/Cyber.dc.html
+  - docs/style-research/project/GroupAurora.dc.html
+  - docs/style-research/project/Ink.dc.html
+  - docs/style-research/generator/stepjoin/board-default.html
+  - docs/style-research/project/MomentsPixel.dc.html
+  - docs/style-research/project/GroupCyber.dc.html
+  - docs/style-research/project/PadAurora.dc.html
+  - docs/style-research/project/PadCyber.dc.html
+  - src/assets/fonts/noto-sans-tc.woff2
+  - docs/style-research/generator/iconinventory.py
+  - docs/style-research/generator/icons.py
+  - src/style/styles/paper/skin.css
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/pages/lessons/useLessonBeats.ts
+  - docs/style-research/project/MomentsAurora.dc.html
+  - docs/style-research/project/Pixel.dc.html
+  - src/presentation/pages/lessons/LessonCoach.vue
+  - docs/style-research/generator/round1/Ink.dc.html
+  - docs/style-research/project/MomentsTactile.dc.html
+  - docs/style-research/generator/stepcoach/board-blueprint-hiddenSubset.json
+  - src/domain/lessons/content/medium.ts
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/style/styles/chalkboard/skin.css
+  - docs/style-research/generator/round1/Main.dc.html
+  - src/style/styles/ink/skin.css
+  - docs/style-research/project/StepCoach390.dc.html
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - docs/style-research/project/Aurora.dc.html
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/domain/lessons/Lesson.ts
+  - src/domain/lessons/content/helpers.ts
+  - docs/style-research/generator/export_icons.py
+  - docs/style-research/generator/round1/Aurora.dc.html
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/presentation/pages/lessons/coachTails.ts
+  - docs/style-research/project/PickerC.dc.html
+  - src/presentation/components/step-presentation/StepExplanation.vue
+  - docs/style-research/project/PickerFlow.dc.html
+  - docs/style-research/generator/stepcoach.py
+  - docs/style-research/generator/round1/Blueprint.dc.html
+  - docs/style-research/generator/flow.py
+  - docs/style-research/project/MomentsCyber.dc.html
+  - docs/style-research/generator/main.py
+  - docs/style-research/generator/skins.py
+  - docs/style-research/generator/stepcoach/bubble-heights.json
+  - docs/style-research/project/MomentsPaper.dc.html
+  - src/assets/fonts/cubic-11-characters.txt
+  - docs/style-research/generator/stepcoach/board-xyChain.json
+  - src/style/themes.generated.css
+  - docs/style-research/project/MomentsBlueprint.dc.html
+  - docs/style-research/generator/round1/Chalk.dc.html
+  - docs/style-research/generator/sharedcss.py
+  - docs/style-research/generator/stepjoin/assets.json
+  - docs/style-research/generator/stepcoach/screens.json
+  - docs/style-research/project/PadBlueprint.dc.html
+  - src/style/styles/minimal/skin.css
+  - docs/style-research/project/GroupTactile.dc.html
+  - src/presentation/components/board-cell/BoardCell.vue
+  - docs/style-research/generator/solveorder.json
+  - docs/style-research/generator/parts.json
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/step-presentation/stepCellView.ts
+tests:
+  - src/__tests__/presentation/components/board-cell/BoardCell.test.ts
+  - src/__tests__/presentation/pages/lessons/frameRuns.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
+  - src/__tests__/presentation/pages/lessons/lessonCellView.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
+  - src/__tests__/presentation/pages/lessons/useStuckNudge.test.ts
+  - src/__tests__/style/reducedMotion.test.ts
+  - src/__tests__/presentation/pages/lessons/useLessonBeats.test.ts
+  - src/__tests__/style/styles/ink/inkSkin.test.ts
+  - src/__tests__/presentation/components/board-cell/Cell.test.ts
+  - src/__tests__/style/styles/chalkboard/chalkboardSkin.test.ts
+  - src/__tests__/style/styles/paper/board.test.ts
+  - src/__tests__/domain/lessons/stepMarks.test.ts
+  - src/__tests__/presentation/components/step-presentation/StepNavigator.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
+  - src/__tests__/presentation/components/step-presentation/StepExplanation.test.ts
+-->
+
+---
+### Requirement: Beats are verified against the full marks
+The lesson content tests SHALL check every step with beats: its full marks, the base marks with every beat added, SHALL give the same board and links as the marks the step had before this change (Hidden Single excepted, as laid out again by the owner); the solver SHALL still check any removal against the full marks; every beat SHALL have its sentence in both languages; and the cell each beat points at SHALL be one of the cells that beat changes, or, for a beat that adds no marks or links, the cell of the beat before it; on a step whose beats frame where they look, instead, the cell each beat points at SHALL lie in that beat's frame.
+
+#### Scenario: A beat that changes the full picture
+- **WHEN** a step's beats, added together, mark a cell differently from the step's earlier marks
+- **THEN** the lesson content tests fail and name the step
+
+#### Scenario: Every listed step has beats
+- **WHEN** the lesson content tests run
+- **THEN** they fail if any of the listed steps has no beats
+
+#### Scenario: A beat points at a cell it does not change
+- **WHEN** a beat that adds marks points at a cell it leaves as it was, or a beat that adds nothing points at a cell other than the last beat's
+- **THEN** the lesson content tests fail and name the step and the beat
+
+
+<!-- @trace
+source: lesson-sequential-highlight
+updated: 2026-11-17
+code:
+  - docs/style-research/project/PickerA.dc.html
+  - docs/style-research/generator/glyphs.py
+  - docs/style-research/project/MomentsChalk.dc.html
+  - src/presentation/components/step-presentation/StepNavigator.vue
+  - docs/style-research/project/IconsAll.dc.html
+  - docs/style-research/generator/round1/Pixel.dc.html
+  - docs/style-research/generator/stepcoach/board-xWing.json
+  - src/presentation/i18n/messages/lessons/contentHardEn.ts
+  - src/style/styles/pixel/skin.css
+  - docs/style-research/project/PadMinimal.dc.html
+  - docs/style-research/project/StrokeWriting.dc.html
+  - docs/style-research/project/Blueprint.dc.html
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/index.css
+  - docs/style-research/project/PadChalk.dc.html
+  - docs/style-research/project/PadTactile.dc.html
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - docs/style-research/generator/pixelicon.py
+  - docs/style-research/generator/round1/canvas.json
+  - src/domain/lessons/verifyLesson.ts
+  - src/presentation/i18n/messages/lessons/contentHardZhHant.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/theme/paletteBuilder.ts
+  - src/style/styles/cyber/skin.css
+  - docs/style-research/project/GroupMinimal.dc.html
+  - docs/style-research/project/MomentsMinimal.dc.html
+  - docs/style-research/project/PadPaper.dc.html
+  - docs/style-research/generator/markup.py
+  - src/assets/fonts/noto-serif-tc.woff2
+  - docs/style-research/generator/lucide_icons.json
+  - docs/style-research/project/GroupChalk.dc.html
+  - docs/style-research/generator/stepjoin.py
+  - docs/style-research/generator/stepcoach/board-blueprint-xWing.json
+  - docs/style-research/project/canvas.json
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - docs/style-research/project/PickerB.dc.html
+  - docs/style-research/project/MomentsInk.dc.html
+  - docs/style-research/generator/padboards.py
+  - docs/style-research/generator/appcss.py
+  - docs/style-research/generator/stepcoach/grid-boxes.json
+  - src/domain/lessons/stepMarks.ts
+  - docs/style-research/generator/stepcoach/board-hiddenSubset.json
+  - docs/style-research/project/GroupPixel.dc.html
+  - docs/style-research/project/StepCoach320.dc.html
+  - src/presentation/i18n/messages/lessons/en.ts
+  - src/presentation/pages/lessons/LessonTaps.vue
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/presentation/pages/lessons/frameRuns.ts
+  - src/domain/lessons/content/hard.ts
+  - docs/style-research/generator/stepcoach/stage-boxes.json
+  - docs/style-research/project/StepJoin.dc.html
+  - docs/style-research/generator/stepjoin/board-blueprint.html
+  - docs/style-research/generator/stepcoach_capture.py
+  - src/style/styles/aurora/skin.css
+  - src/presentation/components/board-cell/Cell.vue
+  - docs/style-research/generator/picker.py
+  - docs/style-research/project/PadPixel.dc.html
+  - docs/style-research/generator/iconstyles.py
+  - docs/style-research/project/IconsDirection.dc.html
+  - src/presentation/pages/lessons/LessonFrames.vue
+  - src/style/styles/blueprint/skin.css
+  - docs/style-research/project/GroupInk.dc.html
+  - docs/style-research/generator/solve.py
+  - docs/style-research/generator/iconset.py
+  - docs/style-research/generator/stepjoin/roots.json
+  - docs/style-research/generator/extract.py
+  - docs/style-research/generator/logic.js
+  - src/presentation/i18n/messages/lessons/zh-Hant.ts
+  - docs/style-research/project/GroupPaper.dc.html
+  - docs/style-research/project/Chalk.dc.html
+  - docs/style-research/project/IconsMinimal.dc.html
+  - docs/style-research/project/Main.dc.html
+  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
+  - src/style/styles/tactile/skin.css
+  - docs/style-research/project/Cyber.dc.html
+  - docs/style-research/project/PadInk.dc.html
+  - src/presentation/pages/lessons/lessonCellView.ts
+  - docs/style-research/generator/stepcoach/board-blueprint-xyChain.json
+  - docs/style-research/project/GroupBlueprint.dc.html
+  - docs/style-research/generator/gen.py
+  - docs/style-research/generator/round1/Cyber.dc.html
+  - docs/style-research/project/GroupAurora.dc.html
+  - docs/style-research/project/Ink.dc.html
+  - docs/style-research/generator/stepjoin/board-default.html
+  - docs/style-research/project/MomentsPixel.dc.html
+  - docs/style-research/project/GroupCyber.dc.html
+  - docs/style-research/project/PadAurora.dc.html
+  - docs/style-research/project/PadCyber.dc.html
+  - src/assets/fonts/noto-sans-tc.woff2
+  - docs/style-research/generator/iconinventory.py
+  - docs/style-research/generator/icons.py
+  - src/style/styles/paper/skin.css
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/pages/lessons/useLessonBeats.ts
+  - docs/style-research/project/MomentsAurora.dc.html
+  - docs/style-research/project/Pixel.dc.html
+  - src/presentation/pages/lessons/LessonCoach.vue
+  - docs/style-research/generator/round1/Ink.dc.html
+  - docs/style-research/project/MomentsTactile.dc.html
+  - docs/style-research/generator/stepcoach/board-blueprint-hiddenSubset.json
+  - src/domain/lessons/content/medium.ts
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/style/styles/chalkboard/skin.css
+  - docs/style-research/generator/round1/Main.dc.html
+  - src/style/styles/ink/skin.css
+  - docs/style-research/project/StepCoach390.dc.html
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - docs/style-research/project/Aurora.dc.html
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/domain/lessons/Lesson.ts
+  - src/domain/lessons/content/helpers.ts
+  - docs/style-research/generator/export_icons.py
+  - docs/style-research/generator/round1/Aurora.dc.html
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/presentation/pages/lessons/coachTails.ts
+  - docs/style-research/project/PickerC.dc.html
+  - src/presentation/components/step-presentation/StepExplanation.vue
+  - docs/style-research/project/PickerFlow.dc.html
+  - docs/style-research/generator/stepcoach.py
+  - docs/style-research/generator/round1/Blueprint.dc.html
+  - docs/style-research/generator/flow.py
+  - docs/style-research/project/MomentsCyber.dc.html
+  - docs/style-research/generator/main.py
+  - docs/style-research/generator/skins.py
+  - docs/style-research/generator/stepcoach/bubble-heights.json
+  - docs/style-research/project/MomentsPaper.dc.html
+  - src/assets/fonts/cubic-11-characters.txt
+  - docs/style-research/generator/stepcoach/board-xyChain.json
+  - src/style/themes.generated.css
+  - docs/style-research/project/MomentsBlueprint.dc.html
+  - docs/style-research/generator/round1/Chalk.dc.html
+  - docs/style-research/generator/sharedcss.py
+  - docs/style-research/generator/stepjoin/assets.json
+  - docs/style-research/generator/stepcoach/screens.json
+  - docs/style-research/project/PadBlueprint.dc.html
+  - src/style/styles/minimal/skin.css
+  - docs/style-research/project/GroupTactile.dc.html
+  - src/presentation/components/board-cell/BoardCell.vue
+  - docs/style-research/generator/solveorder.json
+  - docs/style-research/generator/parts.json
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/step-presentation/stepCellView.ts
+tests:
+  - src/__tests__/presentation/components/board-cell/BoardCell.test.ts
+  - src/__tests__/presentation/pages/lessons/frameRuns.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
+  - src/__tests__/presentation/pages/lessons/lessonCellView.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
+  - src/__tests__/presentation/pages/lessons/useStuckNudge.test.ts
+  - src/__tests__/style/reducedMotion.test.ts
+  - src/__tests__/presentation/pages/lessons/useLessonBeats.test.ts
+  - src/__tests__/style/styles/ink/inkSkin.test.ts
+  - src/__tests__/presentation/components/board-cell/Cell.test.ts
+  - src/__tests__/style/styles/chalkboard/chalkboardSkin.test.ts
+  - src/__tests__/style/styles/paper/board.test.ts
+  - src/__tests__/domain/lessons/stepMarks.test.ts
+  - src/__tests__/presentation/components/step-presentation/StepNavigator.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
+  - src/__tests__/presentation/components/step-presentation/StepExplanation.test.ts
+-->
+
+---
+### Requirement: Hidden Single is told as the owner laid it out
+Hidden Single SHALL have 17 steps, in this order: `lookAtBox` (one beat, box 1 framed), `firstRow`, `secondRow`, `onlyCell`, `lookAtRow` (one beat, row 9 framed), `rowColumn`, `rowBox`, `rowOnly` (one beat), `supposeFits`, `supposeFollows`, `supposeFails`, `onlyCertain`, a practice lighting any 3, the practice placing box 2's 3, the practice placing row 7's 8, the practice on their own, and the closing step. Each beat SHALL frame the place its sentence is about: the house itself when the sentence asks to look at one, or otherwise the cell the sentence names, the house it lies in only coloured as the range. A beat SHALL light only what it talks about: digits lit by an earlier step are not lit again, and a beat MAY put its own range in place of the one before it, or clear it. The step on looking at boxes first (`boxesFirst`) and `rowOnly`'s second beat SHALL be gone, as they repeated what came before. The lighting practice SHALL show where to tap with the tap ripple and SHALL have no hints.
+
+#### Scenario: The first row's 7
+- **WHEN** the player reaches `firstRow`'s first beat
+- **THEN** row 1 is coloured as the range, row 1, column 7 is lit and framed, box 1 is not coloured, and no other cell is framed
+
+#### Scenario: A beat that moves the range
+- **WHEN** the player moves from `supposeFollows`'s first beat to its second
+- **THEN** column 4 stops being coloured, row 6 is coloured, and row 6, column 3 is framed
+
+##### Example: Hidden Single's frames
+| Step | Beat | Range | Framed |
+| ---- | ---- | ----- | ------ |
+| `lookAtBox` | 1 | box 1 | box 1 |
+| `firstRow` | 2 | row 1 | row 1, columns 1–3 |
+| `onlyCell` | 1–3 | box 1 | row 3, column 3 |
+| `rowBox` | 2 | box 9 | row 9, columns 7–9 |
+| `supposeFits` | 2 | none | row 8, column 4 |
+| `supposeFails` | 1 | column 3 | row 3, column 3 |
+
+
+<!-- @trace
+source: lesson-sequential-highlight
+updated: 2026-11-17
+code:
+  - docs/style-research/project/PickerA.dc.html
+  - docs/style-research/generator/glyphs.py
+  - docs/style-research/project/MomentsChalk.dc.html
+  - src/presentation/components/step-presentation/StepNavigator.vue
+  - docs/style-research/project/IconsAll.dc.html
+  - docs/style-research/generator/round1/Pixel.dc.html
+  - docs/style-research/generator/stepcoach/board-xWing.json
+  - src/presentation/i18n/messages/lessons/contentHardEn.ts
+  - src/style/styles/pixel/skin.css
+  - docs/style-research/project/PadMinimal.dc.html
+  - docs/style-research/project/StrokeWriting.dc.html
+  - docs/style-research/project/Blueprint.dc.html
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/index.css
+  - docs/style-research/project/PadChalk.dc.html
+  - docs/style-research/project/PadTactile.dc.html
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - docs/style-research/generator/pixelicon.py
+  - docs/style-research/generator/round1/canvas.json
+  - src/domain/lessons/verifyLesson.ts
+  - src/presentation/i18n/messages/lessons/contentHardZhHant.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/theme/paletteBuilder.ts
+  - src/style/styles/cyber/skin.css
+  - docs/style-research/project/GroupMinimal.dc.html
+  - docs/style-research/project/MomentsMinimal.dc.html
+  - docs/style-research/project/PadPaper.dc.html
+  - docs/style-research/generator/markup.py
+  - src/assets/fonts/noto-serif-tc.woff2
+  - docs/style-research/generator/lucide_icons.json
+  - docs/style-research/project/GroupChalk.dc.html
+  - docs/style-research/generator/stepjoin.py
+  - docs/style-research/generator/stepcoach/board-blueprint-xWing.json
+  - docs/style-research/project/canvas.json
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - docs/style-research/project/PickerB.dc.html
+  - docs/style-research/project/MomentsInk.dc.html
+  - docs/style-research/generator/padboards.py
+  - docs/style-research/generator/appcss.py
+  - docs/style-research/generator/stepcoach/grid-boxes.json
+  - src/domain/lessons/stepMarks.ts
+  - docs/style-research/generator/stepcoach/board-hiddenSubset.json
+  - docs/style-research/project/GroupPixel.dc.html
+  - docs/style-research/project/StepCoach320.dc.html
+  - src/presentation/i18n/messages/lessons/en.ts
+  - src/presentation/pages/lessons/LessonTaps.vue
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/presentation/pages/lessons/frameRuns.ts
+  - src/domain/lessons/content/hard.ts
+  - docs/style-research/generator/stepcoach/stage-boxes.json
+  - docs/style-research/project/StepJoin.dc.html
+  - docs/style-research/generator/stepjoin/board-blueprint.html
+  - docs/style-research/generator/stepcoach_capture.py
+  - src/style/styles/aurora/skin.css
+  - src/presentation/components/board-cell/Cell.vue
+  - docs/style-research/generator/picker.py
+  - docs/style-research/project/PadPixel.dc.html
+  - docs/style-research/generator/iconstyles.py
+  - docs/style-research/project/IconsDirection.dc.html
+  - src/presentation/pages/lessons/LessonFrames.vue
+  - src/style/styles/blueprint/skin.css
+  - docs/style-research/project/GroupInk.dc.html
+  - docs/style-research/generator/solve.py
+  - docs/style-research/generator/iconset.py
+  - docs/style-research/generator/stepjoin/roots.json
+  - docs/style-research/generator/extract.py
+  - docs/style-research/generator/logic.js
+  - src/presentation/i18n/messages/lessons/zh-Hant.ts
+  - docs/style-research/project/GroupPaper.dc.html
+  - docs/style-research/project/Chalk.dc.html
+  - docs/style-research/project/IconsMinimal.dc.html
+  - docs/style-research/project/Main.dc.html
+  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
+  - src/style/styles/tactile/skin.css
+  - docs/style-research/project/Cyber.dc.html
+  - docs/style-research/project/PadInk.dc.html
+  - src/presentation/pages/lessons/lessonCellView.ts
+  - docs/style-research/generator/stepcoach/board-blueprint-xyChain.json
+  - docs/style-research/project/GroupBlueprint.dc.html
+  - docs/style-research/generator/gen.py
+  - docs/style-research/generator/round1/Cyber.dc.html
+  - docs/style-research/project/GroupAurora.dc.html
+  - docs/style-research/project/Ink.dc.html
+  - docs/style-research/generator/stepjoin/board-default.html
+  - docs/style-research/project/MomentsPixel.dc.html
+  - docs/style-research/project/GroupCyber.dc.html
+  - docs/style-research/project/PadAurora.dc.html
+  - docs/style-research/project/PadCyber.dc.html
+  - src/assets/fonts/noto-sans-tc.woff2
+  - docs/style-research/generator/iconinventory.py
+  - docs/style-research/generator/icons.py
+  - src/style/styles/paper/skin.css
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/pages/lessons/useLessonBeats.ts
+  - docs/style-research/project/MomentsAurora.dc.html
+  - docs/style-research/project/Pixel.dc.html
+  - src/presentation/pages/lessons/LessonCoach.vue
+  - docs/style-research/generator/round1/Ink.dc.html
+  - docs/style-research/project/MomentsTactile.dc.html
+  - docs/style-research/generator/stepcoach/board-blueprint-hiddenSubset.json
+  - src/domain/lessons/content/medium.ts
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/style/styles/chalkboard/skin.css
+  - docs/style-research/generator/round1/Main.dc.html
+  - src/style/styles/ink/skin.css
+  - docs/style-research/project/StepCoach390.dc.html
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - docs/style-research/project/Aurora.dc.html
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/domain/lessons/Lesson.ts
+  - src/domain/lessons/content/helpers.ts
+  - docs/style-research/generator/export_icons.py
+  - docs/style-research/generator/round1/Aurora.dc.html
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/presentation/pages/lessons/coachTails.ts
+  - docs/style-research/project/PickerC.dc.html
+  - src/presentation/components/step-presentation/StepExplanation.vue
+  - docs/style-research/project/PickerFlow.dc.html
+  - docs/style-research/generator/stepcoach.py
+  - docs/style-research/generator/round1/Blueprint.dc.html
+  - docs/style-research/generator/flow.py
+  - docs/style-research/project/MomentsCyber.dc.html
+  - docs/style-research/generator/main.py
+  - docs/style-research/generator/skins.py
+  - docs/style-research/generator/stepcoach/bubble-heights.json
+  - docs/style-research/project/MomentsPaper.dc.html
+  - src/assets/fonts/cubic-11-characters.txt
+  - docs/style-research/generator/stepcoach/board-xyChain.json
+  - src/style/themes.generated.css
+  - docs/style-research/project/MomentsBlueprint.dc.html
+  - docs/style-research/generator/round1/Chalk.dc.html
+  - docs/style-research/generator/sharedcss.py
+  - docs/style-research/generator/stepjoin/assets.json
+  - docs/style-research/generator/stepcoach/screens.json
+  - docs/style-research/project/PadBlueprint.dc.html
+  - src/style/styles/minimal/skin.css
+  - docs/style-research/project/GroupTactile.dc.html
+  - src/presentation/components/board-cell/BoardCell.vue
+  - docs/style-research/generator/solveorder.json
+  - docs/style-research/generator/parts.json
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/step-presentation/stepCellView.ts
+tests:
+  - src/__tests__/presentation/components/board-cell/BoardCell.test.ts
+  - src/__tests__/presentation/pages/lessons/frameRuns.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
+  - src/__tests__/presentation/pages/lessons/lessonCellView.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
+  - src/__tests__/presentation/pages/lessons/useStuckNudge.test.ts
+  - src/__tests__/style/reducedMotion.test.ts
+  - src/__tests__/presentation/pages/lessons/useLessonBeats.test.ts
+  - src/__tests__/style/styles/ink/inkSkin.test.ts
+  - src/__tests__/presentation/components/board-cell/Cell.test.ts
+  - src/__tests__/style/styles/chalkboard/chalkboardSkin.test.ts
+  - src/__tests__/style/styles/paper/board.test.ts
+  - src/__tests__/domain/lessons/stepMarks.test.ts
+  - src/__tests__/presentation/components/step-presentation/StepNavigator.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
+  - src/__tests__/presentation/components/step-presentation/StepExplanation.test.ts
+-->
+
+---
+### Requirement: Filling in teaches lighting a digit
+Filling in SHALL have 8 steps: filling a digit, its practice, the tip that tapping a digit on the board lights every matching digit (each 7 on the board lit and framed), a practice lighting any 3, notes, their practice, Auto Notes, and the closing step, whose takeaway names lighting a digit too. The tip SHALL NOT name Hidden Single, as the basics can be taken in any order. Every practice in Filling in SHALL show where to tap with the tap ripple; the lighting practice SHALL have no hints.
+
+#### Scenario: Lighting before notes
+- **WHEN** the player finishes Filling in's first practice
+- **THEN** the next step is the tip on lighting digits, with each 7 on the board framed, followed by a practice lighting any 3
+
+<!-- @trace
+source: lesson-sequential-highlight
+updated: 2026-11-17
+code:
+  - docs/style-research/project/PickerA.dc.html
+  - docs/style-research/generator/glyphs.py
+  - docs/style-research/project/MomentsChalk.dc.html
+  - src/presentation/components/step-presentation/StepNavigator.vue
+  - docs/style-research/project/IconsAll.dc.html
+  - docs/style-research/generator/round1/Pixel.dc.html
+  - docs/style-research/generator/stepcoach/board-xWing.json
+  - src/presentation/i18n/messages/lessons/contentHardEn.ts
+  - src/style/styles/pixel/skin.css
+  - docs/style-research/project/PadMinimal.dc.html
+  - docs/style-research/project/StrokeWriting.dc.html
+  - docs/style-research/project/Blueprint.dc.html
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/index.css
+  - docs/style-research/project/PadChalk.dc.html
+  - docs/style-research/project/PadTactile.dc.html
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - docs/style-research/generator/pixelicon.py
+  - docs/style-research/generator/round1/canvas.json
+  - src/domain/lessons/verifyLesson.ts
+  - src/presentation/i18n/messages/lessons/contentHardZhHant.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/theme/paletteBuilder.ts
+  - src/style/styles/cyber/skin.css
+  - docs/style-research/project/GroupMinimal.dc.html
+  - docs/style-research/project/MomentsMinimal.dc.html
+  - docs/style-research/project/PadPaper.dc.html
+  - docs/style-research/generator/markup.py
+  - src/assets/fonts/noto-serif-tc.woff2
+  - docs/style-research/generator/lucide_icons.json
+  - docs/style-research/project/GroupChalk.dc.html
+  - docs/style-research/generator/stepjoin.py
+  - docs/style-research/generator/stepcoach/board-blueprint-xWing.json
+  - docs/style-research/project/canvas.json
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - docs/style-research/project/PickerB.dc.html
+  - docs/style-research/project/MomentsInk.dc.html
+  - docs/style-research/generator/padboards.py
+  - docs/style-research/generator/appcss.py
+  - docs/style-research/generator/stepcoach/grid-boxes.json
+  - src/domain/lessons/stepMarks.ts
+  - docs/style-research/generator/stepcoach/board-hiddenSubset.json
+  - docs/style-research/project/GroupPixel.dc.html
+  - docs/style-research/project/StepCoach320.dc.html
+  - src/presentation/i18n/messages/lessons/en.ts
+  - src/presentation/pages/lessons/LessonTaps.vue
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/presentation/pages/lessons/frameRuns.ts
+  - src/domain/lessons/content/hard.ts
+  - docs/style-research/generator/stepcoach/stage-boxes.json
+  - docs/style-research/project/StepJoin.dc.html
+  - docs/style-research/generator/stepjoin/board-blueprint.html
+  - docs/style-research/generator/stepcoach_capture.py
+  - src/style/styles/aurora/skin.css
+  - src/presentation/components/board-cell/Cell.vue
+  - docs/style-research/generator/picker.py
+  - docs/style-research/project/PadPixel.dc.html
+  - docs/style-research/generator/iconstyles.py
+  - docs/style-research/project/IconsDirection.dc.html
+  - src/presentation/pages/lessons/LessonFrames.vue
+  - src/style/styles/blueprint/skin.css
+  - docs/style-research/project/GroupInk.dc.html
+  - docs/style-research/generator/solve.py
+  - docs/style-research/generator/iconset.py
+  - docs/style-research/generator/stepjoin/roots.json
+  - docs/style-research/generator/extract.py
+  - docs/style-research/generator/logic.js
+  - src/presentation/i18n/messages/lessons/zh-Hant.ts
+  - docs/style-research/project/GroupPaper.dc.html
+  - docs/style-research/project/Chalk.dc.html
+  - docs/style-research/project/IconsMinimal.dc.html
+  - docs/style-research/project/Main.dc.html
+  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
+  - src/style/styles/tactile/skin.css
+  - docs/style-research/project/Cyber.dc.html
+  - docs/style-research/project/PadInk.dc.html
+  - src/presentation/pages/lessons/lessonCellView.ts
+  - docs/style-research/generator/stepcoach/board-blueprint-xyChain.json
+  - docs/style-research/project/GroupBlueprint.dc.html
+  - docs/style-research/generator/gen.py
+  - docs/style-research/generator/round1/Cyber.dc.html
+  - docs/style-research/project/GroupAurora.dc.html
+  - docs/style-research/project/Ink.dc.html
+  - docs/style-research/generator/stepjoin/board-default.html
+  - docs/style-research/project/MomentsPixel.dc.html
+  - docs/style-research/project/GroupCyber.dc.html
+  - docs/style-research/project/PadAurora.dc.html
+  - docs/style-research/project/PadCyber.dc.html
+  - src/assets/fonts/noto-sans-tc.woff2
+  - docs/style-research/generator/iconinventory.py
+  - docs/style-research/generator/icons.py
+  - src/style/styles/paper/skin.css
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/pages/lessons/useLessonBeats.ts
+  - docs/style-research/project/MomentsAurora.dc.html
+  - docs/style-research/project/Pixel.dc.html
+  - src/presentation/pages/lessons/LessonCoach.vue
+  - docs/style-research/generator/round1/Ink.dc.html
+  - docs/style-research/project/MomentsTactile.dc.html
+  - docs/style-research/generator/stepcoach/board-blueprint-hiddenSubset.json
+  - src/domain/lessons/content/medium.ts
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/style/styles/chalkboard/skin.css
+  - docs/style-research/generator/round1/Main.dc.html
+  - src/style/styles/ink/skin.css
+  - docs/style-research/project/StepCoach390.dc.html
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - docs/style-research/project/Aurora.dc.html
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/domain/lessons/Lesson.ts
+  - src/domain/lessons/content/helpers.ts
+  - docs/style-research/generator/export_icons.py
+  - docs/style-research/generator/round1/Aurora.dc.html
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/presentation/pages/lessons/coachTails.ts
+  - docs/style-research/project/PickerC.dc.html
+  - src/presentation/components/step-presentation/StepExplanation.vue
+  - docs/style-research/project/PickerFlow.dc.html
+  - docs/style-research/generator/stepcoach.py
+  - docs/style-research/generator/round1/Blueprint.dc.html
+  - docs/style-research/generator/flow.py
+  - docs/style-research/project/MomentsCyber.dc.html
+  - docs/style-research/generator/main.py
+  - docs/style-research/generator/skins.py
+  - docs/style-research/generator/stepcoach/bubble-heights.json
+  - docs/style-research/project/MomentsPaper.dc.html
+  - src/assets/fonts/cubic-11-characters.txt
+  - docs/style-research/generator/stepcoach/board-xyChain.json
+  - src/style/themes.generated.css
+  - docs/style-research/project/MomentsBlueprint.dc.html
+  - docs/style-research/generator/round1/Chalk.dc.html
+  - docs/style-research/generator/sharedcss.py
+  - docs/style-research/generator/stepjoin/assets.json
+  - docs/style-research/generator/stepcoach/screens.json
+  - docs/style-research/project/PadBlueprint.dc.html
+  - src/style/styles/minimal/skin.css
+  - docs/style-research/project/GroupTactile.dc.html
+  - src/presentation/components/board-cell/BoardCell.vue
+  - docs/style-research/generator/solveorder.json
+  - docs/style-research/generator/parts.json
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/step-presentation/stepCellView.ts
+tests:
+  - src/__tests__/presentation/components/board-cell/BoardCell.test.ts
+  - src/__tests__/presentation/pages/lessons/frameRuns.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
+  - src/__tests__/presentation/pages/lessons/lessonCellView.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
+  - src/__tests__/presentation/pages/lessons/useStuckNudge.test.ts
+  - src/__tests__/style/reducedMotion.test.ts
+  - src/__tests__/presentation/pages/lessons/useLessonBeats.test.ts
+  - src/__tests__/style/styles/ink/inkSkin.test.ts
+  - src/__tests__/presentation/components/board-cell/Cell.test.ts
+  - src/__tests__/style/styles/chalkboard/chalkboardSkin.test.ts
+  - src/__tests__/style/styles/paper/board.test.ts
+  - src/__tests__/domain/lessons/stepMarks.test.ts
+  - src/__tests__/presentation/components/step-presentation/StepNavigator.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
+  - src/__tests__/presentation/components/step-presentation/StepExplanation.test.ts
+-->
