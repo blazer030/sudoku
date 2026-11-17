@@ -52,7 +52,7 @@ On a step with beats, the explanation panel SHALL tell the beats' sentences as t
 - **THEN** the panel shows the first two sentences, the second marked and kept in view, and scrolls back to the first
 
 ### Requirement: Beats are verified against the full marks
-The lesson content tests SHALL check every step with beats: its full marks, the base marks with every beat added, SHALL give the same board and links as the marks the step had before this change (Hidden Single excepted, as laid out again by the owner); the solver SHALL still check any removal against the full marks; every beat SHALL have its sentence in both languages; and the cell each beat points at SHALL be one of the cells that beat changes, or, for a beat that adds no marks or links, the cell of the beat before it; on a step whose beats frame where they look, the cell each beat points at SHALL lie in that beat's frame.
+The lesson content tests SHALL check every step with beats: its full marks, the base marks with every beat added, SHALL give the same board and links as the marks the step had before this change (Hidden Single excepted, as laid out again by the owner); the solver SHALL still check any removal against the full marks; every beat SHALL have its sentence in both languages; and the cell each beat points at SHALL be one of the cells that beat changes, or, for a beat that adds no marks or links, the cell of the beat before it; on a step whose beats frame where they look, instead, the cell each beat points at SHALL lie in that beat's frame.
 
 #### Scenario: A beat that changes the full picture
 - **WHEN** a step's beats, added together, mark a cell differently from the step's earlier marks
