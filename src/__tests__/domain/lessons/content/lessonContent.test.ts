@@ -718,6 +718,17 @@ describe("steps that light up in beats", () => {
         return found[0].step;
     };
 
+    // Rules, Filling in and Naked Single keep whole sentences; beats are where the owner chose them, and Hidden Single
+    // was laid out again beat by beat on the design canvas
+    it("should tell in beats exactly the steps chosen for them", () => {
+        const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
+        const inBeats = lessons.flatMap(lesson => lesson.steps
+            .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
+            .map(step => showStepName(step)?.replace("lessons.content.", "")));
+
+        expect(inBeats.sort()).toEqual([...Object.keys(MARKS_BEFORE_BEATS), ...HIDDEN_SINGLE.map(name => `hiddenSingle.${name}`)].sort());
+    });
+
     it.each(Object.entries(MARKS_BEFORE_BEATS))("should end %s on the marks it had before beats", (name, before) => {
         const step = stepNamed(name);
         const full = fullMarks(step);

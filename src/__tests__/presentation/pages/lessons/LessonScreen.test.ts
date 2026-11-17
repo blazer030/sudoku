@@ -1076,24 +1076,15 @@ describe("LessonScreen", () => {
         });
 
         describe("the panel's sentences", () => {
-            const stubWindowHeight = (short: boolean) => {
-                vi.stubGlobal("matchMedia", (query: string) => ({
-                    matches: short && query === "(max-height: 719.98px)",
-                    media: query,
-                    addEventListener: () => undefined,
-                    removeEventListener: () => undefined,
-                }));
-            };
             const told = (wrapper: Screen) => wrapper.findAll("[data-beat-sentence]").map(sentence => ({
                 text: sentence.text(),
                 now: sentence.attributes("data-beat-sentence") === "now",
             }));
             const region = (wrapper: Screen) => wrapper.get("[data-testid='lesson-explanation-region']");
 
-            afterEach(() => { vi.unstubAllGlobals(); });
-
-            it("should grow the paragraph a sentence at a time in a tall window, the current one marked", async () => {
-                stubWindowHeight(false);
+            // The owner's call (2026-11-16): a window of any height shows the same sentences, scrolling where they run out
+            // of room, rather than holding back the current one for the bubble
+            it("should grow the paragraph a sentence at a time, the current one marked", async () => {
                 const wrapper = mountScreen(BEATS_LESSON);
                 expect(told(wrapper)).toEqual([{ text: nameOf("nakedPair"), now: true }]);
 
@@ -1102,21 +1093,18 @@ describe("LessonScreen", () => {
                 expect(told(wrapper)).toEqual([{ text: nameOf("nakedPair"), now: false }, { text: nameOf("hiddenPair"), now: true }]);
             });
 
-            // The owner's call (2026-11-16): a short window's panel shows the same sentences and scrolls, rather than
-            // holding back the current one with a line saying where told sentences will gather
-            it("should grow the paragraph the same way in a short window", async () => {
-                stubWindowHeight(true);
+            // Grown from the bottom up, a paragraph too long for the panel keeps its newest sentence in view
+            it("should keep the newest sentence in view on a step with beats only", async () => {
                 const wrapper = mountScreen(BEATS_LESSON);
-                expect(told(wrapper)).toEqual([{ text: nameOf("nakedPair"), now: true }]);
-                expect(wrapper.find("[data-testid='lesson-told-hint']").exists()).toBe(false);
+                expect(region(wrapper).classes()).toContain("flex-col-reverse");
 
-                await press(wrapper, "lesson-coach");
+                await press(wrapper, "lesson-next");
+                await press(wrapper, "lesson-next");
 
-                expect(told(wrapper)).toEqual([{ text: nameOf("nakedPair"), now: false }, { text: nameOf("hiddenPair"), now: true }]);
+                expect(region(wrapper).classes()).not.toContain("flex-col-reverse");
             });
 
             it("should leave reading the current sentence out to the bubble", () => {
-                stubWindowHeight(false);
                 const wrapper = mountScreen(BEATS_LESSON);
 
                 expect(region(wrapper).attributes("aria-live")).toBeUndefined();
@@ -1124,7 +1112,6 @@ describe("LessonScreen", () => {
             });
 
             it("should keep reading out the panel on a step without beats", async () => {
-                stubWindowHeight(false);
                 const wrapper = mountScreen(BEATS_LESSON);
 
                 await press(wrapper, "lesson-next");
