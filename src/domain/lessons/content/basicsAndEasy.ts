@@ -314,34 +314,78 @@ export const HIDDEN_SINGLE: Lesson = {
     ],
 };
 
+// Row 4, column 5 is the cell worked out: its row has 1, 2, 4 and 8, its column adds 5, 6 and 7, its box adds 3
+const NAKED_SINGLE_CELL = at(4, 5);
+const ROW_FOUR_DIGITS = cells([4, 1], [4, 2], [4, 4], [4, 8]);
+const COLUMN_FIVE_DIGITS = cells([1, 5], [2, 5], [8, 5]);
+const BOX_FIVE_DIGIT = at(6, 6);
 const HOUSES_OF_THE_CELL = [...rowOf(4), ...columnOf(5), ...boxOf(5)];
+const WORKING_OUT = { lit: [NAKED_SINGLE_CELL], dimOthers: true };
 
+// Row 3, column 4: its row, column and box hold every digit but 8, one cell for each
+const FOLLOW_HOUSES = [...rowOf(3), ...columnOf(4), ...boxOf(2)];
+const FOLLOW_DIGITS = cells([3, 1], [3, 2], [3, 6], [3, 7], [1, 4], [5, 4], [7, 4], [2, 5]);
+
+// Laid out beat by beat on the owner's design canvas (「課程逐步分解」, NakedSingle.dc.html, 2026-11-18): each beat
+// colours only the house it talks about and lights only that house's digits, framing the whole row or column when it
+// names several of them, or the one cell when it names one.
 export const NAKED_SINGLE: Lesson = {
     id: "nakedSingle",
     steps: [
-        { kind: "show", stage: "explain", board: EASY_BOARD, marks: { lit: [at(4, 5)], dimOthers: true }, textKey: key("nakedSingle", "lookAtCell") },
-        { kind: "show", stage: "explain", board: EASY_BOARD, marks: { lit: [at(4, 5)], range: rowOf(4), dimOthers: true }, textKey: key("nakedSingle", "row") },
-        { kind: "show", stage: "explain", board: EASY_BOARD, marks: { lit: [at(4, 5)], range: [...rowOf(4), ...columnOf(5)], dimOthers: true }, textKey: key("nakedSingle", "column") },
-        { kind: "show", stage: "explain", board: EASY_BOARD, marks: { lit: [at(4, 5)], range: HOUSES_OF_THE_CELL, dimOthers: true }, textKey: key("nakedSingle", "box") },
-        { kind: "show", stage: "explain", board: EASY_BOARD, marks: { answers: [{ cell: at(4, 5), digit: 9 }], range: HOUSES_OF_THE_CELL, dimOthers: true }, textKey: key("nakedSingle", "onlyDigit") },
+        {
+            kind: "show",
+            stage: "explain",
+            board: EASY_BOARD,
+            marks: WORKING_OUT,
+            beats: [beat(key("nakedSingle", "lookAtCellBeat1"), [4, 5], { framed: [NAKED_SINGLE_CELL] })],
+        },
+        {
+            kind: "show",
+            stage: "explain",
+            board: EASY_BOARD,
+            marks: WORKING_OUT,
+            beats: [
+                { ...beat(key("nakedSingle", "housesBeat1"), [4, 5], { framed: rowOf(4) }), range: rowOf(4), targets: ROW_FOUR_DIGITS },
+                { ...beat(key("nakedSingle", "housesBeat2"), [4, 5], { framed: columnOf(5) }), range: columnOf(5), targets: COLUMN_FIVE_DIGITS },
+                { ...beat(key("nakedSingle", "housesBeat3"), [6, 6], { framed: [BOX_FIVE_DIGIT] }), range: boxOf(5), targets: [BOX_FIVE_DIGIT] },
+            ],
+        },
+        {
+            kind: "show",
+            stage: "explain",
+            board: EASY_BOARD,
+            marks: WORKING_OUT,
+            beats: [
+                {
+                    ...beat(key("nakedSingle", "onlyDigitBeat1"), [4, 5], { answers: [{ cell: NAKED_SINGLE_CELL, digit: 9 }], framed: [NAKED_SINGLE_CELL] }),
+                    range: HOUSES_OF_THE_CELL,
+                    targets: [...ROW_FOUR_DIGITS, ...COLUMN_FIVE_DIGITS, BOX_FIVE_DIGIT],
+                },
+                { ...beat(key("nakedSingle", "onlyDigitBeat2"), [4, 5], {}), targets: [] },
+            ],
+        },
         {
             kind: "fill",
             stage: "follow",
             board: EASY_BOARD,
-            marks: { range: [at(3, 4)] },
+            marks: { range: [at(3, 4)], framed: [at(3, 4)], tapHere: [at(3, 4)] },
             rule: "nakedSingle",
             required: 1,
             area: [at(3, 4)],
             areaKey: key("nakedSingle", "followArea"),
             promptKey: key("nakedSingle", "followPrompt"),
             successKey: key("nakedSingle", "followSuccess"),
-            hints: [],
+            hints: [
+                { textKey: key("nakedSingle", "followHintHouses"), marks: { range: FOLLOW_HOUSES } },
+                { textKey: key("nakedSingle", "followHintDigits"), marks: { range: FOLLOW_HOUSES, targets: FOLLOW_DIGITS } },
+                { textKey: key("nakedSingle", "followHintAnswer"), marks: { lit: [at(3, 4)] }, selects: at(3, 4) },
+            ],
         },
         {
             kind: "fill",
             stage: "alone",
             board: EASY_BOARD,
-            marks: { range: rowOf(8) },
+            marks: { range: rowOf(8), framed: rowOf(8) },
             rule: "nakedSingle",
             required: 1,
             area: rowOf(8),
@@ -349,7 +393,11 @@ export const NAKED_SINGLE: Lesson = {
             notYetKey: key("nakedSingle", "aloneNotYet"),
             promptKey: key("nakedSingle", "alonePrompt"),
             successKey: key("nakedSingle", "aloneSuccess"),
-            hints: [],
+            hints: [
+                { textKey: key("nakedSingle", "aloneHintCells") },
+                { textKey: key("nakedSingle", "aloneHintCell"), marks: { range: [...rowOf(8), ...columnOf(1), ...boxOf(7)] } },
+                { textKey: key("nakedSingle", "aloneHintAnswer"), marks: { lit: [at(8, 1)] }, selects: at(8, 1) },
+            ],
         },
         { kind: "done", stage: "done", board: EASY_BOARD, marks: {}, takeawayKey: key("nakedSingle", "takeaway") },
     ],

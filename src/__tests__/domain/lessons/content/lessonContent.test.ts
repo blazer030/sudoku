@@ -722,11 +722,16 @@ describe("steps that light up in beats", () => {
     // was laid out again beat by beat on the design canvas
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
+        const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
             .map(step => showStepName(step)?.replace("lessons.content.", "")));
 
-        expect(inBeats.sort()).toEqual([...Object.keys(MARKS_BEFORE_BEATS), ...HIDDEN_SINGLE.map(name => `hiddenSingle.${name}`)].sort());
+        expect(inBeats.sort()).toEqual([
+            ...Object.keys(MARKS_BEFORE_BEATS),
+            ...HIDDEN_SINGLE.map(name => `hiddenSingle.${name}`),
+            ...NAKED_SINGLE.map(name => `nakedSingle.${name}`),
+        ].sort());
     });
 
     it.each(Object.entries(MARKS_BEFORE_BEATS))("should end %s on the marks it had before beats", (name, before) => {
@@ -783,6 +788,7 @@ describe("steps that light up in beats", () => {
 describe("steps that frame where each beat looks", () => {
     const FRAMED_STEPS = {
         hiddenSingle: ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"],
+        nakedSingle: ["lookAtCell", "houses", "onlyDigit"],
     } as const;
     const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
         const step = LESSONS[lessonId as keyof typeof FRAMED_STEPS].steps.find(candidate => showStepName(candidate) === `lessons.content.${lessonId}.${name}`);
@@ -848,6 +854,46 @@ describe("steps that frame where each beat looks", () => {
         expect(marksWithBeats(step, 2).framed).toEqual(at(6, 3));
     });
 
+    const nakedSingleStep = (name: string): ShowStep => {
+        const step = LESSONS.nakedSingle.steps.find(candidate => showStepName(candidate) === `lessons.content.nakedSingle.${name}`);
+        if (step?.kind !== "show") throw new Error(`No step ${name}`);
+        return step;
+    };
+    const cells = (...positions: readonly (readonly [number, number])[]) => positions.flatMap(([rowNumber, columnNumber]) => at(rowNumber, columnNumber));
+    const ROW_FOUR_DIGITS = cells([4, 1], [4, 2], [4, 4], [4, 8]);
+    const COLUMN_FIVE_DIGITS = cells([1, 5], [2, 5], [8, 5]);
+    const BOX_FIVE_DIGIT = at(6, 6);
+    const HOUSES_OF_THE_CELL = [...row(4), ...column(5), ...box(5)];
+
+    // The owner's design canvas, NakedSingle.dc.html version 2 (2026-11-18)
+    it.each([
+        ["lookAtCell", 1, [], [], at(4, 5)],
+        ["houses", 1, row(4), ROW_FOUR_DIGITS, row(4)],
+        ["houses", 2, column(5), COLUMN_FIVE_DIGITS, column(5)],
+        ["houses", 3, box(5), BOX_FIVE_DIGIT, BOX_FIVE_DIGIT],
+        ["onlyDigit", 1, HOUSES_OF_THE_CELL, [...ROW_FOUR_DIGITS, ...COLUMN_FIVE_DIGITS, ...BOX_FIVE_DIGIT], at(4, 5)],
+        ["onlyDigit", 2, HOUSES_OF_THE_CELL, [], at(4, 5)],
+    ] as const)("should colour, light and frame Naked Single's %s beat %i as the canvas has it", (name, beat, range, targets, framed) => {
+        const marks = marksWithBeats(nakedSingleStep(name), beat);
+        const distinct = (cellsToSort: readonly CellReference[]) =>
+            sorted(cellsToSort.filter((cell, index) => cellsToSort.findIndex(other => other.row === cell.row && other.column === cell.column) === index));
+
+        expect(distinct(marks.range ?? []), "range").toEqual(distinct(range));
+        expect(sorted(marks.targets), "lit digits").toEqual(sorted(targets));
+        expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
+    });
+
+    it.each(["lookAtCell", "houses", "onlyDigit"])("should keep row 4, column 5 lit through Naked Single's %s", (name) => {
+        const step = nakedSingleStep(name);
+        for (const beat of (step.beats ?? []).keys()) {
+            expect(marksWithBeats(step, beat + 1).lit, `beat ${beat + 1}`).toContainEqual({ row: 3, column: 4 });
+        }
+    });
+
+    it("should place 9 in row 4, column 5 when the houses are summed up", () => {
+        expect(marksWithBeats(nakedSingleStep("onlyDigit"), 1).answers).toEqual([{ cell: { row: 3, column: 4 }, digit: 9 }]);
+    });
+
     // The bubble points into the frame its beat draws
     it.each(framedSteps)("should frame a place on every beat of %s, the bubble pointing into it", (_, step) => {
         if (step === undefined) throw new Error("No such step");
@@ -857,5 +903,32 @@ describe("steps that frame where each beat looks", () => {
             expect(framed.length, `beat ${index + 1}`).toBeGreaterThan(0);
             expect(framed.some(cell => cell.row === beat.points.row && cell.column === beat.points.column), `beat ${index + 1}`).toBe(true);
         }
+    });
+});
+
+// The owner's design canvas, NakedSingle.dc.html version 2 (2026-11-18)
+describe("Naked Single's practices", () => {
+    const practices = LESSONS.nakedSingle.steps.filter(isPractice);
+    const follow = practices.find(step => step.stage === "follow");
+    const alone = practices.find(step => step.stage === "alone");
+    const rowEight = Array.from({ length: BOARD_SIZE }, (_, column) => ({ row: 7, column }));
+
+    it.each([
+        ["follow", follow, { row: 2, column: 3 }],
+        ["alone", alone, { row: 7, column: 0 }],
+    ] as const)("should give the %s practice three hints, the last selecting the answer's cell", (_, step, answer) => {
+        expect(step?.hints).toHaveLength(3);
+        const last = step?.hints[2];
+        expect(last?.selects).toEqual(answer);
+        expect(last?.marks?.lit).toEqual([answer]);
+    });
+
+    it("should frame row 3, column 4 and show where to tap when following", () => {
+        expect(follow?.marks.framed).toEqual([{ row: 2, column: 3 }]);
+        expect(follow?.marks.tapHere).toEqual([{ row: 2, column: 3 }]);
+    });
+
+    it("should frame row 8, the row the prompt names, on their own", () => {
+        expect(alone?.marks.framed).toEqual(rowEight);
     });
 });
