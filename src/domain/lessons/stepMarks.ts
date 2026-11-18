@@ -21,9 +21,12 @@ export const mergeMarks = (marks: StepMarks, hint: StepMarks | undefined): StepM
     };
 };
 
-/** The marks before a beat with the beat added: its own range, when it has one, in place of the range before. */
-export const addBeat = (marks: StepMarks, beat: LessonBeat): StepMarks =>
-    mergeMarks(beat.range === undefined ? marks : { ...marks, range: beat.range }, beat.marks);
+/** The marks before a beat with the beat added: its own range and lit digits, when it has them, in place of those before. */
+export const addBeat = (marks: StepMarks, beat: LessonBeat): StepMarks => mergeMarks({
+    ...marks,
+    ...(beat.range === undefined ? {} : { range: beat.range }),
+    ...(beat.targets === undefined ? {} : { targets: beat.targets }),
+}, beat.marks);
 
 /** A step's base marks with its first `count` beats added. */
 export const marksWithBeats = (step: LessonStep, count: number): StepMarks =>

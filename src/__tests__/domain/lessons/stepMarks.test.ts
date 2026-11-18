@@ -61,6 +61,38 @@ describe("addBeat", () => {
         expect(moved.crossed).toEqual([cell(1, 1)]);
         expect(cleared.range).toEqual([]);
     });
+
+    it("should put a beat's own lit digits in place of those before, an empty list clearing them", () => {
+        const before = { targets: [cell(3, 0), cell(3, 1)], range: [cell(3, 0)] };
+        const moved = addBeat(before, { textKey: "beat", points: cell(0, 4), targets: [cell(0, 4)], marks: {} });
+        const cleared = addBeat(before, { textKey: "beat", points: cell(0, 4), targets: [], marks: {} });
+
+        expect(moved.targets).toEqual([cell(0, 4)]);
+        expect(moved.range).toEqual([cell(3, 0)]);
+        expect(cleared.targets).toEqual([]);
+    });
+
+    it("should add a beat's lit digits to those before when it gives none of its own", () => {
+        const marks = addBeat({ targets: [cell(3, 0)] }, { textKey: "beat", points: cell(0, 4), marks: { targets: [cell(0, 4)] } });
+
+        expect(marks.targets).toEqual([cell(3, 0), cell(0, 4)]);
+    });
+
+    it("should show a beat's own lit digits again when gone back to", () => {
+        const step = {
+            kind: "show" as const,
+            stage: "explain" as const,
+            board: { values: "0".repeat(81), showsCandidates: false },
+            marks: {},
+            beats: [
+                { textKey: "first", points: cell(3, 0), marks: { targets: [cell(3, 0), cell(3, 1)] } },
+                { textKey: "second", points: cell(0, 4), targets: [cell(0, 4)], marks: {} },
+            ],
+        };
+
+        expect(marksWithBeats(step, 2).targets).toEqual([cell(0, 4)]);
+        expect(marksWithBeats(step, 1).targets).toEqual([cell(3, 0), cell(3, 1)]);
+    });
 });
 
 describe("marksWithBeats", () => {
