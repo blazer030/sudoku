@@ -923,9 +923,10 @@ describe("Naked Single's practices", () => {
         expect(last?.marks?.lit).toEqual([answer]);
     });
 
-    it("should frame row 3, column 4 and show where to tap when following", () => {
+    // The cell is worked out from the digits round it, so nothing invites a tap before that
+    it("should frame row 3, column 4 when following, without showing where to tap", () => {
         expect(follow?.marks.framed).toEqual([{ row: 2, column: 3 }]);
-        expect(follow?.marks.tapHere).toEqual([{ row: 2, column: 3 }]);
+        expect(follow?.marks.tapHere).toBeUndefined();
     });
 
     it("should frame row 8, the row the prompt names, on their own", () => {

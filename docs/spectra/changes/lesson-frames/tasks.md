@@ -7,6 +7,8 @@
 - [x] 2.1 實作「Naked Single is told as the owner laid it out」的講解部分 [after: 1.1]：`NAKED_SINGLE` 前 5 步換成 `lookAtCell`（一拍）、`houses`（三拍，每拍用 `range` 與 `targets` 換成那個範圍和它的數字）、`onlyDigit`（兩拍：第 1 拍 range 為三個範圍、targets 為八格、answers 第 4 列第 5 欄放 9；第 2 拍 `targets: []`）；第 4 列第 5 欄在三步的基本標示 `lit`（design：問的那格放在步驟的基本標示）；框照 design「範圍裡有好幾個數字就框整條」與 Design Source 表；新增中英文文字鍵 `lookAtCellBeat1`、`housesBeat1`–`housesBeat3`、`onlyDigitBeat1`、`onlyDigitBeat2`，刪掉舊鍵 `lookAtCell`、`row`、`column`、`box`、`onlyDigit`。驗收：`lessonContent.test.ts` 新增 `it.each` 依 Design Source 表檢查每拍的範圍、亮起、框；「should tell in beats exactly the steps chosen for them」名單加入 `nakedSingle.lookAtCell`、`houses`、`onlyDigit`；`FRAMED_STEPS` 加入這三步，讓「對話框指在框裡」測試涵蓋；`grep` 確認舊鍵已從兩個翻譯檔刪除。
 - [x] 2.2 實作「Naked Single is told as the owner laid it out」的練習部分 [after: 2.1]：跟著做第 3 列第 4 欄的基本標示加 `framed` 與 `tapHere`；自己找第 8 列加 `framed: rowOf(8)`；兩個練習各加三層提示，標示照 design「練習的提示一次只顯示一層」，最後一層 `lit` 並 `selects` 答案格；新增中英文文字鍵 `followHintHouses`、`followHintDigits`、`followHintAnswer`、`aloneHintCells`、`aloneHintCell`、`aloneHintAnswer`，英文照 design 的句子。驗收：`lessonContent.test.ts` 新增測試檢查兩個練習各三層提示、最後一層選起答案格（第 3 列第 4 欄、第 8 列第 1 欄）；現有的「should have practice that can be solved, by a hint's lead」、「should leave a player on their own to find the place」、`verifyLessonStep` 檢查都通過。
 
+- [x] 2.3 跟著做拿掉點擊提示 [after: 2.2]：owner 2026-11-19 試用後決定第 4 步不放同心圓（那格要先看周圍才知道填什麼，同心圓會讓人想先點），取代 2.2 的 `tapHere`；畫布 `NakedSingle.dc.html` 改為第 3 版。驗收：`lessonContent.test.ts`「should frame row 3, column 4 when following, without showing where to tap」先失敗後通過。
+
 ## 3. 規格與收尾
 
 - [x] 3.1 「Arguments light up a beat at a time, each told beside its cell」的分拍名單與例外已在這個 change 的 delta spec 更新；確認程式裡的課程內容與之一致 [after: 2.2]。驗收：`spectra validate lesson-frames` 通過，`lessonContent.test.ts` 的分拍名單測試與規格列的步驟名稱相同。

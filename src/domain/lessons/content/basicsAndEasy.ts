@@ -368,7 +368,7 @@ export const NAKED_SINGLE: Lesson = {
             kind: "fill",
             stage: "follow",
             board: EASY_BOARD,
-            marks: { range: [at(3, 4)], framed: [at(3, 4)], tapHere: [at(3, 4)] },
+            marks: { range: [at(3, 4)], framed: [at(3, 4)] },
             rule: "nakedSingle",
             required: 1,
             area: [at(3, 4)],
