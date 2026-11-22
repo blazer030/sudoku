@@ -75,7 +75,7 @@ export const lessonContentEn = {
         housesBeat3: "Box 5 adds 3.",
         onlyDigitBeat1: "That's 1 to 8 all used, so this cell can only be 9.",
         onlyDigitBeat2: "It's a naked single, also called a sole candidate.",
-        followPrompt: "Row 3, column 4 can only be one digit too. Tap the cell, work it out, and fill it in.",
+        followPrompt: "Row 3, column 4 can only be one digit too. Find it first, then tap the cell and fill it in.",
         followArea: "Look at row 3, column 4.",
         followSuccess: "Right. Its row, column and box hold the other eight digits.",
         followHintHouses: "Look at the digits already in row 3, column 4 and box 2.",

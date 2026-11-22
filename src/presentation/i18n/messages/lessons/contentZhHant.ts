@@ -77,7 +77,7 @@ export const lessonContentZhHant: typeof lessonContentEn = {
         housesBeat3: "第 5 宮再加上 3。",
         onlyDigitBeat1: "1 到 8 都出現了，這格只剩 9。",
         onlyDigitBeat2: "這就是唯一候選數，也有人叫唯餘法。",
-        followPrompt: "第 3 列第 4 欄也只能填一個數字。點這一格，算出來，填進去。",
+        followPrompt: "第 3 列第 4 欄也只能填一個數字。先找出來，再點這一格填進去。",
         followArea: "先看第 3 列第 4 欄。",
         followSuccess: "對了。這一格的列、欄、宮湊齊了其他八個數字。",
         followHintHouses: "看第 3 列、第 4 欄和第 2 宮已經有哪些數字。",
