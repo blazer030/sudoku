@@ -2637,7 +2637,7 @@ tests:
 
 ---
 ### Requirement: Arguments light up a beat at a time, each told beside its cell
-An explanation step whose text names cells that the step newly marks (the digit that rules a cell out, the crossed cells, a pattern's cells, the answer, a removal) SHALL show its marks in beats; steps that only frame a house, restate the whole marked pattern or state a rule or a name SHALL keep one sentence. Each beat SHALL carry its own short sentence and the cell it is about; a beat that adds no marks SHALL go on about the cell of the beat before it. Entering the step SHALL show its first beat: the step's base marks with the first beat added. A bubble SHALL then stand beside that beat's cell, its tail pointing at the cell's middle, holding the beat's sentence and, when the step has more than one beat, its count (such as "1/2"). The step SHALL move forward one beat when the player taps the bubble, taps the board, presses the panel's Next button or the step navigator's next arrow; moving forward from the last beat SHALL go to the next step. The navigator's previous arrow SHALL go back one beat, and from the first beat to the previous step, at its last beat when it has beats. Going back SHALL NOT play a light-up effect. The replay button beside the step's stage tag SHALL return to the first beat; a step of one beat SHALL have no replay button. Steps reached by the step dots SHALL start at their first beat. Nothing SHALL advance on a timer. After the last beat the board SHALL show the same full marks the step showed before this change, except in Hidden Single, which the owner laid out again step by step. The steps with beats SHALL be: Hidden Single `lookAtBox`, `firstRow`, `secondRow`, `onlyCell`, `lookAtRow`, `rowColumn`, `rowBox`, `rowOnly`, `supposeFits`, `supposeFollows` and `supposeFails`; Pointing `sameLine`, `remove` and `notOneLine`; Claiming `sameBox`, `remove` and `notOneBox`; Naked Pair `sameTwo` and `remove`; Hidden Pair `remove`; Naked Subset `threeCells`, `remove`, `quad` and `quadRemove`; Hidden Subset `threeDigits`, `remove`, `complement`, `quad` and `quadRemove`; X-Wing `rowOne`, `rowTwo`, `caseOne`, `caseTwo` and `remove`; Fish `threeRows`, `caseOne`, `caseTwo`, `remove` and `jellyfishRemove`; XY-Wing `pivot`, `ends`, `caseOne`, `caseTwo`, `remove` and `nothingToRemove`; W-Wing `pair`, `linkRow`, `caseOne`, `caseTwo` and `remove`; XYZ-Wing `pivot`, `ends`, `caseFive`, `caseNine`, `casePivot`, `remove`, `wxyz` and `wxyzRemove`; X-Chain `strongRow`, `strongColumn`, `follow`, `ends` and `remove`; and XY-Chain `cells`, `start`, `middle`, `last`, `ends` and `remove`. Rules, Filling in and Naked Single SHALL keep whole sentences. Practice steps, hints, the game's hint mode, the Walkthrough and Game Review SHALL have neither beats nor a bubble.
+An explanation step whose text names cells that the step newly marks (the digit that rules a cell out, the crossed cells, a pattern's cells, the answer, a removal) SHALL show its marks in beats; steps that only frame a house, restate the whole marked pattern or state a rule or a name SHALL keep one sentence. Each beat SHALL carry its own short sentence and the cell it is about; a beat that adds no marks SHALL go on about the cell of the beat before it. Entering the step SHALL show its first beat: the step's base marks with the first beat added. A bubble SHALL then stand beside that beat's cell, its tail pointing at the cell's middle, holding the beat's sentence and, when the step has more than one beat, its count (such as "1/2"). The step SHALL move forward one beat when the player taps the bubble, taps the board, presses the panel's Next button or the step navigator's next arrow; moving forward from the last beat SHALL go to the next step. The navigator's previous arrow SHALL go back one beat, and from the first beat to the previous step, at its last beat when it has beats. Going back SHALL NOT play a light-up effect. The replay button beside the step's stage tag SHALL return to the first beat; a step of one beat SHALL have no replay button. Steps reached by the step dots SHALL start at their first beat. Nothing SHALL advance on a timer. After the last beat the board SHALL show the same full marks the step showed before this change, except in Hidden Single and Naked Single, which the owner laid out again step by step. The steps with beats SHALL be: Hidden Single `lookAtBox`, `firstRow`, `secondRow`, `onlyCell`, `lookAtRow`, `rowColumn`, `rowBox`, `rowOnly`, `supposeFits`, `supposeFollows` and `supposeFails`; Naked Single `lookAtCell`, `houses` and `onlyDigit`; Pointing `sameLine`, `remove` and `notOneLine`; Claiming `sameBox`, `remove` and `notOneBox`; Naked Pair `sameTwo` and `remove`; Hidden Pair `remove`; Naked Subset `threeCells`, `remove`, `quad` and `quadRemove`; Hidden Subset `threeDigits`, `remove`, `complement`, `quad` and `quadRemove`; X-Wing `rowOne`, `rowTwo`, `caseOne`, `caseTwo` and `remove`; Fish `threeRows`, `caseOne`, `caseTwo`, `remove` and `jellyfishRemove`; XY-Wing `pivot`, `ends`, `caseOne`, `caseTwo`, `remove` and `nothingToRemove`; W-Wing `pair`, `linkRow`, `caseOne`, `caseTwo` and `remove`; XYZ-Wing `pivot`, `ends`, `caseFive`, `caseNine`, `casePivot`, `remove`, `wxyz` and `wxyzRemove`; X-Chain `strongRow`, `strongColumn`, `follow`, `ends` and `remove`; and XY-Chain `cells`, `start`, `middle`, `last`, `ends` and `remove`. Rules and Filling in SHALL keep whole sentences. Practice steps, hints, the game's hint mode, the Walkthrough and Game Review SHALL have neither beats nor a bubble.
 
 #### Scenario: Entering a step shows its first beat
 - **WHEN** the player moves to X-Wing's `caseOne`
@@ -2678,175 +2678,17 @@ An explanation step whose text names cells that the step newly marks (the digit 
 
 
 <!-- @trace
-source: lesson-sequential-highlight
-updated: 2026-11-17
+source: lesson-frames
+updated: 2026-11-23
 code:
-  - docs/style-research/project/PickerA.dc.html
-  - docs/style-research/generator/glyphs.py
-  - docs/style-research/project/MomentsChalk.dc.html
-  - src/presentation/components/step-presentation/StepNavigator.vue
-  - docs/style-research/project/IconsAll.dc.html
-  - docs/style-research/generator/round1/Pixel.dc.html
-  - docs/style-research/generator/stepcoach/board-xWing.json
-  - src/presentation/i18n/messages/lessons/contentHardEn.ts
-  - src/style/styles/pixel/skin.css
-  - docs/style-research/project/PadMinimal.dc.html
-  - docs/style-research/project/StrokeWriting.dc.html
-  - docs/style-research/project/Blueprint.dc.html
-  - src/presentation/pages/lessons/useLessonSession.ts
-  - src/style/index.css
-  - docs/style-research/project/PadChalk.dc.html
-  - docs/style-research/project/PadTactile.dc.html
-  - src/presentation/pages/lessons/LessonPanel.vue
-  - docs/style-research/generator/pixelicon.py
-  - docs/style-research/generator/round1/canvas.json
-  - src/domain/lessons/verifyLesson.ts
-  - src/presentation/i18n/messages/lessons/contentHardZhHant.ts
-  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
-  - src/theme/paletteBuilder.ts
-  - src/style/styles/cyber/skin.css
-  - docs/style-research/project/GroupMinimal.dc.html
-  - docs/style-research/project/MomentsMinimal.dc.html
-  - docs/style-research/project/PadPaper.dc.html
-  - docs/style-research/generator/markup.py
-  - src/assets/fonts/noto-serif-tc.woff2
-  - docs/style-research/generator/lucide_icons.json
-  - docs/style-research/project/GroupChalk.dc.html
-  - docs/style-research/generator/stepjoin.py
-  - docs/style-research/generator/stepcoach/board-blueprint-xWing.json
-  - docs/style-research/project/canvas.json
-  - src/presentation/pages/lessons/coachPlacement.ts
-  - docs/style-research/project/PickerB.dc.html
-  - docs/style-research/project/MomentsInk.dc.html
-  - docs/style-research/generator/padboards.py
-  - docs/style-research/generator/appcss.py
-  - docs/style-research/generator/stepcoach/grid-boxes.json
-  - src/domain/lessons/stepMarks.ts
-  - docs/style-research/generator/stepcoach/board-hiddenSubset.json
-  - docs/style-research/project/GroupPixel.dc.html
-  - docs/style-research/project/StepCoach320.dc.html
-  - src/presentation/i18n/messages/lessons/en.ts
-  - src/presentation/pages/lessons/LessonTaps.vue
-  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
-  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
-  - src/presentation/pages/lessons/frameRuns.ts
-  - src/domain/lessons/content/hard.ts
-  - docs/style-research/generator/stepcoach/stage-boxes.json
-  - docs/style-research/project/StepJoin.dc.html
-  - docs/style-research/generator/stepjoin/board-blueprint.html
-  - docs/style-research/generator/stepcoach_capture.py
-  - src/style/styles/aurora/skin.css
-  - src/presentation/components/board-cell/Cell.vue
-  - docs/style-research/generator/picker.py
-  - docs/style-research/project/PadPixel.dc.html
-  - docs/style-research/generator/iconstyles.py
-  - docs/style-research/project/IconsDirection.dc.html
-  - src/presentation/pages/lessons/LessonFrames.vue
-  - src/style/styles/blueprint/skin.css
-  - docs/style-research/project/GroupInk.dc.html
-  - docs/style-research/generator/solve.py
-  - docs/style-research/generator/iconset.py
-  - docs/style-research/generator/stepjoin/roots.json
-  - docs/style-research/generator/extract.py
-  - docs/style-research/generator/logic.js
-  - src/presentation/i18n/messages/lessons/zh-Hant.ts
-  - docs/style-research/project/GroupPaper.dc.html
-  - docs/style-research/project/Chalk.dc.html
-  - docs/style-research/project/IconsMinimal.dc.html
-  - docs/style-research/project/Main.dc.html
-  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
-  - src/style/styles/tactile/skin.css
-  - docs/style-research/project/Cyber.dc.html
-  - docs/style-research/project/PadInk.dc.html
-  - src/presentation/pages/lessons/lessonCellView.ts
-  - docs/style-research/generator/stepcoach/board-blueprint-xyChain.json
-  - docs/style-research/project/GroupBlueprint.dc.html
-  - docs/style-research/generator/gen.py
-  - docs/style-research/generator/round1/Cyber.dc.html
-  - docs/style-research/project/GroupAurora.dc.html
-  - docs/style-research/project/Ink.dc.html
-  - docs/style-research/generator/stepjoin/board-default.html
-  - docs/style-research/project/MomentsPixel.dc.html
-  - docs/style-research/project/GroupCyber.dc.html
-  - docs/style-research/project/PadAurora.dc.html
-  - docs/style-research/project/PadCyber.dc.html
-  - src/assets/fonts/noto-sans-tc.woff2
-  - docs/style-research/generator/iconinventory.py
-  - docs/style-research/generator/icons.py
-  - src/style/styles/paper/skin.css
-  - src/assets/fonts/cubic-11.woff2
-  - src/presentation/pages/lessons/useLessonBeats.ts
-  - docs/style-research/project/MomentsAurora.dc.html
-  - docs/style-research/project/Pixel.dc.html
-  - src/presentation/pages/lessons/LessonCoach.vue
-  - docs/style-research/generator/round1/Ink.dc.html
-  - docs/style-research/project/MomentsTactile.dc.html
-  - docs/style-research/generator/stepcoach/board-blueprint-hiddenSubset.json
-  - src/domain/lessons/content/medium.ts
-  - src/presentation/i18n/messages/lessons/contentEn.ts
-  - src/presentation/pages/lessons/useCoachPlacement.ts
-  - src/style/styles/chalkboard/skin.css
-  - docs/style-research/generator/round1/Main.dc.html
-  - src/style/styles/ink/skin.css
-  - docs/style-research/project/StepCoach390.dc.html
   - src/presentation/i18n/messages/lessons/contentZhHant.ts
-  - docs/style-research/project/Aurora.dc.html
   - src/domain/lessons/content/basicsAndEasy.ts
   - src/domain/lessons/Lesson.ts
-  - src/domain/lessons/content/helpers.ts
-  - docs/style-research/generator/export_icons.py
-  - docs/style-research/generator/round1/Aurora.dc.html
-  - src/presentation/pages/lessons/LessonScreen.vue
-  - src/presentation/pages/lessons/coachTails.ts
-  - docs/style-research/project/PickerC.dc.html
-  - src/presentation/components/step-presentation/StepExplanation.vue
-  - docs/style-research/project/PickerFlow.dc.html
-  - docs/style-research/generator/stepcoach.py
-  - docs/style-research/generator/round1/Blueprint.dc.html
-  - docs/style-research/generator/flow.py
-  - docs/style-research/project/MomentsCyber.dc.html
-  - docs/style-research/generator/main.py
-  - docs/style-research/generator/skins.py
-  - docs/style-research/generator/stepcoach/bubble-heights.json
-  - docs/style-research/project/MomentsPaper.dc.html
-  - src/assets/fonts/cubic-11-characters.txt
-  - docs/style-research/generator/stepcoach/board-xyChain.json
-  - src/style/themes.generated.css
-  - docs/style-research/project/MomentsBlueprint.dc.html
-  - docs/style-research/generator/round1/Chalk.dc.html
-  - docs/style-research/generator/sharedcss.py
-  - docs/style-research/generator/stepjoin/assets.json
-  - docs/style-research/generator/stepcoach/screens.json
-  - docs/style-research/project/PadBlueprint.dc.html
-  - src/style/styles/minimal/skin.css
-  - docs/style-research/project/GroupTactile.dc.html
-  - src/presentation/components/board-cell/BoardCell.vue
-  - docs/style-research/generator/solveorder.json
-  - docs/style-research/generator/parts.json
-  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
-  - src/presentation/components/step-presentation/stepCellView.ts
+  - src/domain/lessons/stepMarks.ts
+  - src/presentation/i18n/messages/lessons/contentEn.ts
 tests:
-  - src/__tests__/presentation/components/board-cell/BoardCell.test.ts
-  - src/__tests__/presentation/pages/lessons/frameRuns.test.ts
-  - src/__tests__/fixtures/lessonSteps.ts
-  - src/__tests__/domain/lessons/content/lessonContent.test.ts
-  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
-  - src/__tests__/presentation/pages/lessons/lessonCellView.test.ts
-  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
-  - src/__tests__/presentation/pages/lessons/useStuckNudge.test.ts
-  - src/__tests__/style/reducedMotion.test.ts
-  - src/__tests__/presentation/pages/lessons/useLessonBeats.test.ts
-  - src/__tests__/style/styles/ink/inkSkin.test.ts
-  - src/__tests__/presentation/components/board-cell/Cell.test.ts
-  - src/__tests__/style/styles/chalkboard/chalkboardSkin.test.ts
-  - src/__tests__/style/styles/paper/board.test.ts
   - src/__tests__/domain/lessons/stepMarks.test.ts
-  - src/__tests__/presentation/components/step-presentation/StepNavigator.test.ts
-  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
-  - src/__tests__/style/styleCoverage.test.ts
-  - src/__tests__/domain/lessons/verifyLesson.test.ts
-  - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
-  - src/__tests__/presentation/components/step-presentation/StepExplanation.test.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
 -->
 
 ---
@@ -3596,4 +3438,71 @@ tests:
   - src/__tests__/domain/lessons/verifyLesson.test.ts
   - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
   - src/__tests__/presentation/components/step-presentation/StepExplanation.test.ts
+-->
+
+---
+### Requirement: Naked Single is told as the owner laid it out
+Naked Single SHALL have 6 steps, in this order, as the owner laid them out on the design canvas 「課程逐步分解」 (`NakedSingle.dc.html`, version 3, 2026-11-19): `lookAtCell`, `houses`, `onlyDigit`, the practice filling row 3, column 4, the practice on their own in row 8, and the closing step. Row 4, column 5 SHALL stay lit through the three explanation steps, as the cell being worked out. `lookAtCell` SHALL be one beat about row 4, column 5, its own frame standing in for a step frame. `houses` SHALL be three beats, whose sentences gather in the panel: row 4's digits, column 5's new ones, then box 5's new one. On each beat the range SHALL be that house alone, and only the digits that beat names SHALL be lit; the house and digits of the beat before SHALL NOT stay coloured or lit. A beat about several digits in one row or column SHALL frame the whole row or column; a beat about one cell of a house SHALL frame that cell, the house only coloured. `onlyDigit` SHALL be two beats: the first colours row 4, column 5 and box 5, lights the eight digits the houses hold and places 9 in row 4, column 5; the second names the technique, the eight digits no longer lit. The practice filling row 3, column 4 SHALL frame that cell and SHALL NOT show the tap ripple, as the cell is worked out from the digits round it before it is tapped. Both practices SHALL have three hints, the last giving the answer: for row 3, column 4, its row, column and box, then the eight digits they hold, then the answer 8; for row 8, the advice to look at each empty cell's row, column and box, then that row 8, column 1's lack only one digit, then the answer 2 in row 8, column 1. The practice on their own SHALL frame row 8, the row its prompt names.
+
+#### Scenario: Column 5 takes row 4's place
+- **WHEN** the player moves from `houses`'s first beat to its second
+- **THEN** row 4 stops being coloured and its 1, 2, 4 and 8 stop being lit, column 5 is coloured and framed whole, its 6, 7 and 5 are lit, its 1 in row 9 is not lit, row 4, column 5 stays lit, and the panel shows both beats' sentences
+
+#### Scenario: Box 5 adds one digit
+- **WHEN** the player reaches `houses`'s third beat
+- **THEN** box 5 alone is coloured, only its 3 in row 6, column 6 is lit and framed, and its 1, 6 and 2 are not lit
+
+#### Scenario: A hint gives the answer last
+- **WHEN** the player asks for every hint on the practice filling row 3, column 4
+- **THEN** the hints name its row, column and box, then the eight digits they hold, and the last one gives 8
+
+##### Example: Naked Single's beats
+| Step | Beat | Range | Lit digits | Framed |
+| ---- | ---- | ----- | ---------- | ------ |
+| `lookAtCell` | 1 | none | none | row 4, column 5 |
+| `houses` | 1 | row 4 | row 4's 8, 2, 1, 4 | row 4 |
+| `houses` | 2 | column 5 | column 5's 6, 7, 5 | column 5 |
+| `houses` | 3 | box 5 | row 6, column 6's 3 | row 6, column 6 |
+| `onlyDigit` | 1 | row 4, column 5, box 5 | all eight above | row 4, column 5 (holding 9) |
+| `onlyDigit` | 2 | row 4, column 5, box 5 | none | row 4, column 5 (holding 9) |
+
+
+<!-- @trace
+source: lesson-frames
+updated: 2026-11-23
+code:
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/domain/lessons/Lesson.ts
+  - src/domain/lessons/stepMarks.ts
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+tests:
+  - src/__tests__/domain/lessons/stepMarks.test.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+-->
+
+---
+### Requirement: A beat can put its own lit digits in place of those before it
+A lesson beat SHALL be able to give its own lit digits (`targets`) in place of those the step and its earlier beats lit, as it can give its own range; an empty list SHALL clear them. A beat that gives none SHALL add its lit digits to those before it, as before. Going back a beat SHALL show that beat's lit digits again.
+
+#### Scenario: A beat that takes over the lit digits
+- **WHEN** a step's first beat lights two digits and its second beat gives one other digit as its own
+- **THEN** the second beat shows only that one digit lit, and going back to the first beat shows its two again
+
+#### Scenario: A beat that adds
+- **WHEN** a beat gives lit digits through its marks only
+- **THEN** they are lit along with the digits lit before it
+
+<!-- @trace
+source: lesson-frames
+updated: 2026-11-23
+code:
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/domain/lessons/Lesson.ts
+  - src/domain/lessons/stepMarks.ts
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+tests:
+  - src/__tests__/domain/lessons/stepMarks.test.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
 -->
