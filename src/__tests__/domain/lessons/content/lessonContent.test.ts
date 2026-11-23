@@ -2,7 +2,7 @@ import { BOARD_SIZE } from "@/domain/board/constants";
 import { LESSONS } from "@/domain/lessons/content";
 import { ALL_LESSON_IDS } from "@/domain/lessons/curriculum";
 import type { Lesson, LessonStep, PracticeStep, ShowStep, StepMarks } from "@/domain/lessons/Lesson";
-import { boardState } from "@/domain/lessons/lessonBoard";
+import { boardGrid, boardState } from "@/domain/lessons/lessonBoard";
 import { freshPracticeState, practiceReducer, practiceValueAt, type PracticeAction, type PracticeState } from "@/domain/lessons/practice";
 import { fullMarks, marksWithBeats } from "@/domain/lessons/stepMarks";
 import { verifyLessonStep } from "@/domain/lessons/verifyLesson";
@@ -865,7 +865,7 @@ describe("steps that frame where each beat looks", () => {
     const BOX_FIVE_DIGIT = at(6, 6);
     const HOUSES_OF_THE_CELL = [...row(4), ...column(5), ...box(5)];
 
-    // The owner's design canvas, NakedSingle.dc.html version 2 (2026-11-18)
+    // The owner's design canvas, NakedSingle.dc.html version 3 (2026-11-19)
     it.each([
         ["lookAtCell", 1, [], [], at(4, 5)],
         ["houses", 1, row(4), ROW_FOUR_DIGITS, row(4)],
@@ -906,7 +906,7 @@ describe("steps that frame where each beat looks", () => {
     });
 });
 
-// The owner's design canvas, NakedSingle.dc.html version 2 (2026-11-18)
+// The owner's design canvas, NakedSingle.dc.html version 3 (2026-11-19)
 describe("Naked Single's practices", () => {
     const practices = LESSONS.nakedSingle.steps.filter(isPractice);
     const follow = practices.find(step => step.stage === "follow");
@@ -921,6 +921,32 @@ describe("Naked Single's practices", () => {
         const last = step?.hints[2];
         expect(last?.selects).toEqual(answer);
         expect(last?.marks?.lit).toEqual([answer]);
+    });
+
+    const distinctCells = (cells: readonly CellReference[]): CellReference[] =>
+        sortedCells(cells.filter((cell, index) => cells.findIndex(other => other.row === cell.row && other.column === cell.column) === index));
+    const housesOf = (row: number, column: number, box: number): CellReference[] =>
+        distinctCells([
+            ...cellsOfHouse({ house: "row", number: row }),
+            ...cellsOfHouse({ house: "column", number: column }),
+            ...cellsOfHouse({ house: "box", number: box }),
+        ]);
+
+    it.each([
+        ["follow", follow, housesOf(3, 4, 2), 0],
+        ["alone", alone, housesOf(8, 1, 7), 1],
+    ] as const)("should colour the answer's row, column and box in the %s practice's hint", (_, step, houses, hint) => {
+        expect(distinctCells(step?.hints[hint]?.marks?.range ?? [])).toEqual(houses);
+    });
+
+    it("should light the eight digits other than 8 round row 3, column 4 in the follow practice's second hint", () => {
+        if (follow === undefined) throw new Error("No follow practice");
+        const second = follow.hints[1]?.marks;
+        const grid = boardGrid(follow.board);
+        const digits = (second?.targets ?? []).map(cell => grid[cell.row][cell.column]);
+
+        expect(distinctCells(second?.range ?? [])).toEqual(housesOf(3, 4, 2));
+        expect(sortedDigits(digits)).toEqual([1, 2, 3, 4, 5, 6, 7, 9]);
     });
 
     // The cell is worked out from the digits round it, so nothing invites a tap before that
