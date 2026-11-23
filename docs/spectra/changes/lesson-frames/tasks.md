@@ -13,4 +13,4 @@
 
 - [x] 3.1 「Arguments light up a beat at a time, each told beside its cell」的分拍名單與例外已在這個 change 的 delta spec 更新；確認程式裡的課程內容與之一致 [after: 2.2]。驗收：`spectra validate lesson-frames` 通過，`lessonContent.test.ts` 的分拍名單測試與規格列的步驟名稱相同。
 - [x] 3.2 全部檢查與本機走查 [after: 3.1]：`npx vitest run`、`npx vue-tsc --noEmit`、`npm run lint` 全綠；dev server 上用 Chromium、WebKit、Firefox 各走一次唯一候選數（中英文、動態效果開與關），確認每拍的框、亮起、對話框位置與 Design Source 表一致、說明欄第 2 步累積三句，並留截圖。驗收：三個引擎的截圖與檢查結果。
-- [ ] 3.3 部署 NAS 測試站給 owner 試用 [after: 3.2]：commit 到 develop（不 push），`npm run deploy:nas`。驗收：NAS 版本的 commit 雜湊回報給 owner；owner 試用確認後才勾選。
+- [x] 3.3 部署 NAS 測試站給 owner 試用 [after: 3.2]：commit 到 develop（不 push），`npm run deploy:nas`。驗收：NAS 版本的 commit 雜湊回報給 owner；owner 試用確認後才勾選。
