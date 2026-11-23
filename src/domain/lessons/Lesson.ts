@@ -68,7 +68,8 @@ export interface LessonBeat {
     textKey: string;
     points: CellReference;
     /** The range from this beat on, in place of the one before it; empty for none. Without it, the beat's marks add to the range. */
-    range?: readonly CellReference[];    /** The lit digits from this beat on, in place of those before it; empty for none. Without it, the beat's marks add to them. */
+    range?: readonly CellReference[];
+    /** The lit digits from this beat on, in place of those before it; empty for none. Without it, the beat's marks add to them. */
     targets?: readonly CellReference[];
 }
 

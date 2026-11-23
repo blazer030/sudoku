@@ -326,7 +326,7 @@ const WORKING_OUT = { lit: [NAKED_SINGLE_CELL], dimOthers: true };
 const FOLLOW_HOUSES = [...rowOf(3), ...columnOf(4), ...boxOf(2)];
 const FOLLOW_DIGITS = cells([3, 1], [3, 2], [3, 6], [3, 7], [1, 4], [5, 4], [7, 4], [2, 5]);
 
-// Laid out beat by beat on the owner's design canvas (「課程逐步分解」, NakedSingle.dc.html, 2026-11-18): each beat
+// Laid out beat by beat on the owner's design canvas (「課程逐步分解」, NakedSingle.dc.html version 3, 2026-11-19): each beat
 // colours only the house it talks about and lights only that house's digits, framing the whole row or column when it
 // names several of them, or the one cell when it names one.
 export const NAKED_SINGLE: Lesson = {
