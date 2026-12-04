@@ -122,7 +122,7 @@ describe("skin hooks", () => {
     });
 
     it("should mark the hint menu as a card, so a style frames it like the dialogs", () => {
-        const source = readFileSync("src/presentation/pages/game/components/HintMenuPopup.vue", "utf8");
+        const source = readFileSync("src/presentation/components/hint-menu/HintMenuCard.vue", "utf8");
         const menuTag = openingTags(source, "div").find(tag => tag.includes('data-testid="hint-menu"'));
 
         expect(menuTag).toBeDefined();
