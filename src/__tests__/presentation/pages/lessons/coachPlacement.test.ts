@@ -211,6 +211,17 @@ describe("placeCoachByControl", () => {
         expect(right.left + right.tail).toBeCloseTo(290, 1);
     });
 
+    // FillingInControls.dc.html, step 9: the bubble stands on the hint menu, its tail over the menu's middle
+    it("should stand above the hint menu when one is shown, its tail over the menu's middle", () => {
+        const menu = { left: 51, top: 330, width: 288, height: 172 };
+        const placed = placeCoachByControl({ viewportWidth: 390, containerLeft: 0, control: HINT, standOn: menu, size });
+
+        expect(placed.side).toBe("above");
+        expect(placed.top).toBeCloseTo(menu.top - 13 - size.height, 1);
+        expect(placed.left + placed.tail).toBeCloseTo(195, 1);
+        expect(placed.left).toBeCloseTo(67.5, 1);
+    });
+
     it("should measure the screen's edges from the container's place on the screen", () => {
         const placed = placeCoachByControl({ viewportWidth: 768, containerLeft: 200, control: control(10), size });
 

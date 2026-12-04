@@ -172,17 +172,18 @@ export interface ControlPlacementInput {
 }
 
 /**
- * Where a beat on a control puts its bubble: always above it (or above what is shown over it), as below lies the
- * panel; across, at the left, the centre or the right as the control's middle lies in the screen's left, middle or
- * right third, the tail's tip over the control's middle, and never nearer than 12px to the screen's edge.
+ * Where a beat on a control puts its bubble: always above it, or above the hint menu shown over it, as below lies the
+ * panel; across, at the left, the centre or the right as the control's (or the menu's) middle lies in the screen's
+ * left, middle or right third, the tail's tip over that middle, and never nearer than 12px to the screen's edge.
  */
 export const placeCoachByControl = ({ viewportWidth, containerLeft, control, standOn, size }: ControlPlacementInput): CoachPlacement => {
-    const centre = control.left + control.width / 2;
+    const target = standOn ?? control;
+    const centre = target.left + target.width / 2;
     const share = (containerLeft + centre) / viewportWidth;
     const align: Align = share < 1 / 3 ? "left" : share > 2 / 3 ? "right" : "center";
-    const beside = placeBeside({ viewportWidth, containerLeft, target: control, align, bounds: control, size, covers: () => 0 });
+    const beside = placeBeside({ viewportWidth, containerLeft, target, align, bounds: target, size, covers: () => 0 });
     const left = Math.max(SCREEN_MARGIN - containerLeft, Math.min(beside.left, viewportWidth - SCREEN_MARGIN - containerLeft - size.width));
-    return { align, side: "above", left, top: (standOn ?? control).top - GAP - size.height, tail: centre - left };
+    return { align, side: "above", left, top: target.top - GAP - size.height, tail: centre - left };
 };
 
 const HIGHLIGHT_WEIGHTS: Record<StepCellView["highlight"], number> = { pattern: 1, answer: 1, target: 1, wrong: 1, scope: 0.25, none: 0 };

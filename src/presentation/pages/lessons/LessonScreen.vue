@@ -92,6 +92,7 @@
                     v-if="showsControls"
                     :answering="answeringControl"
                     :asks-tap="session.controlTap.value"
+                    :hint-menu="session.step.value.kind === 'show' && session.step.value.hintMenu === true"
                     :frame-key="session.controlFrame.value?.key ?? ''"
                     :framed="session.controlFrame.value?.control ?? null"
                     :joining="(session.controlFrame.value?.joining ?? false) && motionAllowed()"

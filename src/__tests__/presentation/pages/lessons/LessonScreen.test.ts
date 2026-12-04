@@ -1430,6 +1430,58 @@ describe("LessonScreen", () => {
             });
         });
 
+        describe("the hint menu", () => {
+            const menu = (wrapper: Screen) => wrapper.find("[data-testid='hint-menu']");
+
+            it("should show the game's hint menu card on hint, framing Hint, with no scrim", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, "hint");
+
+                expect(menu(wrapper).exists()).toBe(true);
+                expect(wrapper.find("[data-testid='hint-overlay']").exists()).toBe(false);
+                expect(wrapper.get("[data-testid='lesson-control-frame']").attributes("data-control")).toBe("hint");
+                expect(wrapper.get("[data-testid='lesson-cell-2-2']").text().replace(/\s/g, "")).toBe("2");
+                expect(wrapper.get("[data-testid='lesson-hint-menu']").attributes("aria-hidden")).toBe("true");
+                expect(wrapper.get("[data-testid='lesson-hint-menu']").attributes("inert")).toBeDefined();
+            });
+
+            it("should go on, revealing nothing, when Reveal Cell is tapped on the card", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, "hint");
+                const values = () => wrapper.findAll("[data-testid='cell-value']").map(value => value.text()).join("");
+                const before = values();
+
+                await wrapper.get("[data-testid='hint-reveal-cell']").trigger("click");
+                await flushPromises();
+
+                expect(wrapper.get("[data-testid='lesson-step-counter']").text()).toContain(String(fillingInStepAt("hint") + 2));
+                expect(menu(wrapper).exists()).toBe(false);
+                expect(values()).toBe(before);
+            });
+
+            it("should switch the card's words with the language", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, "hint");
+                const english = wrapper.get("[data-testid='hint-title']").text();
+
+                i18n.global.locale.value = "zh-Hant";
+                await flushPromises();
+
+                expect(wrapper.get("[data-testid='hint-title']").text()).not.toBe(english);
+            });
+
+            it("should show no hint menu on any other step of Filling in", async () => {
+                const hintStep = LESSONS.fillingIn.steps.findIndex(step => showStepName(step) === "lessons.content.fillingIn.hint");
+                for (const index of LESSONS.fillingIn.steps.map((_, at) => at).filter(at => at !== hintStep)) {
+                    const wrapper = mountScreen(LESSONS.fillingIn);
+                    await walkFillingIn(wrapper, index);
+
+                    expect(menu(wrapper).exists(), `step ${index}`).toBe(false);
+                    wrapper.unmount();
+                }
+            });
+        });
+
         describe("where a practice on a control asks to be tapped", () => {
             const controlTap = (wrapper: Screen) => wrapper.find("[data-testid='lesson-control-tap']");
             const NOTE_CELL = "[data-testid='lesson-tap-2-2']";

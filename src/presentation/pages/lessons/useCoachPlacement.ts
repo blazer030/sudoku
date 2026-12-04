@@ -84,9 +84,10 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         });
     };
 
-    // Above the frame round the control, as wide as a bubble on the board
+    // Above the frame round the control, or the hint menu shown over it, as wide as a bubble on the board
     const measureControl = async (root: HTMLElement, rootRect: DOMRect) => {
         const frame = root.querySelector("[data-testid='lesson-control-frame']");
+        const menu = root.querySelector("[data-testid='lesson-hint-menu']");
         const first = root.querySelector("[data-testid='lesson-cell-0-0']");
         const last = root.querySelector("[data-testid='lesson-cell-8-8']");
         if (frame === null || first === null || last === null) return;
@@ -96,6 +97,7 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
             viewportWidth: document.documentElement.clientWidth,
             containerLeft: rootRect.left,
             control: relativeBox(frame, rootRect),
+            ...(menu === null ? {} : { standOn: relativeBox(menu, rootRect) }),
             size,
         });
     };

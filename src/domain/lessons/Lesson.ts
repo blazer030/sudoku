@@ -121,6 +121,8 @@ interface ShowStepBase extends LessonStepBase {
     technique?: TechniqueId;
     /** Claims that, with every supposed digit on the board, the range has no place left for the digit. */
     contradiction?: Contradiction;
+    /** Shows the game's hint menu card over the controls, for show only, on a step that shows the controls. */
+    hintMenu?: true;
 }
 
 /** One idea of an explanation, told at once; nothing to do but read it. */

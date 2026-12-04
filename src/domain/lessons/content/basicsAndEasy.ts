@@ -20,6 +20,9 @@ const EASY_BOARD: LessonBoard = {
 // The same board with 2 and 7 written as notes in row 3, column 3, whatever order the notes practice wrote them in
 const NOTED_BOARD: LessonBoard = { ...EASY_BOARD, notes: [{ cell: at(3, 3), digits: [2, 7] }] };
 
+// The same board once Undo has taken the 7 away
+const UNDONE_BOARD: LessonBoard = { ...EASY_BOARD, notes: [{ cell: at(3, 3), digits: [2] }] };
+
 // Every 7 the board starts with
 const SEVENS_ON_THE_BOARD = cells([1, 7], [2, 5], [7, 8], [9, 1]);
 
@@ -131,6 +134,15 @@ export const FILLING_IN: Lesson = {
             promptKey: key("fillingIn", "undoPrompt"),
             successKey: key("fillingIn", "undoSuccess"),
             hints: [{ textKey: key("fillingIn", "undoHint") }],
+        },
+        {
+            kind: "show",
+            stage: "explain",
+            board: UNDONE_BOARD,
+            marks: {},
+            controls: true,
+            hintMenu: true,
+            beats: [{ textKey: key("fillingIn", "hintBeat1"), control: "hint" }],
         },
         // Told on the Settings screen's input group, in the board's place: the notes a game can write by itself
         {

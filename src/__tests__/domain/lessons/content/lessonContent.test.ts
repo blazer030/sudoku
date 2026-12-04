@@ -681,9 +681,9 @@ describe("the Filling in lesson", () => {
         expect(steps[tipAt + 1].kind).toBe("light");
     });
 
-    it("should have 10 steps, lighting a digit between filling one in and notes, then undo", () => {
+    it("should have 11 steps, lighting a digit between filling one in and notes, then undo and the hint", () => {
         expect(LESSONS.fillingIn.steps.map(step => showStepName(step)?.replace("lessons.content.fillingIn.", "") ?? step.kind)).toEqual([
-            "fill", "fill", "tapToLight", "light", "notes", "note", "undo", "undo", "autoNotes", "done",
+            "fill", "fill", "tapToLight", "light", "notes", "note", "undo", "undo", "hint", "autoNotes", "done",
         ]);
     });
 
@@ -716,7 +716,7 @@ describe("steps that light up in beats", () => {
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
         const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
-        const FILLING_IN = ["notes", "undo", "autoNotes"];
+        const FILLING_IN = ["notes", "undo", "hint", "autoNotes"];
         const POINTING = ["lookAtBox", "lineTaken", "notOneLine"];
         const CLAIMING = ["lookAtLine", "boxTaken", "notOneBox"];
         const inBeats = lessons.flatMap(lesson => lesson.steps

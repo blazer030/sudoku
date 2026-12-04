@@ -23,6 +23,7 @@ export const lessonContentEn = {
         undoPrompt: "Tap Undo once, and the 7 you just wrote disappears.",
         undoHint: "Tap Undo, on the left under the board.",
         undoSuccess: "Each tap goes back one more move.",
+        hintBeat1: "Stuck? Tap Hint to check for conflicts, or to reveal a cell.",
         autoNotesBeat1: "Rather not write them yourself? Turn on Auto Notes at Start, and every game starts with its notes filled in.",
         autoNotesBeat2: "Turn on Auto-Clear Notes, and when you fill in a digit, the notes it rules out in its row, column and box are cleared.",
         autoNotesBeat3: "Both are on by default. To write notes yourself, turn them off in Settings.",

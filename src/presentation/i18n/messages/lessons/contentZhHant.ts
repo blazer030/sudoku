@@ -25,6 +25,7 @@ export const lessonContentZhHant: typeof lessonContentEn = {
         undoPrompt: "按一次「復原」，剛才寫的 7 會消失。",
         undoHint: "按盤面下方左邊的「復原」。",
         undoSuccess: "每按一次，就往回退一步。",
+        hintBeat1: "卡住時按「提示」，可以檢查有沒有重複的數字，或直接揭示一格。",
         autoNotesBeat1: "不想自己寫？打開「開局自動筆記」，每局一開始就會填好筆記。",
         autoNotesBeat2: "打開「自動移除筆記」，填入數字後，同列、同欄、同宮不可能的筆記會自動清掉。",
         autoNotesBeat3: "這兩個預設都是打開的，想自己寫筆記可以到設定關掉。",
