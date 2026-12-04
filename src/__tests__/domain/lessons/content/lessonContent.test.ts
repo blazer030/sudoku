@@ -711,7 +711,7 @@ describe("steps that light up in beats", () => {
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
         const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
-        const FILLING_IN = ["autoNotes"];
+        const FILLING_IN = ["notes", "autoNotes"];
         const POINTING = ["lookAtBox", "lineTaken", "notOneLine"];
         const CLAIMING = ["lookAtLine", "boxTaken", "notOneBox"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
@@ -915,6 +915,25 @@ describe("steps that frame where each beat looks", () => {
         expect(sorted(marks.pattern), "pattern").toEqual(sorted(pattern));
         expect(marks.eliminated ?? [], "removed").toEqual(removed);
         expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
+    });
+
+    // FillingInControls.dc.html version 1 (2026-12-05): the cell first, then the Notes control, nothing on the board
+    it("should tell Filling in's notes on its cell, then on the Notes control with the board left bare", () => {
+        const step = LESSONS.fillingIn.steps.find(candidate => showStepName(candidate) === "lessons.content.fillingIn.notes");
+        if (step?.kind !== "show") throw new Error("No step notes");
+        const [first, second] = step.beats ?? [];
+
+        expect(step.beats).toHaveLength(2);
+        expect(sorted(marksWithBeats(step, 1).framed)).toEqual(at(3, 3));
+        expect(sorted(marksWithBeats(step, 1).targets)).toEqual(at(3, 3));
+        expect("points" in first ? first.points : null).toEqual(at(3, 3)[0]);
+        expect("control" in second ? second.control : null).toBe("notes");
+        expect(marksWithBeats(step, 2).framed ?? []).toEqual([]);
+        expect(marksWithBeats(step, 2).targets ?? []).toEqual([]);
+        for (const beat of step.beats ?? []) {
+            expect(typeof stringAt(en, beat.textKey), beat.textKey).toBe("string");
+            expect(typeof stringAt(zhHant, beat.textKey), beat.textKey).toBe("string");
+        }
     });
 
     // Told on the Settings screen's input group in place of the board, FillingInControls.dc.html version 1 (2026-12-05)

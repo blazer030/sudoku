@@ -1,4 +1,4 @@
-import { coachWidth, markedWeights, placeCoach, placeCoachByFrame, type CoachPlacementInput, type FramePlacementInput } from "@/presentation/pages/lessons/coachPlacement";
+import { coachWidth, markedWeights, placeCoach, placeCoachByControl, placeCoachByFrame, type CoachPlacementInput, type FramePlacementInput } from "@/presentation/pages/lessons/coachPlacement";
 import type { StepCellView } from "@/presentation/components/step-presentation/stepCellView";
 
 // The 390 × 844 phone of design D: the grid 352px wide, 19px from the screen's left, laid out from the container's
@@ -182,3 +182,40 @@ describe("placeCoachByFrame", () => {
         expect(placed.side).toBe("above");
     });
 });
+
+describe("placeCoachByControl", () => {
+    // The game's three controls on a 390 phone, 44px tiles 24px apart round the screen's middle, under the board
+    const control = (centre: number) => ({ left: centre - 22, top: 600, width: 44, height: 59 });
+    const UNDO = control(127);
+    const NOTES = control(195);
+    const HINT = control(263);
+    const size = { width: 255, height: 58 };
+
+    it.each([["Undo", UNDO], ["Notes", NOTES], ["Hint", HINT]] as const)("should stand above %s, its tail over the control's middle", (_, box) => {
+        const placed = placeCoachByControl({ viewportWidth: 390, containerLeft: 0, control: box, size });
+
+        expect(placed.side).toBe("above");
+        expect(placed.top).toBeCloseTo(box.top - 13 - size.height, 1);
+        expect(placed.left + placed.tail).toBeCloseTo(box.left + box.width / 2, 1);
+    });
+
+    it("should keep 12px from the screen's edges, the tail still over the control", () => {
+        const nearLeft = control(30);
+        const nearRight = control(290);
+        const left = placeCoachByControl({ viewportWidth: 320, containerLeft: 0, control: nearLeft, size: { width: 205, height: 58 } });
+        const right = placeCoachByControl({ viewportWidth: 320, containerLeft: 0, control: nearRight, size: { width: 205, height: 58 } });
+
+        expect(left.left).toBeGreaterThanOrEqual(12);
+        expect(left.left + left.tail).toBeCloseTo(30, 1);
+        expect(right.left + 205).toBeLessThanOrEqual(320 - 12);
+        expect(right.left + right.tail).toBeCloseTo(290, 1);
+    });
+
+    it("should measure the screen's edges from the container's place on the screen", () => {
+        const placed = placeCoachByControl({ viewportWidth: 768, containerLeft: 200, control: control(10), size });
+
+        expect(200 + placed.left).toBeGreaterThanOrEqual(12);
+        expect(placed.left + placed.tail).toBeCloseTo(10, 1);
+    });
+});
+

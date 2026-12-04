@@ -91,9 +91,13 @@
                 <LessonControls
                     v-if="showsControls"
                     :answering="answeringControl"
+                    :frame-key="session.controlFrame.value?.key ?? ''"
+                    :framed="session.controlFrame.value?.control ?? null"
+                    :joining="(session.controlFrame.value?.joining ?? false) && motionAllowed()"
                     :note-active="session.practice.value.noteMode"
                     :practising="isPractising"
                     @advance="session.next"
+                    @laid-out="controlLayouts++"
                     @press="session.pressControl"
                 />
             </div>
@@ -267,10 +271,13 @@ const settingsStore = useSettingsStore();
 const boardPlace = useBoardPlace(screen, () => session.settingsScene.value !== null);
 // Counts each new layout of the Settings group, so the bubble beside its frame is placed again
 const sceneLayouts = ref(0);
+// The same for the frame round a control
+const controlLayouts = ref(0);
 const coachTarget = computed((): CoachTarget | null => {
     const beat = session.currentBeat.value;
     if (beat === null) return null;
-    return "points" in beat ? { kind: "cell", cell: beat.points } : { kind: "settingsFrame" };
+    if ("points" in beat) return { kind: "cell", cell: beat.points };
+    return "control" in beat ? { kind: "control" } : { kind: "settingsFrame" };
 });
 const coachPlacement = useCoachPlacement({
     screen,
@@ -278,7 +285,7 @@ const coachPlacement = useCoachPlacement({
     target: coachTarget,
     cellViews: session.cellViews,
     links,
-    alsoWatch: [locale, () => settingsStore.style, sceneLayouts],
+    alsoWatch: [locale, () => settingsStore.style, sceneLayouts, controlLayouts],
 });
 
 const frameTarget = computed((): CellReference | null =>

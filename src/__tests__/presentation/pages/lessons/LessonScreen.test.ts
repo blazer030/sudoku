@@ -1366,6 +1366,48 @@ describe("LessonScreen", () => {
             expect(wrapper.find("[data-testid='hint-overlay']").exists()).toBe(false);
         });
 
+        describe("a beat on a control", () => {
+            const controlFrame = (wrapper: Screen) => wrapper.find("[data-testid='lesson-control-frame']");
+            const toSecondBeat = async (wrapper: Screen) => {
+                await walkFillingIn(wrapper, "notes");
+                await wrapper.get("[data-testid='lesson-next']").trigger("click");
+                await flushPromises();
+            };
+
+            it("should frame the Notes control on notes' second beat, and nothing on the board", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, "notes");
+                expect(controlFrame(wrapper).exists()).toBe(false);
+                expect(wrapper.findAll("[data-testid='lesson-frames'] [data-skin~='step-frame']")).toHaveLength(1);
+
+                await wrapper.get("[data-testid='lesson-next']").trigger("click");
+                await flushPromises();
+
+                expect(controlFrame(wrapper).attributes("data-skin")).toBe("step-frame");
+                expect(controlFrame(wrapper).attributes("data-control")).toBe("notes");
+                expect(wrapper.findAll("[data-testid='lesson-frames'] [data-skin~='step-frame']")).toHaveLength(0);
+                expect(wrapper.get("[data-testid='lesson-coach']").text()).toContain("2/2");
+            });
+
+            it("should light the control's frame up going forward, and not going back or with motion off", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await toSecondBeat(wrapper);
+                expect(controlFrame(wrapper).attributes("data-frame-joining")).toBe("");
+
+                await wrapper.get("[data-testid='lesson-next']").trigger("click");
+                await flushPromises();
+                await wrapper.get("[data-testid='lesson-previous']").trigger("click");
+                await flushPromises();
+                expect(controlFrame(wrapper).attributes("data-frame-joining")).toBeUndefined();
+
+                useSettingsStore().motionEffects = false;
+                await wrapper.get("[data-testid='lesson-replay']").trigger("click");
+                await wrapper.get("[data-testid='lesson-next']").trigger("click");
+                await flushPromises();
+                expect(controlFrame(wrapper).attributes("data-frame-joining")).toBeUndefined();
+            });
+        });
+
         it("should switch the controls' words with the language", async () => {
             const wrapper = mountScreen(LESSONS.fillingIn);
             await walkFillingIn(wrapper, "notes");

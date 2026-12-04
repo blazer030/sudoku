@@ -1,6 +1,6 @@
 import { computed, ref } from "vue";
 import { PuzzleCell } from "@/domain/board/PuzzleCell";
-import { isPracticeStep, type Lesson, type LessonBeat, type LessonControlId, type LessonHint, type LessonSettingsGroup, type LessonToggleId, type SettingsBeat, type StepMarks } from "@/domain/lessons/Lesson";
+import { isPracticeStep, type ControlBeat, type Lesson, type LessonBeat, type LessonControlId, type LessonHint, type LessonSettingsGroup, type LessonToggleId, type SettingsBeat, type StepMarks } from "@/domain/lessons/Lesson";
 import { boardGrid } from "@/domain/lessons/lessonBoard";
 import { freshPracticeState, hintsFor, practiceReducer, type PracticeAction, type PracticeFeedback, type PracticeState } from "@/domain/lessons/practice";
 import { marksWithBeats as stepMarksWithBeats, mergeMarks } from "@/domain/lessons/stepMarks";
@@ -44,7 +44,7 @@ export const useLessonSession = (lesson: Lesson) => {
     });
 
     const beats = useLessonBeats(step);
-    const currentBeat = computed((): LessonBeat | SettingsBeat | null => {
+    const currentBeat = computed((): LessonBeat | ControlBeat | SettingsBeat | null => {
         const current = step.value;
         if (current.kind !== "show" || beats.current.value === 0) return null;
         return current.beats?.[beats.current.value - 1] ?? null;
@@ -65,6 +65,20 @@ export const useLessonSession = (lesson: Lesson) => {
             key: `${stepIndex.value}-${start}`,
             joining: beats.forwards.value && start === beats.current.value,
         };
+    });
+    // The control the shown beat frames, lit up as a board's frame is: only on the beat that brings it, going forward
+    const controlFrame = computed((): { control: LessonControlId; key: string; joining: boolean } | null => {
+        const current = step.value;
+        if (current.kind !== "show" || current.settings !== undefined || current.beats === undefined) return null;
+        const controlOn = (beat: number): LessonControlId | null => {
+            const told = current.beats[beat - 1] as LessonBeat | ControlBeat | undefined;
+            return told !== undefined && "control" in told ? told.control : null;
+        };
+        const control = controlOn(beats.current.value);
+        if (control === null) return null;
+        let start = beats.current.value;
+        while (start > 1 && controlOn(start - 1) === control) start--;
+        return { control, key: `${stepIndex.value}-${start}`, joining: beats.forwards.value && start === beats.current.value };
     });
     // The step's base marks with the first `count` of its beats added
     const marksWithBeats = (count: number): StepMarks => stepMarksWithBeats(shownStep.value, count);
@@ -202,6 +216,7 @@ export const useLessonSession = (lesson: Lesson) => {
         beats,
         currentBeat,
         settingsScene,
+        controlFrame,
         cellViews,
         frame,
         tapHere,

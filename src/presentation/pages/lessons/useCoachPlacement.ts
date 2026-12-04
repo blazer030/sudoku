@@ -1,10 +1,13 @@
 import { nextTick, onScopeDispose, ref, watch, type Ref, type WatchSource } from "vue";
 import type { CellReference, ChainLink } from "@/domain/solver/SolveStep";
 import type { StepCellView } from "@/presentation/components/step-presentation/stepCellView";
-import { coachWidth, markedWeights, placeCoach, placeCoachByFrame, type Box, type CoachPlacement } from "@/presentation/pages/lessons/coachPlacement";
+import { coachWidth, markedWeights, placeCoach, placeCoachByControl, placeCoachByFrame, type Box, type CoachPlacement } from "@/presentation/pages/lessons/coachPlacement";
 
-/** What a beat's bubble points at: a cell of the board, or the frame round the toggles of a beat told on the Settings screen. */
-export type CoachTarget = { kind: "cell"; cell: CellReference } | { kind: "settingsFrame" };
+/**
+ * What a beat's bubble points at: a cell of the board, the frame round the toggles of a beat told on the Settings
+ * screen, or the frame round a control under the board.
+ */
+export type CoachTarget = { kind: "cell"; cell: CellReference } | { kind: "settingsFrame" } | { kind: "control" };
 
 interface CoachPlacementSources {
     /** The lesson screen: the bubble's layer covers it, outside the board and its clip. */
@@ -81,6 +84,22 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         });
     };
 
+    // Above the frame round the control, as wide as a bubble on the board
+    const measureControl = async (root: HTMLElement, rootRect: DOMRect) => {
+        const frame = root.querySelector("[data-testid='lesson-control-frame']");
+        const first = root.querySelector("[data-testid='lesson-cell-0-0']");
+        const last = root.querySelector("[data-testid='lesson-cell-8-8']");
+        if (frame === null || first === null || last === null) return;
+        const size = await sizeBubble(last.getBoundingClientRect().right - first.getBoundingClientRect().left);
+        if (size === null) return;
+        placement.value = placeCoachByControl({
+            viewportWidth: document.documentElement.clientWidth,
+            containerLeft: rootRect.left,
+            control: relativeBox(frame, rootRect),
+            size,
+        });
+    };
+
     const measure = async () => {
         const root = screen.value;
         const aim = target.value;
@@ -91,6 +110,10 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         const rootRect = root.getBoundingClientRect();
         if (aim.kind === "settingsFrame") {
             await measureFrame(root, rootRect);
+            return;
+        }
+        if (aim.kind === "control") {
+            await measureControl(root, rootRect);
             return;
         }
         const cell = aim.cell;

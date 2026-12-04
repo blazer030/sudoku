@@ -73,6 +73,21 @@ export interface LessonBeat {
     targets?: readonly CellReference[];
 }
 
+/** One of the game's controls under its board, which a lesson can show: Undo, Notes and Hint. */
+export type LessonControlId = "undo" | "notes" | "hint";
+
+/**
+ * One beat of an explanation told on a control under the board: its sentence and the control it frames, its bubble
+ * standing above it. It marks nothing on the board, not even what the beats before it marked.
+ */
+export interface ControlBeat {
+    textKey: string;
+    control: LessonControlId;
+}
+
+/** Whether a beat is told on the board, as against on a control. */
+export const isBoardBeat = (beat: LessonBeat | ControlBeat): beat is LessonBeat => "points" in beat;
+
 export interface LessonHint {
     textKey: string;
     params?: Record<string, number>;
@@ -80,9 +95,6 @@ export interface LessonHint {
     /** The cell a fill step's last hint selects, so the digit pad opens there. */
     selects?: CellReference;
 }
-
-/** One of the game's controls under its board, which a lesson can show: Undo, Notes and Hint. */
-export type LessonControlId = "undo" | "notes" | "hint";
 
 interface LessonStepBase {
     stage: LessonStage;
@@ -112,10 +124,11 @@ export interface WholeShowStep extends ShowStepBase {
 
 /**
  * An argument told a beat at a time, in the order its text goes from cell to cell: each beat adds its marks to the
- * base marks, tells its sentence and points at its cell; all of them make the step's full marks.
+ * base marks, tells its sentence and points at its cell; all of them make the step's full marks. A beat on a control
+ * may come among them, on a step that shows the controls.
  */
 export interface BeatShowStep extends ShowStepBase {
-    beats: readonly LessonBeat[];
+    beats: readonly (LessonBeat | ControlBeat)[];
     textKey?: undefined;
     settings?: undefined;
 }

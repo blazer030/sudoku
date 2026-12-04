@@ -87,9 +87,13 @@ export const FILLING_IN: Lesson = {
             kind: "show",
             stage: "explain",
             board: EASY_BOARD,
-            marks: { targets: [at(3, 3)], framed: [at(3, 3)] },
+            marks: {},
             controls: true,
-            textKey: key("fillingIn", "notes"),
+            // The cell first, then the Notes control under the board, with nothing left on the board
+            beats: [
+                beat(key("fillingIn", "notesBeat1"), [3, 3], { targets: [at(3, 3)], framed: [at(3, 3)] }),
+                { textKey: key("fillingIn", "notesBeat2"), control: "notes" },
+            ],
         },
         {
             kind: "note",

@@ -161,6 +161,30 @@ export const placeCoachByFrame = ({ viewportWidth, containerLeft, scene, frame, 
     return placeBeside({ viewportWidth, containerLeft, target: frame, align, bounds, size, covers });
 };
 
+export interface ControlPlacementInput {
+    viewportWidth: number;
+    containerLeft: number;
+    /** The control the beat frames. */
+    control: Box;
+    /** What the bubble stands on, when not the control itself: the hint menu shown over it. */
+    standOn?: Box;
+    size: { width: number; height: number };
+}
+
+/**
+ * Where a beat on a control puts its bubble: always above it (or above what is shown over it), as below lies the
+ * panel; across, at the left, the centre or the right as the control's middle lies in the screen's left, middle or
+ * right third, the tail's tip over the control's middle, and never nearer than 12px to the screen's edge.
+ */
+export const placeCoachByControl = ({ viewportWidth, containerLeft, control, standOn, size }: ControlPlacementInput): CoachPlacement => {
+    const centre = control.left + control.width / 2;
+    const share = (containerLeft + centre) / viewportWidth;
+    const align: Align = share < 1 / 3 ? "left" : share > 2 / 3 ? "right" : "center";
+    const beside = placeBeside({ viewportWidth, containerLeft, target: control, align, bounds: control, size, covers: () => 0 });
+    const left = Math.max(SCREEN_MARGIN - containerLeft, Math.min(beside.left, viewportWidth - SCREEN_MARGIN - containerLeft - size.width));
+    return { align, side: "above", left, top: (standOn ?? control).top - GAP - size.height, tail: centre - left };
+};
+
 const HIGHLIGHT_WEIGHTS: Record<StepCellView["highlight"], number> = { pattern: 1, answer: 1, target: 1, wrong: 1, scope: 0.25, none: 0 };
 const ELIMINATED_WEIGHT = 2;
 
