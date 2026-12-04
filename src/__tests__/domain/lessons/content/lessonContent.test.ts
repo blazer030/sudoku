@@ -1033,4 +1033,24 @@ describe("Pointing's practices", () => {
         expect(sortedCells(step?.marks.framed ?? [])).toEqual(sortedCells(cellsOfHouse(house)));
         expect(step?.marks.tapHere).toBeUndefined();
     });
+
+    // Its two cells are what the player is asked to find, so no mark gives them away
+    it("should mark neither cell the first practice asks for", () => {
+        const pick = practices.find(step => step.stage === "follow" && step.kind === "pick");
+
+        expect(pick?.marks.pattern ?? []).toEqual([]);
+        expect(pick?.marks.targets ?? []).toEqual([]);
+        expect(pick?.marks.lit ?? []).toEqual([]);
+    });
+
+    it("should have 10 steps in the order the owner laid out", () => {
+        const outline = LESSONS.pointing.steps.map(step => (step.kind === "show"
+            ? showStepName(step)?.replace("lessons.content.pointing.", "")
+            : step.kind === "done" ? "done" : `${step.kind} ${step.stage}`));
+
+        expect(outline).toEqual([
+            "toCandidates", "autoNotes", "lookAtBox", "lineTaken", "notOneLine",
+            "pick follow", "remove follow", "pick alone", "remove alone", "done",
+        ]);
+    });
 });

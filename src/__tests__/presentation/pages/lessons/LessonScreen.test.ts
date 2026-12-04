@@ -2,6 +2,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import type { Lesson, LessonBoard } from "@/domain/lessons/Lesson";
 import { ALL_LESSON_IDS } from "@/domain/lessons/curriculum";
+import { LESSONS } from "@/domain/lessons/content";
 import { handleBackButton } from "@/presentation/composables/backDismissal";
 import LessonScreen from "@/presentation/pages/lessons/LessonScreen.vue";
 import { useGameStore } from "@/stores/gameStore";
@@ -1206,6 +1207,33 @@ describe("LessonScreen", () => {
 
             expect(scene(wrapper).exists()).toBe(false);
             expect(wrapper.get("[data-testid='lesson-screen']").attributes("data-scene")).toBeUndefined();
+        });
+
+        it("should light the frame up as a beat moves it going forward, and not going back or with motion off", async () => {
+            const frame = (wrapper: Screen) => scene(wrapper).get("[data-testid='lesson-settings-frame']");
+            const wrapper = mountScreen(SETTINGS_LESSON);
+            expect(frame(wrapper).attributes("data-frame-joining")).toBe("");
+
+            await press(wrapper, "[data-testid='lesson-primary']");
+            expect(frame(wrapper).attributes("data-frame-joining")).toBe("");
+
+            await press(wrapper, "[data-testid='lesson-previous']");
+            expect(frame(wrapper).attributes("data-frame-joining")).toBeUndefined();
+
+            useSettingsStore().motionEffects = false;
+            await press(wrapper, "[data-testid='lesson-replay']");
+            expect(frame(wrapper).attributes("data-frame-joining")).toBeUndefined();
+        });
+
+        // Pointing tells its first step on the board, then its second on the Settings screen
+        it("should take Pointing from its first step's last beat to the Settings screen", async () => {
+            const wrapper = mountScreen(LESSONS.pointing);
+            expect(scene(wrapper).exists()).toBe(false);
+
+            for (let beat = 0; beat < 3; beat++) await press(wrapper, "[data-testid='lesson-primary']");
+
+            expect(wrapper.get("[data-testid='lesson-screen']").attributes("data-scene")).toBe("settings");
+            expect(framed(wrapper)).toEqual(["autoNotesAtStart"]);
         });
 
         it("should switch the toggles' words with the language", async () => {
