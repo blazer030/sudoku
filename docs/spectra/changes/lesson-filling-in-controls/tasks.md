@@ -55,11 +55,11 @@
     - `practice.test.ts`（先失敗後通過）：照規格的範例表：進來是 2、7 未完成；點任何格子不變；按一次復原剩 2 且完成；再按不變。
     - `verifyLesson` 的測試：盤面帶的筆記不是那格的候選數時檢查失敗；復原練習的格子沒有筆記時檢查失敗；`fillingIn` 每一步通過檢查。
     - `LessonScreen.test.ts`：不管筆記練習先寫 7 還是先寫 2，`undo` 的 (3,3) 都顯示 2、7；復原練習按 `undo-button` 後顯示成功訊息；進練習時同心圓在 `undo-button` 上、完成後消失。
-- [ ] 4.2 實作「A lesson can show the hint menu」的課程部分（design：提示選單和遊戲共用卡片，只顯示不能按） [after: 4.1]：
+- [x] 4.2 實作「A lesson can show the hint menu」的課程部分（design：提示選單和遊戲共用卡片，只顯示不能按） [after: 4.1]：
   - 行為：復原練習之後新增 `hint`（一拍）：盤面 (3,3) 寫著 2，「提示」鈕被框住，`HintMenuCard` 畫在按鈕列上方、畫面水平置中、沒有灰底；卡片不能按、不接受焦點、對輔助科技隱藏，點在上面前進到下一步；對話框站在卡片上方。按鈕列的「提示」在這一課的任何步驟都不會打開遊戲的選單。
   - 中英文：`hintBeat1`。
   - 驗收：`LessonScreen.test.ts` 新增（先失敗後通過）：`hint` 這一步有 `hint-menu`、沒有 `hint-overlay`；點 `hint-reveal-cell` 後步驟前進、盤面沒有新數字；切換語言時卡片標題跟著換；其他步驟沒有 `hint-menu`。`coachPlacement` 測試：有選單時對話框在選單上方，尾巴對著選單中間。
-- [ ] 4.3 實作「Filling in teaches the game's controls」與「Filling in teaches lighting a digit」（整課對照 design 的 Design Source 表） [after: 4.2]：
+- [x] 4.3 實作「Filling in teaches the game's controls」與「Filling in teaches lighting a digit」（整課對照 design 的 Design Source 表） [after: 4.2]：
   - 行為：「填數字與筆記」共 11 步，順序、種類、每一步框的格子或按鈕、按鈕列顯示與否、(3,3) 的筆記都照規格的範例表「Filling in's steps」；`takeaway` 改成 design 的句子；完成步驟顯示按鈕列。玩家看得到的改動歸在 `UNRELEASED_CHANGES` 已有的「技巧教學內容優化」，確認那一行還在、不另加。
   - 驗收：
     - `lessonContent.test.ts` 新增 `it.each`，逐列對照範例表（先失敗後通過）；每個練習靠提示解得開的既有測試通過；`fillingIn` 的每個翻譯鍵兩種語言都有、沒有多餘的舊鍵（用 `grep` 確認 `notes:`、`autoNotes:` 不在 `fillingIn` 底下）。
@@ -68,7 +68,7 @@
 
 ## 5. 收尾
 
-- [ ] 5.1 全部檢查（開發 session） [after: 4.3]：
+- [x] 5.1 全部檢查（開發 session） [after: 4.3]：
   - 行為：這個 change 的每個 commit 都是全綠的，結構性與行為性分開，develop 上沒有 push。
   - 驗收：`npx vitest run`、`npx vue-tsc --noEmit`、`npm run lint` 全綠；`spectra validate lesson-filling-in-controls` 通過；回報每個 commit 的雜湊與種類。被移除的需求「From placing digits to removing candidates」沒有殘留：`grep -rn "toCandidates" src` 沒有結果，宮區塊摒除第一步是 `lookAtBox`。
 - [ ] 5.2 瀏覽器走查（規劃 session；design：矮的螢幕這次不處理） [after: 5.1]：
