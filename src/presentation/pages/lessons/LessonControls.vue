@@ -21,11 +21,26 @@
                 />
             </div>
             <div
+                v-if="asksTap !== null"
+                :data-control="asksTap"
+                :style="boxStyle(tapBox)"
+                aria-hidden="true"
+                class="absolute pointer-events-none"
+                data-skin="tap-ripple"
+                data-testid="lesson-control-tap"
+            >
+                <span
+                    v-for="ring in RINGS"
+                    :key="ring"
+                    :data-ring="ring"
+                />
+            </div>
+            <div
                 v-if="framed !== null"
                 :key="frameKey"
                 :data-control="framed"
                 :data-frame-joining="joining ? '' : undefined"
-                :style="frameStyle"
+                :style="boxStyle(frameBox)"
                 aria-hidden="true"
                 class="absolute pointer-events-none"
                 data-shape="run"
@@ -59,6 +74,8 @@ const props = defineProps<{
     /** Changes with each new frame, so its light-up starts again. */
     frameKey: string;
     joining: boolean;
+    /** The control a practice asks to be pressed, shown by the same rings as a cell to tap; null for none. */
+    asksTap: LessonControlId | null;
 }>();
 
 const emit = defineEmits<{
@@ -75,38 +92,47 @@ const BUTTON_TEST_IDS: Record<LessonControlId, string> = { undo: "undo-button", 
 const FRAME_INLINE_GAP = 7;
 const FRAME_BLOCK_GAP = 6;
 
+const RINGS = [1, 2, 3] as const;
+
 const row = useTemplateRef<HTMLElement>("row");
 const frameBox = ref<Box | null>(null);
-const frameStyle = computed(() => (frameBox.value === null ? {} : {
-    left: `${frameBox.value.left}px`,
-    top: `${frameBox.value.top}px`,
-    width: `${frameBox.value.width}px`,
-    height: `${frameBox.value.height}px`,
-}));
+const tapBox = ref<Box | null>(null);
+const boxStyle = (box: Box | null) => (box === null ? {} : {
+    left: `${box.left}px`,
+    top: `${box.top}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+});
 
-// Round the framed control's tile across, and its tile and words up and down, measured from the row
+// A control's button and its tile, measured from the row
+const measured = (control: LessonControlId | null): { button: Box; tile: Box } | null => {
+    const element = row.value;
+    const button = control === null ? null : element?.querySelector(`[data-testid='${BUTTON_TEST_IDS[control]}']`) ?? null;
+    const tile = button?.querySelector("[data-testid='control-tile']") ?? null;
+    if (element === null || button === null || tile === null) return null;
+    const origin = element.getBoundingClientRect();
+    const boxOf = (target: Element): Box => {
+        const rect = target.getBoundingClientRect();
+        return { left: rect.left - origin.left, top: rect.top - origin.top, width: rect.width, height: rect.height };
+    };
+    return { button: boxOf(button), tile: boxOf(tile) };
+};
+
+// The frame goes round the framed control's tile across, and its tile and words up and down; the rings spread from its tile
 const layOut = async () => {
     await nextTick();
-    const element = row.value;
-    const button = props.framed === null ? null : element?.querySelector(`[data-testid='${BUTTON_TEST_IDS[props.framed]}']`) ?? null;
-    const tile = button?.querySelector("[data-testid='control-tile']") ?? null;
-    if (element === null || button === null || tile === null) {
-        frameBox.value = null;
-        return;
-    }
-    const origin = element.getBoundingClientRect();
-    const buttonRect = button.getBoundingClientRect();
-    const tileRect = tile.getBoundingClientRect();
-    frameBox.value = {
-        left: tileRect.left - origin.left - FRAME_INLINE_GAP,
-        top: buttonRect.top - origin.top - FRAME_BLOCK_GAP,
-        width: tileRect.width + FRAME_INLINE_GAP * 2,
-        height: buttonRect.height + FRAME_BLOCK_GAP * 2,
+    const framed = measured(props.framed);
+    frameBox.value = framed === null ? null : {
+        left: framed.tile.left - FRAME_INLINE_GAP,
+        top: framed.button.top - FRAME_BLOCK_GAP,
+        width: framed.tile.width + FRAME_INLINE_GAP * 2,
+        height: framed.button.height + FRAME_BLOCK_GAP * 2,
     };
+    tapBox.value = measured(props.asksTap)?.tile ?? null;
     emit("laidOut");
 };
 
-watch(() => [props.framed, props.noteActive, locale.value], () => { void layOut(); });
+watch(() => [props.framed, props.asksTap, props.noteActive, locale.value], () => { void layOut(); });
 
 const resizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { void layOut(); });
 onMounted(() => {

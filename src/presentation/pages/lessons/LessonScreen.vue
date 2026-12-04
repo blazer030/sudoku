@@ -91,6 +91,7 @@
                 <LessonControls
                     v-if="showsControls"
                     :answering="answeringControl"
+                    :asks-tap="session.controlTap.value"
                     :frame-key="session.controlFrame.value?.key ?? ''"
                     :framed="session.controlFrame.value?.control ?? null"
                     :joining="(session.controlFrame.value?.joining ?? false) && motionAllowed()"

@@ -1366,6 +1366,35 @@ describe("LessonScreen", () => {
             expect(wrapper.find("[data-testid='hint-overlay']").exists()).toBe(false);
         });
 
+        describe("where a practice on a control asks to be tapped", () => {
+            const controlTap = (wrapper: Screen) => wrapper.find("[data-testid='lesson-control-tap']");
+            const NOTE_CELL = "[data-testid='lesson-tap-2-2']";
+
+            it("should show the rings on Notes until notes are on, then on the cell, and back on Notes once they are off", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, fillingInStepAt("notes") + 1);
+
+                expect(controlTap(wrapper).attributes("data-skin")).toBe("tap-ripple");
+                expect(controlTap(wrapper).attributes("data-control")).toBe("notes");
+                expect(wrapper.find(NOTE_CELL).exists()).toBe(false);
+
+                await turnNotesOn(wrapper);
+                expect(controlTap(wrapper).exists()).toBe(false);
+                expect(wrapper.find(NOTE_CELL).attributes("data-skin")).toBe("tap-ripple");
+
+                await turnNotesOn(wrapper);
+                expect(controlTap(wrapper).attributes("data-control")).toBe("notes");
+                expect(wrapper.find(NOTE_CELL).exists()).toBe(false);
+            });
+
+            it("should show no rings on a control on an explanation", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, "notes");
+
+                expect(controlTap(wrapper).exists()).toBe(false);
+            });
+        });
+
         describe("a beat on a control", () => {
             const controlFrame = (wrapper: Screen) => wrapper.find("[data-testid='lesson-control-frame']");
             const toSecondBeat = async (wrapper: Screen) => {

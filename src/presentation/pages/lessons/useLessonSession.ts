@@ -2,7 +2,7 @@ import { computed, ref } from "vue";
 import { PuzzleCell } from "@/domain/board/PuzzleCell";
 import { isPracticeStep, type ControlBeat, type Lesson, type LessonBeat, type LessonControlId, type LessonHint, type LessonSettingsGroup, type LessonToggleId, type SettingsBeat, type StepMarks } from "@/domain/lessons/Lesson";
 import { boardGrid } from "@/domain/lessons/lessonBoard";
-import { freshPracticeState, hintsFor, practiceReducer, type PracticeAction, type PracticeFeedback, type PracticeState } from "@/domain/lessons/practice";
+import { controlOfPractice, freshPracticeState, hintsFor, practiceReducer, type PracticeAction, type PracticeFeedback, type PracticeState } from "@/domain/lessons/practice";
 import { marksWithBeats as stepMarksWithBeats, mergeMarks } from "@/domain/lessons/stepMarks";
 import { sameCell } from "@/domain/solver/cellRelations";
 import type { CellReference } from "@/domain/solver/SolveStep";
@@ -115,9 +115,17 @@ export const useLessonSession = (lesson: Lesson) => {
         joining: beats.forwards.value && beats.current.value > 0 && frameStart.value === beats.current.value,
     }));
 
-    // Where a practice asks to be tapped, until it is: the cell chosen or the practice solved
+    // The control a practice asks to be pressed first, until it is: Notes until notes are on
+    const controlTap = computed((): LessonControlId | null => {
+        const current = step.value;
+        if (!isPracticeStep(current) || practice.value.solved) return null;
+        const control = controlOfPractice(current);
+        return control === "notes" && practice.value.noteMode ? null : control;
+    });
+
+    // Where a practice asks to be tapped, until it is: the cell chosen or the practice solved; none while a control is first
     const tapHere = computed((): readonly CellReference[] => {
-        if (!isPracticeStep(step.value) || practice.value.solved) return [];
+        if (!isPracticeStep(step.value) || practice.value.solved || controlTap.value !== null) return [];
         const selected = practice.value.selected;
         return (marks.value.tapHere ?? []).filter(cell => selected === null || !sameCell(cell, selected));
     });
@@ -220,6 +228,7 @@ export const useLessonSession = (lesson: Lesson) => {
         cellViews,
         frame,
         tapHere,
+        controlTap,
         puzzleCells,
         message,
         padCell,
