@@ -16,7 +16,7 @@ export const lessonContentZhHant: typeof lessonContentEn = {
         fillHint: "點標出來的這一格，再按 8。",
         fillSuccess: "填數字就是這樣。",
         notes: "還不確定時，可以把可能的數字寫成筆記。標出來的這一格可能是 2 或 7。",
-        notePrompt: "打開筆記，點標出來的這一格，寫下 2 和 7。",
+        notePrompt: "按「筆記」，點標出來的這一格，寫下 2 和 7。",
         noteSuccess: "筆記用來記住一格還有哪些可能。",
         noteHintToggle: "先按「筆記」，數字才會寫成小字。",
         noteHintCell: "再點標出來的這一格，按 2 和 7。",

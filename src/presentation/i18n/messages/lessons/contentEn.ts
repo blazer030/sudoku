@@ -14,7 +14,7 @@ export const lessonContentEn = {
         fillHint: "Tap the marked cell, then tap 8.",
         fillSuccess: "That's all there is to filling in.",
         notes: "Not sure yet? Write the digits a cell could be as notes. The marked cell could be 2 or 7.",
-        notePrompt: "Turn on Notes, tap the marked cell, and write 2 and 7.",
+        notePrompt: "Tap Notes, tap the marked cell, and write 2 and 7.",
         noteSuccess: "Notes keep track of what a cell can still be.",
         noteHintToggle: "Tap Notes first, so digits go in small.",
         noteHintCell: "Then tap the marked cell, and tap 2 and 7.",

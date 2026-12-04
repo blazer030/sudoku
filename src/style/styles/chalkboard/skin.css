@@ -1724,13 +1724,6 @@
     color: var(--color-error);
 }
 
-/* The lesson's notes toggle, on: the chosen key, a faint wash of the primary ringed and written in the primary */
-[data-style="chalkboard"] [data-skin~="button"][data-skin~="lesson-toggle"][aria-pressed="true"] {
-    background-color: var(--color-primary-light);
-    box-shadow: inset 0 0 0 2px var(--color-primary);
-    color: var(--color-primary);
-}
-
 /* A lesson beat's bubble (design D, the owner's pick 2026-11-14): a flat chalk line (plain chalk on 黑板, the marker on 白板) round the board's own colour, solid so no digit shows through, its corners the cards' hand-drawn ones, with a real border its tail carries on as one
    outline (the tail's size is the style's entry in COACH_TAILS) */
 [data-style="chalkboard"] [data-skin~="coach"] {

@@ -94,19 +94,6 @@
 
         <div class="flex gap-2.5">
             <button
-                v-if="showsNoteToggle"
-                v-press
-                :aria-pressed="noteMode"
-                :class="noteMode ? 'bg-primary-light text-primary' : 'hint-secondary'"
-                class="lesson-toggle"
-                data-skin="button lesson-toggle"
-                data-testid="lesson-note-toggle"
-                type="button"
-                @click="emit('toggleNoteMode')"
-            >
-                {{ noteMode ? t("game.controls.notesOn") : t("game.controls.notes") }}
-            </button>
-            <button
                 v-if="secondaryLabel !== null"
                 v-press
                 :data-nudge="nudge ?? undefined"
@@ -154,8 +141,6 @@ const props = defineProps<{
     messageKind: "plain" | "hint" | "wrong";
     messageKey: string;
     messageText: string;
-    showsNoteToggle: boolean;
-    noteMode: boolean;
     secondaryLabel: string | null;
     secondaryDisabled: boolean;
     /** Points a stuck player to the hint button: flashing, or lit while motion is not allowed. */
@@ -179,7 +164,6 @@ const emit = defineEmits<{
     previous: [];
     primary: [];
     secondary: [];
-    toggleNoteMode: [];
     replay: [];
 }>();
 
@@ -218,9 +202,5 @@ const tagLabel = computed(() => {
 
 .hint-secondary {
     @apply flex-1 py-2.5 rounded-2xl bg-foreground/5 text-foreground text-[15px] font-medium cursor-pointer transition-all duration-200 hover:bg-foreground/10 disabled:opacity-40 disabled:cursor-default;
-}
-
-.lesson-toggle {
-    @apply flex-1 py-2.5 rounded-2xl text-[15px] font-medium cursor-pointer whitespace-nowrap transition-all duration-200;
 }
 </style>

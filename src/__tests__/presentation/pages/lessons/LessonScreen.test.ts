@@ -65,6 +65,7 @@ const NOTE_LESSON: Lesson = {
             stage: "follow",
             board: BOARD,
             marks: {},
+            controls: true,
             cell: cell(2, 2),
             digits: [2, 7],
             promptKey: "lessons.names.xWing",
@@ -124,9 +125,9 @@ const pressDigit = async (wrapper: Screen, digit: number) => {
     await wrapper.get(`[data-testid='floating-number-${digit}']`).trigger("click");
     await flushPromises();
 };
-// Turns Notes on in Filling in's notes practice
+// Turns Notes on in Filling in's notes practice, with the game's Notes control
 const turnNotesOn = async (wrapper: Screen) => {
-    await wrapper.get("[data-testid='lesson-note-toggle']").trigger("click");
+    await wrapper.get("[data-testid='note-button']").trigger("click");
     await flushPromises();
 };
 
@@ -462,16 +463,29 @@ describe("LessonScreen", () => {
         expect(wrapper.find("[data-testid='floating-digit-pad']").exists()).toBe(false);
     });
 
-    it("should offer the notes toggle only where notes are taught, and write them", async () => {
+    it("should write notes with the game's Notes control, which shows it is on", async () => {
         const wrapper = mountScreen(NOTE_LESSON);
+        expect(wrapper.get("[data-testid='note-button']").attributes("aria-disabled")).toBeUndefined();
 
-        await wrapper.get("[data-testid='lesson-note-toggle']").trigger("click");
+        await wrapper.get("[data-testid='note-button']").trigger("click");
         await tap(wrapper, 2, 2);
         await wrapper.get("[data-testid='floating-number-2']").trigger("click");
         await flushPromises();
 
-        expect(wrapper.get("[data-testid='lesson-note-toggle']").attributes("aria-pressed")).toBe("true");
+        expect(wrapper.get("[data-testid='note-button']").attributes("aria-pressed")).toBe("true");
         expect(wrapper.get("[data-testid='lesson-cell-2-2']").text()).toContain("2");
+    });
+
+    it("should say to turn Notes on first when a digit is pressed with it off", async () => {
+        const wrapper = mountScreen(NOTE_LESSON);
+        const before = explanation(wrapper);
+
+        await tap(wrapper, 2, 2);
+        await wrapper.get("[data-testid='floating-number-2']").trigger("click");
+        await flushPromises();
+
+        expect(wrapper.get("[data-testid='lesson-cell-2-2']").text()).not.toContain("2");
+        expect(explanation(wrapper)).not.toBe(before);
     });
 
     it("should draw a step's lines under the digits, only on a step that has them", async () => {
@@ -493,15 +507,10 @@ describe("LessonScreen", () => {
         expect(grid().classes()).toContain("has-step-links");
     });
 
-    it("should give the notes toggle a hook each style can mark its on state by", () => {
-        const wrapper = mountScreen(NOTE_LESSON);
-
-        expect(wrapper.get("[data-testid='lesson-note-toggle']").attributes("data-skin")?.split(" ")).toContain("lesson-toggle");
-    });
-
-    it("should have no notes toggle elsewhere", async () => {
-        const wrapper = mountScreen();
-        await toPractice(wrapper);
+    // Notes are written with the game's control: the panel has no notes button of its own on any step
+    it.each(LESSONS.fillingIn.steps.map((_, index) => index))("should have no notes button of the panel's own on Filling in's step %i", async (index) => {
+        const wrapper = mountScreen(LESSONS.fillingIn);
+        await walkFillingIn(wrapper, index);
 
         expect(wrapper.find("[data-testid='lesson-note-toggle']").exists()).toBe(false);
     });

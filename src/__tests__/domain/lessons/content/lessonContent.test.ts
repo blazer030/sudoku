@@ -47,7 +47,7 @@ const solution = (step: PracticeStep): PracticeAction[] => {
         case "light": return [tap(step.answer)];
         case "pick": return step.targets.map(tap);
         case "remove": return step.removals.map(({ cell }) => tap(cell));
-        case "note": return [{ kind: "toggleNoteMode" }, tap(step.cell), ...step.digits.map((digit): PracticeAction => ({ kind: "pressDigit", digit }))];
+        case "note": return [{ kind: "pressControl", control: "notes" }, tap(step.cell), ...step.digits.map((digit): PracticeAction => ({ kind: "pressDigit", digit }))];
         case "fill": return [];
     }
 };

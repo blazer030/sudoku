@@ -90,10 +90,11 @@
             >
                 <LessonControls
                     v-if="showsControls"
-                    :answering="null"
+                    :answering="answeringControl"
                     :note-active="session.practice.value.noteMode"
                     :practising="isPractising"
                     @advance="session.next"
+                    @press="session.pressControl"
                 />
             </div>
             <LessonPanel
@@ -104,7 +105,6 @@
                 :message-key="messageKey"
                 :message-kind="session.message.value.kind"
                 :message-text="messageText"
-                :note-mode="session.practice.value.noteMode"
                 :nudge="nudge"
                 :nudge-text="nudgeText"
                 :primary-disabled="primaryDisabled"
@@ -116,7 +116,6 @@
                 :beat-after="session.beats.current.value < session.beats.count.value"
                 :beat-before="session.beats.current.value > 1"
                 :beat-sentences="beatSentences"
-                :shows-note-toggle="session.step.value.kind === 'note' && !session.practice.value.solved"
                 :stage="session.step.value.stage"
                 :step-index="session.stepIndex.value"
                 :total-steps="lesson.steps.length"
@@ -125,7 +124,6 @@
                 @previous="session.previous"
                 @primary="session.next"
                 @secondary="handleSecondary"
-                @toggle-note-mode="session.toggleNoteMode"
                 @replay="session.beats.replay"
             />
         </div>
@@ -181,7 +179,7 @@ import { useI18n } from "vue-i18n";
 import type { Difficulty } from "@/domain/generator/SudokuGenerator";
 import { ALL_LESSON_IDS, groupOfLesson } from "@/domain/lessons/curriculum";
 import { isPracticeStep, type Lesson, type LessonId, type LessonStep } from "@/domain/lessons/Lesson";
-import type { PracticeFeedback } from "@/domain/lessons/practice";
+import { controlOfPractice, type PracticeFeedback } from "@/domain/lessons/practice";
 import type { CellReference, Elimination } from "@/domain/solver/SolveStep";
 import BoardFrame from "@/presentation/components/board-frame/BoardFrame.vue";
 import Cell from "@/presentation/components/board-cell/Cell.vue";
@@ -225,6 +223,7 @@ const isPractising = computed(() => isPracticeStep(session.step.value));
 // The game's controls row: its height as the game lays it out, and the section gap under it before the panel
 const keepsControlsPlace = props.lesson.steps.some(step => step.controls === true);
 const showsControls = computed(() => session.step.value.controls === true);
+const answeringControl = computed(() => (isPracticeStep(session.step.value) ? controlOfPractice(session.step.value) : null));
 const CONTROLS_PLACE_STYLE = {
     "--lesson-controls-place": "calc(var(--game-control-size) + var(--game-control-label-gap) + var(--game-control-label-text) + var(--game-section-gap))",
 };

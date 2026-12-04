@@ -1,6 +1,6 @@
 import { computed, ref } from "vue";
 import { PuzzleCell } from "@/domain/board/PuzzleCell";
-import { isPracticeStep, type Lesson, type LessonBeat, type LessonHint, type LessonSettingsGroup, type LessonToggleId, type SettingsBeat, type StepMarks } from "@/domain/lessons/Lesson";
+import { isPracticeStep, type Lesson, type LessonBeat, type LessonControlId, type LessonHint, type LessonSettingsGroup, type LessonToggleId, type SettingsBeat, type StepMarks } from "@/domain/lessons/Lesson";
 import { boardGrid } from "@/domain/lessons/lessonBoard";
 import { freshPracticeState, hintsFor, practiceReducer, type PracticeAction, type PracticeFeedback, type PracticeState } from "@/domain/lessons/practice";
 import { marksWithBeats as stepMarksWithBeats, mergeMarks } from "@/domain/lessons/stepMarks";
@@ -218,7 +218,7 @@ export const useLessonSession = (lesson: Lesson) => {
         skipToPractice,
         tapCell: (row: number, column: number) => { dispatch({ kind: "tapCell", row, column }); },
         pressDigit: (digit: number) => { dispatch({ kind: "pressDigit", digit }); },
-        toggleNoteMode: () => { dispatch({ kind: "toggleNoteMode" }); },
+        pressControl: (control: LessonControlId) => { dispatch({ kind: "pressControl", control }); },
         requestHint: () => { dispatch({ kind: "requestHint" }); },
     };
 };

@@ -509,7 +509,7 @@ describe("practiceReducer", () => {
         };
         const press = (digit: number) => ({ kind: "pressDigit", digit }) as const;
         const ready = () => {
-            const noteMode = practiceReducer(step, freshPracticeState(), { kind: "toggleNoteMode" });
+            const noteMode = practiceReducer(step, freshPracticeState(), { kind: "pressControl", control: "notes" });
             return practiceReducer(step, noteMode, tap(2, 2));
         };
 
@@ -549,6 +549,20 @@ describe("practiceReducer", () => {
             const before = freshPracticeState();
 
             expect(practiceReducer(step, before, tap(0, 3))).toBe(before);
+        });
+
+        it("should turn notes off again with a second press of Notes", () => {
+            const on = practiceReducer(step, freshPracticeState(), { kind: "pressControl", control: "notes" });
+
+            expect(on.noteMode).toBe(true);
+            expect(practiceReducer(step, on, { kind: "pressControl", control: "notes" }).noteMode).toBe(false);
+        });
+
+        // Only the control the practice is done with answers: the others change nothing, the misses in a row included
+        it.each(["undo", "hint"] as const)("should leave the state as it was when %s is pressed", (control) => {
+            const before = { ...ready(), missesInARow: 2 };
+
+            expect(practiceReducer(step, before, { kind: "pressControl", control })).toBe(before);
         });
     });
 

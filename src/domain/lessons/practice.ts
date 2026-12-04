@@ -1,7 +1,7 @@
 import { BOARD_SIZE } from "@/domain/board/constants";
 import { SudokuSolver } from "@/domain/generator/SudokuSolver";
 import { boardGrid, boardState } from "@/domain/lessons/lessonBoard";
-import type { FillStep, LessonBoard, LessonHint, LightStep, NoteStep, PickStep, PlaceStep, PracticeStep, RemoveStep } from "@/domain/lessons/Lesson";
+import type { FillStep, LessonBoard, LessonControlId, LessonHint, LightStep, NoteStep, PickStep, PlaceStep, PracticeStep, RemoveStep } from "@/domain/lessons/Lesson";
 import { sameCell } from "@/domain/solver/cellRelations";
 import type { Assignment, CellReference, Elimination } from "@/domain/solver/SolveStep";
 import { boxIndexOf, type HouseKind } from "@/domain/board/geometry";
@@ -36,8 +36,18 @@ export interface PracticeState {
 export type PracticeAction =
     | { kind: "tapCell"; row: number; column: number }
     | { kind: "pressDigit"; digit: number }
-    | { kind: "toggleNoteMode" }
+    /** A press of one of the game's controls under the board. */
+    | { kind: "pressControl"; control: LessonControlId }
     | { kind: "requestHint" };
+
+/** The game's control a practice is done with, by its kind: Notes for writing notes; none for the rest. */
+export const controlOfPractice = (step: PracticeStep): LessonControlId | null => (step.kind === "note" ? "notes" : null);
+
+// Only the control the practice is done with answers; a press of any other changes nothing
+const pressControl = (step: PracticeStep, state: PracticeState, cleared: PracticeState, control: LessonControlId): PracticeState => {
+    if (control !== controlOfPractice(step)) return state;
+    return { ...cleared, noteMode: !state.noteMode };
+};
 
 export const freshPracticeState = (): PracticeState => ({
     placed: [],
@@ -299,8 +309,8 @@ const reduce = (step: PracticeStep, state: PracticeState, action: PracticeAction
     switch (action.kind) {
         case "requestHint":
             return requestHint(step, state);
-        case "toggleNoteMode":
-            return { ...cleared, noteMode: !state.noteMode };
+        case "pressControl":
+            return pressControl(step, state, cleared, action.control);
         case "pressDigit":
             return pressDigit(step, cleared, action.digit);
         case "tapCell":

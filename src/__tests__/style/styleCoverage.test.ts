@@ -5,9 +5,6 @@ import { STYLE_IDS, type StyleId } from "@/theme/themeIds";
 // Press feedback every style must give the v-press states and the segmented indicator
 const PRESS = ["[data-pressed]", "[data-press-motion][data-pressed]", "[data-press-bounce]", ".segmented-indicator-motion"] as const;
 
-// A style whose secondary buttons are painted alike whatever their classes must mark the lesson's notes toggle when on
-const LESSON_TOGGLE = ['[data-skin~="lesson-toggle"][aria-pressed="true"]'] as const;
-
 // Each fragment must occur in some selector of that style's sheet
 const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
     minimal: [
@@ -81,7 +78,6 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
         "[data-step-joining]",
         '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
-        ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
         '[data-skin~="floating-pad"]',
@@ -98,7 +94,6 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
         "[data-step-joining]",
         '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
-        ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
         '[data-skin~="floating-pad"]',
@@ -117,7 +112,6 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
         "[data-step-joining]",
         '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
-        ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
         '[data-skin~="floating-pad"]',
@@ -141,7 +135,6 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
         "[data-step-joining]",
         '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
-        ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
         '[data-skin~="floating-pad"]',
@@ -181,7 +174,6 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
         "[data-step-joining]",
         '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
-        ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
         '[data-skin~="floating-pad"]',
@@ -212,7 +204,6 @@ const REQUIRED_SELECTORS: Record<StyleId, readonly string[]> = {
         "[data-step-joining]",
         '[data-skin~="step-frame"][data-frame-joining]',
         '[data-skin~="coach"]',
-        ...LESSON_TOGGLE,
         '[data-skin~="lesson-mark"]',
         '[data-skin~="cell-cross"]',
         '[data-skin~="floating-pad"]',
