@@ -28,7 +28,7 @@ A step marked to show the game's controls SHALL show, between the board and the 
 - **THEN** the three controls' words switch language
 
 ### Requirement: A beat can frame one of the game's controls
-A beat of an explanation step about one of the game's controls SHALL carry its sentence and that control, and no marks on the board: while it is shown, the board SHALL carry no frame and no digit lit by an earlier beat. The control SHALL be framed by the style's lesson frame, a little out from it, and the frame SHALL play its light-up as a board's frame does: only on the beat that brings it, reached going forward, with motion allowed. The beat's bubble SHALL stand above the control, never below it, its tail pointing down at the control's middle, and SHALL stay within the screen's width; on a step that shows the hint menu the bubble SHALL stand above the menu instead. The panel SHALL gather the step's sentences as on any step told in beats. One step SHALL be able to hold beats on the board and beats on a control.
+A beat of an explanation step about one of the game's controls SHALL carry its sentence and that control, and no marks on the board: while it is shown, the board SHALL carry no frame and no digit lit by an earlier beat. The control SHALL be framed by the style's lesson frame, a little out from it, and the frame SHALL play its light-up as a board's frame does: only on the beat that brings it, reached going forward, with motion allowed. The beat's bubble SHALL stand above the control, never below it, its tail pointing down at the control's middle, and SHALL stay within the screen's width; on a step that shows the hint menu the bubble SHALL stand above the menu instead, its tail pointing down at the menu's middle. The panel SHALL gather the step's sentences as on any step told in beats. One step SHALL be able to hold beats on the board and beats on a control.
 
 #### Scenario: The frame moves from the cell to the control
 - **WHEN** the player goes on from the first beat of Filling in's `notes`
@@ -238,3 +238,13 @@ An explanation step told on a group of the Settings screen, in place of the boar
 #### Scenario: A short window
 - **WHEN** Filling in's `autoNotes` step is shown on a 375 by 667 window
 - **THEN** the whole group is shown within the board's place, scaled down, and the panel is not covered
+
+## REMOVED Requirements
+
+### Requirement: From placing digits to removing candidates
+**Reason**: The owner ruled on 2026-12-05 that Pointing opens straight on its example. Lessons can be taken in any order, so an introduction to candidates kept only at the head of Pointing is out of place, and the Auto Notes settings are now told in Filling in.
+**Migration**: Pointing's `toCandidates` and `autoNotes` steps and their sentences are deleted; the two Auto Notes settings are told on the Settings screen in Filling in's `autoNotes` step ("Filling in teaches the game's controls"). Nothing stored by the player depends on those steps.
+
+#### Scenario: Pointing no longer opens with an introduction
+- **WHEN** the player opens Pointing
+- **THEN** no step explains what candidates are or where Auto Notes is found before `lookAtBox`
