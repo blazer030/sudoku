@@ -23,12 +23,20 @@ export type LessonGroupId = "basics" | "easy" | "medium" | "hard";
 
 export type LessonStage = "explain" | "follow" | "alone" | "done";
 
+/** Notes written in a cell, in the order they were written. */
+export interface WrittenNotes {
+    cell: CellReference;
+    digits: readonly number[];
+}
+
 /** A position to teach on: the digits on the board (row by row, 0 for empty) and the candidates already ruled out. */
 export interface LessonBoard {
     values: string;
     removedCandidates?: readonly Elimination[];
     /** Whether empty cells list their candidates, as hint mode does. */
     showsCandidates: boolean;
+    /** Notes the board comes with, as a player wrote them, drawn as the game draws notes; each must be a candidate of its cell. */
+    notes?: readonly WrittenNotes[];
 }
 
 /** What a step, or a hint on it, picks out on the board. */
@@ -247,12 +255,18 @@ export interface NoteStep extends PracticeStepBase {
     digits: readonly number[];
 }
 
+/** Press Undo once, which takes away the note written last in the cell; the board comes with notes there. */
+export interface UndoStep extends PracticeStepBase {
+    kind: "undo";
+    cell: CellReference;
+}
+
 export interface DoneStep extends LessonStepBase {
     kind: "done";
     takeawayKey: string;
 }
 
-export type PracticeStep = PlaceStep | LightStep | PickStep | RemoveStep | FillStep | NoteStep;
+export type PracticeStep = PlaceStep | LightStep | PickStep | RemoveStep | FillStep | NoteStep | UndoStep;
 
 export type LessonStep = ShowStep | PracticeStep | DoneStep;
 

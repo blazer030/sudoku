@@ -85,6 +85,43 @@ describe("verifyLessonStep", () => {
         expect(verifyLessonStep(step)).not.toEqual([]);
     });
 
+    describe("notes the board comes with", () => {
+        const board: LessonBoard = {
+            values: "000260701680070090190004500820100040004602900050003028009300074040050036703018000",
+            showsCandidates: false,
+        };
+        const show = (notes: LessonBoard["notes"]): LessonStep => ({ kind: "show", stage: "explain", board: { ...board, notes }, marks: {}, textKey: "text" });
+        const undo = (notes: LessonBoard["notes"]): LessonStep => ({
+            kind: "undo",
+            stage: "follow",
+            board: { ...board, notes },
+            marks: {},
+            cell: { row: 2, column: 2 },
+            promptKey: "prompt",
+            successKey: "success",
+            hints: [],
+        });
+
+        it("should accept notes that are candidates of their cell", () => {
+            expect(verifyLessonStep(show([{ cell: { row: 2, column: 2 }, digits: [2, 7] }]))).toEqual([]);
+        });
+
+        // Row 2 (counted from 1) already holds an 8
+        it("should report a note that is not a candidate of its cell", () => {
+            expect(verifyLessonStep(show([{ cell: { row: 1, column: 2 }, digits: [8] }]))).not.toEqual([]);
+        });
+
+        it("should report a note in a filled cell", () => {
+            expect(verifyLessonStep(show([{ cell: { row: 0, column: 3 }, digits: [2] }]))).not.toEqual([]);
+        });
+
+        it("should report an undo practice whose cell comes with no note", () => {
+            expect(verifyLessonStep(undo([{ cell: { row: 2, column: 2 }, digits: [2, 7] }]))).toEqual([]);
+            expect(verifyLessonStep(undo(undefined))).not.toEqual([]);
+            expect(verifyLessonStep(undo([{ cell: { row: 2, column: 3 }, digits: [2] }]))).not.toEqual([]);
+        });
+    });
+
     it("should report a placement that is not the board's answer", () => {
         const board: LessonBoard = {
             values: "000260701680070090190004500820100040004602900050003028009300074040050036703018000",

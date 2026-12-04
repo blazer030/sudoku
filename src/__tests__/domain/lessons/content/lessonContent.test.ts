@@ -48,6 +48,7 @@ const solution = (step: PracticeStep): PracticeAction[] => {
         case "pick": return step.targets.map(tap);
         case "remove": return step.removals.map(({ cell }) => tap(cell));
         case "note": return [{ kind: "pressControl", control: "notes" }, tap(step.cell), ...step.digits.map((digit): PracticeAction => ({ kind: "pressDigit", digit }))];
+        case "undo": return [{ kind: "pressControl", control: "undo" }];
         case "fill": return [];
     }
 };
@@ -59,7 +60,8 @@ const answerCells = (step: Exclude<PracticeStep, { kind: "fill" }>): readonly Ce
         case "light": return [step.answer];
         case "pick": return step.targets;
         case "remove": return step.removals.map(({ cell }) => cell);
-        case "note": return [step.cell];
+        case "note":
+        case "undo": return [step.cell];
     }
 };
 
@@ -180,9 +182,10 @@ describe.each(lessons.map(lesson => [lesson.id, lesson] as const))("lesson %s", 
         }
     });
 
+    // An undo practice's one hint names the control, as its prompt does: there is no place on the board to lead to
     it("should have hints that end on the answer's place, for steps with their own", () => {
         for (const step of lesson.steps.filter(isPractice)) {
-            if (step.kind === "fill" || step.hints.length === 0) continue;
+            if (step.kind === "fill" || step.kind === "undo" || step.hints.length === 0) continue;
             expect(step.hints.length, step.promptKey).toBeGreaterThanOrEqual(2);
 
             const shown = cellsShownBy(step.hints[step.hints.length - 1].marks);
@@ -192,8 +195,9 @@ describe.each(lessons.map(lesson => [lesson.id, lesson] as const))("lesson %s", 
         }
     });
 
+    // An undo practice is done with the Undo control: a tap on the board is no move, and says nothing
     it("should say why for every wrong move on an empty cell", () => {
-        for (const step of lesson.steps.filter(isPractice)) {
+        for (const step of lesson.steps.filter(isPractice).filter(step => step.kind !== "undo")) {
             const fresh = step.kind === "note" ? { ...freshPracticeState(), noteMode: true } : freshPracticeState();
             for (let row = 0; row < BOARD_SIZE; row++) {
                 for (let column = 0; column < BOARD_SIZE; column++) {
@@ -677,14 +681,15 @@ describe("the Filling in lesson", () => {
         expect(steps[tipAt + 1].kind).toBe("light");
     });
 
-    it("should have 8 steps, lighting a digit between filling one in and notes", () => {
+    it("should have 10 steps, lighting a digit between filling one in and notes, then undo", () => {
         expect(LESSONS.fillingIn.steps.map(step => showStepName(step)?.replace("lessons.content.fillingIn.", "") ?? step.kind)).toEqual([
-            "fill", "fill", "tapToLight", "light", "notes", "note", "autoNotes", "done",
+            "fill", "fill", "tapToLight", "light", "notes", "note", "undo", "undo", "autoNotes", "done",
         ]);
     });
 
-    it("should show where to tap on every practice", () => {
-        for (const step of LESSONS.fillingIn.steps.filter(isPractice)) {
+    // An undo practice shows where to tap on the Undo control, by its kind, not on a cell
+    it("should show where to tap on every practice done on the board", () => {
+        for (const step of LESSONS.fillingIn.steps.filter(isPractice).filter(step => step.kind !== "undo")) {
             expect(step.marks.tapHere?.length ?? 0, step.kind).toBeGreaterThan(0);
         }
     });
@@ -711,7 +716,7 @@ describe("steps that light up in beats", () => {
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
         const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
-        const FILLING_IN = ["notes", "autoNotes"];
+        const FILLING_IN = ["notes", "undo", "autoNotes"];
         const POINTING = ["lookAtBox", "lineTaken", "notOneLine"];
         const CLAIMING = ["lookAtLine", "boxTaken", "notOneBox"];
         const inBeats = lessons.flatMap(lesson => lesson.steps

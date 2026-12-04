@@ -1,7 +1,7 @@
 import { BOARD_SIZE } from "@/domain/board/constants";
 import { SudokuSolver } from "@/domain/generator/SudokuSolver";
 import { boardGrid, boardState } from "@/domain/lessons/lessonBoard";
-import type { FillStep, LessonBoard, LessonControlId, LessonHint, LightStep, NoteStep, PickStep, PlaceStep, PracticeStep, RemoveStep } from "@/domain/lessons/Lesson";
+import type { FillStep, LessonBoard, LessonControlId, LessonHint, LessonStep, LightStep, NoteStep, PickStep, PlaceStep, PracticeStep, RemoveStep, WrittenNotes } from "@/domain/lessons/Lesson";
 import { sameCell } from "@/domain/solver/cellRelations";
 import type { Assignment, CellReference, Elimination } from "@/domain/solver/SolveStep";
 import { boxIndexOf, type HouseKind } from "@/domain/board/geometry";
@@ -40,13 +40,33 @@ export type PracticeAction =
     | { kind: "pressControl"; control: LessonControlId }
     | { kind: "requestHint" };
 
-/** The game's control a practice is done with, by its kind: Notes for writing notes; none for the rest. */
-export const controlOfPractice = (step: PracticeStep): LessonControlId | null => (step.kind === "note" ? "notes" : null);
+/** The game's control a practice is done with, by its kind: Notes for writing notes, Undo for undoing; none for the rest. */
+export const controlOfPractice = (step: PracticeStep): LessonControlId | null =>
+    (step.kind === "note" ? "notes" : step.kind === "undo" ? "undo" : null);
 
-// Only the control the practice is done with answers; a press of any other changes nothing
+// Only the control the practice is done with answers; a press of any other changes nothing. Undo takes the last note
+// away and solves the practice; Notes turns the note mode on or off
 const pressControl = (step: PracticeStep, state: PracticeState, cleared: PracticeState, control: LessonControlId): PracticeState => {
     if (control !== controlOfPractice(step)) return state;
+    if (step.kind === "undo") return { ...cleared, solved: true };
     return { ...cleared, noteMode: !state.noteMode };
+};
+
+/**
+ * The notes written on a step's board as the practice stands: the board's own, with those a note practice writes
+ * added in its cell, and on an undo practice once solved, its cell's last note taken away.
+ */
+export const writtenNotes = (step: LessonStep, state: PracticeState): readonly WrittenNotes[] => {
+    const notes = [...(step.board.notes ?? [])];
+    const inCell = (cell: CellReference, change: (digits: readonly number[]) => readonly number[]) => {
+        const index = notes.findIndex(written => sameCell(written.cell, cell));
+        const digits = change(index === -1 ? [] : notes[index].digits);
+        if (index !== -1) notes.splice(index, 1);
+        if (digits.length > 0) notes.push({ cell, digits });
+    };
+    if (step.kind === "note") inCell(step.cell, digits => [...digits, ...state.notes.filter(digit => !digits.includes(digit))]);
+    if (step.kind === "undo" && state.solved) inCell(step.cell, digits => digits.slice(0, -1));
+    return notes;
 };
 
 export const freshPracticeState = (): PracticeState => ({
@@ -271,6 +291,8 @@ const tapCell = (step: PracticeStep, state: PracticeState, cell: CellReference):
         case "remove": return tapOnRemove(step, state, cell);
         case "fill": return tapOnFill(step, state, cell);
         case "note": return tapOnNote(step, state, cell);
+        // Undo is the only answer: a cell tapped is no move and says nothing
+        case "undo": return state;
     }
 };
 

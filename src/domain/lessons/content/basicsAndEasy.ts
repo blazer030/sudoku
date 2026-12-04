@@ -17,6 +17,9 @@ const EASY_BOARD: LessonBoard = {
     showsCandidates: false,
 };
 
+// The same board with 2 and 7 written as notes in row 3, column 3, whatever order the notes practice wrote them in
+const NOTED_BOARD: LessonBoard = { ...EASY_BOARD, notes: [{ cell: at(3, 3), digits: [2, 7] }] };
+
 // Every 7 the board starts with
 const SEVENS_ON_THE_BOARD = cells([1, 7], [2, 5], [7, 8], [9, 1]);
 
@@ -109,6 +112,25 @@ export const FILLING_IN: Lesson = {
                 { textKey: key("fillingIn", "noteHintToggle") },
                 { textKey: key("fillingIn", "noteHintCell"), marks: { lit: [at(3, 3)] } },
             ],
+        },
+        {
+            kind: "show",
+            stage: "explain",
+            board: NOTED_BOARD,
+            marks: {},
+            controls: true,
+            beats: [{ textKey: key("fillingIn", "undoBeat1"), control: "undo" }],
+        },
+        {
+            kind: "undo",
+            stage: "follow",
+            board: NOTED_BOARD,
+            marks: {},
+            controls: true,
+            cell: at(3, 3),
+            promptKey: key("fillingIn", "undoPrompt"),
+            successKey: key("fillingIn", "undoSuccess"),
+            hints: [{ textKey: key("fillingIn", "undoHint") }],
         },
         // Told on the Settings screen's input group, in the board's place: the notes a game can write by itself
         {

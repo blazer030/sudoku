@@ -154,6 +154,9 @@ const walkFillingIn = async (wrapper: Screen, until: string | number) => {
             await turnNotesOn(wrapper);
             await tap(wrapper, step.cell.row, step.cell.column);
             for (const digit of step.digits) await pressDigit(wrapper, digit);
+        } else if (step.kind === "undo") {
+            await wrapper.get("[data-testid='undo-button']").trigger("click");
+            await flushPromises();
         }
         const beats = step.kind === "show" ? step.beats?.length ?? 1 : 1;
         for (let beat = 0; beat < beats; beat++) {
@@ -1364,6 +1367,67 @@ describe("LessonScreen", () => {
 
             expect(explanation(wrapper)).toBe(before);
             expect(wrapper.find("[data-testid='hint-overlay']").exists()).toBe(false);
+        });
+
+        describe("undo", () => {
+            const notesIn = (wrapper: Screen) => wrapper.get("[data-testid='lesson-cell-2-2']").text().replace(/\s/g, "");
+            const undoPractice = fillingInStepAt("undo") + 1;
+
+            it.each([[[2, 7]], [[7, 2]]])("should show 2 and 7 on undo whatever order the notes practice wrote %j in", async (order) => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                const notesPractice = fillingInStepAt("notes") + 1;
+                await walkFillingIn(wrapper, notesPractice);
+                await turnNotesOn(wrapper);
+                await tap(wrapper, 2, 2);
+                for (const digit of order) await pressDigit(wrapper, digit);
+                await wrapper.get("[data-testid='lesson-next']").trigger("click");
+                await flushPromises();
+
+                expect(wrapper.get("[data-testid='lesson-step-counter']").text()).toContain(String(fillingInStepAt("undo") + 1));
+                expect(notesIn(wrapper)).toBe("27");
+                expect(wrapper.get("[data-testid='note-button']").attributes("aria-pressed")).toBe("false");
+            });
+
+            it("should frame Undo on undo, and on its practice, where the rings show it until it is pressed", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, "undo");
+                expect(wrapper.get("[data-testid='lesson-control-frame']").attributes("data-control")).toBe("undo");
+
+                await wrapper.get("[data-testid='lesson-next']").trigger("click");
+                await flushPromises();
+                expect(wrapper.get("[data-testid='lesson-control-frame']").attributes("data-control")).toBe("undo");
+                expect(wrapper.get("[data-testid='lesson-control-tap']").attributes("data-control")).toBe("undo");
+                expect(wrapper.findAll("[data-testid^='lesson-tap-']")).toHaveLength(0);
+
+                await wrapper.get("[data-testid='undo-button']").trigger("click");
+                await flushPromises();
+                expect(wrapper.find("[data-testid='lesson-control-tap']").exists()).toBe(false);
+            });
+
+            it("should take the 7 away with one press of Undo and say the practice is done", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, undoPractice);
+                const prompt = explanation(wrapper);
+                await tap(wrapper, 2, 2);
+                expect(explanation(wrapper)).toBe(prompt);
+
+                await wrapper.get("[data-testid='undo-button']").trigger("click");
+                await flushPromises();
+
+                expect(notesIn(wrapper)).toBe("2");
+                expect(explanation(wrapper)).toContain(i18n.global.t("lessons.content.fillingIn.undoSuccess"));
+            });
+
+            it("should show undo's frame without its light-up, going back from the practice", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, undoPractice);
+
+                await wrapper.get("[data-testid='lesson-previous']").trigger("click");
+                await flushPromises();
+
+                expect(wrapper.get("[data-testid='lesson-control-frame']").attributes("data-control")).toBe("undo");
+                expect(wrapper.get("[data-testid='lesson-control-frame']").attributes("data-frame-joining")).toBeUndefined();
+            });
         });
 
         describe("where a practice on a control asks to be tapped", () => {

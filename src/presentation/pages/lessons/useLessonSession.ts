@@ -2,7 +2,7 @@ import { computed, ref } from "vue";
 import { PuzzleCell } from "@/domain/board/PuzzleCell";
 import { isPracticeStep, type ControlBeat, type Lesson, type LessonBeat, type LessonControlId, type LessonHint, type LessonSettingsGroup, type LessonToggleId, type SettingsBeat, type StepMarks } from "@/domain/lessons/Lesson";
 import { boardGrid } from "@/domain/lessons/lessonBoard";
-import { controlOfPractice, freshPracticeState, hintsFor, practiceReducer, type PracticeAction, type PracticeFeedback, type PracticeState } from "@/domain/lessons/practice";
+import { controlOfPractice, freshPracticeState, hintsFor, practiceReducer, writtenNotes, type PracticeAction, type PracticeFeedback, type PracticeState } from "@/domain/lessons/practice";
 import { marksWithBeats as stepMarksWithBeats, mergeMarks } from "@/domain/lessons/stepMarks";
 import { sameCell } from "@/domain/solver/cellRelations";
 import type { CellReference } from "@/domain/solver/SolveStep";
@@ -66,9 +66,11 @@ export const useLessonSession = (lesson: Lesson) => {
             joining: beats.forwards.value && start === beats.current.value,
         };
     });
-    // The control the shown beat frames, lit up as a board's frame is: only on the beat that brings it, going forward
+    // The control the shown beat frames, lit up as a board's frame is: only on the beat that brings it, going forward.
+    // An undo practice frames Undo throughout, as a practice's frame never lights up
     const controlFrame = computed((): { control: LessonControlId; key: string; joining: boolean } | null => {
         const current = step.value;
+        if (current.kind === "undo") return { control: "undo", key: `${stepIndex.value}`, joining: false };
         if (current.kind !== "show" || current.settings !== undefined || current.beats === undefined) return null;
         const controlOn = (beat: number): LessonControlId | null => {
             const told = current.beats[beat - 1] as LessonBeat | ControlBeat | undefined;
@@ -137,10 +139,9 @@ export const useLessonSession = (lesson: Lesson) => {
         (marks.value.supposed ?? []).forEach(({ cell, digit }) => { cells[cell.row][cell.column].entry = digit; });
         state.placed.forEach(({ cell, digit }) => { cells[cell.row][cell.column].entry = digit; });
         if (state.wrong !== null) cells[state.wrong.cell.row][state.wrong.cell.column].entry = state.wrong.digit;
-        const current = shownStep.value;
-        if (current.kind === "note") {
-            state.notes.forEach(digit => { cells[current.cell.row][current.cell.column].toggleNote(digit); });
-        }
+        writtenNotes(shownStep.value, state).forEach(({ cell, digits }) => {
+            digits.forEach(digit => { cells[cell.row][cell.column].toggleNote(digit); });
+        });
         return cells;
     });
 

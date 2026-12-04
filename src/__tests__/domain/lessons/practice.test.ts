@@ -1,6 +1,6 @@
 import { HIDDEN_SINGLE, RULES } from "@/domain/lessons/content/basicsAndEasy";
-import type { FillStep, Lesson, LessonBoard, LessonStep, LightStep, NoteStep, PickStep, PlaceStep, RemoveStep } from "@/domain/lessons/Lesson";
-import { freshPracticeState, hintsFor, practiceReducer, type PracticeState } from "@/domain/lessons/practice";
+import type { FillStep, Lesson, LessonBoard, LessonStep, LightStep, NoteStep, PickStep, PlaceStep, RemoveStep, UndoStep } from "@/domain/lessons/Lesson";
+import { freshPracticeState, hintsFor, practiceReducer, writtenNotes, type PracticeState } from "@/domain/lessons/practice";
 import type { CellReference } from "@/domain/solver/SolveStep";
 
 /*
@@ -563,6 +563,84 @@ describe("practiceReducer", () => {
             const before = { ...ready(), missesInARow: 2 };
 
             expect(practiceReducer(step, before, { kind: "pressControl", control })).toBe(before);
+        });
+    });
+
+    describe("undoing a note", () => {
+        const step: UndoStep = {
+            kind: "undo",
+            stage: "follow",
+            board: { ...EASY_BOARD, notes: [{ cell: cell(2, 2), digits: [2, 7] }] },
+            marks: {},
+            cell: cell(2, 2),
+            promptKey: "prompt",
+            successKey: "success",
+            hints: [{ textKey: "hint" }],
+        };
+        const undo = { kind: "pressControl", control: "undo" } as const;
+        const notesIn = (state: PracticeState) => writtenNotes(step, state).find(({ cell: noted }) => noted.row === 2 && noted.column === 2)?.digits;
+
+        // The spec's example: the undo practice
+        it("should open with the notes the board comes with, unsolved", () => {
+            expect(notesIn(freshPracticeState())).toEqual([2, 7]);
+            expect(freshPracticeState().solved).toBe(false);
+        });
+
+        it.each([[2, 2], [0, 0], [0, 3]])("should change nothing, and say nothing, on a tap of row %i, column %i", (row, column) => {
+            const before = freshPracticeState();
+            const after = practiceReducer(step, before, tap(row, column));
+
+            expect(after).toBe(before);
+            expect(notesIn(after)).toEqual([2, 7]);
+        });
+
+        it("should take the last note away and be solved on one press of Undo", () => {
+            const after = practiceReducer(step, freshPracticeState(), undo);
+
+            expect(notesIn(after)).toEqual([2]);
+            expect(after.solved).toBe(true);
+        });
+
+        it("should change nothing on another press of Undo", () => {
+            const once = practiceReducer(step, freshPracticeState(), undo);
+            const twice = practiceReducer(step, once, undo);
+
+            expect(twice).toBe(once);
+            expect(notesIn(twice)).toEqual([2]);
+        });
+
+        it.each(["notes", "hint"] as const)("should leave the state as it was when %s is pressed", (control) => {
+            const before = freshPracticeState();
+
+            expect(practiceReducer(step, before, { kind: "pressControl", control })).toBe(before);
+        });
+
+        it("should have one hint", () => {
+            expect(hintsFor(step, freshPracticeState())).toHaveLength(1);
+        });
+    });
+
+    describe("the notes on a board", () => {
+        const noteStep: NoteStep = {
+            kind: "note",
+            stage: "follow",
+            board: EASY_BOARD,
+            marks: {},
+            cell: cell(2, 2),
+            digits: [2, 7],
+            promptKey: "prompt",
+            successKey: "success",
+            hints: [],
+        };
+
+        it("should show the notes a note practice writes in its cell, in the order written", () => {
+            const state = { ...freshPracticeState(), notes: [7, 2] };
+
+            expect(writtenNotes(noteStep, state)).toEqual([{ cell: cell(2, 2), digits: [7, 2] }]);
+        });
+
+        it("should show none on a board that comes with none", () => {
+            expect(writtenNotes(noteStep, freshPracticeState())).toEqual([]);
         });
     });
 
