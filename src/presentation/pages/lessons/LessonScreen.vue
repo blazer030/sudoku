@@ -229,7 +229,11 @@ const isPractising = computed(() => isPracticeStep(session.step.value));
 // The game's controls row: its height as the game lays it out, and the section gap under it before the panel
 const keepsControlsPlace = props.lesson.steps.some(step => step.controls === true);
 const showsControls = computed(() => session.step.value.controls === true);
-const answeringControl = computed(() => (isPracticeStep(session.step.value) ? controlOfPractice(session.step.value) : null));
+// Once the practice is solved its control answers no more either, so all three say so to assistive technology
+const answeringControl = computed(() => {
+    const current = session.step.value;
+    return isPracticeStep(current) && !session.practice.value.solved ? controlOfPractice(current) : null;
+});
 const CONTROLS_PLACE_STYLE = {
     "--lesson-controls-place": "calc(var(--game-control-size) + var(--game-control-label-gap) + var(--game-control-label-text) + var(--game-section-gap))",
 };

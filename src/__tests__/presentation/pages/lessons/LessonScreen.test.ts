@@ -1369,6 +1369,40 @@ describe("LessonScreen", () => {
             expect(wrapper.find("[data-testid='hint-overlay']").exists()).toBe(false);
         });
 
+        describe("once a practice on a control is solved", () => {
+            const CONTROL_IDS = ["undo-button", "note-button", "hint-button"];
+            const disabledOf = (wrapper: Screen) => CONTROL_IDS.map(control => wrapper.get(`[data-testid='${control}']`).attributes("aria-disabled"));
+            const notesIn = (wrapper: Screen) => wrapper.get("[data-testid='lesson-cell-2-2']").text().replace(/\s/g, "");
+
+            it("should mark all three controls disabled after the notes practice, Notes staying on and pressing it changing nothing", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, fillingInStepAt("notes") + 1);
+                await turnNotesOn(wrapper);
+                await tap(wrapper, 2, 2);
+                await pressDigit(wrapper, 2);
+                await pressDigit(wrapper, 7);
+
+                expect(disabledOf(wrapper)).toEqual(["true", "true", "true"]);
+                expect(wrapper.get("[data-testid='note-button']").attributes("aria-pressed")).toBe("true");
+
+                await wrapper.get("[data-testid='note-button']").trigger("click");
+                await flushPromises();
+
+                expect(wrapper.get("[data-testid='note-button']").attributes("aria-pressed")).toBe("true");
+                expect(notesIn(wrapper)).toBe("27");
+            });
+
+            it("should mark all three controls disabled after the undo practice", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, fillingInStepAt("undo") + 1);
+                await wrapper.get("[data-testid='undo-button']").trigger("click");
+                await flushPromises();
+
+                expect(disabledOf(wrapper)).toEqual(["true", "true", "true"]);
+                expect(notesIn(wrapper)).toBe("2");
+            });
+        });
+
         describe("undo", () => {
             const notesIn = (wrapper: Screen) => wrapper.get("[data-testid='lesson-cell-2-2']").text().replace(/\s/g, "");
             const undoPractice = fillingInStepAt("undo") + 1;
