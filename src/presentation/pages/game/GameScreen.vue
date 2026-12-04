@@ -158,7 +158,7 @@ import { computed, ref, useTemplateRef, watch } from "vue";
 import GameHeader from "@/presentation/pages/game/components/GameHeader.vue";
 import GameCompleteModal from "@/presentation/pages/game/components/GameCompleteModal.vue";
 import LeaveGameDialog from "@/presentation/pages/game/components/LeaveGameDialog.vue";
-import GameControls from "@/presentation/pages/game/components/GameControls.vue";
+import GameControls from "@/presentation/components/game-controls/GameControls.vue";
 import HintMenuPopup from "@/presentation/pages/game/components/HintMenuPopup.vue";
 import GameToast from "@/presentation/pages/game/components/GameToast.vue";
 import DigitPad from "@/presentation/components/digit-pad/DigitPad.vue";
