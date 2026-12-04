@@ -61,20 +61,30 @@ const overlapFraction = (first: Box, second: Box): number => {
     return (width * height) / (second.width * second.height);
 };
 
-/**
- * Where a beat's bubble goes, design D's six places. Across: left, centre or right as the cell lies in columns 1–3,
- * 4–6 or 7–9, a side tail a fifth of the width in from that end, or as far in as a 12px margin from the screen's edge
- * allows; the tip always over the cell's middle. Up and down: above or below the cell, on a side it fits on within
- * the board's outer box, the one covering less of what the step marks; a tie goes above, and with no side fitting,
- * the one it overflows less.
- */
-export const placeCoach = ({ viewportWidth, containerLeft, grid, board, cell, size, marked, links }: CoachPlacementInput): CoachPlacement => {
-    const cellWidth = grid.width / BOARD_SIZE;
-    const cellHeight = grid.height / BOARD_SIZE;
-    const centre = grid.left + (cell.column + 0.5) * cellWidth;
-    const onScreen = containerLeft + centre;
+type Align = CoachPlacement["align"];
 
-    const align = cell.column <= 2 ? "left" : cell.column <= 5 ? "center" : "right";
+interface BesideInput {
+    viewportWidth: number;
+    containerLeft: number;
+    /** What the bubble points at: its tail's tip is over the middle, and it stands above or below it. */
+    target: Box;
+    align: Align;
+    /** Where the bubble may stand, above and below. */
+    bounds: Box;
+    size: { width: number; height: number };
+    /** How much a bubble standing here would hide of what the step shows. */
+    covers: (bubble: Box) => number;
+}
+
+/**
+ * A bubble beside a box: across, at the given end, a side tail a fifth of the width in from that end, or as far in as
+ * a 12px margin from the screen's edge allows, the tip over the box's middle. Up and down: above or below the box, on a
+ * side it fits on within the bounds, the one covering less; a tie goes above, and with no side fitting, the one it
+ * overflows less.
+ */
+const placeBeside = ({ viewportWidth, containerLeft, target, align, bounds, size, covers }: BesideInput): CoachPlacement => {
+    const centre = target.left + target.width / 2;
+    const onScreen = containerLeft + centre;
     const tail = align === "center"
         ? size.width / 2
         : align === "left"
@@ -82,12 +92,31 @@ export const placeCoach = ({ viewportWidth, containerLeft, grid, board, cell, si
             : size.width - Math.min(TAIL_FRACTION * size.width, viewportWidth - SCREEN_MARGIN - onScreen);
     const left = centre - tail;
 
+    const option = (side: "above" | "below") => {
+        const top = side === "below" ? target.top + target.height + GAP : target.top - GAP - size.height;
+        const score = covers({ left, top, width: size.width, height: size.height });
+        const overflow = Math.max(0, bounds.top - top) + Math.max(0, top + size.height - (bounds.top + bounds.height));
+        return { side, top, score, overflow };
+    };
+
+    // Above first, so it wins a tie
+    const [chosen] = [option("above"), option("below")].sort((first, second) =>
+        Number(first.overflow > 0) - Number(second.overflow > 0) || first.overflow - second.overflow || first.score - second.score);
+    return { align, side: chosen.side, left, top: chosen.top, tail };
+};
+
+/**
+ * Where a beat's bubble goes, design D's six places. Across: left, centre or right as the cell lies in columns 1–3,
+ * 4–6 or 7–9, the tip over the cell's middle. Up and down: above or below the cell, within the board's outer box,
+ * covering less of what the step marks and of the links it draws.
+ */
+export const placeCoach = ({ viewportWidth, containerLeft, grid, board, cell, size, marked, links }: CoachPlacementInput): CoachPlacement => {
+    const cellWidth = grid.width / BOARD_SIZE;
+    const cellHeight = grid.height / BOARD_SIZE;
     const cellBox = (at: CellAt): Box => ({ left: grid.left + at.column * cellWidth, top: grid.top + at.row * cellHeight, width: cellWidth, height: cellHeight });
     const middleOf = (at: CellAt) => ({ x: grid.left + (at.column + 0.5) * cellWidth, y: grid.top + (at.row + 0.5) * cellHeight });
 
-    const option = (side: "above" | "below") => {
-        const top = side === "below" ? grid.top + (cell.row + 1) * cellHeight + GAP : grid.top + cell.row * cellHeight - GAP - size.height;
-        const bubble: Box = { left, top, width: size.width, height: size.height };
+    const covers = (bubble: Box): number => {
         const covered = marked.reduce((sum, mark) => sum + mark.weight * overlapFraction(bubble, cellBox(mark)), 0);
         const crossed = links.reduce((sum, link) => {
             const from = middleOf(link.from);
@@ -100,14 +129,36 @@ export const placeCoach = ({ viewportWidth, containerLeft, grid, board, cell, si
             }
             return sum + inside * LINK_WEIGHT;
         }, 0);
-        const overflow = Math.max(0, board.top - top) + Math.max(0, top + size.height - (board.top + board.height));
-        return { side, top, score: covered + crossed, overflow };
+        return covered + crossed;
     };
 
-    // Above first, so it wins a tie
-    const [chosen] = [option("above"), option("below")].sort((first, second) =>
-        Number(first.overflow > 0) - Number(second.overflow > 0) || first.overflow - second.overflow || first.score - second.score);
-    return { align, side: chosen.side, left, top: chosen.top, tail };
+    const align = cell.column <= 2 ? "left" : cell.column <= 5 ? "center" : "right";
+    return placeBeside({ viewportWidth, containerLeft, target: cellBox(cell), align, bounds: board, size, covers });
+};
+
+export interface FramePlacementInput {
+    viewportWidth: number;
+    containerLeft: number;
+    /** The Settings group shown in the board's place. */
+    scene: Box;
+    /** The frame round the beat's toggles. */
+    frame: Box;
+    /** Where the bubble may stand above and below: from the group's top down to the panel's. */
+    bounds: Box;
+    size: { width: number; height: number };
+    /** The group's toggles, weighed by how much hiding them would cost. */
+    toggles: readonly { box: Box; weight: number }[];
+}
+
+/**
+ * Where a beat told on the Settings screen puts its bubble: as a cell's, beside the frame round its toggles, at the
+ * left, the centre or the right as the frame's middle lies in the group's left, middle or right third.
+ */
+export const placeCoachByFrame = ({ viewportWidth, containerLeft, scene, frame, bounds, size, toggles }: FramePlacementInput): CoachPlacement => {
+    const share = (frame.left + frame.width / 2 - scene.left) / scene.width;
+    const align: Align = share < 1 / 3 ? "left" : share > 2 / 3 ? "right" : "center";
+    const covers = (bubble: Box) => toggles.reduce((sum, toggle) => sum + toggle.weight * overlapFraction(bubble, toggle.box), 0);
+    return placeBeside({ viewportWidth, containerLeft, target: frame, align, bounds, size, covers });
 };
 
 const HIGHLIGHT_WEIGHTS: Record<StepCellView["highlight"], number> = { pattern: 1, answer: 1, target: 1, wrong: 1, scope: 0.25, none: 0 };

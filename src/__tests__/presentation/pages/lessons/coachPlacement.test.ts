@@ -1,4 +1,4 @@
-import { coachWidth, markedWeights, placeCoach, type CoachPlacementInput } from "@/presentation/pages/lessons/coachPlacement";
+import { coachWidth, markedWeights, placeCoach, placeCoachByFrame, type CoachPlacementInput, type FramePlacementInput } from "@/presentation/pages/lessons/coachPlacement";
 import type { StepCellView } from "@/presentation/components/step-presentation/stepCellView";
 
 // The 390 × 844 phone of design D: the grid 352px wide, 19px from the screen's left, laid out from the container's
@@ -130,5 +130,55 @@ describe("markedWeights", () => {
             { row: 0, column: 3, weight: 2 },
             { row: 0, column: 4, weight: 2 },
         ]);
+    });
+});
+
+describe("placeCoachByFrame", () => {
+    // A Settings group in a 390 phone's board place: two columns of 160px toggles, two rows of 120px, 8px apart,
+    // from 16px in and 44px down; the bubble may stand down to the panel's top, 60px below the group
+    const SCENE = { left: 19, top: 167, width: 352, height: 352 };
+    const tile = (column: number, row: number) => ({ left: SCENE.left + 16 + column * 168, top: SCENE.top + 44 + row * 128, width: 160, height: 120 });
+    const around = (first: ReturnType<typeof tile>, last = first) => ({
+        left: first.left - 4,
+        top: first.top - 4,
+        width: last.left + last.width - first.left + 8,
+        height: last.top + last.height - first.top + 8,
+    });
+    const frameInput = (frame: ReturnType<typeof around>, framed: ReturnType<typeof tile>[], overrides: Partial<FramePlacementInput> = {}): FramePlacementInput => ({
+        viewportWidth: 390,
+        containerLeft: 0,
+        scene: SCENE,
+        frame,
+        bounds: { ...SCENE, height: SCENE.height + 60 },
+        size: { width: 255, height: 58 },
+        toggles: [tile(0, 0), tile(1, 0), tile(0, 1), tile(1, 1)].map(box => ({ box, weight: framed.includes(box) ? 1 : 0.25 })),
+        ...overrides,
+    });
+
+    it.each([
+        ["left", around(tile(0, 1))],
+        ["right", around(tile(1, 1))],
+        ["center", around(tile(0, 1), tile(1, 1))],
+    ] as const)("should align %s with the frame's place in the group", (align, frame) => {
+        const placed = placeCoachByFrame(frameInput(frame, []));
+
+        expect(placed.align).toBe(align);
+        expect(placed.left + placed.tail).toBeCloseTo(frame.left + frame.width / 2, 1);
+    });
+
+    it("should stand below the second row's frame when there is room down to the panel", () => {
+        const framed = tile(0, 1);
+        const frame = around(framed);
+        const placed = placeCoachByFrame(frameInput(frame, [framed]));
+
+        expect(placed.side).toBe("below");
+        expect(placed.top).toBeCloseTo(frame.top + frame.height + 13, 1);
+    });
+
+    it("should stand above the frame when there is no room below it", () => {
+        const framed = tile(0, 1);
+        const placed = placeCoachByFrame(frameInput(around(framed), [framed], { bounds: SCENE }));
+
+        expect(placed.side).toBe("above");
     });
 });

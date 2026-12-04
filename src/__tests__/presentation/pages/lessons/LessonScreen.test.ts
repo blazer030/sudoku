@@ -1132,4 +1132,90 @@ describe("LessonScreen", () => {
             expect(replay(wrapper).attributes("aria-label")).not.toBe(english);
         });
     });
+
+    describe("a step told on the Settings screen", () => {
+        const SETTINGS_LESSON: Lesson = {
+            id: "pointing",
+            steps: [
+                {
+                    kind: "show",
+                    stage: "explain",
+                    board: BOARD,
+                    marks: {},
+                    settings: "input",
+                    beats: [
+                        { textKey: "lessons.names.nakedPair", framed: ["autoNotesAtStart"] },
+                        { textKey: "lessons.names.hiddenPair", framed: ["autoNotesAtStart", "autoRemoveNotes"] },
+                    ],
+                },
+                { kind: "show", stage: "explain", board: BOARD, marks: {}, textKey: "lessons.names.fillingIn" },
+            ],
+        };
+        const scene = (wrapper: Screen) => wrapper.find("[data-testid='lesson-settings-scene']");
+        const toggles = (wrapper: Screen) => scene(wrapper).findAll("[data-toggle]");
+        const framed = (wrapper: Screen) => toggles(wrapper).filter(toggle => toggle.attributes("data-framed") !== undefined).map(toggle => toggle.attributes("data-toggle"));
+        const press = async (wrapper: Screen, selector: string) => {
+            await wrapper.get(selector).trigger("click");
+            await flushPromises();
+        };
+
+        it("should show the Settings group's toggles, all on, in place of the board", () => {
+            const wrapper = mountScreen(SETTINGS_LESSON);
+
+            expect(wrapper.get("[data-testid='lesson-screen']").attributes("data-scene")).toBe("settings");
+            expect(toggles(wrapper).map(toggle => toggle.attributes("data-toggle"))).toEqual(["floatingDigitPad", "doubleTapFill", "autoNotesAtStart", "autoRemoveNotes"]);
+            expect(toggles(wrapper).every(toggle => toggle.attributes("aria-pressed") === "true")).toBe(true);
+            expect(scene(wrapper).attributes("aria-hidden")).toBe("true");
+            expect(scene(wrapper).find("[inert]").exists()).toBe(true);
+        });
+
+        it("should frame the toggles each beat names, with the style's lesson frame", async () => {
+            const wrapper = mountScreen(SETTINGS_LESSON);
+            expect(framed(wrapper)).toEqual(["autoNotesAtStart"]);
+            expect(scene(wrapper).get("[data-testid='lesson-settings-frame']").attributes("data-skin")).toBe("step-frame");
+
+            await press(wrapper, "[data-testid='lesson-primary']");
+
+            expect(framed(wrapper)).toEqual(["autoNotesAtStart", "autoRemoveNotes"]);
+        });
+
+        it("should tell the beat in a bubble, with its count", () => {
+            const wrapper = mountScreen(SETTINGS_LESSON);
+            const bubble = wrapper.get("[data-testid='lesson-coach']");
+
+            expect(bubble.text()).toContain(nameOf("nakedPair"));
+            expect(bubble.text()).toContain("1/2");
+        });
+
+        it("should go on a beat when a toggle is tapped, leaving the setting as it was", async () => {
+            const settings = useSettingsStore();
+            settings.setAutoNotesAtStart(false);
+            const wrapper = mountScreen(SETTINGS_LESSON);
+
+            await press(wrapper, "[data-toggle='autoNotesAtStart']");
+
+            expect(framed(wrapper)).toEqual(["autoNotesAtStart", "autoRemoveNotes"]);
+            expect(settings.autoNotesAtStart).toBe(false);
+        });
+
+        it("should show the board again on a step told on it", async () => {
+            const wrapper = mountScreen(SETTINGS_LESSON);
+
+            await press(wrapper, "[data-testid='lesson-primary']");
+            await press(wrapper, "[data-testid='lesson-primary']");
+
+            expect(scene(wrapper).exists()).toBe(false);
+            expect(wrapper.get("[data-testid='lesson-screen']").attributes("data-scene")).toBeUndefined();
+        });
+
+        it("should switch the toggles' words with the language", async () => {
+            const wrapper = mountScreen(SETTINGS_LESSON);
+            const english = scene(wrapper).text();
+
+            i18n.global.locale.value = "zh-Hant";
+            await flushPromises();
+
+            expect(scene(wrapper).text()).not.toBe(english);
+        });
+    });
 });

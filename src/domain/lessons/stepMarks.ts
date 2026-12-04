@@ -28,9 +28,9 @@ export const addBeat = (marks: StepMarks, beat: LessonBeat): StepMarks => mergeM
     ...(beat.targets === undefined ? {} : { targets: beat.targets }),
 }, beat.marks);
 
-/** A step's base marks with its first `count` beats added. */
+/** A step's base marks with its first `count` beats added; beats told on the Settings screen add nothing to the board. */
 export const marksWithBeats = (step: LessonStep, count: number): StepMarks =>
-    step.kind === "show" ? (step.beats ?? []).slice(0, count).reduce(addBeat, step.marks) : step.marks;
+    step.kind === "show" && step.settings === undefined ? (step.beats ?? []).slice(0, count).reduce(addBeat, step.marks) : step.marks;
 
 /** What a step shows once every beat has been added. */
 export const fullMarks = (step: LessonStep): StepMarks =>

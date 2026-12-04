@@ -1,6 +1,6 @@
 import { computed, ref } from "vue";
 import { PuzzleCell } from "@/domain/board/PuzzleCell";
-import { isPracticeStep, type Lesson, type LessonBeat, type LessonHint, type StepMarks } from "@/domain/lessons/Lesson";
+import { isPracticeStep, type Lesson, type LessonBeat, type LessonHint, type LessonSettingsGroup, type LessonToggleId, type SettingsBeat, type StepMarks } from "@/domain/lessons/Lesson";
 import { boardGrid } from "@/domain/lessons/lessonBoard";
 import { freshPracticeState, hintsFor, practiceReducer, type PracticeAction, type PracticeFeedback, type PracticeState } from "@/domain/lessons/practice";
 import { marksWithBeats as stepMarksWithBeats, mergeMarks } from "@/domain/lessons/stepMarks";
@@ -44,10 +44,27 @@ export const useLessonSession = (lesson: Lesson) => {
     });
 
     const beats = useLessonBeats(step);
-    const currentBeat = computed((): LessonBeat | null => {
+    const currentBeat = computed((): LessonBeat | SettingsBeat | null => {
         const current = step.value;
         if (current.kind !== "show" || beats.current.value === 0) return null;
         return current.beats?.[beats.current.value - 1] ?? null;
+    });
+
+    // A step told on the Settings screen: its group, the toggles the shown beat frames, and when that frame lights up,
+    // as a board's frame does: only on the beat that brings it, reached going forward
+    const settingsScene = computed((): { group: LessonSettingsGroup; framed: readonly LessonToggleId[]; key: string; joining: boolean } | null => {
+        const current = step.value;
+        if (current.kind !== "show" || current.settings === undefined) return null;
+        const shown = Math.max(1, beats.current.value);
+        const framedOn = (beat: number): readonly LessonToggleId[] => current.beats[beat - 1]?.framed ?? [];
+        let start = shown;
+        while (start > 1 && framedOn(start - 1).join() === framedOn(shown).join()) start--;
+        return {
+            group: current.settings,
+            framed: framedOn(shown),
+            key: `${stepIndex.value}-${start}`,
+            joining: beats.forwards.value && start === beats.current.value,
+        };
     });
     // The step's base marks with the first `count` of its beats added
     const marksWithBeats = (count: number): StepMarks => stepMarksWithBeats(shownStep.value, count);
@@ -184,6 +201,7 @@ export const useLessonSession = (lesson: Lesson) => {
         marks,
         beats,
         currentBeat,
+        settingsScene,
         cellViews,
         frame,
         tapHere,

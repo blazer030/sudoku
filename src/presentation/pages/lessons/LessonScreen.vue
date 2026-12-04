@@ -2,6 +2,7 @@
     <div
         ref="screen"
         class="relative flex flex-col gap-(--game-page-gap) h-full overflow-hidden pt-(--game-page-top) pb-(--game-page-bottom) px-5 bg-background"
+        :data-scene="session.settingsScene.value === null ? undefined : 'settings'"
         data-skin="page"
         data-testid="lesson-screen"
     >
@@ -106,6 +107,18 @@
             />
         </div>
 
+        <!-- A step told on the Settings screen shows the group in the board's place; the board stays there unseen -->
+        <LessonSettingsScene
+            v-if="session.settingsScene.value !== null"
+            :frame-key="session.settingsScene.value.key"
+            :framed="session.settingsScene.value.framed"
+            :group="session.settingsScene.value.group"
+            :joining="session.settingsScene.value.joining && motionAllowed()"
+            :place="boardPlace"
+            @advance="session.next"
+            @laid-out="sceneLayouts++"
+        />
+
         <!-- A beat's bubble lies on its own layer over the whole screen, outside the board and its clip (cyber's), so it
              can stand past the board's edge -->
         <div
@@ -118,7 +131,7 @@
                 :key="`${session.stepIndex.value}-${session.beats.current.value}`"
                 :animated="session.beats.forwards.value && motionAllowed()"
                 :count="session.beats.count.value"
-                :data-cell="`${session.currentBeat.value.points.row}-${session.currentBeat.value.points.column}`"
+                :data-cell="'points' in session.currentBeat.value ? `${session.currentBeat.value.points.row}-${session.currentBeat.value.points.column}` : undefined"
                 :number="session.beats.current.value"
                 :placement="coachPlacement.placement.value"
                 :text="t(session.currentBeat.value.textKey)"
@@ -140,7 +153,7 @@
 
 <script lang="ts" setup>
 import { NO_DIGITS_USED_UP } from "@/presentation/components/digit-pad/digitKeys";
-import { computed, nextTick, useTemplateRef, watch } from "vue";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Difficulty } from "@/domain/generator/SudokuGenerator";
 import { ALL_LESSON_IDS, groupOfLesson } from "@/domain/lessons/curriculum";
@@ -160,7 +173,9 @@ import LessonCompleteDialog from "@/presentation/pages/lessons/LessonCompleteDia
 import LessonFrames from "@/presentation/pages/lessons/LessonFrames.vue";
 import LessonTaps from "@/presentation/pages/lessons/LessonTaps.vue";
 import LessonPanel from "@/presentation/pages/lessons/LessonPanel.vue";
-import { useCoachPlacement } from "@/presentation/pages/lessons/useCoachPlacement";
+import LessonSettingsScene from "@/presentation/pages/lessons/LessonSettingsScene.vue";
+import { useBoardPlace } from "@/presentation/pages/lessons/useBoardPlace";
+import { useCoachPlacement, type CoachTarget } from "@/presentation/pages/lessons/useCoachPlacement";
 import { useStuckNudge } from "@/presentation/pages/lessons/useStuckNudge";
 import { useLessonSession } from "@/presentation/pages/lessons/useLessonSession";
 import { useLessonStore } from "@/stores/lessonStore";
@@ -217,13 +232,21 @@ const advanceFromBubble = async () => {
     (bubbleElement() ?? screen.value?.querySelector<HTMLElement>("[data-testid='lesson-primary']"))?.focus();
 };
 const settingsStore = useSettingsStore();
+const boardPlace = useBoardPlace(screen, () => session.settingsScene.value !== null);
+// Counts each new layout of the Settings group, so the bubble beside its frame is placed again
+const sceneLayouts = ref(0);
+const coachTarget = computed((): CoachTarget | null => {
+    const beat = session.currentBeat.value;
+    if (beat === null) return null;
+    return "points" in beat ? { kind: "cell", cell: beat.points } : { kind: "settingsFrame" };
+});
 const coachPlacement = useCoachPlacement({
     screen,
     bubble: bubbleElement,
-    target: computed(() => session.currentBeat.value?.points ?? null),
+    target: coachTarget,
     cellViews: session.cellViews,
     links,
-    alsoWatch: [locale, () => settingsStore.style],
+    alsoWatch: [locale, () => settingsStore.style, sceneLayouts],
 });
 
 const frameTarget = computed((): CellReference | null =>
@@ -320,3 +343,10 @@ const handleSecondary = () => {
     else session.requestHint();
 };
 </script>
+
+<style scoped>
+/* A step told on the Settings screen hides the board, its style's frame too, in its place */
+[data-scene="settings"] :deep(:is([data-testid="board-frame"], [data-skin~="board"])) {
+    visibility: hidden;
+}
+</style>

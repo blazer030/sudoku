@@ -12,7 +12,7 @@ import { en } from "@/presentation/i18n/messages/en";
 import { zhHant } from "@/presentation/i18n/messages/zh-Hant";
 import { lessonCellViews } from "@/presentation/pages/lessons/lessonCellView";
 import { MARKS_BEFORE_BEATS } from "@/__tests__/domain/lessons/content/marksBeforeBeats";
-import { showStepName } from "@/__tests__/fixtures/lessonSteps";
+import { boardBeats, showStepName } from "@/__tests__/fixtures/lessonSteps";
 
 const lessons: Lesson[] = Object.values(LESSONS);
 
@@ -768,7 +768,7 @@ describe("steps that light up in beats", () => {
     // beat that adds nothing goes on about the cell before it, and stays there
     it.each(Object.keys(MARKS_BEFORE_BEATS))("should point every beat of %s at a cell it changes, or at the last one", name => {
         const step = stepNamed(name);
-        const beats = step.beats ?? [];
+        const beats = boardBeats(step);
         const withBeats = (count: number): StepMarks => marksWithBeats(step, count);
 
         for (const [index, beat] of beats.entries()) {
@@ -938,7 +938,7 @@ describe("steps that frame where each beat looks", () => {
     // The bubble points into the frame its beat draws
     it.each(framedSteps)("should frame a place on every beat of %s, the bubble pointing into it", (_, step) => {
         if (step === undefined) throw new Error("No such step");
-        const beats = step.kind === "show" ? step.beats ?? [] : [];
+        const beats = boardBeats(step);
         for (const [index, beat] of beats.entries()) {
             const framed = marksWithBeats(step, index + 1).framed ?? [];
             expect(framed.length, `beat ${index + 1}`).toBeGreaterThan(0);

@@ -73,7 +73,10 @@ describe("useLessonSession moving through beats", () => {
     const where = (session: ReturnType<typeof useLessonSession>) => ({
         step: session.stepIndex.value,
         beat: session.beats.current.value,
-        points: session.currentBeat.value?.points,
+        points: (() => {
+            const beat = session.currentBeat.value;
+            return beat !== null && "points" in beat ? beat.points : undefined;
+        })(),
     });
 
     // The spec's "moving through X-Wing's caseOne", rows and columns from 0

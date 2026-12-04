@@ -47,7 +47,7 @@
 
 ## 6. 設定步驟（畫布第 2 版的第 2 步）
 
-- [ ] 6.1 實作「An explanation can be told on the Settings screen」的資料與畫面（design：設定步驟是講解步驟的一種，盤面隱藏但留在原位；框和對話框沿用各風格的課程框） [after: 5.1]：
+- [x] 6.1 實作「An explanation can be told on the Settings screen」的資料與畫面（design：設定步驟是講解步驟的一種，盤面隱藏但留在原位；框和對話框沿用各風格的課程框） [after: 5.1]：
   - `Lesson.ts` 新增 `SettingsShowStep`、`SettingsBeat`、`LessonSettingsGroup`、`LessonToggleId`；`stepMarks.marksWithBeats` 對設定步驟只回傳基本標示。
   - `useLessonSession` 給出這一拍的對話框目標（盤面的格子，或設定的框）與設定的框（框哪些選項、換框的 key、是否播亮起效果）。
   - 新增 `LessonSettingsScene.vue`：`SettingsGroup` + `OptionTile`（全部 `pressed`），內層 `inert`、整體 `aria-hidden`，點它往下一拍；框是 `data-skin="step-frame"`、`data-shape="run"` 的元素；放在盤面（或風格框）的位置與大小，太高時等比縮小。

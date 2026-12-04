@@ -99,6 +99,7 @@ interface ShowStepBase extends LessonStepBase {
 export interface WholeShowStep extends ShowStepBase {
     textKey: string;
     beats?: undefined;
+    settings?: undefined;
 }
 
 /**
@@ -108,9 +109,32 @@ export interface WholeShowStep extends ShowStepBase {
 export interface BeatShowStep extends ShowStepBase {
     beats: readonly LessonBeat[];
     textKey?: undefined;
+    settings?: undefined;
 }
 
-export type ShowStep = WholeShowStep | BeatShowStep;
+/** A group of the Settings screen a lesson can show. */
+export type LessonSettingsGroup = "input";
+
+/** A toggle of the Settings screen, by its key in the settings. */
+export type LessonToggleId = "floatingDigitPad" | "doubleTapFill" | "autoNotesAtStart" | "autoRemoveNotes";
+
+/** One beat told on the Settings screen: its sentence and the toggles it frames, its bubble pointing at the frame. */
+export interface SettingsBeat {
+    textKey: string;
+    framed: readonly LessonToggleId[];
+}
+
+/**
+ * An explanation told a beat at a time on a group of the Settings screen, shown in the board's place with every
+ * toggle on; nothing on it can be changed. The board stays in its place, unseen, so nothing moves when it comes back.
+ */
+export interface SettingsShowStep extends ShowStepBase {
+    settings: LessonSettingsGroup;
+    beats: readonly SettingsBeat[];
+    textKey?: undefined;
+}
+
+export type ShowStep = WholeShowStep | BeatShowStep | SettingsShowStep;
 
 export interface Contradiction {
     digit: number;
