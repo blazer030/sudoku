@@ -56,7 +56,7 @@
   - 驗收（先失敗後通過）：
     - `coachPlacement.test.ts` 既有測試不改照樣通過，新增設定框的左、中、右對齊與上下選邊。
     - `LessonScreen.test.ts`：設定步驟顯示四個選項、都打開、盤面隱藏；每拍框的選項；點選項往下一拍且設定不變；切換語言時選項文字跟著換。
-- [ ] 6.2 實作「Pointing is told as the owner laid it out」的 `autoNotes` 三拍 [after: 6.1, 4.1]：
+- [x] 6.2 實作「Pointing is told as the owner laid it out」的 `autoNotes` 三拍 [after: 6.1, 4.1]：
   - `POINTING` 第 2 步改成設定步驟：`settings: "input"`，三拍框 `autoNotesAtStart` → `autoRemoveNotes` → 兩個一起。
   - 中英文新增 `autoNotesBeat1`–`3`，刪掉 `autoNotes`。
   - 驗收：

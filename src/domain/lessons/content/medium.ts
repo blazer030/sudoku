@@ -26,7 +26,19 @@ const POINTING: Lesson = {
                 { ...beat(key("pointing", "toCandidatesBeat3"), [1, 5], { framed: wholeBoard() }), range: [] },
             ],
         },
-        { kind: "show", stage: "explain", board: POINTING_SHOW_BOARD, marks: {}, textKey: key("pointing", "autoNotes") },
+        // Told on the Settings screen's input group, in the board's place: where the notes come from in a game
+        {
+            kind: "show",
+            stage: "explain",
+            board: POINTING_SHOW_BOARD,
+            marks: {},
+            settings: "input",
+            beats: [
+                { textKey: key("pointing", "autoNotesBeat1"), framed: ["autoNotesAtStart"] },
+                { textKey: key("pointing", "autoNotesBeat2"), framed: ["autoRemoveNotes"] },
+                { textKey: key("pointing", "autoNotesBeat3"), framed: ["autoNotesAtStart", "autoRemoveNotes"] },
+            ],
+        },
         {
             kind: "show",
             stage: "explain",

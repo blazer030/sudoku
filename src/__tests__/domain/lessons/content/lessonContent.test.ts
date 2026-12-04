@@ -644,7 +644,6 @@ describe("one claim per explanation step", () => {
     });
 
     it.each([
-        ["pointing", "toCandidates", "autoNotes"],
         ["hiddenSubset", "complementWhy", "complementSize"],
         ["xyWing", "findIt", "findPivot"],
         ["xyWing", "nothingToRemove", "nothingWhy"],
@@ -723,7 +722,7 @@ describe("steps that light up in beats", () => {
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
         const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
-        const POINTING = ["toCandidates", "lookAtBox", "lineTaken", "notOneLine"];
+        const POINTING = ["toCandidates", "autoNotes", "lookAtBox", "lineTaken", "notOneLine"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
             .map(step => showStepName(step)?.replace("lessons.content.", "")));
@@ -926,6 +925,23 @@ describe("steps that frame where each beat looks", () => {
         expect(sorted(marks.pattern), "pattern").toEqual(sorted(pattern));
         expect(marks.eliminated ?? [], "removed").toEqual(removed);
         expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
+    });
+
+    // Told on the Settings screen's input group in place of the board, canvas version 2
+    it("should tell Pointing's autoNotes on the Settings screen, framing the toggles the canvas frames", () => {
+        const step = pointingStep("autoNotes");
+
+        expect(step.settings).toBe("input");
+        expect((step.beats ?? []).map(beat => "framed" in beat && !("points" in beat) ? beat.framed : null)).toEqual([
+            ["autoNotesAtStart"],
+            ["autoRemoveNotes"],
+            ["autoNotesAtStart", "autoRemoveNotes"],
+        ]);
+        for (const beat of step.beats ?? []) {
+            expect(typeof stringAt(en, beat.textKey), beat.textKey).toBe("string");
+            expect(typeof stringAt(zhHant, beat.textKey), beat.textKey).toBe("string");
+        }
+        expect(step.board).toBe(pointingStep("toCandidates").board);
     });
 
     it.each([["lookAtBox", 2], ["lineTaken", 2], ["notOneLine", 3]] as const)("should undim only one digit's candidates on every beat of Pointing's %s", (name, digit) => {

@@ -159,10 +159,10 @@ owner 也決定之後一課一個 change。
   - `toCandidatesBeat1`：`The small digits in a cell are its candidates: the digits it could still hold.`
   - `toCandidatesBeat2`：`Row 1 already has 4 to 9, so this cell can only be 1, 2 or 3.`
   - `toCandidatesBeat3`：`From here on, most techniques don't fill in a digit: they remove candidates.`
-  - `autoNotesBeat1`：`In a game, candidates are written as notes. Turn on "Auto Notes at Start" and every game starts with them filled in.`
-  - `autoNotesBeat2`：`Turn on "Auto-Clear Notes" and, when you fill in a digit, the notes it rules out in its row, column and box are cleared.`
+  - `autoNotesBeat1`：`In a game, candidates are written as notes. Turn on Auto Notes at Start in Settings, and every game starts with them filled in.`
+  - `autoNotesBeat2`：`Turn on Auto-Clear Notes, and when you fill in a digit, the notes it rules out in its row, column and box are cleared.`
   - `autoNotesBeat3`：`Both are on by default. But the candidates a technique removes are still yours to find.`
-  - 英文的設定名稱照 `settings.toggles.*.label` 的英文。
+  - 英文的設定名稱照 `settings.toggles.*.label` 的英文，和其他英文課程一樣不加引號。
 - 型別：
   - `SettingsBeat { textKey: string; framed: readonly LessonToggleId[] }`
   - `SettingsShowStep extends ShowStepBase { settings: LessonSettingsGroup; beats: readonly SettingsBeat[]; textKey?: undefined }`
