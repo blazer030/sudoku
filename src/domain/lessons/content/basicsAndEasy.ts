@@ -98,7 +98,19 @@ export const FILLING_IN: Lesson = {
                 { textKey: key("fillingIn", "noteHintCell"), marks: { lit: [at(3, 3)] } },
             ],
         },
-        { kind: "show", stage: "explain", board: { ...EASY_BOARD, showsCandidates: true }, marks: {}, textKey: key("fillingIn", "autoNotes") },
+        // Told on the Settings screen's input group, in the board's place: the notes a game can write by itself
+        {
+            kind: "show",
+            stage: "explain",
+            board: EASY_BOARD,
+            marks: {},
+            settings: "input",
+            beats: [
+                { textKey: key("fillingIn", "autoNotesBeat1"), framed: ["autoNotesAtStart"] },
+                { textKey: key("fillingIn", "autoNotesBeat2"), framed: ["autoRemoveNotes"] },
+                { textKey: key("fillingIn", "autoNotesBeat3"), framed: ["autoNotesAtStart", "autoRemoveNotes"] },
+            ],
+        },
         { kind: "done", stage: "done", board: EASY_BOARD, marks: {}, takeawayKey: key("fillingIn", "takeaway") },
     ],
 };

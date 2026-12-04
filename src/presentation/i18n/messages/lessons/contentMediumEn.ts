@@ -1,11 +1,5 @@
 export const lessonContentMediumEn = {
     pointing: {
-        toCandidatesBeat1: "The small digits in a cell are its candidates: the digits it could still hold.",
-        toCandidatesBeat2: "Row 1 already has 4 to 9, so this cell can only be 1, 2 or 3.",
-        toCandidatesBeat3: "From here on, most techniques don't fill in a digit: they remove candidates.",
-        autoNotesBeat1: "In a game, candidates are written as notes. Turn on Auto Notes at Start in Settings, and every game starts with them filled in.",
-        autoNotesBeat2: "Turn on Auto-Clear Notes, and when you fill in a digit, the notes it rules out in its row, column and box are cleared.",
-        autoNotesBeat3: "Both are on by default. But the candidates a technique removes are still yours to find.",
         lookAtBoxBeat1: "Look at the 2s in box 3. The box has no 2 yet, and only two cells still have 2 as a candidate.",
         lookAtBoxBeat2: "One is in row 1, column 8.",
         lookAtBoxBeat3: "The other is in row 1, column 9. Both are in row 1, so box 3's 2 will be in row 1.",

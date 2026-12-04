@@ -458,18 +458,6 @@ describe("following a supposed digit to a dead end", () => {
     });
 });
 
-describe("the step into the Medium group", () => {
-    it("should open Pointing with the whole board and every candidate, nothing dimmed", () => {
-        const [first] = LESSONS.pointing.steps;
-
-        expect(first.kind).toBe("show");
-        expect(first.board.showsCandidates).toBe(true);
-        expect(fullMarks(first).dimOthers).toBeUndefined();
-        expect(fullMarks(first).noteDigit).toBeUndefined();
-        expect(fullMarks(first).range ?? []).toEqual([]);
-    });
-});
-
 describe("counter-examples", () => {
     const showStep = (lesson: Lesson, name: string): LessonStep | undefined =>
         lesson.steps.find(step => showStepName(step) === `lessons.content.${lesson.id}.${name}`);
@@ -663,8 +651,9 @@ describe("one claim per explanation step", () => {
 });
 
 describe("the Filling in lesson", () => {
+    // Its Settings step names the settings' own words, rows, columns and boxes among them (the owner's call, 2026-12-05)
     it("should point at its cells rather than name them, as it comes before the lesson on rows and columns", () => {
-        for (const step of LESSONS.fillingIn.steps) {
+        for (const step of LESSONS.fillingIn.steps.filter(candidate => candidate.kind !== "show" || candidate.settings === undefined)) {
             for (const key of keysOf(step)) {
                 expect(stringAt(zhHant, key), key).not.toMatch(/[列欄宮]/);
                 expect(stringAt(en, key), key).not.toMatch(/\b(row|column|box)\b/i);
@@ -722,7 +711,8 @@ describe("steps that light up in beats", () => {
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
         const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
-        const POINTING = ["toCandidates", "autoNotes", "lookAtBox", "lineTaken", "notOneLine"];
+        const FILLING_IN = ["autoNotes"];
+        const POINTING = ["lookAtBox", "lineTaken", "notOneLine"];
         const CLAIMING = ["lookAtLine", "boxTaken", "notOneBox"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
@@ -732,6 +722,7 @@ describe("steps that light up in beats", () => {
             ...Object.keys(MARKS_BEFORE_BEATS),
             ...HIDDEN_SINGLE.map(name => `hiddenSingle.${name}`),
             ...NAKED_SINGLE.map(name => `nakedSingle.${name}`),
+            ...FILLING_IN.map(name => `fillingIn.${name}`),
             ...POINTING.map(name => `pointing.${name}`),
             ...CLAIMING.map(name => `claiming.${name}`),
         ].sort());
@@ -792,7 +783,7 @@ describe("steps that frame where each beat looks", () => {
     const FRAMED_STEPS = {
         hiddenSingle: ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"],
         nakedSingle: ["lookAtCell", "houses", "onlyDigit"],
-        pointing: ["toCandidates", "lookAtBox", "lineTaken", "notOneLine"],
+        pointing: ["lookAtBox", "lineTaken", "notOneLine"],
         claiming: ["lookAtLine", "boxTaken", "notOneBox"],
     } as const;
     const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
@@ -906,13 +897,9 @@ describe("steps that frame where each beat looks", () => {
     };
     const ROW_ONE_PAIR = row(1, [8, 9]);
     const ROW_ONE_TWO = { cell: { row: 0, column: 1 }, digit: 2 };
-    const WHOLE_BOARD = Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, index) => ({ row: Math.floor(index / BOARD_SIZE), column: index % BOARD_SIZE }));
 
-    // The owner's design canvas, Pointing.dc.html version 1, and version 2 for toCandidates (2026-12-04)
+    // The owner's design canvas, Pointing.dc.html version 3 (2026-12-05)
     it.each([
-        ["toCandidates", 1, at(1, 2), [], [], at(1, 2)],
-        ["toCandidates", 2, row(1), [], [], row(1)],
-        ["toCandidates", 3, [], [], [], WHOLE_BOARD],
         ["lookAtBox", 1, box(3), [], [], box(3)],
         ["lookAtBox", 2, box(3), at(1, 8), [], at(1, 8)],
         ["lookAtBox", 3, box(3), ROW_ONE_PAIR, [], ROW_ONE_PAIR],
@@ -930,9 +917,10 @@ describe("steps that frame where each beat looks", () => {
         expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
     });
 
-    // Told on the Settings screen's input group in place of the board, canvas version 2
-    it("should tell Pointing's autoNotes on the Settings screen, framing the toggles the canvas frames", () => {
-        const step = pointingStep("autoNotes");
+    // Told on the Settings screen's input group in place of the board, FillingInControls.dc.html version 1 (2026-12-05)
+    it("should tell Filling in's autoNotes on the Settings screen, framing the toggles the canvas frames", () => {
+        const step = LESSONS.fillingIn.steps.find(candidate => showStepName(candidate) === "lessons.content.fillingIn.autoNotes");
+        if (step?.kind !== "show") throw new Error("No step autoNotes");
 
         expect(step.settings).toBe("input");
         expect((step.beats ?? []).map(beat => "framed" in beat && !("points" in beat) ? beat.framed : null)).toEqual([
@@ -944,7 +932,6 @@ describe("steps that frame where each beat looks", () => {
             expect(typeof stringAt(en, beat.textKey), beat.textKey).toBe("string");
             expect(typeof stringAt(zhHant, beat.textKey), beat.textKey).toBe("string");
         }
-        expect(step.board).toBe(pointingStep("toCandidates").board);
     });
 
     it.each([["lookAtBox", 2], ["lineTaken", 2], ["notOneLine", 3]] as const)("should undim only one digit's candidates on every beat of Pointing's %s", (name, digit) => {
@@ -1090,13 +1077,13 @@ describe("Pointing's practices", () => {
         expect(pick?.marks.lit ?? []).toEqual([]);
     });
 
-    it("should have 10 steps in the order the owner laid out", () => {
+    it("should have 8 steps in the order the owner laid out, opening on its example", () => {
         const outline = LESSONS.pointing.steps.map(step => (step.kind === "show"
             ? showStepName(step)?.replace("lessons.content.pointing.", "")
             : step.kind === "done" ? "done" : `${step.kind} ${step.stage}`));
 
         expect(outline).toEqual([
-            "toCandidates", "autoNotes", "lookAtBox", "lineTaken", "notOneLine",
+            "lookAtBox", "lineTaken", "notOneLine",
             "pick follow", "remove follow", "pick alone", "remove alone", "done",
         ]);
     });

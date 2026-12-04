@@ -1,4 +1,4 @@
-import { at, beat, boxOf, candidateBoard, cells, columnOf, key, removal, rowOf, wholeBoard } from "@/domain/lessons/content/helpers";
+import { at, beat, boxOf, candidateBoard, cells, columnOf, key, removal, rowOf } from "@/domain/lessons/content/helpers";
 import type { Lesson, LessonBoard } from "@/domain/lessons/Lesson";
 
 const POINTING_SHOW_BOARD = candidateBoard("508469700400083956690025480105874690946352178870916504784531269369247815251698347");
@@ -9,36 +9,12 @@ const POINTING_SHOW_PATTERN = cells([1, 8], [1, 9]);
 const POINTING_FOLLOW_PATTERN = cells([8, 9], [9, 9]);
 const POINTING_ALONE_PATTERN = cells([7, 4], [9, 4]);
 
-// Laid out beat by beat on the owner's design canvas (「課程逐步分解」, Pointing.dc.html version 1, and version 2 for its
-// first two steps, 2026-12-04): each beat colours only the house it talks about and frames the place it is about, the
-// name told after the removal.
+// Laid out beat by beat on the owner's design canvas (「課程逐步分解」, Pointing.dc.html version 3, 2026-12-05): it opens
+// on its example, as lessons can be taken in any order and Auto Notes is told in Filling in; each beat colours only the
+// house it talks about and frames the place it is about, the name told after the removal.
 const POINTING: Lesson = {
     id: "pointing",
     steps: [
-        {
-            kind: "show",
-            stage: "explain",
-            board: POINTING_SHOW_BOARD,
-            marks: {},
-            beats: [
-                beat(key("pointing", "toCandidatesBeat1"), [1, 2], { range: [at(1, 2)], framed: [at(1, 2)] }),
-                { ...beat(key("pointing", "toCandidatesBeat2"), [1, 2], { framed: rowOf(1) }), range: rowOf(1) },
-                { ...beat(key("pointing", "toCandidatesBeat3"), [1, 5], { framed: wholeBoard() }), range: [] },
-            ],
-        },
-        // Told on the Settings screen's input group, in the board's place: where the notes come from in a game
-        {
-            kind: "show",
-            stage: "explain",
-            board: POINTING_SHOW_BOARD,
-            marks: {},
-            settings: "input",
-            beats: [
-                { textKey: key("pointing", "autoNotesBeat1"), framed: ["autoNotesAtStart"] },
-                { textKey: key("pointing", "autoNotesBeat2"), framed: ["autoRemoveNotes"] },
-                { textKey: key("pointing", "autoNotesBeat3"), framed: ["autoNotesAtStart", "autoRemoveNotes"] },
-            ],
-        },
         {
             kind: "show",
             stage: "explain",

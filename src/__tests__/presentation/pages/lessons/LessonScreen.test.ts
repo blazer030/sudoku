@@ -119,6 +119,40 @@ const tap = async (wrapper: Screen, row: number, column: number) => {
     await wrapper.get(`[data-testid='lesson-cell-${row}-${column}']`).trigger("click");
     await flushPromises();
 };
+const pressDigit = async (wrapper: Screen, digit: number) => {
+    await wrapper.get(`[data-testid='floating-number-${digit}']`).trigger("click");
+    await flushPromises();
+};
+// Turns Notes on in Filling in's notes practice
+const turnNotesOn = async (wrapper: Screen) => {
+    await wrapper.get("[data-testid='lesson-note-toggle']").trigger("click");
+    await flushPromises();
+};
+
+// Goes through the real Filling in lesson up to the named step, solving each practice on the way through the screen
+const walkFillingIn = async (wrapper: Screen, until: string) => {
+    const steps = LESSONS.fillingIn.steps;
+    const target = steps.findIndex(step => step.kind === "show" && (step.textKey ?? step.beats[0]?.textKey.replace(/Beat1$/, "")) === `lessons.content.fillingIn.${until}`);
+    if (target === -1) throw new Error(`No step ${until}`);
+    for (let index = 0; index < target; index++) {
+        const step = steps[index];
+        if (step.kind === "fill") {
+            await tap(wrapper, step.area?.[0]?.row ?? 0, step.area?.[0]?.column ?? 0);
+            await pressDigit(wrapper, 8);
+        } else if (step.kind === "light") {
+            await tap(wrapper, step.answer.row, step.answer.column);
+        } else if (step.kind === "note") {
+            await turnNotesOn(wrapper);
+            await tap(wrapper, step.cell.row, step.cell.column);
+            for (const digit of step.digits) await pressDigit(wrapper, digit);
+        }
+        const beats = step.kind === "show" ? step.beats?.length ?? 1 : 1;
+        for (let beat = 0; beat < beats; beat++) {
+            await wrapper.get("[data-testid='lesson-next']").trigger("click");
+            await flushPromises();
+        }
+    }
+};
 const nameOf = (lesson: string) => (i18n.global.messages.value.en.lessons.names as Record<string, string>)[lesson];
 
 describe("LessonScreen", () => {
@@ -1136,7 +1170,7 @@ describe("LessonScreen", () => {
 
     describe("a step told on the Settings screen", () => {
         const SETTINGS_LESSON: Lesson = {
-            id: "pointing",
+            id: "fillingIn",
             steps: [
                 {
                     kind: "show",
@@ -1225,15 +1259,20 @@ describe("LessonScreen", () => {
             expect(frame(wrapper).attributes("data-frame-joining")).toBeUndefined();
         });
 
-        // Pointing tells its first step on the board, then its second on the Settings screen
-        it("should take Pointing from its first step's last beat to the Settings screen", async () => {
-            const wrapper = mountScreen(LESSONS.pointing);
-            expect(scene(wrapper).exists()).toBe(false);
-
-            for (let beat = 0; beat < 3; beat++) await press(wrapper, "[data-testid='lesson-primary']");
+        // Filling in tells its notes on the board, then Auto Notes on the Settings screen
+        it("should take Filling in from its notes practice to the Settings screen", async () => {
+            const wrapper = mountScreen(LESSONS.fillingIn);
+            await walkFillingIn(wrapper, "autoNotes");
 
             expect(wrapper.get("[data-testid='lesson-screen']").attributes("data-scene")).toBe("settings");
             expect(framed(wrapper)).toEqual(["autoNotesAtStart"]);
+        });
+
+        it("should open Pointing on its example, on the board", () => {
+            const wrapper = mountScreen(LESSONS.pointing);
+
+            expect(scene(wrapper).exists()).toBe(false);
+            expect(wrapper.find("[data-testid='lesson-coach']").text()).toContain(i18n.global.t("lessons.content.pointing.lookAtBoxBeat1"));
         });
 
         it("should switch the toggles' words with the language", async () => {
