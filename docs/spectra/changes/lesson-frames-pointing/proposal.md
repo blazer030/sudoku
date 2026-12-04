@@ -39,8 +39,8 @@
 ## Impact
 
 - 課程資料型別：src/domain/lessons/Lesson.ts、src/domain/lessons/stepMarks.ts
-- 課程內容：src/domain/lessons/content/medium.ts（POINTING）
-- 課程畫面：src/presentation/pages/lessons/LessonScreen.vue、src/presentation/pages/lessons/useLessonSession.ts、src/presentation/pages/lessons/useCoachPlacement.ts、src/presentation/pages/lessons/coachPlacement.ts、新的 src/presentation/pages/lessons/LessonSettingsScene.vue
+- 課程內容：src/domain/lessons/content/medium.ts（POINTING）、src/domain/lessons/content/helpers.ts（新增 `wholeBoard()`）
+- 課程畫面：src/presentation/pages/lessons/LessonScreen.vue、src/presentation/pages/lessons/useLessonSession.ts、src/presentation/pages/lessons/useCoachPlacement.ts、src/presentation/pages/lessons/coachPlacement.ts、新的 src/presentation/pages/lessons/LessonSettingsScene.vue、src/presentation/pages/lessons/useBoardPlace.ts（量盤面位置）、src/presentation/pages/lessons/settingsSceneLayout.ts（縮放與框的計算）
 - 設定頁：src/presentation/pages/settings/Settings.vue 的選項清單搬到共用模組 src/presentation/pages/settings/settingsToggles.ts
 - 文字：src/presentation/i18n/messages/lessons/contentMediumZhHant.ts、src/presentation/i18n/messages/lessons/contentMediumEn.ts
 - 測試：src/__tests__/domain/lessons/content/lessonContent.test.ts、src/__tests__/domain/lessons/content/marksBeforeBeats.ts、課程畫面與設定頁的元件測試

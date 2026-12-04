@@ -25,7 +25,7 @@
   - `npx vitest run`、`npx vue-tsc --noEmit`、`npm run lint` 全綠；`spectra validate lesson-frames-pointing` 通過。
   - dev server 上走過宮區塊摒除一次（中英文、動態效果開與關），確認每拍的框、對話框位置和 Design Source 表一致，第 3、4 步的說明欄各累積三句。
   - 驗收：檢查結果與截圖。
-- [ ] 3.2 部署 NAS 測試站給 owner 試用 [after: 6.2]：
+- [x] 3.2 部署 NAS 測試站給 owner 試用 [after: 6.2]：
   - commit 到 develop（不 push），部署 NAS 測試站。第 1 版已在 2026-12-04 部署過一次；畫布第 2 版的前兩步做完（6.2）再部署一次給 owner 試用。
   - 驗收：回報 NAS 上版本的 commit 雜湊；owner 試用確認後才勾選。
 
