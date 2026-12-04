@@ -1,9 +1,9 @@
 import { BOARD_SIZE } from "@/domain/board/constants";
 import { LESSONS } from "@/domain/lessons/content";
 import { ALL_LESSON_IDS } from "@/domain/lessons/curriculum";
-import type { Lesson, LessonStep, PracticeStep, ShowStep, StepMarks } from "@/domain/lessons/Lesson";
+import { isBoardBeat, type Lesson, type LessonStep, type PracticeStep, type ShowStep, type StepMarks } from "@/domain/lessons/Lesson";
 import { boardGrid, boardState } from "@/domain/lessons/lessonBoard";
-import { freshPracticeState, practiceReducer, practiceValueAt, type PracticeAction, type PracticeState } from "@/domain/lessons/practice";
+import { freshPracticeState, practiceReducer, practiceValueAt, writtenNotes, type PracticeAction, type PracticeState } from "@/domain/lessons/practice";
 import { fullMarks, marksWithBeats } from "@/domain/lessons/stepMarks";
 import { verifyLessonStep } from "@/domain/lessons/verifyLesson";
 import { arePeers } from "@/domain/solver/cellRelations";
@@ -699,6 +699,72 @@ describe("the Filling in lesson", () => {
             expect(step.marks.dimOthers).toBeUndefined();
             expect(step.marks.noteDigit).toBeUndefined();
         }
+    });
+});
+
+// The spec's example, Filling in's steps (FillingInControls.dc.html version 1, 2026-12-05): each step, or beat, with
+// whether it shows the controls, what it frames, and the notes in row 3, column 3 (counted from 1)
+describe("Filling in's steps", () => {
+    const cellsAt = (...places: [number, number][]) => places.map(([row, column]) => ({ row: row - 1, column: column - 1 }));
+    const NOTE_CELL = { row: 2, column: 2 };
+    const notesIn = (step: LessonStep, state: PracticeState) =>
+        writtenNotes(step, state).find(({ cell }) => cell.row === NOTE_CELL.row && cell.column === NOTE_CELL.column)?.digits ?? [];
+    // What a step, at a beat, frames: cells of the board, a control, or toggles of the Settings screen
+    const framedOn = (step: LessonStep, beat: number): unknown => {
+        if (step.kind === "undo") return { control: "undo" };
+        if (step.kind === "done") return null;
+        if (step.kind !== "show" || step.beats === undefined) return step.marks.framed ?? null;
+        if (step.settings !== undefined) return { toggles: step.beats[beat - 1].framed };
+        const told = step.beats[beat - 1];
+        return isBoardBeat(told) ? marksWithBeats(step, beat).framed ?? null : { control: told.control };
+    };
+    const steps = LESSONS.fillingIn.steps;
+    const practices = steps.filter(isPractice);
+    const lastPractice = practices[practices.length - 1] as PracticeStep | undefined;
+
+    it("should have 11 steps", () => {
+        expect(steps).toHaveLength(11);
+    });
+
+    it.each([
+        { row: "1 fill", index: 0, beat: 0, kind: "show", controls: false, menu: false, framed: cellsAt([3, 4]), notes: [] },
+        { row: "2 fill 8", index: 1, beat: 0, kind: "fill", controls: false, menu: false, framed: cellsAt([3, 4]), notes: [] },
+        { row: "3 tapToLight", index: 2, beat: 0, kind: "show", controls: false, menu: false, framed: cellsAt([1, 7], [2, 5], [7, 8], [9, 1]), notes: [] },
+        { row: "4 light a 3", index: 3, beat: 0, kind: "light", controls: false, menu: false, framed: null, notes: [] },
+        { row: "5 notes, beat 1", index: 4, beat: 1, kind: "show", controls: true, menu: false, framed: cellsAt([3, 3]), notes: [] },
+        { row: "5 notes, beat 2", index: 4, beat: 2, kind: "show", controls: true, menu: false, framed: { control: "notes" }, notes: [] },
+        { row: "6 write 2 and 7", index: 5, beat: 0, kind: "note", controls: true, menu: false, framed: cellsAt([3, 3]), notes: [] },
+        { row: "7 undo", index: 6, beat: 1, kind: "show", controls: true, menu: false, framed: { control: "undo" }, notes: [2, 7] },
+        { row: "8 press Undo", index: 7, beat: 0, kind: "undo", controls: true, menu: false, framed: { control: "undo" }, notes: [2, 7] },
+        { row: "9 hint", index: 8, beat: 1, kind: "show", controls: true, menu: true, framed: { control: "hint" }, notes: [2] },
+        { row: "10 autoNotes, beat 1", index: 9, beat: 1, kind: "show", controls: false, menu: false, framed: { toggles: ["autoNotesAtStart"] }, notes: [] },
+        { row: "10 autoNotes, beat 2", index: 9, beat: 2, kind: "show", controls: false, menu: false, framed: { toggles: ["autoRemoveNotes"] }, notes: [] },
+        { row: "10 autoNotes, beat 3", index: 9, beat: 3, kind: "show", controls: false, menu: false, framed: { toggles: ["autoNotesAtStart", "autoRemoveNotes"] }, notes: [] },
+        { row: "11 closing", index: 10, beat: 0, kind: "done", controls: true, menu: false, framed: null, notes: [] },
+    ])("should match step $row", ({ index, beat, kind, controls, menu, framed, notes }) => {
+        const step = steps[index];
+
+        expect(step.kind).toBe(kind);
+        expect(step.controls === true).toBe(controls);
+        expect(step.kind === "show" && step.hintMenu === true).toBe(menu);
+        expect(framedOn(step, beat)).toEqual(framed);
+        expect(notesIn(step, freshPracticeState())).toEqual(notes);
+    });
+
+    it("should leave the note 2 once the undo practice is solved, which the closing step shows", () => {
+        if (lastPractice?.kind !== "undo") throw new Error("The last practice is not the undo practice");
+        const solved = practiceReducer(lastPractice, freshPracticeState(), { kind: "pressControl", control: "undo" });
+
+        expect(notesIn(lastPractice, solved)).toEqual([2]);
+    });
+
+    it("should have every sentence of the lesson in both languages, with no old ones left", () => {
+        const englishKeys = Object.keys((en.lessons.content as Record<string, object>).fillingIn).sort();
+        const chineseKeys = Object.keys((zhHant.lessons.content as Record<string, object>).fillingIn).sort();
+
+        expect(chineseKeys).toEqual(englishKeys);
+        expect(englishKeys).not.toContain("notes");
+        expect(englishKeys).not.toContain("autoNotes");
     });
 });
 

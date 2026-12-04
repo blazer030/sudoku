@@ -1430,6 +1430,19 @@ describe("LessonScreen", () => {
             });
         });
 
+        // The closing step is the end: reaching it records the lesson and opens the completion card
+        it("should take Filling in from its first step to the end, recording it as finished", async () => {
+            const store = useLessonStore();
+            const wrapper = mountScreen(LESSONS.fillingIn);
+            expect(store.isFinished("fillingIn")).toBe(false);
+
+            await walkFillingIn(wrapper, LESSONS.fillingIn.steps.length - 1);
+
+            expect(wrapper.find("[data-testid='lesson-complete']").exists()).toBe(true);
+            expect(store.isFinished("fillingIn")).toBe(true);
+            expect(wrapper.find("[data-testid='lesson-complete']").text()).toContain(i18n.global.t("lessons.content.fillingIn.takeaway"));
+        });
+
         describe("the hint menu", () => {
             const menu = (wrapper: Screen) => wrapper.find("[data-testid='hint-menu']");
 

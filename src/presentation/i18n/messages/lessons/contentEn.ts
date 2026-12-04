@@ -31,7 +31,7 @@ export const lessonContentEn = {
         lightPrompt: "Try it: tap any 3 on the board to light them all.",
         lightWrong: "This cell is empty. Tap a 3 that's already on the board.",
         lightSuccess: "All the 3s are lit.",
-        takeaway: "Digits go in with the pad, a tapped digit lights up its matches, and notes hold what a cell can still be.",
+        takeaway: "Digits go in with the pad, a tapped digit lights up its matches, and notes hold what a cell could be. Made a mistake? Tap Undo. Stuck? Tap Hint.",
     },
     hiddenSingle: {
         lookAtBoxBeat1: "Look at box 1. It has no 7 yet. Which cell can the 7 go in?",

@@ -33,7 +33,7 @@ export const lessonContentZhHant: typeof lessonContentEn = {
         lightPrompt: "試試看：點盤面上任一個 3，讓所有的 3 亮起來。",
         lightWrong: "這格是空的。點一個盤面上已有的 3。",
         lightSuccess: "所有的 3 都亮起來了。",
-        takeaway: "用數字鍵填數字；點已有的數字，相同的數字會亮起來；用筆記記下一格還有哪些可能。",
+        takeaway: "用數字鍵填數字；點已有的數字，相同的數字會亮起來；用筆記記下可能的數字；寫錯按復原，卡住按提示。",
     },
     hiddenSingle: {
         lookAtBoxBeat1: "看第 1 宮。這一宮還沒有 7，7 該放哪一格？",
