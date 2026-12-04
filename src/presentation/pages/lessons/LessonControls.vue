@@ -20,15 +20,18 @@
                     @undo="press('undo')"
                 />
             </div>
-            <!-- The game's hint menu card, for show: inert, so a tap on it goes on a beat as a tap on the row does -->
+            <!-- The game's hint menu card, for show. The card is inert, but not this layer round it: a browser sends a tap
+                 on an inert element to whatever lies under it on the screen, not to the row, so the layer takes the tap
+                 and it goes on a beat, as a tap on the row does -->
             <div
                 v-if="hintMenu"
                 aria-hidden="true"
                 class="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 z-20"
                 data-testid="lesson-hint-menu"
-                inert
             >
-                <HintMenuCard />
+                <div inert>
+                    <HintMenuCard />
+                </div>
             </div>
             <div
                 v-if="asksTap !== null"

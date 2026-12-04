@@ -1455,7 +1455,22 @@ describe("LessonScreen", () => {
                 expect(wrapper.get("[data-testid='lesson-control-frame']").attributes("data-control")).toBe("hint");
                 expect(wrapper.get("[data-testid='lesson-cell-2-2']").text().replace(/\s/g, "")).toBe("2");
                 expect(wrapper.get("[data-testid='lesson-hint-menu']").attributes("aria-hidden")).toBe("true");
-                expect(wrapper.get("[data-testid='lesson-hint-menu']").attributes("inert")).toBeDefined();
+            });
+
+            // A browser sends no tap to an inert element, nor through it to the row: the card inside is inert, the
+            // layer round it takes the tap and goes on
+            it("should go on when the card is tapped anywhere, its buttons inert inside a layer that is not", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, "hint");
+                const layer = wrapper.get("[data-testid='lesson-hint-menu']");
+
+                expect(layer.attributes("inert")).toBeUndefined();
+                expect(layer.find("[inert] [data-testid='hint-menu']").exists()).toBe(true);
+
+                await layer.trigger("click");
+                await flushPromises();
+
+                expect(wrapper.get("[data-testid='lesson-step-counter']").text()).toContain(String(fillingInStepAt("hint") + 2));
             });
 
             it("should go on, revealing nothing, when Reveal Cell is tapped on the card", async () => {
