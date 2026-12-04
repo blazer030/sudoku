@@ -40,7 +40,7 @@
 
 ## 5. 設定選項清單共用（結構性）
 
-- [ ] 5.1 把設定頁各組的選項清單搬到共用模組（design：設定畫面用設定頁的元件和同一份選項清單） [after: 3.1]：
+- [x] 5.1 把設定頁各組的選項清單搬到共用模組（design：設定畫面用設定頁的元件和同一份選項清單） [after: 3.1]：
   - 新增 `src/presentation/pages/settings/settingsToggles.ts`，放每一組的 id、標題鍵、圖示和選項（鍵名、圖示）；`Settings.vue` 改從這裡讀，再自己接上設定 store 的值和 setter。
   - 行為不變，單獨一個 refactor commit。
   - 驗收：`Settings.test.ts` 搬移前後都通過；`npx vue-tsc --noEmit`、`npm run lint` 綠。

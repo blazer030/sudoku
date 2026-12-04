@@ -159,7 +159,7 @@
 import { computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { ChevronRight, Crosshair, Database, Eraser, ExternalLink, Eye, Gamepad2, Hash, Highlighter, Info, Languages, LayoutGrid, Palette, PencilLine, Sparkles, StickyNote, Trash2 } from "@/presentation/components/icon";
+import { ChevronRight, Database, ExternalLink, Info, Languages, Palette, Trash2 } from "@/presentation/components/icon";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { useDonateStore } from "@/stores/donateStore";
 import { useStatisticsStore } from "@/stores/statisticsStore";
@@ -180,6 +180,7 @@ import SettingsGroup from "@/presentation/pages/settings/components/SettingsGrou
 import StyleIcon from "@/presentation/components/style-icon/StyleIcon.vue";
 import ClearRecordsDialog from "@/presentation/pages/settings/components/ClearRecordsDialog.vue";
 import { provideClearRecordsDialog } from "@/presentation/pages/settings/components/useClearRecordsDialog";
+import { SETTINGS_TOGGLE_GROUPS, type SettingsToggleKey } from "@/presentation/pages/settings/settingsToggles";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -216,30 +217,24 @@ const appearanceSummary = computed(() => {
     return t(`settings.style.names.${settingsStore.style}`);
 });
 
-const toggleGroups = computed(() => [
-    {
-        id: "input",
-        icon: Gamepad2,
-        title: t("settings.groups.input"),
-        toggles: [
-            { key: "floatingDigitPad", icon: LayoutGrid, value: settingsStore.floatingDigitPad, setter: settingsStore.setFloatingDigitPad },
-            { key: "doubleTapFill", icon: PencilLine, value: settingsStore.doubleTapFill, setter: settingsStore.setDoubleTapFill },
-            { key: "autoNotesAtStart", icon: StickyNote, value: settingsStore.autoNotesAtStart, setter: settingsStore.setAutoNotesAtStart },
-            { key: "autoRemoveNotes", icon: Eraser, value: settingsStore.autoRemoveNotes, setter: settingsStore.setAutoRemoveNotes },
-        ],
-    },
-    {
-        id: "display",
-        icon: Eye,
-        title: t("settings.groups.display"),
-        toggles: [
-            { key: "highlightSameDigit", icon: Highlighter, value: settingsStore.highlightSameDigit, setter: settingsStore.setHighlightSameDigit },
-            { key: "highlightScope", icon: Crosshair, value: settingsStore.highlightScope, setter: settingsStore.setHighlightScope },
-            { key: "showRemainingCount", icon: Hash, value: settingsStore.showRemainingCount, setter: settingsStore.setShowRemainingCount },
-            { key: "motionEffects", icon: Sparkles, value: settingsStore.motionEffects, setter: settingsStore.setMotionEffects },
-        ],
-    },
-]);
+// Each toggle's state in the store, put beside the groups Settings shares with the lessons
+const toggleStates = computed((): Record<SettingsToggleKey, { value: boolean; setter: (value: boolean) => void }> => ({
+    floatingDigitPad: { value: settingsStore.floatingDigitPad, setter: settingsStore.setFloatingDigitPad },
+    doubleTapFill: { value: settingsStore.doubleTapFill, setter: settingsStore.setDoubleTapFill },
+    autoNotesAtStart: { value: settingsStore.autoNotesAtStart, setter: settingsStore.setAutoNotesAtStart },
+    autoRemoveNotes: { value: settingsStore.autoRemoveNotes, setter: settingsStore.setAutoRemoveNotes },
+    highlightSameDigit: { value: settingsStore.highlightSameDigit, setter: settingsStore.setHighlightSameDigit },
+    highlightScope: { value: settingsStore.highlightScope, setter: settingsStore.setHighlightScope },
+    showRemainingCount: { value: settingsStore.showRemainingCount, setter: settingsStore.setShowRemainingCount },
+    motionEffects: { value: settingsStore.motionEffects, setter: settingsStore.setMotionEffects },
+}));
+
+const toggleGroups = computed(() => SETTINGS_TOGGLE_GROUPS.map(group => ({
+    id: group.id,
+    icon: group.icon,
+    title: t(`settings.groups.${group.id}`),
+    toggles: group.toggles.map(toggle => ({ ...toggle, ...toggleStates.value[toggle.key] })),
+})));
 
 const hasRecords = computed(() => statisticsStore.statistics.overall.gamesPlayed > 0);
 
