@@ -981,7 +981,6 @@ describe("steps that frame where each beat looks", () => {
         expect(marks.eliminated ?? [], "removed").toEqual(removed);
         expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
         expect(boardBeats(step)[beat - 1]?.points, "bubble").toEqual(points[0]);
-        expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
     });
 
     it.each([["lookAtLine", 5], ["boxTaken", 5], ["notOneBox", 2]] as const)("should undim only one digit's candidates on every beat of Claiming's %s", (name, digit) => {
