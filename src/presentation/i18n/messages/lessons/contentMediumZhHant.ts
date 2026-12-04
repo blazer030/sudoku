@@ -2,7 +2,9 @@ import type { lessonContentMediumEn } from "./contentMediumEn";
 
 export const lessonContentMediumZhHant: typeof lessonContentMediumEn = {
     pointing: {
-        toCandidates: "從這裡開始，多數技巧不是直接填數字，而是刪掉候選數，也就是一格還可能填的數字，所以盤面會把它們都列出來。",
+        toCandidatesBeat1: "格子裡的小數字叫候選數，是這一格還可能填的數字。",
+        toCandidatesBeat2: "第 1 列已經有 4 到 9，所以這一格只能填 1、2、3。",
+        toCandidatesBeat3: "從這裡開始，多數技巧不是直接填數字，而是刪掉候選數。",
         autoNotes: "玩遊戲時，可以在設定打開自動筆記，讓它幫你填好候選數。",
         lookAtBoxBeat1: "看第 3 宮的 2。這一宮還沒有 2，候選數裡的 2 只出現在兩格。",
         lookAtBoxBeat2: "一個在第 1 列第 8 欄。",

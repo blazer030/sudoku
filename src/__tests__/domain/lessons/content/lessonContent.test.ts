@@ -466,7 +466,7 @@ describe("the step into the Medium group", () => {
         expect(first.board.showsCandidates).toBe(true);
         expect(fullMarks(first).dimOthers).toBeUndefined();
         expect(fullMarks(first).noteDigit).toBeUndefined();
-        expect(fullMarks(first).range).toBeUndefined();
+        expect(fullMarks(first).range ?? []).toEqual([]);
     });
 });
 
@@ -723,7 +723,7 @@ describe("steps that light up in beats", () => {
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
         const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
-        const POINTING = ["lookAtBox", "lineTaken", "notOneLine"];
+        const POINTING = ["toCandidates", "lookAtBox", "lineTaken", "notOneLine"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
             .map(step => showStepName(step)?.replace("lessons.content.", "")));
@@ -791,7 +791,7 @@ describe("steps that frame where each beat looks", () => {
     const FRAMED_STEPS = {
         hiddenSingle: ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"],
         nakedSingle: ["lookAtCell", "houses", "onlyDigit"],
-        pointing: ["lookAtBox", "lineTaken", "notOneLine"],
+        pointing: ["toCandidates", "lookAtBox", "lineTaken", "notOneLine"],
     } as const;
     const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
         const step = LESSONS[lessonId as keyof typeof FRAMED_STEPS].steps.find(candidate => showStepName(candidate) === `lessons.content.${lessonId}.${name}`);
@@ -904,9 +904,13 @@ describe("steps that frame where each beat looks", () => {
     };
     const ROW_ONE_PAIR = row(1, [8, 9]);
     const ROW_ONE_TWO = { cell: { row: 0, column: 1 }, digit: 2 };
+    const WHOLE_BOARD = Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, index) => ({ row: Math.floor(index / BOARD_SIZE), column: index % BOARD_SIZE }));
 
-    // The owner's design canvas, Pointing.dc.html version 1 (2026-12-04)
+    // The owner's design canvas, Pointing.dc.html version 1, and version 2 for toCandidates (2026-12-04)
     it.each([
+        ["toCandidates", 1, at(1, 2), [], [], at(1, 2)],
+        ["toCandidates", 2, row(1), [], [], row(1)],
+        ["toCandidates", 3, [], [], [], WHOLE_BOARD],
         ["lookAtBox", 1, box(3), [], [], box(3)],
         ["lookAtBox", 2, box(3), at(1, 8), [], at(1, 8)],
         ["lookAtBox", 3, box(3), ROW_ONE_PAIR, [], ROW_ONE_PAIR],

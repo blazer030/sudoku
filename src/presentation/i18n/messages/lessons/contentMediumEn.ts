@@ -1,6 +1,8 @@
 export const lessonContentMediumEn = {
     pointing: {
-        toCandidates: "From here on, most techniques don't place a digit. They remove candidates, the digits a cell could still be, so lesson boards list them all.",
+        toCandidatesBeat1: "The small digits in a cell are its candidates: the digits it could still hold.",
+        toCandidatesBeat2: "Row 1 already has 4 to 9, so this cell can only be 1, 2 or 3.",
+        toCandidatesBeat3: "From here on, most techniques don't fill in a digit: they remove candidates.",
         autoNotes: "In a game, turn on Auto Notes in Settings to have the candidates filled in for you.",
         lookAtBoxBeat1: "Look at the 2s in box 3. The box has no 2 yet, and only two cells still have 2 as a candidate.",
         lookAtBoxBeat2: "One is in row 1, column 8.",

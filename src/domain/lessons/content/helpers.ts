@@ -15,6 +15,9 @@ export const columnOf = (column: number): CellReference[] => columnHouse(column 
 
 export const boxOf = (box: number): CellReference[] => boxHouse(box - 1).cells.map(cell => ({ ...cell }));
 
+/** Every cell of the board, row by row. */
+export const wholeBoard = (): CellReference[] => Array.from({ length: 9 }, (_, row) => rowOf(row + 1)).flat();
+
 export const removal = (row: number, column: number, digit: number): Elimination => ({ cell: at(row, column), digit });
 
 export const link = (
