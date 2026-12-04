@@ -717,12 +717,13 @@ describe("steps that light up in beats", () => {
         return found[0].step;
     };
 
-    // Rules and Filling in keep whole sentences; beats are where the owner chose them, and Hidden Single, Naked Single
-    // and Pointing were laid out again beat by beat on the design canvas
+    // Rules and Filling in keep whole sentences; beats are where the owner chose them, and Hidden Single, Naked Single,
+    // Pointing and Claiming were laid out again beat by beat on the design canvas
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
         const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
         const POINTING = ["toCandidates", "autoNotes", "lookAtBox", "lineTaken", "notOneLine"];
+        const CLAIMING = ["lookAtLine", "boxTaken", "notOneBox"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
             .map(step => showStepName(step)?.replace("lessons.content.", "")));
@@ -732,6 +733,7 @@ describe("steps that light up in beats", () => {
             ...HIDDEN_SINGLE.map(name => `hiddenSingle.${name}`),
             ...NAKED_SINGLE.map(name => `nakedSingle.${name}`),
             ...POINTING.map(name => `pointing.${name}`),
+            ...CLAIMING.map(name => `claiming.${name}`),
         ].sort());
     });
 
@@ -791,6 +793,7 @@ describe("steps that frame where each beat looks", () => {
         hiddenSingle: ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"],
         nakedSingle: ["lookAtCell", "houses", "onlyDigit"],
         pointing: ["toCandidates", "lookAtBox", "lineTaken", "notOneLine"],
+        claiming: ["lookAtLine", "boxTaken", "notOneBox"],
     } as const;
     const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
         const step = LESSONS[lessonId as keyof typeof FRAMED_STEPS].steps.find(candidate => showStepName(candidate) === `lessons.content.${lessonId}.${name}`);
@@ -949,6 +952,48 @@ describe("steps that frame where each beat looks", () => {
         for (const beat of (step.beats ?? []).keys()) {
             expect(marksWithBeats(step, beat + 1).noteDigit, `beat ${beat + 1}`).toBe(digit);
         }
+    });
+
+    const claimingStep = (name: string): ShowStep => {
+        const step = LESSONS.claiming.steps.find(candidate => showStepName(candidate) === `lessons.content.claiming.${name}`);
+        if (step?.kind !== "show") throw new Error(`No step ${name}`);
+        return step;
+    };
+    const ROW_SIX_PAIR = row(6, [1, 3]);
+    const ROW_FIVE_FIVE = { cell: { row: 4, column: 2 }, digit: 5 };
+
+    // The owner's design canvas, Claiming.dc.html version 1 (2026-12-04)
+    it.each([
+        ["lookAtLine", 1, row(6), [], [], row(6)],
+        ["lookAtLine", 2, row(6), at(6, 1), [], at(6, 1)],
+        ["lookAtLine", 3, row(6), ROW_SIX_PAIR, [], ROW_SIX_PAIR],
+        ["boxTaken", 1, box(4), ROW_SIX_PAIR, [], box(4)],
+        ["boxTaken", 2, box(4), ROW_SIX_PAIR, [ROW_FIVE_FIVE], at(5, 3)],
+        ["boxTaken", 3, box(4), ROW_SIX_PAIR, [ROW_FIVE_FIVE], ROW_SIX_PAIR],
+        ["notOneBox", 1, row(6), at(6, 3), [], at(6, 3)],
+        ["notOneBox", 2, row(6), row(6, [3, 7]), [], at(6, 7)],
+    ] as const)("should colour, mark and frame Claiming's %s beat %i as the canvas has it", (name, beat, range, pattern, removed, framed) => {
+        const marks = marksWithBeats(claimingStep(name), beat);
+
+        expect(sorted(marks.range), "range").toEqual(sorted(range));
+        expect(sorted(marks.pattern), "pattern").toEqual(sorted(pattern));
+        expect(marks.eliminated ?? [], "removed").toEqual(removed);
+        expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
+    });
+
+    it.each([["lookAtLine", 5], ["boxTaken", 5], ["notOneBox", 2]] as const)("should undim only one digit's candidates on every beat of Claiming's %s", (name, digit) => {
+        const step = claimingStep(name);
+        for (const beat of (step.beats ?? []).keys()) {
+            const marks = marksWithBeats(step, beat + 1);
+            expect(marks.noteDigit, `beat ${beat + 1}`).toBe(digit);
+            expect(marks.emphasized, `beat ${beat + 1}`).toEqual([digit]);
+            expect(marks.dimOthers, `beat ${beat + 1}`).toBe(true);
+        }
+    });
+
+    // The name comes once the removal is on the board, as in Naked Single and Pointing
+    it("should name Claiming on the step that removes the candidate", () => {
+        expect(claimingStep("boxTaken").technique).toBe("claiming");
     });
 
     // The bubble points into the frame its beat draws

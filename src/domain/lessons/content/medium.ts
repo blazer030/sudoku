@@ -147,14 +147,17 @@ const POINTING: Lesson = {
     ],
 };
 
-const CLAIMING_SHOW_BOARD = candidateBoard("369201870100607390070893016831526947726419538954378621010982760607135080200764150");
+const CLAIMING_SHOW_BOARD = candidateBoard("831526947726419538954378621369201870100607390070893016010982760607135080200764150");
 const CLAIMING_FOLLOW_BOARD = candidateBoard("264871359379425681185963700716502093003796100092310076927630010031207960608109237");
 const CLAIMING_ALONE_BOARD = candidateBoard("298607015643251879571800602016702050025180760037465201759326100182574006364918527");
 
-const CLAIMING_SHOW_PATTERN = cells([3, 1], [3, 3]);
+const CLAIMING_SHOW_PATTERN = cells([6, 1], [6, 3]);
 const CLAIMING_FOLLOW_PATTERN = cells([7, 7], [7, 9]);
 const CLAIMING_ALONE_PATTERN = cells([4, 9], [5, 9]);
 
+// Laid out beat by beat on the owner's design canvas (「課程逐步分解」, Claiming.dc.html version 1, 2026-12-04), as
+// Pointing's mirror: a line is looked at first, then the box it takes, the name told after the removal. The pattern
+// lies in the board's middle rows, so a bubble has room above and below the cells it is told beside.
 const CLAIMING: Lesson = {
     id: "claiming",
     steps: [
@@ -162,47 +165,34 @@ const CLAIMING: Lesson = {
             kind: "show",
             stage: "explain",
             board: CLAIMING_SHOW_BOARD,
-            marks: { range: rowOf(3), noteDigit: 5, dimOthers: true },
-            textKey: key("claiming", "lookAtLine"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: CLAIMING_SHOW_BOARD,
-            marks: { range: rowOf(3), emphasized: [5], noteDigit: 5, dimOthers: true },
+            marks: { range: rowOf(6), emphasized: [5], noteDigit: 5, dimOthers: true },
             beats: [
-                beat(key("claiming", "sameBoxBeat1"), [3, 1], { pattern: [at(3, 1)] }),
-                beat(key("claiming", "sameBoxBeat2"), [3, 3], { pattern: [at(3, 3)] }),
+                beat(key("claiming", "lookAtLineBeat1"), [6, 2], { framed: rowOf(6) }),
+                beat(key("claiming", "lookAtLineBeat2"), [6, 1], { pattern: [at(6, 1)], framed: [at(6, 1)] }),
+                // Two frames: the clue between the two cells is not what the beat is about
+                beat(key("claiming", "lookAtLineBeat3"), [6, 3], { pattern: [at(6, 3)], framed: CLAIMING_SHOW_PATTERN }),
             ],
         },
         {
             kind: "show",
             stage: "explain",
             board: CLAIMING_SHOW_BOARD,
-            marks: { range: boxOf(1), pattern: CLAIMING_SHOW_PATTERN, emphasized: [5], noteDigit: 5, dimOthers: true },
-            textKey: key("claiming", "boxTaken"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: CLAIMING_SHOW_BOARD,
-            marks: {
-                range: boxOf(1),
-                pattern: CLAIMING_SHOW_PATTERN,
-                emphasized: [5],
-                dimOthers: true,
-            },
-            beats: [beat(key("claiming", "removeBeat1"), [2, 3], { eliminated: [removal(2, 3, 5)] })],
+            marks: { range: boxOf(4), pattern: CLAIMING_SHOW_PATTERN, emphasized: [5], noteDigit: 5, dimOthers: true },
+            beats: [
+                beat(key("claiming", "boxTakenBeat1"), [6, 2], { framed: boxOf(4) }),
+                beat(key("claiming", "boxTakenBeat2"), [5, 3], { eliminated: [removal(5, 3, 5)], framed: [at(5, 3)] }),
+                beat(key("claiming", "boxTakenBeat3"), [6, 3], { framed: CLAIMING_SHOW_PATTERN }),
+            ],
             technique: "claiming",
         },
         {
             kind: "show",
             stage: "explain",
             board: CLAIMING_SHOW_BOARD,
-            marks: { range: rowOf(3), emphasized: [2], noteDigit: 2, dimOthers: true },
+            marks: { range: rowOf(6), emphasized: [2], noteDigit: 2, dimOthers: true },
             beats: [
-                beat(key("claiming", "notOneBoxBeat1"), [3, 3], { pattern: [at(3, 3)] }),
-                beat(key("claiming", "notOneBoxBeat2"), [3, 7], { pattern: [at(3, 7)] }),
+                beat(key("claiming", "notOneBoxBeat1"), [6, 3], { pattern: [at(6, 3)], framed: [at(6, 3)] }),
+                beat(key("claiming", "notOneBoxBeat2"), [6, 7], { pattern: [at(6, 7)], framed: [at(6, 7)] }),
             ],
         },
         {
