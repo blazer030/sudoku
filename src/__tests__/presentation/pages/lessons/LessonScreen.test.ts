@@ -1441,6 +1441,8 @@ describe("LessonScreen", () => {
             expect(wrapper.find("[data-testid='lesson-complete']").exists()).toBe(true);
             expect(store.isFinished("fillingIn")).toBe(true);
             expect(wrapper.find("[data-testid='lesson-complete']").text()).toContain(i18n.global.t("lessons.content.fillingIn.takeaway"));
+            // The closing step shows the undo practice's board as it was left: the note 2
+            expect(wrapper.get("[data-testid='lesson-cell-2-2']").text().replace(/\s/g, "")).toBe("2");
         });
 
         describe("the hint menu", () => {
@@ -1491,11 +1493,13 @@ describe("LessonScreen", () => {
                 const wrapper = mountScreen(LESSONS.fillingIn);
                 await walkFillingIn(wrapper, "hint");
                 const english = wrapper.get("[data-testid='hint-title']").text();
+                const englishReveal = wrapper.get("[data-testid='hint-reveal-cell']").text();
 
                 i18n.global.locale.value = "zh-Hant";
                 await flushPromises();
 
                 expect(wrapper.get("[data-testid='hint-title']").text()).not.toBe(english);
+                expect(wrapper.get("[data-testid='hint-reveal-cell']").text()).not.toBe(englishReveal);
             });
 
             it("should show no hint menu on any other step of Filling in", async () => {
@@ -1560,6 +1564,17 @@ describe("LessonScreen", () => {
                 expect(controlFrame(wrapper).attributes("data-control")).toBe("notes");
                 expect(wrapper.findAll("[data-testid='lesson-frames'] [data-skin~='step-frame']")).toHaveLength(0);
                 expect(wrapper.get("[data-testid='lesson-coach']").text()).toContain("2/2");
+                const sentences = wrapper.findAll("[data-beat-sentence]").map(sentence => sentence.attributes("data-beat-sentence"));
+                expect(sentences).toEqual(["told", "now"]);
+            });
+
+            it("should show hint's frame at once, without its light-up, with motion off", async () => {
+                useSettingsStore().motionEffects = false;
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, "hint");
+
+                expect(controlFrame(wrapper).attributes("data-control")).toBe("hint");
+                expect(controlFrame(wrapper).attributes("data-frame-joining")).toBeUndefined();
             });
 
             it("should light the control's frame up going forward, and not going back or with motion off", async () => {
