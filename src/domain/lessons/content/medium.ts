@@ -9,6 +9,8 @@ const POINTING_SHOW_PATTERN = cells([1, 8], [1, 9]);
 const POINTING_FOLLOW_PATTERN = cells([8, 9], [9, 9]);
 const POINTING_ALONE_PATTERN = cells([7, 4], [9, 4]);
 
+// Laid out beat by beat on the owner's design canvas (「課程逐步分解」, Pointing.dc.html version 1, 2026-12-04): each
+// beat colours only the house it talks about and frames the place it is about, the name told after the removal.
 const POINTING: Lesson = {
     id: "pointing",
     steps: [
@@ -18,17 +20,11 @@ const POINTING: Lesson = {
             kind: "show",
             stage: "explain",
             board: POINTING_SHOW_BOARD,
-            marks: { range: boxOf(3), noteDigit: 2, dimOthers: true },
-            textKey: key("pointing", "lookAtBox"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: POINTING_SHOW_BOARD,
             marks: { range: boxOf(3), emphasized: [2], noteDigit: 2, dimOthers: true },
             beats: [
-                beat(key("pointing", "sameLineBeat1"), [1, 8], { pattern: [at(1, 8)] }),
-                beat(key("pointing", "sameLineBeat2"), [1, 9], { pattern: [at(1, 9)] }),
+                beat(key("pointing", "lookAtBoxBeat1"), [2, 8], { framed: boxOf(3) }),
+                beat(key("pointing", "lookAtBoxBeat2"), [1, 8], { pattern: [at(1, 8)], framed: [at(1, 8)] }),
+                beat(key("pointing", "lookAtBoxBeat3"), [1, 9], { pattern: [at(1, 9)], framed: POINTING_SHOW_PATTERN }),
             ],
         },
         {
@@ -36,19 +32,11 @@ const POINTING: Lesson = {
             stage: "explain",
             board: POINTING_SHOW_BOARD,
             marks: { range: rowOf(1), pattern: POINTING_SHOW_PATTERN, emphasized: [2], noteDigit: 2, dimOthers: true },
-            textKey: key("pointing", "lineTaken"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: POINTING_SHOW_BOARD,
-            marks: {
-                range: rowOf(1),
-                pattern: POINTING_SHOW_PATTERN,
-                emphasized: [2],
-                dimOthers: true,
-            },
-            beats: [beat(key("pointing", "removeBeat1"), [1, 2], { eliminated: [removal(1, 2, 2)] })],
+            beats: [
+                beat(key("pointing", "lineTakenBeat1"), [1, 8], { framed: rowOf(1) }),
+                beat(key("pointing", "lineTakenBeat2"), [1, 2], { eliminated: [removal(1, 2, 2)], framed: [at(1, 2)] }),
+                beat(key("pointing", "lineTakenBeat3"), [1, 9], { framed: POINTING_SHOW_PATTERN }),
+            ],
             technique: "pointing",
         },
         {
@@ -57,15 +45,15 @@ const POINTING: Lesson = {
             board: POINTING_SHOW_BOARD,
             marks: { range: boxOf(3), emphasized: [3], noteDigit: 3, dimOthers: true },
             beats: [
-                beat(key("pointing", "notOneLineBeat1"), [1, 8], { pattern: cells([1, 8], [1, 9]) }),
-                beat(key("pointing", "notOneLineBeat2"), [3, 9], { pattern: [at(3, 9)] }),
+                beat(key("pointing", "notOneLineBeat1"), [1, 8], { pattern: POINTING_SHOW_PATTERN, framed: POINTING_SHOW_PATTERN }),
+                beat(key("pointing", "notOneLineBeat2"), [3, 9], { pattern: [at(3, 9)], framed: [at(3, 9)] }),
             ],
         },
         {
             kind: "pick",
             stage: "follow",
             board: POINTING_FOLLOW_BOARD,
-            marks: { range: boxOf(9), emphasized: [1], dimOthers: true },
+            marks: { range: boxOf(9), emphasized: [1], dimOthers: true, framed: boxOf(9) },
             targets: POINTING_FOLLOW_PATTERN,
             promptKey: key("pointing", "pickPrompt"),
             wrongKey: key("pointing", "pickWrong"),
@@ -80,7 +68,7 @@ const POINTING: Lesson = {
             kind: "remove",
             stage: "follow",
             board: POINTING_FOLLOW_BOARD,
-            marks: { range: columnOf(9), pattern: POINTING_FOLLOW_PATTERN, emphasized: [1], dimOthers: true },
+            marks: { range: columnOf(9), pattern: POINTING_FOLLOW_PATTERN, emphasized: [1], dimOthers: true, framed: columnOf(9) },
             removals: [removal(3, 9, 1)],
             pattern: POINTING_FOLLOW_PATTERN,
             technique: "pointing",
@@ -98,7 +86,7 @@ const POINTING: Lesson = {
             kind: "pick",
             stage: "alone",
             board: POINTING_ALONE_BOARD,
-            marks: { range: boxOf(8), emphasized: [3] },
+            marks: { range: boxOf(8), emphasized: [3], framed: boxOf(8) },
             targets: POINTING_ALONE_PATTERN,
             promptKey: key("pointing", "alonePickPrompt"),
             wrongKey: key("pointing", "alonePickWrong"),
@@ -115,7 +103,7 @@ const POINTING: Lesson = {
             kind: "remove",
             stage: "alone",
             board: POINTING_ALONE_BOARD,
-            marks: { range: columnOf(4), pattern: POINTING_ALONE_PATTERN, emphasized: [3] },
+            marks: { range: columnOf(4), pattern: POINTING_ALONE_PATTERN, emphasized: [3], framed: columnOf(4) },
             removals: [removal(4, 4, 3)],
             pattern: POINTING_ALONE_PATTERN,
             technique: "pointing",

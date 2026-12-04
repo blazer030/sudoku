@@ -718,11 +718,12 @@ describe("steps that light up in beats", () => {
         return found[0].step;
     };
 
-    // Rules, Filling in and Naked Single keep whole sentences; beats are where the owner chose them, and Hidden Single
-    // was laid out again beat by beat on the design canvas
+    // Rules and Filling in keep whole sentences; beats are where the owner chose them, and Hidden Single, Naked Single
+    // and Pointing were laid out again beat by beat on the design canvas
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
         const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
+        const POINTING = ["lookAtBox", "lineTaken", "notOneLine"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
             .map(step => showStepName(step)?.replace("lessons.content.", "")));
@@ -731,6 +732,7 @@ describe("steps that light up in beats", () => {
             ...Object.keys(MARKS_BEFORE_BEATS),
             ...HIDDEN_SINGLE.map(name => `hiddenSingle.${name}`),
             ...NAKED_SINGLE.map(name => `nakedSingle.${name}`),
+            ...POINTING.map(name => `pointing.${name}`),
         ].sort());
     });
 
@@ -789,6 +791,7 @@ describe("steps that frame where each beat looks", () => {
     const FRAMED_STEPS = {
         hiddenSingle: ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"],
         nakedSingle: ["lookAtCell", "houses", "onlyDigit"],
+        pointing: ["lookAtBox", "lineTaken", "notOneLine"],
     } as const;
     const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
         const step = LESSONS[lessonId as keyof typeof FRAMED_STEPS].steps.find(candidate => showStepName(candidate) === `lessons.content.${lessonId}.${name}`);
@@ -894,6 +897,40 @@ describe("steps that frame where each beat looks", () => {
         expect(marksWithBeats(nakedSingleStep("onlyDigit"), 1).answers).toEqual([{ cell: { row: 3, column: 4 }, digit: 9 }]);
     });
 
+    const pointingStep = (name: string): ShowStep => {
+        const step = LESSONS.pointing.steps.find(candidate => showStepName(candidate) === `lessons.content.pointing.${name}`);
+        if (step?.kind !== "show") throw new Error(`No step ${name}`);
+        return step;
+    };
+    const ROW_ONE_PAIR = row(1, [8, 9]);
+    const ROW_ONE_TWO = { cell: { row: 0, column: 1 }, digit: 2 };
+
+    // The owner's design canvas, Pointing.dc.html version 1 (2026-12-04)
+    it.each([
+        ["lookAtBox", 1, box(3), [], [], box(3)],
+        ["lookAtBox", 2, box(3), at(1, 8), [], at(1, 8)],
+        ["lookAtBox", 3, box(3), ROW_ONE_PAIR, [], ROW_ONE_PAIR],
+        ["lineTaken", 1, row(1), ROW_ONE_PAIR, [], row(1)],
+        ["lineTaken", 2, row(1), ROW_ONE_PAIR, [ROW_ONE_TWO], at(1, 2)],
+        ["lineTaken", 3, row(1), ROW_ONE_PAIR, [ROW_ONE_TWO], ROW_ONE_PAIR],
+        ["notOneLine", 1, box(3), ROW_ONE_PAIR, [], ROW_ONE_PAIR],
+        ["notOneLine", 2, box(3), [...ROW_ONE_PAIR, ...at(3, 9)], [], at(3, 9)],
+    ] as const)("should colour, mark and frame Pointing's %s beat %i as the canvas has it", (name, beat, range, pattern, removed, framed) => {
+        const marks = marksWithBeats(pointingStep(name), beat);
+
+        expect(sorted(marks.range), "range").toEqual(sorted(range));
+        expect(sorted(marks.pattern), "pattern").toEqual(sorted(pattern));
+        expect(marks.eliminated ?? [], "removed").toEqual(removed);
+        expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
+    });
+
+    it.each([["lookAtBox", 2], ["lineTaken", 2], ["notOneLine", 3]] as const)("should undim only one digit's candidates on every beat of Pointing's %s", (name, digit) => {
+        const step = pointingStep(name);
+        for (const beat of (step.beats ?? []).keys()) {
+            expect(marksWithBeats(step, beat + 1).noteDigit, `beat ${beat + 1}`).toBe(digit);
+        }
+    });
+
     // The bubble points into the frame its beat draws
     it.each(framedSteps)("should frame a place on every beat of %s, the bubble pointing into it", (_, step) => {
         if (step === undefined) throw new Error("No such step");
@@ -957,5 +994,23 @@ describe("Naked Single's practices", () => {
 
     it("should frame row 8, the row the prompt names, on their own", () => {
         expect(alone?.marks.framed).toEqual(rowEight);
+    });
+});
+
+// The owner's design canvas, Pointing.dc.html version 1 (2026-12-04): each practice frames what its prompt names, and
+// where to tap is found by reasoning first, so nothing invites a tap
+describe("Pointing's practices", () => {
+    const practices = LESSONS.pointing.steps.filter(isPractice);
+
+    it.each([
+        ["follow", "pick", { house: "box", number: 9 }],
+        ["follow", "remove", { house: "column", number: 9 }],
+        ["alone", "pick", { house: "box", number: 8 }],
+        ["alone", "remove", { house: "column", number: 4 }],
+    ] as const)("should frame the house the %s %s practice names, without showing where to tap", (stage, kind, house) => {
+        const step = practices.find(candidate => candidate.stage === stage && candidate.kind === kind);
+
+        expect(sortedCells(step?.marks.framed ?? [])).toEqual(sortedCells(cellsOfHouse(house)));
+        expect(step?.marks.tapHere).toBeUndefined();
     });
 });
