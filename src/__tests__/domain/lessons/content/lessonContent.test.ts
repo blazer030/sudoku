@@ -964,20 +964,23 @@ describe("steps that frame where each beat looks", () => {
 
     // The owner's design canvas, Claiming.dc.html version 1 (2026-12-04)
     it.each([
-        ["lookAtLine", 1, row(6), [], [], row(6)],
-        ["lookAtLine", 2, row(6), at(6, 1), [], at(6, 1)],
-        ["lookAtLine", 3, row(6), ROW_SIX_PAIR, [], ROW_SIX_PAIR],
-        ["boxTaken", 1, box(4), ROW_SIX_PAIR, [], box(4)],
-        ["boxTaken", 2, box(4), ROW_SIX_PAIR, [ROW_FIVE_FIVE], at(5, 3)],
-        ["boxTaken", 3, box(4), ROW_SIX_PAIR, [ROW_FIVE_FIVE], ROW_SIX_PAIR],
-        ["notOneBox", 1, row(6), at(6, 3), [], at(6, 3)],
-        ["notOneBox", 2, row(6), row(6, [3, 7]), [], at(6, 7)],
-    ] as const)("should colour, mark and frame Claiming's %s beat %i as the canvas has it", (name, beat, range, pattern, removed, framed) => {
-        const marks = marksWithBeats(claimingStep(name), beat);
+        ["lookAtLine", 1, row(6), [], [], row(6), at(6, 2)],
+        ["lookAtLine", 2, row(6), at(6, 1), [], at(6, 1), at(6, 1)],
+        ["lookAtLine", 3, row(6), ROW_SIX_PAIR, [], ROW_SIX_PAIR, at(6, 3)],
+        ["boxTaken", 1, box(4), ROW_SIX_PAIR, [], box(4), at(6, 2)],
+        ["boxTaken", 2, box(4), ROW_SIX_PAIR, [ROW_FIVE_FIVE], at(5, 3), at(5, 3)],
+        ["boxTaken", 3, box(4), ROW_SIX_PAIR, [ROW_FIVE_FIVE], ROW_SIX_PAIR, at(6, 3)],
+        ["notOneBox", 1, row(6), at(6, 3), [], at(6, 3), at(6, 3)],
+        ["notOneBox", 2, row(6), row(6, [3, 7]), [], at(6, 7), at(6, 7)],
+    ] as const)("should colour, mark and frame Claiming's %s beat %i as the canvas has it, the bubble at its cell", (name, beat, range, pattern, removed, framed, points) => {
+        const step = claimingStep(name);
+        const marks = marksWithBeats(step, beat);
 
         expect(sorted(marks.range), "range").toEqual(sorted(range));
         expect(sorted(marks.pattern), "pattern").toEqual(sorted(pattern));
         expect(marks.eliminated ?? [], "removed").toEqual(removed);
+        expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
+        expect(boardBeats(step)[beat - 1]?.points, "bubble").toEqual(points[0]);
         expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
     });
 
