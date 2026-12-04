@@ -56,6 +56,7 @@ import OptionTile from "@/presentation/components/option-tile/OptionTile.vue";
 import SettingsGroup from "@/presentation/pages/settings/components/SettingsGroup.vue";
 import { settingsToggleGroup } from "@/presentation/pages/settings/settingsToggles";
 import type { Box } from "@/presentation/pages/lessons/coachPlacement";
+import { frameAround, settingsSceneScale } from "@/presentation/pages/lessons/settingsSceneLayout";
 
 /**
  * A group of the Settings screen, drawn in the board's place for a beat told on it: the same heading, card and toggles
@@ -80,8 +81,6 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n();
 
-const FRAME_GAP = 6;
-
 const group = computed(() => settingsToggleGroup(props.group));
 const isFramed = (key: string) => (props.framed as readonly string[]).includes(key);
 
@@ -103,20 +102,20 @@ const frameStyle = computed(() => (frameBox.value === null ? {} : {
     height: `${frameBox.value.height}px`,
 }));
 
-// Layout sizes, which a scale leaves as they are: the frame goes round the framed toggles in the group's own units
+// Layout sizes, which a scale leaves as they are: the frame goes round the framed toggles in the group's own units.
+// A tile's offsets are from `content`, the nearest positioned box, as long as no style positions the card or the
+// group between them; one that does moves the frame off its toggles
 const layOut = async () => {
     await nextTick();
     const element = content.value;
     if (element === null) return;
-    const naturalHeight = element.offsetHeight;
-    scale.value = props.place === null || naturalHeight <= props.place.height ? 1 : props.place.height / naturalHeight;
-    const tiles = [...element.querySelectorAll<HTMLElement>("[data-framed]")];
-    frameBox.value = tiles.length === 0 ? null : {
-        left: Math.min(...tiles.map(tile => tile.offsetLeft)) - FRAME_GAP,
-        top: Math.min(...tiles.map(tile => tile.offsetTop)) - FRAME_GAP,
-        width: Math.max(...tiles.map(tile => tile.offsetLeft + tile.offsetWidth)) - Math.min(...tiles.map(tile => tile.offsetLeft)) + FRAME_GAP * 2,
-        height: Math.max(...tiles.map(tile => tile.offsetTop + tile.offsetHeight)) - Math.min(...tiles.map(tile => tile.offsetTop)) + FRAME_GAP * 2,
-    };
+    scale.value = settingsSceneScale(element.offsetHeight, props.place?.height ?? null);
+    frameBox.value = frameAround([...element.querySelectorAll<HTMLElement>("[data-framed]")].map(tile => ({
+        left: tile.offsetLeft,
+        top: tile.offsetTop,
+        width: tile.offsetWidth,
+        height: tile.offsetHeight,
+    })));
     emit("laidOut");
 };
 
