@@ -1099,3 +1099,42 @@ describe("Pointing's practices", () => {
         ]);
     });
 });
+
+// The owner's design canvas, Claiming.dc.html version 1 (2026-12-04): each practice frames what its prompt names, and
+// where to tap is found by reasoning first, so nothing invites a tap
+describe("Claiming's practices", () => {
+    const practices = LESSONS.claiming.steps.filter(isPractice);
+
+    it.each([
+        ["follow", "pick", { house: "row", number: 7 }],
+        ["follow", "remove", { house: "box", number: 9 }],
+        ["alone", "pick", { house: "column", number: 9 }],
+        ["alone", "remove", { house: "box", number: 6 }],
+    ] as const)("should frame the house the %s %s practice names, without showing where to tap", (stage, kind, house) => {
+        const step = practices.find(candidate => candidate.stage === stage && candidate.kind === kind);
+
+        expect(sortedCells(step?.marks.framed ?? [])).toEqual(sortedCells(cellsOfHouse(house)));
+        expect(step?.marks.tapHere).toBeUndefined();
+    });
+
+    // Its two cells are what the player is asked to find, so no mark gives them away
+    it("should mark neither cell the first practice asks for", () => {
+        const pick = practices.find(step => step.stage === "follow" && step.kind === "pick");
+
+        expect(pick).toBeDefined();
+        expect(pick?.marks.pattern ?? []).toEqual([]);
+        expect(pick?.marks.targets ?? []).toEqual([]);
+        expect(pick?.marks.lit ?? []).toEqual([]);
+    });
+
+    it("should have 8 steps in the order the owner laid out", () => {
+        const outline = LESSONS.claiming.steps.map(step => (step.kind === "show"
+            ? showStepName(step)?.replace("lessons.content.claiming.", "")
+            : step.kind === "done" ? "done" : `${step.kind} ${step.stage}`));
+
+        expect(outline).toEqual([
+            "lookAtLine", "boxTaken", "notOneBox",
+            "pick follow", "remove follow", "pick alone", "remove alone", "done",
+        ]);
+    });
+});
