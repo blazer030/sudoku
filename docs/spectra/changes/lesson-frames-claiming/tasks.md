@@ -25,7 +25,7 @@
 - [x] 3.1 全部檢查（開發 session） [after: 2.1]：
   - 行為：這個 change 的每個 commit 都是全綠的，develop 上沒有 push。
   - 驗收：`npx vitest run`、`npx vue-tsc --noEmit`、`npm run lint` 全綠；`spectra validate lesson-frames-claiming` 通過；回報 commit 雜湊。
-- [ ] 3.2 瀏覽器走查（規劃 session） [after: 3.1]：
+- [x] 3.2 瀏覽器走查（規劃 session） [after: 3.1]：
   - 行為：每一拍的框和 Design Source 表一致；每一拍的對話框都不蓋住這一拍的圖樣格和刪去的格子；1-3、2-3 是兩個框，兩個都播亮起效果；第 1、2 步的說明欄各累積三句。
   - 驗收：dev server 上走過行列區塊摒除，中英文、動態效果開與關、390 與 320 寬；九種風格各看一次 1-3 的兩個框；Chromium、WebKit、Firefox 各走一次講解三步；沒有 console 錯誤；截圖回報。有哪一拍蓋住要看的格子，就回規劃 session 決定，不自行改擺放規則。
 - [ ] 3.3 部署 NAS 測試站給 owner 試用（規劃 session） [after: 3.2]：
