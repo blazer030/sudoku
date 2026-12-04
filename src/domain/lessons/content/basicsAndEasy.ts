@@ -83,12 +83,20 @@ export const FILLING_IN: Lesson = {
             successKey: key("fillingIn", "lightSuccess"),
             hints: [],
         },
-        { kind: "show", stage: "explain", board: EASY_BOARD, marks: { targets: [at(3, 3)], framed: [at(3, 3)] }, textKey: key("fillingIn", "notes") },
+        {
+            kind: "show",
+            stage: "explain",
+            board: EASY_BOARD,
+            marks: { targets: [at(3, 3)], framed: [at(3, 3)] },
+            controls: true,
+            textKey: key("fillingIn", "notes"),
+        },
         {
             kind: "note",
             stage: "follow",
             board: EASY_BOARD,
             marks: { range: [at(3, 3)], framed: [at(3, 3)], tapHere: [at(3, 3)] },
+            controls: true,
             cell: at(3, 3),
             digits: [2, 7],
             promptKey: key("fillingIn", "notePrompt"),
@@ -111,7 +119,7 @@ export const FILLING_IN: Lesson = {
                 { textKey: key("fillingIn", "autoNotesBeat3"), framed: ["autoNotesAtStart", "autoRemoveNotes"] },
             ],
         },
-        { kind: "done", stage: "done", board: EASY_BOARD, marks: {}, takeawayKey: key("fillingIn", "takeaway") },
+        { kind: "done", stage: "done", board: EASY_BOARD, marks: {}, controls: true, takeawayKey: key("fillingIn", "takeaway") },
     ],
 };
 

@@ -81,10 +81,18 @@ export interface LessonHint {
     selects?: CellReference;
 }
 
+/** One of the game's controls under its board, which a lesson can show: Undo, Notes and Hint. */
+export type LessonControlId = "undo" | "notes" | "hint";
+
 interface LessonStepBase {
     stage: LessonStage;
     board: LessonBoard;
     marks: StepMarks;
+    /**
+     * Shows the game's controls between the board and the panel on this step. A lesson with any such step keeps
+     * their place on every step, empty where it is not set, so the board stays put; a lesson with none keeps no place.
+     */
+    controls?: true;
 }
 
 interface ShowStepBase extends LessonStepBase {

@@ -3,6 +3,7 @@
         ref="screen"
         class="relative flex flex-col gap-(--game-page-gap) h-full overflow-hidden pt-(--game-page-top) pb-(--game-page-bottom) px-5 bg-background"
         :data-scene="session.settingsScene.value === null ? undefined : 'settings'"
+        :style="keepsControlsPlace ? CONTROLS_PLACE_STYLE : undefined"
         data-skin="page"
         data-testid="lesson-screen"
     >
@@ -74,9 +75,31 @@
             </SudokuBoard>
         </BoardFrame>
 
-        <div class="flex-[2_1_calc(219px+var(--game-section-gap))] min-h-0 flex flex-col justify-end pt-(--game-section-gap)">
+        <div
+            class="flex-[2_1_calc(219px+var(--game-section-gap))] min-h-0 flex flex-col justify-end pt-(--game-section-gap)"
+            :style="keepsControlsPlace ? PANEL_AREA_WITH_CONTROLS_STYLE : undefined"
+        >
+            <!-- A lesson that shows the game's controls keeps their place right under the board on every step, so the
+                 board never moves. A step that does not show them gives the place up first on a window without room
+                 for it, and the panel keeps the room it had; one that shows them holds it, and the panel gives way. -->
+            <div
+                v-if="keepsControlsPlace"
+                :class="showsControls ? 'shrink-0' : 'min-h-0 overflow-hidden'"
+                class="h-(--lesson-controls-place) mb-auto"
+                data-testid="lesson-controls-place"
+            >
+                <LessonControls
+                    v-if="showsControls"
+                    :answering="null"
+                    :note-active="session.practice.value.noteMode"
+                    :practising="isPractising"
+                    @advance="session.next"
+                />
+            </div>
             <LessonPanel
                 v-if="!isDone"
+                :class="{ 'shrink-0': keepsControlsPlace }"
+                :style="showsControls ? PANEL_BESIDE_CONTROLS_STYLE : undefined"
                 :can-go-next="session.canGoNext.value"
                 :message-key="messageKey"
                 :message-kind="session.message.value.kind"
@@ -170,6 +193,7 @@ import { useMotionAllowed } from "@/presentation/composables/useMotionAllowed";
 import { useDifficultyLabel } from "@/presentation/i18n/difficultyLabels";
 import LessonCoach from "@/presentation/pages/lessons/LessonCoach.vue";
 import LessonCompleteDialog from "@/presentation/pages/lessons/LessonCompleteDialog.vue";
+import LessonControls from "@/presentation/pages/lessons/LessonControls.vue";
 import LessonFrames from "@/presentation/pages/lessons/LessonFrames.vue";
 import LessonTaps from "@/presentation/pages/lessons/LessonTaps.vue";
 import LessonPanel from "@/presentation/pages/lessons/LessonPanel.vue";
@@ -197,6 +221,15 @@ const lessonStore = useLessonStore();
 const session = useLessonSession(props.lesson);
 
 const isPractising = computed(() => isPracticeStep(session.step.value));
+
+// The game's controls row: its height as the game lays it out, and the section gap under it before the panel
+const keepsControlsPlace = props.lesson.steps.some(step => step.controls === true);
+const showsControls = computed(() => session.step.value.controls === true);
+const CONTROLS_PLACE_STYLE = {
+    "--lesson-controls-place": "calc(var(--game-control-size) + var(--game-control-label-gap) + var(--game-control-label-text) + var(--game-section-gap))",
+};
+const PANEL_AREA_WITH_CONTROLS_STYLE = { flexBasis: "calc(219px + var(--game-section-gap) + var(--lesson-controls-place))" };
+const PANEL_BESIDE_CONTROLS_STYLE = { maxHeight: "calc(100% - var(--lesson-controls-place))" };
 
 const links = computed(() => [...(session.marks.value.links ?? [])]);
 

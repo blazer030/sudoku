@@ -10,6 +10,7 @@ import { useLessonStore } from "@/stores/lessonStore";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { useStatisticsStore } from "@/stores/statisticsStore";
 import { i18n } from "@/presentation/i18n";
+import { showStepName } from "@/__tests__/fixtures/lessonSteps";
 
 /*
  . . .  2 6 .  7 . 1
@@ -129,11 +130,18 @@ const turnNotesOn = async (wrapper: Screen) => {
     await flushPromises();
 };
 
-// Goes through the real Filling in lesson up to the named step, solving each practice on the way through the screen
-const walkFillingIn = async (wrapper: Screen, until: string) => {
+// Where a step of the real Filling in lesson is: by an explanation's name, or by its place, counted from 0
+const fillingInStepAt = (step: string | number): number => {
+    if (typeof step === "number") return step;
+    const index = LESSONS.fillingIn.steps.findIndex(candidate => showStepName(candidate) === `lessons.content.fillingIn.${step}`);
+    if (index === -1) throw new Error(`No step ${step}`);
+    return index;
+};
+
+// Goes through the real Filling in lesson up to the given step, solving each practice on the way through the screen
+const walkFillingIn = async (wrapper: Screen, until: string | number) => {
     const steps = LESSONS.fillingIn.steps;
-    const target = steps.findIndex(step => step.kind === "show" && (step.textKey ?? step.beats[0]?.textKey.replace(/Beat1$/, "")) === `lessons.content.fillingIn.${until}`);
-    if (target === -1) throw new Error(`No step ${until}`);
+    const target = fillingInStepAt(until);
     for (let index = 0; index < target; index++) {
         const step = steps[index];
         if (step.kind === "fill") {
@@ -1283,6 +1291,81 @@ describe("LessonScreen", () => {
             await flushPromises();
 
             expect(scene(wrapper).text()).not.toBe(english);
+        });
+    });
+
+    describe("the game's controls in a lesson", () => {
+        const controls = (wrapper: Screen) => wrapper.find("[data-testid='game-controls']");
+        const place = (wrapper: Screen) => wrapper.find("[data-testid='lesson-controls-place']");
+        const fillingInIndexes = LESSONS.fillingIn.steps.map((_, index) => index);
+        const showsControls = (index: number) => LESSONS.fillingIn.steps[index].controls === true;
+
+        it("should mark notes, its practice and the closing step of Filling in to show the controls, and no step before", () => {
+            const named = LESSONS.fillingIn.steps.map(step => (step.kind === "show"
+                ? showStepName(step)?.replace("lessons.content.fillingIn.", "")
+                : step.kind));
+            const shown = fillingInIndexes.filter(showsControls).map(index => named[index]);
+
+            expect(shown).toEqual(expect.arrayContaining(["notes", "note", "done"]));
+            expect(shown).not.toContain("fill");
+            expect(shown).not.toContain("tapToLight");
+            expect(shown).not.toContain("light");
+            expect(shown).not.toContain("autoNotes");
+        });
+
+        it.each(fillingInIndexes)("should show the controls on Filling in's step %i only where it is marked to, keeping their place on every step", async (index) => {
+            const wrapper = mountScreen(LESSONS.fillingIn);
+            await walkFillingIn(wrapper, index);
+
+            expect(place(wrapper).exists()).toBe(true);
+            expect(controls(wrapper).exists()).toBe(showsControls(index));
+        });
+
+        it("should keep no place for the controls in a lesson that never shows them", () => {
+            const wrapper = mountScreen(LESSONS.hiddenSingle);
+
+            expect(place(wrapper).exists()).toBe(false);
+            expect(controls(wrapper).exists()).toBe(false);
+        });
+
+        it("should hide the controls from assistive technology on an explanation, a tap on them going on", async () => {
+            const wrapper = mountScreen(LESSONS.fillingIn);
+            await walkFillingIn(wrapper, "notes");
+            const before = explanation(wrapper);
+            expect(wrapper.get("[data-testid='lesson-controls']").attributes("aria-hidden")).toBe("true");
+            expect(wrapper.get("[data-testid='lesson-controls']").find("[inert]").exists()).toBe(true);
+
+            await wrapper.get("[data-testid='note-button']").trigger("click");
+            await flushPromises();
+
+            expect(explanation(wrapper)).not.toBe(before);
+            expect(wrapper.find("[data-testid='note-button']").attributes("aria-pressed")).toBe("false");
+        });
+
+        it("should leave Undo and Hint unanswered on the notes practice, marked as such", async () => {
+            const wrapper = mountScreen(LESSONS.fillingIn);
+            await walkFillingIn(wrapper, fillingInStepAt("notes") + 1);
+            const before = explanation(wrapper);
+
+            for (const control of ["undo-button", "hint-button"]) {
+                expect(wrapper.get(`[data-testid='${control}']`).attributes("aria-disabled"), control).toBe("true");
+                await wrapper.get(`[data-testid='${control}']`).trigger("click");
+                await flushPromises();
+            }
+
+            expect(explanation(wrapper)).toBe(before);
+            expect(wrapper.find("[data-testid='hint-overlay']").exists()).toBe(false);
+        });
+
+        it("should switch the controls' words with the language", async () => {
+            const wrapper = mountScreen(LESSONS.fillingIn);
+            await walkFillingIn(wrapper, "notes");
+            const english = controls(wrapper).text();
+
+            i18n.global.locale.value = "zh-Hant";
+            await flushPromises();
+
+            expect(controls(wrapper).text()).not.toBe(english);
         });
     });
 });
