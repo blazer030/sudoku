@@ -71,7 +71,7 @@
 - [x] 5.1 全部檢查（開發 session） [after: 4.3]：
   - 行為：這個 change 的每個 commit 都是全綠的，結構性與行為性分開，develop 上沒有 push。
   - 驗收：`npx vitest run`、`npx vue-tsc --noEmit`、`npm run lint` 全綠；`spectra validate lesson-filling-in-controls` 通過；回報每個 commit 的雜湊與種類。被移除的需求「From placing digits to removing candidates」沒有殘留：`grep -rn "toCandidates" src` 沒有結果，宮區塊摒除第一步是 `lookAtBox`。
-- [ ] 5.2 瀏覽器走查（規劃 session；design：矮的螢幕這次不處理） [after: 5.1]：
+- [x] 5.2 瀏覽器走查（規劃 session；design：矮的螢幕這次不處理） [after: 5.1]：
   - 行為：14 個畫面和快取的畫板一致；按鈕列、按鈕的框、提示選單在九種風格都是該風格遊戲裡的樣子；其他課不變。
   - 驗收：
     - dev server 走完「填數字與筆記」：390×844 與 375×812，中英文，動態效果開與關；沒有 console 錯誤；每一步盤面位置相同；最長的說明（`notes` 第 2 拍累積兩句）不用捲。
