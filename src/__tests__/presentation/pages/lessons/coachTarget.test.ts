@@ -1,29 +1,124 @@
-import { FILLING_IN } from "@/domain/lessons/content/basicsAndEasy";
-import type { LessonStep, ShowStep } from "@/domain/lessons/Lesson";
-import { resolveCoachTarget } from "@/presentation/pages/lessons/coachTarget";
+import { LESSONS } from "@/domain/lessons/content";
+import { FILLING_IN, HIDDEN_SINGLE, NAKED_SINGLE, RULES } from "@/domain/lessons/content/basicsAndEasy";
+import type { LessonStep, PracticeStep, ShowStep } from "@/domain/lessons/Lesson";
+import { freshPracticeState, hintsFor, practiceReducer, type PracticeAction, type PracticeState } from "@/domain/lessons/practice";
+import { resolveCoachTarget, type CoachTarget } from "@/presentation/pages/lessons/coachTarget";
 
 const beatsOf = (step: LessonStep) => (step as ShowStep).beats ?? [];
+const cell = (row: number, column: number) => ({ row, column });
+
+const practiceOf = (lesson: { steps: readonly LessonStep[] }, kind: PracticeStep["kind"], stage: LessonStep["stage"]): PracticeStep => {
+    const found = lesson.steps.find(step => step.kind === kind && step.stage === stage);
+    if (found === undefined || found.kind === "show" || found.kind === "done") throw new Error(`No ${kind} ${stage} practice`);
+    return found;
+};
+
+const play = (step: PracticeStep, ...actions: PracticeAction[]): PracticeState =>
+    actions.reduce((state, action) => practiceReducer(step, state, action), freshPracticeState());
+
+const tap = (row: number, column: number): PracticeAction => ({ kind: "tapCell", row, column });
+
+const target = (step: LessonStep, practice: PracticeState = freshPracticeState()): CoachTarget | null => {
+    const shownHint = step.kind !== "show" && step.kind !== "done" && practice.hintLevel > 0 && !practice.solved
+        ? hintsFor(step, practice)[practice.hintLevel - 1] ?? null
+        : null;
+    return resolveCoachTarget({ step, beat: null, practice, hint: shownHint });
+};
+
+const pointsAt = (result: CoachTarget | null) => (result?.kind === "cells" ? result.point : result?.kind ?? null);
 
 describe("resolveCoachTarget", () => {
-    it("should point a beat on the board at its cell", () => {
-        const [onCell] = beatsOf(FILLING_IN.steps[4]);
+    describe("a beat", () => {
+        it("should point a beat on the board at its cell", () => {
+            const [onCell] = beatsOf(FILLING_IN.steps[4]);
 
-        expect(resolveCoachTarget({ beat: onCell })).toEqual({ kind: "cell", cell: { row: 2, column: 2 } });
+            expect(resolveCoachTarget({ step: FILLING_IN.steps[4], beat: onCell, practice: freshPracticeState(), hint: null })).toEqual({ kind: "cell", cell: cell(2, 2) });
+        });
+
+        it("should point a beat on a control at the control", () => {
+            const [, onControl] = beatsOf(FILLING_IN.steps[4]);
+
+            expect(resolveCoachTarget({ step: FILLING_IN.steps[4], beat: onControl, practice: freshPracticeState(), hint: null })).toEqual({ kind: "control", control: "notes" });
+        });
+
+        it("should point a beat told on the Settings screen at its frame", () => {
+            const [onSettings] = beatsOf(FILLING_IN.steps[9]);
+
+            expect(resolveCoachTarget({ step: FILLING_IN.steps[9], beat: onSettings, practice: freshPracticeState(), hint: null })).toEqual({ kind: "settingsFrame" });
+        });
     });
 
-    it("should point a beat on a control at the control's frame", () => {
-        const [, onControl] = beatsOf(FILLING_IN.steps[4]);
+    describe("an explanation told at once", () => {
+        it("should point Rules' first step at row 5's last cell, keeping clear of the row", () => {
+            const result = target(RULES.steps[0]);
 
-        expect(resolveCoachTarget({ beat: onControl })).toEqual({ kind: "control" });
+            expect(pointsAt(result)).toEqual(cell(4, 8));
+            expect(result?.kind === "cells" ? result.avoid : []).toHaveLength(9);
+        });
+
+        it("should point X-Chain's third step at its pattern's lowest cell, keeping clear of its links too", () => {
+            const step = LESSONS.xChain.steps[2];
+            const result = target(step);
+
+            expect(pointsAt(result)).toEqual(cell(4, 7));
+        });
+
+        it("should stand docked where the step marks nothing", () => {
+            const step: LessonStep = { ...RULES.steps[0], kind: "show", stage: "explain", marks: { dimOthers: true }, textKey: "text" } as LessonStep;
+
+            expect(target(step)).toEqual({ kind: "docked" });
+        });
     });
 
-    it("should point a beat told on the Settings screen at its frame", () => {
-        const [onSettings] = beatsOf(FILLING_IN.steps[9]);
+    describe("a practice", () => {
+        it("should point Naked Single's guided fill at the cell to fill", () => {
+            expect(pointsAt(target(practiceOf(NAKED_SINGLE, "fill", "follow")))).toEqual(cell(2, 3));
+        });
 
-        expect(resolveCoachTarget({ beat: onSettings })).toEqual({ kind: "settingsFrame" });
+        it("should point a hint at the lowest cell of its range, or at the cell it lights", () => {
+            const fill = practiceOf(NAKED_SINGLE, "fill", "follow");
+            // The first hint frames row 3, column 4 and box 2; the last lights the cell
+            const houses = play(fill, { kind: "requestHint" });
+            const answer = play(fill, { kind: "requestHint" }, { kind: "requestHint" }, { kind: "requestHint" });
+
+            expect(pointsAt(target(fill, houses))).toEqual(cell(8, 3));
+            expect(pointsAt(target(fill, answer))).toEqual(cell(2, 3));
+        });
+
+        it("should stand Hidden Single's independent prompt docked, and point a wrong tap at the cell tapped", () => {
+            const alone = practiceOf(HIDDEN_SINGLE, "place", "alone");
+            // Row 1, column 1 is empty; it is not the answer
+            const missed = play(alone, tap(0, 0));
+
+            expect(target(alone)).toEqual({ kind: "docked" });
+            expect(missed.feedback).not.toBeNull();
+            expect(pointsAt(target(alone, missed))).toEqual(cell(0, 0));
+        });
+
+        it("should point Pointing's guided pick of two cells at the framed box's lowest cell", () => {
+            expect(pointsAt(target(practiceOf(LESSONS.pointing, "pick", "follow")))).toEqual(cell(8, 8));
+        });
+
+        it("should point Filling in's notes practice at the Notes control throughout", () => {
+            const note = practiceOf(FILLING_IN, "note", "follow");
+            const told = play(note, tap(2, 2), { kind: "pressDigit", digit: 2 });
+
+            expect(target(note)).toEqual({ kind: "control", control: "notes" });
+            expect(told.feedback).not.toBeNull();
+            expect(target(note, told)).toEqual({ kind: "control", control: "notes" });
+        });
+
+        it("should point a solved practice at the cell answered last", () => {
+            const pick = practiceOf(LESSONS.pointing, "pick", "follow");
+            const solved = pick.kind === "pick" ? play(pick, ...pick.targets.map(({ row, column }) => tap(row, column))) : freshPracticeState();
+            const last = pick.kind === "pick" ? pick.targets[pick.targets.length - 1] : undefined;
+
+            expect(solved.solved).toBe(true);
+            expect(pointsAt(target(pick, solved))).toEqual(last);
+        });
     });
 
-    it("should have no bubble without a beat", () => {
-        expect(resolveCoachTarget({ beat: null })).toBeNull();
+    it("should have no bubble on the closing step", () => {
+        expect(target(RULES.steps[RULES.steps.length - 1])).toBeNull();
     });
 });

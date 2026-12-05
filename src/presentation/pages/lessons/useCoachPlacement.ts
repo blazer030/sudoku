@@ -113,6 +113,11 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
             await measureControl(root, rootRect);
             return;
         }
+        // The bubble of an explanation told at once and of a practice is placed by its own rule, not yet here
+        if (aim.kind !== "cell") {
+            placement.value = null;
+            return;
+        }
         const cell = aim.cell;
         const first = root.querySelector("[data-testid='lesson-cell-0-0']");
         const last = root.querySelector("[data-testid='lesson-cell-8-8']");

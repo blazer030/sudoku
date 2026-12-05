@@ -280,7 +280,12 @@ const boardPlace = useBoardPlace(screen, () => session.settingsScene.value !== n
 const sceneLayouts = ref(0);
 // The same for the frame round a control
 const controlLayouts = ref(0);
-const coachTarget = computed(() => resolveCoachTarget({ beat: session.currentBeat.value }));
+const coachTarget = computed(() => resolveCoachTarget({
+    step: session.step.value,
+    beat: session.currentBeat.value,
+    practice: session.practice.value,
+    hint: session.hint.value,
+}));
 const coachPlacement = useCoachPlacement({
     screen,
     bubble: bubbleElement,

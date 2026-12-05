@@ -238,6 +238,7 @@ export const useLessonSession = (lesson: Lesson) => {
         message,
         padCell,
         canGoNext,
+        hint,
         hintsLeft,
         actions,
         goTo,

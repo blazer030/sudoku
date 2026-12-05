@@ -10,6 +10,7 @@ import { arePeers } from "@/domain/solver/cellRelations";
 import type { CellReference } from "@/domain/solver/SolveStep";
 import { en } from "@/presentation/i18n/messages/en";
 import { zhHant } from "@/presentation/i18n/messages/zh-Hant";
+import { resolveCoachTarget } from "@/presentation/pages/lessons/coachTarget";
 import { lessonCellViews } from "@/presentation/pages/lessons/lessonCellView";
 import { MARKS_BEFORE_BEATS } from "@/__tests__/domain/lessons/content/marksBeforeBeats";
 import { boardBeats, showStepName } from "@/__tests__/fixtures/lessonSteps";
@@ -250,6 +251,19 @@ describe.each(lessons.map(lesson => [lesson.id, lesson] as const))("lesson %s", 
             const found = foundBefore(lesson, step);
 
             for (const cell of step.pattern) expect(found, step.promptKey).toContainEqual(cell);
+        }
+    });
+
+    // Each beat, or the step itself where it has none, and each practice as it starts
+    it("should have something for its bubble to point at on every step but the closing one, never docked over the controls", () => {
+        for (const step of lesson.steps) {
+            const beats = step.kind === "show" && step.beats !== undefined ? step.beats : [null];
+            for (const beat of beats) {
+                const target = resolveCoachTarget({ step, beat, practice: freshPracticeState(), hint: null });
+                if (step.kind === "done") expect(target).toBeNull();
+                else expect(target, beat?.textKey ?? showStepName(step) ?? `${step.kind} ${step.stage}`).not.toBeNull();
+                if (step.controls === true && step.kind !== "done") expect(target?.kind).not.toBe("docked");
+            }
         }
     });
 
