@@ -1400,3 +1400,29 @@
         inset 0 0 0 4.75px var(--color-foreground),
         0 18px 30px -18px color-mix(in srgb, var(--color-shadow) 45%, transparent);
 }
+
+/* The lesson bar: its strip is square, as the step navigator's dots, the steps to come a 1px line of the pale ink,
+   the ones passed half the pale ink and this step's the amber; the previous button fades on the first step; a
+   nudged hint button is lined and lettered in the amber, as the playback button */
+[data-style="blueprint"] [data-skin~="lesson-bar"] {
+    --lesson-progress-rest: transparent;
+    --lesson-progress-past: color-mix(in srgb, var(--color-foreground-secondary) 50%, transparent);
+    --lesson-progress-now: var(--color-primary);
+}
+
+[data-style="blueprint"] [data-skin~="lesson-progress"] {
+    border-radius: 0;
+}
+
+[data-style="blueprint"] [data-skin~="lesson-progress"][data-state="rest"] {
+    box-shadow: inset 0 0 0 1px var(--color-foreground-secondary);
+}
+
+[data-style="blueprint"] [data-skin~="lesson-back"]:disabled {
+    opacity: 0.4;
+}
+
+[data-style="blueprint"] [data-skin~="lesson-hint"][data-nudge] {
+    box-shadow: inset 0 0 0 1.5px var(--color-primary);
+    color: var(--color-primary);
+}

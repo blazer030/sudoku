@@ -1272,3 +1272,31 @@
     border-radius: 0;
     box-shadow: 4px 4px 0 color-mix(in srgb, var(--color-foreground) 35%, transparent);
 }
+
+/* The lesson bar: its strip is square blocks in the text colour, the steps to come only their 1px outline, the
+   ones passed filled at half strength and this step's solid; the previous button keeps its frame but loses its
+   drop and fades on the first step; a nudged hint button is framed in the primary's ink */
+[data-style="pixel"] [data-skin~="lesson-bar"] {
+    --lesson-progress-rest: transparent;
+    --lesson-progress-past: color-mix(in srgb, var(--color-foreground) 45%, transparent);
+    --lesson-progress-now: var(--color-foreground);
+}
+
+[data-style="pixel"] [data-skin~="lesson-progress"] {
+    border-radius: 0;
+}
+
+[data-style="pixel"] [data-skin~="lesson-progress"][data-state="rest"] {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-foreground) 45%, transparent);
+}
+
+[data-style="pixel"] [data-skin~="lesson-back"]:disabled {
+    opacity: 0.4;
+    box-shadow: var(--pixel-frame-bars);
+}
+
+[data-style="pixel"] [data-skin~="lesson-hint"][data-nudge] {
+    outline-width: 4px;
+    outline-offset: 0;
+    color: var(--color-primary);
+}

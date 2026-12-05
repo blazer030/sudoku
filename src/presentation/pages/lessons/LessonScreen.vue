@@ -185,7 +185,7 @@
                     </span>
                     <span
                         v-else-if="nudgeText !== null"
-                        class="lesson-coach-line lesson-coach-nudge"
+                        class="lesson-coach-line"
                         data-testid="lesson-nudge"
                     >
                         <Lightbulb
@@ -424,10 +424,6 @@ const hintAction = computed(() => {
 .lesson-coach-icon {
     flex: none;
     margin-top: 3px;
-}
-
-.lesson-coach-nudge {
-    color: var(--lesson-nudge, var(--color-foreground));
 }
 
 /* A step told on the Settings screen hides the board, its style's frame too, in its place */

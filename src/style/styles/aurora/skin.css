@@ -1567,3 +1567,28 @@
     border-radius: 16px;
     box-shadow: 0 8px 28px color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
+
+/* The lesson bar: its strip is light, as the step navigator's dots, the steps to come a faint wash of the text
+   colour, the ones passed the primary's half light and this step's the primary, glowing; the previous button fades
+   on the first step; a nudged hint button glows in the primary inside the ring */
+[data-style="aurora"] [data-skin~="lesson-bar"] {
+    --lesson-progress-rest: color-mix(in srgb, var(--color-foreground) 12%, transparent);
+    --lesson-progress-past: color-mix(in srgb, var(--color-primary) 45%, transparent);
+    --lesson-progress-now: var(--color-primary);
+}
+
+[data-style="aurora"] [data-skin~="lesson-progress"] {
+    border-radius: 9999px;
+}
+
+[data-style="aurora"] [data-skin~="lesson-progress"][data-state="now"] {
+    box-shadow: 0 0 8px var(--color-primary);
+}
+
+[data-style="aurora"] [data-skin~="lesson-back"]:disabled {
+    opacity: 0.35;
+}
+
+[data-style="aurora"] [data-skin~="lesson-hint"][data-nudge] {
+    box-shadow: 0 0 14px color-mix(in srgb, var(--color-primary) 55%, transparent);
+}

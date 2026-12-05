@@ -1318,3 +1318,29 @@
     border-radius: 3px;
     box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--color-shadow) 42%, transparent);
 }
+
+/* The lesson bar: its strip is brushed, the steps to come a hair line of pale ink, the ones passed a stroke of grey
+   ink and this step's the vermilion; the previous button fades on the first step; a nudged hint button is lined
+   and written in vermilion inside the ring */
+[data-style="ink"] [data-skin~="lesson-bar"] {
+    --lesson-progress-rest: transparent;
+    --lesson-progress-past: color-mix(in srgb, var(--color-foreground) 42%, var(--color-card));
+    --lesson-progress-now: var(--color-primary);
+}
+
+[data-style="ink"] [data-skin~="lesson-progress"] {
+    border-radius: 2px 1px;
+}
+
+[data-style="ink"] [data-skin~="lesson-progress"][data-state="rest"] {
+    background-image: linear-gradient(transparent 1px, color-mix(in srgb, var(--color-foreground) 30%, transparent) 1px 3px, transparent 3px);
+}
+
+[data-style="ink"] [data-skin~="lesson-back"]:disabled {
+    opacity: 0.35;
+}
+
+[data-style="ink"] [data-skin~="lesson-hint"][data-nudge] {
+    box-shadow: inset 0 0 0 1px var(--color-primary);
+    color: var(--color-primary);
+}

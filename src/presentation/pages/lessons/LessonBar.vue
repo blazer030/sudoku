@@ -28,8 +28,8 @@
             <button
                 v-press
                 :aria-label="t('lessons.common.actions.previous')"
-                class="lesson-back"
-                data-skin="lesson-back"
+                class="lesson-back hint-secondary"
+                data-skin="button lesson-back"
                 data-testid="lesson-back"
                 :disabled="!canGoBack"
                 type="button"
@@ -61,7 +61,7 @@
                 v-press
                 :data-nudge="hint.nudge ?? undefined"
                 :disabled="hint.disabled"
-                class="lesson-hint-action"
+                class="lesson-hint-action hint-secondary"
                 data-skin="button lesson-hint"
                 data-testid="lesson-hint-button"
                 type="button"
@@ -72,7 +72,7 @@
             <button
                 v-press
                 :disabled="primaryDisabled"
-                class="lesson-primary-action"
+                class="lesson-primary-action hint-primary"
                 data-skin="button"
                 data-testid="lesson-primary"
                 type="button"
@@ -128,6 +128,7 @@ const tagLabel = computed(() => {
 });
 </script>
 
+<!-- Its buttons carry the hint panel's hint-primary and hint-secondary, which every style draws as its own -->
 <style scoped>
 @reference "../../../style/index.css";
 
@@ -140,16 +141,18 @@ const tagLabel = computed(() => {
     @apply flex gap-[3px] h-1 shrink-0 mb-2.5;
 }
 
+/* Each style sets the three colours on its bar and draws the segments' shape */
 .lesson-progress > span {
-    @apply flex-1 rounded-[2px] bg-border;
+    @apply flex-1;
+    background-color: var(--lesson-progress-rest);
 }
 
 .lesson-progress > [data-state="past"] {
-    @apply bg-primary/40;
+    background-color: var(--lesson-progress-past);
 }
 
 .lesson-progress > [data-state="now"] {
-    @apply bg-primary;
+    background-color: var(--lesson-progress-now);
 }
 
 .lesson-bar-row {
@@ -157,7 +160,7 @@ const tagLabel = computed(() => {
 }
 
 .lesson-back {
-    @apply size-11 shrink-0 rounded-[14px] flex items-center justify-center bg-foreground/5 text-foreground cursor-pointer transition-all duration-200 hover:bg-foreground/10 disabled:opacity-30 disabled:cursor-default;
+    @apply size-11 shrink-0 rounded-[14px] flex items-center justify-center bg-foreground/5 text-foreground cursor-pointer transition-all duration-200 hover:bg-foreground/10 disabled:cursor-default;
 }
 
 .lesson-replay {

@@ -297,3 +297,26 @@
     border-radius: 12px;
     box-shadow: 0 6px 18px color-mix(in srgb, var(--color-shadow) 16%, transparent);
 }
+
+/* The lesson bar (「說明欄重新設計」, version 3, the owner's pick 2026-12-05). Its strip as the design draws it: the
+   steps to come in the border colour, the ones passed a pale primary, this step's the primary, each a little
+   darker than the one before; the previous button fades on the first step; a nudged hint button is the primary
+   on its soft tint, inside the shared ring */
+[data-style="minimal"] [data-skin~="lesson-bar"] {
+    --lesson-progress-rest: var(--color-border);
+    --lesson-progress-past: color-mix(in srgb, var(--color-primary) 40%, var(--color-card));
+    --lesson-progress-now: var(--color-primary);
+}
+
+[data-style="minimal"] [data-skin~="lesson-progress"] {
+    border-radius: 2px;
+}
+
+[data-style="minimal"] [data-skin~="lesson-back"]:disabled {
+    opacity: 0.3;
+}
+
+[data-style="minimal"] [data-skin~="lesson-hint"][data-nudge] {
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+}

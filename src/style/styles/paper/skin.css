@@ -865,3 +865,29 @@
     border-radius: 5px 4px 6px 4px;
     box-shadow: 3px 4px 0 color-mix(in srgb, var(--color-foreground-secondary) 30%, transparent);
 }
+
+/* The lesson bar: its strip is ruled in the notebook's hand, the steps to come a thin pencil line, the ones passed
+   a full stroke of pale ink and this step's the primary's ink; the previous button fades on the first step; a
+   nudged hint button is written in the primary's ink on its soft wash, inside the ring */
+[data-style="paper"] [data-skin~="lesson-bar"] {
+    --lesson-progress-rest: transparent;
+    --lesson-progress-past: color-mix(in srgb, var(--color-primary) 40%, var(--color-card));
+    --lesson-progress-now: var(--color-primary);
+}
+
+[data-style="paper"] [data-skin~="lesson-progress"] {
+    border-radius: 2px 1px 2px 1px;
+}
+
+[data-style="paper"] [data-skin~="lesson-progress"][data-state="rest"] {
+    background-image: linear-gradient(transparent 1.25px, color-mix(in srgb, var(--color-foreground-secondary) 45%, transparent) 1.25px 2.75px, transparent 2.75px);
+}
+
+[data-style="paper"] [data-skin~="lesson-back"]:disabled {
+    opacity: 0.35;
+}
+
+[data-style="paper"] [data-skin~="lesson-hint"][data-nudge] {
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+}

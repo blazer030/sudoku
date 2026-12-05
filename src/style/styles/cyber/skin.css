@@ -1134,6 +1134,10 @@
 
 /* Reduced motion: no scaling or sliding; the press wash stays */
 @media (prefers-reduced-motion: reduce) {
+    [data-style="cyber"] [data-skin~="lesson-hint"][data-nudge="flash"] {
+        animation: none;
+    }
+
     [data-style="cyber"] [data-skin~="step-frame"][data-frame-joining]::before,
     [data-style="cyber"] [data-skin~="step-frame"][data-frame-joining]::after {
         animation: none;
@@ -1280,4 +1284,49 @@
     --coach-fill: var(--color-card);
     border-radius: 0;
     box-shadow: 0 0 3px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+/* The lesson bar: its strip is square, the steps to come an empty cyan outline, the ones passed a deep magenta and
+   this step's the magenta, glowing; the previous button's edge dims on the first step; a nudged hint button is lit
+   like a chosen piece (the clip would cut the shared ring off), and its edge and glow blink while motion is allowed */
+[data-style="cyber"] [data-skin~="lesson-bar"] {
+    --lesson-progress-rest: transparent;
+    --lesson-progress-past: color-mix(in srgb, var(--color-primary) 45%, var(--color-card));
+    --lesson-progress-now: var(--color-primary);
+}
+
+[data-style="cyber"] [data-skin~="lesson-progress"] {
+    border-radius: 0;
+}
+
+[data-style="cyber"] [data-skin~="lesson-progress"][data-state="rest"] {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
+[data-style="cyber"] [data-skin~="lesson-progress"][data-state="now"] {
+    box-shadow: 0 0 6px var(--color-primary);
+}
+
+[data-style="cyber"] [data-skin~="lesson-back"]:disabled {
+    --cyber-edge: color-mix(in srgb, var(--color-foreground-secondary) 30%, transparent);
+    opacity: 0.45;
+}
+
+[data-style="cyber"] [data-skin~="lesson-hint"][data-nudge] {
+    --cyber-edge: var(--color-primary);
+    --cyber-fill: var(--color-primary-light);
+    --cyber-glow: var(--cyber-lit-glow);
+    color: var(--color-primary-ink);
+    text-shadow: var(--cyber-lit-text-glow);
+}
+
+[data-style="cyber"] [data-skin~="lesson-hint"][data-nudge="flash"] {
+    animation: cyber-hint-nudge 0.9s steps(1) 3;
+}
+
+@keyframes cyber-hint-nudge {
+    50% {
+        --cyber-edge: var(--color-border);
+        --cyber-glow: transparent;
+    }
 }
