@@ -55,7 +55,6 @@
             >
                 <RotateCcw :size="18" />
             </button>
-            <span class="flex-1" />
             <button
                 v-if="hint !== null"
                 v-press
@@ -167,12 +166,17 @@ const tagLabel = computed(() => {
     @apply size-[30px] shrink-0 rounded-full flex items-center justify-center text-foreground-secondary cursor-pointer transition-all duration-200 hover:bg-foreground/5;
 }
 
+/* The hint and the main action keep to the right end: the first of them takes the row's free room as its margin */
 .lesson-hint-action {
-    @apply h-9 shrink-0 px-3 rounded-xl bg-foreground/6 text-foreground text-sm font-semibold whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-foreground/10 disabled:opacity-40 disabled:cursor-default;
+    @apply ml-auto h-9 shrink-0 px-3 rounded-xl bg-foreground/6 text-foreground text-sm font-semibold whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-foreground/10 disabled:opacity-40 disabled:cursor-default;
 }
 
 .lesson-primary-action {
-    @apply h-full shrink-0 ml-1 px-3.5 rounded-[14px] bg-primary text-on-primary text-[15px] font-semibold whitespace-nowrap cursor-pointer shadow-primary transition-all duration-200 hover:bg-primary-hover disabled:opacity-40 disabled:cursor-default disabled:shadow-none;
+    @apply h-full shrink-0 ml-auto px-3.5 rounded-[14px] bg-primary text-on-primary text-[15px] font-semibold whitespace-nowrap cursor-pointer shadow-primary transition-all duration-200 hover:bg-primary-hover disabled:opacity-40 disabled:cursor-default disabled:shadow-none;
+}
+
+.lesson-hint-action + .lesson-primary-action {
+    @apply ml-1;
 }
 
 @media (max-height: 719.98px) {
