@@ -813,3 +813,39 @@ describe("misses in a row", () => {
         expect(practiceReducer(placeStep, missed, { kind: "requestHint" }).missesInARow).toBe(0);
     });
 });
+
+describe("the cell a wrong tap was on", () => {
+    it("should keep the cell a tap was wrong on", () => {
+        const state = practiceReducer(placeStep, freshPracticeState(), tap(0, 5));
+
+        expect(state.feedback).not.toBeNull();
+        expect(state.missed).toEqual(cell(0, 5));
+    });
+
+    it("should forget it on a right tap", () => {
+        const missed = practiceReducer(placeStep, freshPracticeState(), tap(0, 5));
+
+        expect(practiceReducer(placeStep, missed, tap(2, 4)).missed).toBeNull();
+    });
+
+    it("should forget it on another wrong tap's cell", () => {
+        const missed = practiceReducer(placeStep, freshPracticeState(), tap(0, 5));
+
+        expect(practiceReducer(placeStep, missed, tap(4, 0)).missed).toEqual(cell(4, 0));
+    });
+
+    it("should forget it when a hint is asked for", () => {
+        const missed = practiceReducer(placeStep, freshPracticeState(), tap(0, 5));
+
+        expect(practiceReducer(placeStep, missed, { kind: "requestHint" }).missed).toBeNull();
+    });
+
+    it("should keep none for a wrong digit, which its cell shows", () => {
+        const fill = stepOfKind(RULES, "fill");
+        const chosen = practiceReducer(fill, freshPracticeState(), tap(0, 0));
+        const wrong = practiceReducer(fill, chosen, { kind: "pressDigit", digit: 1 });
+
+        expect(wrong.wrong).not.toBeNull();
+        expect(wrong.missed).toBeNull();
+    });
+});

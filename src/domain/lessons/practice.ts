@@ -29,6 +29,8 @@ export interface PracticeState {
     hintLevel: number;
     solved: boolean;
     feedback: PracticeFeedback | null;
+    /** The cell a tap that brought `feedback` was on; null for none, and for a wrong digit, which `wrong` holds. */
+    missed: CellReference | null;
     /** Actions in a row that brought a correcting message; one that moves the step on, or a hint, starts it again. */
     missesInARow: number;
 }
@@ -111,6 +113,7 @@ export const freshPracticeState = (): PracticeState => ({
     hintLevel: 0,
     solved: false,
     feedback: null,
+    missed: null,
     missesInARow: 0,
 });
 
@@ -310,7 +313,7 @@ const requestHint = (step: PracticeStep, state: PracticeState): PracticeState =>
     if (state.hintLevel >= hints.length) return state;
     const hintLevel = state.hintLevel + 1;
     const selects = hints[hintLevel - 1].selects;
-    return { ...state, hintLevel, selected: selects ?? state.selected, feedback: null, wrong: null };
+    return { ...state, hintLevel, selected: selects ?? state.selected, feedback: null, wrong: null, missed: null };
 };
 
 const tapCell = (step: PracticeStep, state: PracticeState, cell: CellReference): PracticeState => {
@@ -356,7 +359,7 @@ export const practiceReducer = (step: PracticeStep, state: PracticeState, action
 
 const reduce = (step: PracticeStep, state: PracticeState, action: PracticeAction): PracticeState => {
     // A new tap or key clears what the last one said; if it changes nothing else, the screen shows nothing new
-    const cleared: PracticeState = state.feedback === null && state.wrong === null ? state : { ...state, feedback: null, wrong: null };
+    const cleared: PracticeState = state.feedback === null && state.wrong === null ? state : { ...state, feedback: null, wrong: null, missed: null };
 
     switch (action.kind) {
         case "requestHint":
@@ -365,7 +368,10 @@ const reduce = (step: PracticeStep, state: PracticeState, action: PracticeAction
             return pressControl(step, state, cleared, action.control);
         case "pressDigit":
             return pressDigit(step, cleared, action.digit);
-        case "tapCell":
-            return tapCell(step, cleared, { row: action.row, column: action.column });
+        case "tapCell": {
+            const cell = { row: action.row, column: action.column };
+            const after = tapCell(step, cleared, cell);
+            return after.feedback === null ? after : { ...after, missed: cell };
+        }
     }
 };
