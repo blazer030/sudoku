@@ -51,7 +51,7 @@
 
 ## 6. 提示選單照遊戲
 
-- [ ] 6.1 實作「A lesson can show the hint menu」「A beat can frame one of the game's controls」「Filling in teaches the game's controls」（design：提示選單在課程裡照遊戲浮起） [after: 4.1]：
+- [x] 6.1 實作「A lesson can show the hint menu」「A beat can frame one of the game's controls」「Filling in teaches the game's controls」（design：提示選單在課程裡照遊戲浮起） [after: 4.1]：
   - 行為：「填數字與筆記」的 `hint` 那一步，整個課程畫面蓋一層 `lesson-hint-menu`：灰底（`data-skin="dialog-scrim"`）、`HintMenuCard` 在離底 24px 處水平置中（灰底與卡片和遊戲的 `HintMenuPopup.vue` 相同，位置離底 24px）、卡片下方一行 `lesson-tap-to-continue`。卡片內層 `inert` 且對輔助科技隱藏；外層接點擊，點灰底、卡片或對話框都往前一拍。課程的框框住卡片，不框「提示」控制鈕；對話框在卡片正上方、尾巴朝下。底部列被蓋住時不接受焦點，對話框可以用鍵盤前進。新增 i18n 鍵 `lessons.common.tapToContinue`（中：點任一處繼續；英：Tap anywhere to continue）。遊戲的提示選單不動。
   - 驗收：`LessonScreen.test.ts`：`hint` 那一步有 `lesson-hint-menu`、裡面有灰底和 `lesson-tap-to-continue`；框的對象是選單不是 `hint-button`；切換語言後那行字不同。遊戲的提示選單測試不改斷言就通過。dev server 用真的指標點擊（Playwright `page.mouse.click`）在 Chromium 驗證並回報：點「揭示一格」、點灰底蓋住的盤面、點底部列的位置，各自都只前進一拍、沒有揭示格子；390×844 上卡片下緣離視窗底 24px。
 
