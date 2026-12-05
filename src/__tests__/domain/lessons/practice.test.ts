@@ -1,4 +1,4 @@
-import { HIDDEN_SINGLE, RULES } from "@/domain/lessons/content/basicsAndEasy";
+import { FILLING_IN, HIDDEN_SINGLE, RULES } from "@/domain/lessons/content/basicsAndEasy";
 import type { FillStep, Lesson, LessonBoard, LessonStep, LightStep, NoteStep, PickStep, PlaceStep, RemoveStep, UndoStep } from "@/domain/lessons/Lesson";
 import { freshPracticeState, hintsFor, noteToUndo, playerNoteOrders, practiceReducer, writtenNotes, type PracticeState } from "@/domain/lessons/practice";
 import type { CellReference } from "@/domain/solver/SolveStep";
@@ -847,5 +847,14 @@ describe("the cell a wrong tap was on", () => {
 
         expect(wrong.wrong).not.toBeNull();
         expect(wrong.missed).toBeNull();
+    });
+});
+
+describe("a practice that offers no hint", () => {
+    it("should have none for Filling in's fill practice, though a fill step's hints come from its board", () => {
+        const fill = stepOfKind(FILLING_IN, "fill");
+
+        expect(fill.noHint).toBe(true);
+        expect(hintsFor(fill, freshPracticeState())).toEqual([]);
     });
 });

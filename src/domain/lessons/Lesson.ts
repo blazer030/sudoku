@@ -176,6 +176,8 @@ interface PracticeStepBase extends LessonStepBase {
     promptKey: string;
     successKey: string;
     hints: readonly LessonHint[];
+    /** Offers no hint at all, not even one worked out from the board, and so never nudges toward one; `hints` stays empty. */
+    noHint?: true;
 }
 
 /** The digit is known: tap the cell it goes in. */

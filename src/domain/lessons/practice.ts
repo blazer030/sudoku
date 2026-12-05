@@ -286,6 +286,7 @@ const lookingForFill = (step: FillStep, state: PracticeState): Assignment | null
 
 /** A step's hints, weakest first. A fill step's come from the board as it stands, so they never name a filled cell. */
 export const hintsFor = (step: PracticeStep, state: PracticeState): readonly LessonHint[] => {
+    if (step.noHint === true) return [];
     if (step.kind !== "fill") return step.hints;
     if (step.hints.length > 0) return step.hints;
 

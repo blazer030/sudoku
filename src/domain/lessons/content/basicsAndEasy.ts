@@ -68,7 +68,8 @@ export const FILLING_IN: Lesson = {
             areaKey: key("fillingIn", "fillArea"),
             promptKey: key("fillingIn", "fillPrompt"),
             successKey: key("fillingIn", "fillSuccess"),
-            hints: [{ textKey: key("fillingIn", "fillHint"), marks: { lit: [at(3, 4)] }, selects: at(3, 4) }],
+            hints: [],
+            noHint: true,
         },
         {
             kind: "show",
@@ -88,6 +89,7 @@ export const FILLING_IN: Lesson = {
             promptKey: key("fillingIn", "lightPrompt"),
             successKey: key("fillingIn", "lightSuccess"),
             hints: [],
+            noHint: true,
         },
         {
             kind: "show",
@@ -111,10 +113,8 @@ export const FILLING_IN: Lesson = {
             digits: [2, 7],
             promptKey: key("fillingIn", "notePrompt"),
             successKey: key("fillingIn", "noteSuccess"),
-            hints: [
-                { textKey: key("fillingIn", "noteHintToggle") },
-                { textKey: key("fillingIn", "noteHintCell"), marks: { lit: [at(3, 3)] } },
-            ],
+            hints: [],
+            noHint: true,
         },
         {
             kind: "show",
@@ -133,7 +133,8 @@ export const FILLING_IN: Lesson = {
             cell: at(3, 3),
             promptKey: key("fillingIn", "undoPrompt"),
             successKey: key("fillingIn", "undoSuccess"),
-            hints: [{ textKey: key("fillingIn", "undoHint") }],
+            hints: [],
+            noHint: true,
         },
         {
             kind: "show",

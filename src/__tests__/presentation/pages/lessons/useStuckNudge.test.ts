@@ -1,5 +1,5 @@
 import { effectScope, nextTick } from "vue";
-import { HIDDEN_SINGLE } from "@/domain/lessons/content/basicsAndEasy";
+import { FILLING_IN, HIDDEN_SINGLE } from "@/domain/lessons/content/basicsAndEasy";
 import type { Lesson } from "@/domain/lessons/Lesson";
 import { useLessonSession } from "@/presentation/pages/lessons/useLessonSession";
 import { STUCK_IDLE_MS, useStuckNudge } from "@/presentation/pages/lessons/useStuckNudge";
@@ -151,5 +151,19 @@ describe("useStuckNudge", () => {
         expect(session.practice.value.missesInARow).toBe(3);
         expect(nudged.value).toBe(false);
         stop();
+    });
+
+    it("should never nudge on a practice that offers no hint", async () => {
+        const scope = effectScope();
+        const nudged = scope.run(() => {
+            const session = useLessonSession(FILLING_IN);
+            session.goTo(FILLING_IN.steps.findIndex(step => step.kind === "fill"));
+            return useStuckNudge(session);
+        });
+        await nextTick();
+        vi.advanceTimersByTime(STUCK_IDLE_MS * 3);
+
+        expect(nudged?.value).toBe(false);
+        scope.stop();
     });
 });

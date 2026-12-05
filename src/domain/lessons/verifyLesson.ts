@@ -156,5 +156,8 @@ export const verifyLessonStep = (step: LessonStep, earlier: readonly LessonStep[
         .filter(({ cell, digit }) => answer[cell.row][cell.column] !== digit)
         .forEach(({ cell, digit }) => problems.push(`Row ${cell.row}, column ${cell.column} is shown as ${digit}, not its answer`));
     problems.push(...verifyNotes(step, earlier));
+    if (step.kind !== "show" && step.kind !== "done" && step.noHint === true && step.hints.length > 0) {
+        problems.push(`${step.promptKey} offers no hint, yet carries ${step.hints.length}`);
+    }
     return problems;
 };

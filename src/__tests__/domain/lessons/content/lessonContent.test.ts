@@ -116,8 +116,14 @@ const foundBefore = (lesson: Lesson, step: PracticeStep): readonly CellReference
         .flatMap(earlier => (earlier.kind === "pick" && earlier.stage === step.stage ? earlier.targets : []));
 
 const solveFill = (step: PracticeStep): PracticeState => {
-    // A fill step's hints lead to a next move until it is solved, which is what a stuck player gets
+    // A fill step's hints lead to a next move until it is solved, which is what a stuck player gets; one that offers
+    // no hint has its one cell to fill named by its area
     let state = freshPracticeState();
+    if (step.kind === "fill" && step.noHint === true) {
+        const [cell] = step.area ?? [];
+        state = practiceReducer(step, state, { kind: "tapCell", row: cell.row, column: cell.column });
+        return practiceReducer(step, state, { kind: "pressDigit", digit: fillDigit(state, step) });
+    }
     for (let move = 0; move < 20 && !state.solved; move++) {
         for (let use = 0; use < 4; use++) state = practiceReducer(step, state, { kind: "requestHint" });
         const selected = state.selected;
@@ -1215,5 +1221,20 @@ describe("Claiming's practices", () => {
             "lookAtLine", "boxTaken", "notOneBox",
             "pick follow", "remove follow", "pick alone", "remove alone", "done",
         ]);
+    });
+});
+
+describe("the Filling in lesson's practices", () => {
+    const practices = LESSONS.fillingIn.steps.filter(isPractice);
+
+    it("should all offer no hint, as their prompts already name what to press", () => {
+        expect(practices).toHaveLength(4);
+        practices.forEach(step => { expect(step.noHint, step.promptKey).toBe(true); });
+    });
+
+    it("should fail the check when a practice that offers no hint carries hints", () => {
+        const [fill] = practices;
+
+        expect(verifyLessonStep({ ...fill, hints: [{ textKey: "lessons.common.nudge" }] })).not.toEqual([]);
     });
 });

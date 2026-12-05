@@ -711,6 +711,24 @@ describe("LessonScreen", () => {
         expect(explanation(wrapper)).not.toBe(before);
     });
 
+    describe("a practice that offers no hint", () => {
+        it.each([1, 3, 5, 7])("should show no hint button on Filling in's step %i, counted from 0", async (step) => {
+            const wrapper = mountScreen(LESSONS.fillingIn);
+            await walkFillingIn(wrapper, step);
+
+            expect(primary(wrapper).attributes("disabled")).toBeDefined();
+            expect(wrapper.find("[data-testid='lesson-secondary']").exists()).toBe(false);
+        });
+
+        it("should show the hint button on Hidden Single's practice", () => {
+            const place = LESSONS.hiddenSingle.steps.find(step => step.kind === "place");
+            if (place === undefined) throw new Error("Hidden Single has a place practice");
+            const wrapper = mountScreen({ id: "hiddenSingle", steps: [place] });
+
+            expect(wrapper.find("[data-testid='lesson-secondary']").exists()).toBe(true);
+        });
+    });
+
     describe("pointing a stuck player to the hint", () => {
         const nudgeText = () => i18n.global.messages.value.en.lessons.common.nudge;
         // Row 1, column 6 is empty, but column 6 has a 3
