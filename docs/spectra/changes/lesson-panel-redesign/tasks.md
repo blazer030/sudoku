@@ -24,7 +24,7 @@
 - [x] 3.2 每一句指哪裡（規格「The bubble points at the board or stands above the bar」的目標表） [after: 2.1, 3.1]：
   - 行為：`resolveCoachTarget` 涵蓋 design「對話框指著盤面，還是固定在底部列上方」那張表的每一列：整段講解（有標示指 `pattern` 最下最右一格，依序退到 `framed`、`answers`、`lit`、`targets`、`range`；沒有標示是固定）、用控制鈕做的練習（那顆控制鈕）、其他練習的題目（`tapHere`、框或範圍、都沒有就固定）、答錯（`missed` 或 `wrong.cell`）、提示（提示的 `lit`、`range`）、解完（最後答對的格子）。
   - 驗收：`coachTarget.test.ts` 逐列一個案例，用真的課程步驟（規則第 1 步、唯一候選數的跟著做、隱藏唯一數的自己找、宮區塊摒除點兩格的練習、填數字與筆記的筆記練習）。`lessonContent.test.ts` 新增：17 課每一步（含每個練習的初始狀態）都解得出目標；標了 `controls` 的步驟不會解成固定位置。
-- [ ] 3.3 實作「Every sentence is told in the bubble」「One message at a time」「Wrong answers explain themselves」「Nudge toward the hint when stuck」的對話框部分（design：句子全部由對話框說，說明欄拿掉） [after: 3.2]：
+- [x] 3.3 實作「Every sentence is told in the bubble」「One message at a time」「Wrong answers explain themselves」「Nudge toward the hint when stuck」的對話框部分（design：句子全部由對話框說，說明欄拿掉） [after: 3.2]：
   - 行為：完成步驟以外的每一步，畫面上恰好一個 `lesson-coach`。整段講解說那一步的句子；練習說題目（`lesson-prompt`），題目下方最多一行：答錯（`lesson-wrong`，`role="alert"`，錯誤色加圖示）、提示（`lesson-hint`，primary 加圖示）或提醒句（`lesson-nudge`）；答錯同時在提醒時，提醒句接在答錯那一行裡；提示出現時不接提醒句；解完整個換成成功句。對話框不顯示拍數（移除 `number`、`count`）。講解的對話框是按鈕、點了往前一拍；練習的對話框不是按鈕、不接受焦點。對話框帶 `data-place="board"` 或 `"docked"`；固定位置時沒有尾巴元素。位置用 3.1、3.2 的結果，視窗、語言、風格、數字鍵開關改變時重新放。
   - 這個任務做完時說明欄還在（下一組才拿掉），同一句話暫時兩邊都有。
   - 驗收：`LessonScreen.test.ts` 新增（先失敗後通過）：規則第 1 步有對話框且文字是那一步的句子；練習點錯後對話框裡同時有題目和 `lesson-wrong`；要求提示後只剩題目和 `lesson-hint`；解完只有成功句；X-Wing `caseOne` 的對話框沒有「1/2」；練習的對話框不是 `button`；切換語言後對話框的字不同；隱藏唯一數自己找的題目是 `data-place="docked"`。dev server 在 390×844 和 375×667 截圖回報：唯一候選數跟著做（數字鍵開著）、隱藏唯一數自己找（題目、答錯）、X 鏈第 3 步，對話框沒蓋到數字鍵和要看的格子。
