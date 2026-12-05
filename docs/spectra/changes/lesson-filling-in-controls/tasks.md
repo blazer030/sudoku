@@ -79,6 +79,18 @@
     - 宮區塊摒除第一步是 `lookAtBox`、共 8 步。
     - 其他課（`hiddenSingle`、`pointing`、`claiming`）在 390×844、375×667、768×1024 逐元素和改動前的版本（b484986f）比對，矩形相同。
     - 在 375×667 量第 5–9 步與第 11 步說明欄看得到的高度與行數，連同截圖回報 owner，不修。
-- [ ] 5.3 部署 NAS 測試站給 owner 試用（規劃 session） [after: 5.2]：
+- [x] 5.3 部署 NAS 測試站給 owner 試用（規劃 session） [after: 5.2]：
   - 行為：NAS 測試站是這個 change 的版本，develop 沒有 push。
   - 驗收：回報 NAS 上版本的 commit 雜湊；owner 試用確認後才勾選。
+
+## 6. 復原跟著玩家寫的順序（owner 2026-12-05 試用後追加）
+
+- [ ] 6.1 復原拿掉玩家最後寫的那個（開發 session；design：復原拿掉的是玩家最後寫的那個） [after: 5.3]：
+  - 行為：筆記練習先寫 7 再寫 2 的玩家，`undo` 講解顯示 2 和 7，復原練習的題目說的是 2，按「復原」後剩 7，`hint` 與完成步驟都顯示 7；先寫 2 再寫 7 的玩家，每一步和現在相同（題目說 7，最後剩 2）。筆記練習之後的步驟，盤面在同一格帶的筆記不是那個練習 `digits` 從頭開始的幾個時，`verifyLesson` 判定失敗。
+  - 驗收：
+    - 規格範例「the undo practice」七列各有測試（`practice.test.ts` 用 `it.each`）；情境「Undo takes away what the player wrote last」在 `LessonScreen.test.ts` 走完第 6–11 步驗證兩種順序；情境「A later board's notes out of the practice's order fail the check」在 `verifyLesson` 的測試裡。
+    - 題目的數字用參數帶入，測試只驗題目文字包含那個數字、換順序後數字跟著換，不比對整句文案；中英文都有 `{digit}`。
+    - `npx vitest run` 全過、`npx vue-tsc --noEmit` 與 `npm run lint` 無錯；行為性變更單獨 commit。
+- [ ] 6.2 瀏覽器複驗並重新部署 NAS（規劃 session） [after: 6.1]：
+  - 行為：測試站是含 6.1 的版本，develop 沒有 push。
+  - 驗收：dev server 用真的指標點擊走兩種順序（先 2 後 7、先 7 後 2），第 6–11 步的筆記、題目數字符合規格範例；390×844 每一步盤面位置與 6.1 之前相同；回報 NAS 上版本的 commit 雜湊。

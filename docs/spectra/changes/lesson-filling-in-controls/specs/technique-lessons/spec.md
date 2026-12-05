@@ -60,17 +60,26 @@ An explanation step marked to show the hint menu SHALL show the game's hint menu
 ### Requirement: A practice can ask for undo
 An undo practice SHALL open with notes already written in its cell and SHALL be solved when the player presses the Undo control once, which removes the note written last. Tapping a cell SHALL change nothing and bring no message. Its hint SHALL have one level, as its prompt names the control. A lesson board SHALL be able to come with written notes in named cells, drawn as the game draws notes, apart from the candidates a board lists by itself. The check of the lesson content SHALL fail when such a note is not a candidate of its cell, and when an undo practice's cell comes with no note.
 
+Where a note practice earlier in the lesson wrote the cell, the notes a later board comes with there SHALL follow the order the player wrote them in: a board that comes with n notes in that cell SHALL show the first n digits the player wrote, so the undo practice removes the digit the player wrote last, and every step after it shows what is left. The undo practice's prompt SHALL name the digit that will go. The check of the lesson content SHALL fail when the notes a later board comes with in that cell are not the note practice's digits, in its order, from the first.
+
 #### Scenario: One press takes the last note away
-- **WHEN** the player presses Undo on Filling in's undo practice
+- **WHEN** the player wrote 2 and then 7 on the notes practice and presses Undo on Filling in's undo practice
 - **THEN** row 3, column 3 shows only the note 2, the practice is solved, and its success message is shown
 
 ##### Example: the undo practice
-| State | Notes in row 3, column 3 | Solved |
-| ----- | ------------------------ | ------ |
-| on entering the step | 2 and 7 | no |
-| after tapping any cell | 2 and 7 | no |
-| after one press of Undo | 2 | yes |
-| after another press of Undo | 2 | yes |
+| Written on the notes practice | State | Prompt names | Notes in row 3, column 3 | Solved |
+| ----------------------------- | ----- | ------------ | ------------------------ | ------ |
+| 2, then 7 | on entering the step | 7 | 2 and 7 | no |
+| 2, then 7 | after tapping any cell | 7 | 2 and 7 | no |
+| 2, then 7 | after one press of Undo | — | 2 | yes |
+| 2, then 7 | after another press of Undo | — | 2 | yes |
+| 7, then 2 | on entering the step | 2 | 2 and 7 | no |
+| 7, then 2 | after one press of Undo | — | 7 | yes |
+| 7, then 2 | after another press of Undo | — | 7 | yes |
+
+#### Scenario: A later board's notes out of the practice's order fail the check
+- **WHEN** a note practice writes 2 and 7 in a cell and a later step's board comes with only the note 7 there
+- **THEN** the check of that lesson step fails
 
 #### Scenario: A note that is not a candidate fails the check
 - **WHEN** a lesson board comes with the note 8 written in a cell whose row already holds an 8
@@ -87,9 +96,9 @@ After its first four steps Filling in SHALL go on, as the owner laid it out on t
 - **WHEN** the player taps row 3, column 3 and presses 2 on the notes practice without turning Notes on
 - **THEN** nothing is written, and the panel says to turn Notes on first
 
-#### Scenario: Undo's board does not follow the notes practice
-- **WHEN** the player wrote 7 before 2 on the notes practice and moves on to `undo`
-- **THEN** row 3, column 3 shows 2 and 7, and the undo practice after it removes the 7
+#### Scenario: Undo takes away what the player wrote last
+- **WHEN** the player wrote 7 before 2 on the notes practice and moves on
+- **THEN** `undo` shows 2 and 7 in row 3, column 3, the undo practice's prompt names the 2 and its press of Undo leaves the 7, and `hint` and the closing step show the 7
 
 #### Scenario: The settings are shown where the board was
 - **WHEN** the player moves on from `hint`
@@ -106,10 +115,10 @@ After its first four steps Filling in SHALL go on, as the owner laid it out on t
 | 5 `notes`, beat 2 | explanation | shown | the Notes control | none |
 | 6 | guided, write 2 and 7 | shown, Notes responds | row 3, column 3 | what the player writes |
 | 7 `undo` | explanation | shown | the Undo control | 2 and 7 |
-| 8 | guided, press Undo | shown, Undo responds | the Undo control | 2 and 7, then 2 |
-| 9 `hint` | explanation | shown, hint menu above it | the Hint control | 2 |
+| 8 | guided, press Undo | shown, Undo responds | the Undo control | 2 and 7, then the one written first |
+| 9 `hint` | explanation | shown, hint menu above it | the Hint control | the one written first |
 | 10 `autoNotes`, beats 1 to 3 | explanation on the Settings screen | place kept, not shown | Auto Notes at Start; Auto-Clear Notes; both | — |
-| 11 | closing | shown | none | 2 |
+| 11 | closing | shown | none | the one written first |
 
 ## MODIFIED Requirements
 
