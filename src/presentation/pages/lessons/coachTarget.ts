@@ -30,17 +30,32 @@ const DOCKED: CoachTarget = { kind: "docked" };
 const lowestRightmost = (cells: readonly CellReference[]): CellReference | undefined =>
     (cells.length === 0 ? undefined : [...cells].sort((first, second) => second.row - first.row || second.column - first.column)[0]);
 
+// The cell that stands for a frame or a range: the middle of its lowest row (of an even number, the one right of the
+// middle), so a tail pointing at a whole box or row sits under the middle of it
+const middleOfLowestRow = (cells: readonly CellReference[]): CellReference | undefined => {
+    if (cells.length === 0) return undefined;
+    const lowest = Math.max(...cells.map(({ row }) => row));
+    const row = cells.filter(cell => cell.row === lowest).sort((first, second) => first.column - second.column);
+    return row[Math.floor(row.length / 2)];
+};
+
 const lastOf = <Item>(items: readonly Item[]): Item | undefined => (items.length === 0 ? undefined : items[items.length - 1]);
 
 const pointing = (point: CellReference | undefined, avoid: readonly CellReference[]): CoachTarget =>
     (point === undefined ? DOCKED : { kind: "cells", point, avoid });
 
-// An explanation told at once: its pattern's lowest cell, or else its frame's, answers', lit cells', targets' or range's
+// An explanation told at once: its pattern's lowest cell, or else its frame's middle, its answers', lit cells' or
+// targets' lowest cell, or its range's middle
 const explanationTarget = (marks: StepMarks): CoachTarget => {
     const answers = (marks.answers ?? []).map(({ cell }) => cell);
-    const point = [marks.pattern, marks.framed, answers, marks.lit, marks.targets, marks.range]
-        .map(cells => lowestRightmost(cells ?? []))
-        .find(cell => cell !== undefined);
+    const point = [
+        lowestRightmost(marks.pattern ?? []),
+        middleOfLowestRow(marks.framed ?? []),
+        lowestRightmost(answers),
+        lowestRightmost(marks.lit ?? []),
+        lowestRightmost(marks.targets ?? []),
+        middleOfLowestRow(marks.range ?? []),
+    ].find(cell => cell !== undefined);
     const links = (marks.links ?? []).flatMap(({ from, to }) => [from, to]);
     return pointing(point, [...(marks.range ?? []), ...(marks.pattern ?? []), ...(marks.framed ?? []), ...answers, ...links]);
 };
@@ -50,11 +65,11 @@ const explanationTarget = (marks: StepMarks): CoachTarget => {
 const practiceArea = (marks: StepMarks, selected: CellReference | null): CellReference[] =>
     [...(marks.framed ?? []), ...(marks.range ?? []), ...(marks.tapHere ?? []), ...(selected === null ? [] : [selected])];
 
-// A practice's prompt: the first cell it asks to be tapped, or else its frame's or range's lowest cell
+// A practice's prompt: the first cell it asks to be tapped, or else the middle of its frame's or range's lowest row
 const promptTarget = (marks: StepMarks, area: readonly CellReference[]): CoachTarget => {
     const tapHere = marks.tapHere ?? [];
     if (tapHere.length > 0) return pointing(tapHere[0], area);
-    return pointing(lowestRightmost(marks.framed ?? marks.range ?? []), area);
+    return pointing(middleOfLowestRow(marks.framed ?? marks.range ?? []), area);
 };
 
 // The cell answered last: placed, picked or removed, whichever the practice does
@@ -85,7 +100,7 @@ export const resolveCoachTarget = ({ step, beat, practice, hint }: CoachTargetIn
     }
     if (hint !== null) {
         const shown = [...(hint.marks?.lit ?? []), ...(hint.marks?.range ?? [])];
-        const point = lowestRightmost(hint.marks?.lit ?? []) ?? lowestRightmost(hint.marks?.range ?? []);
+        const point = lowestRightmost(hint.marks?.lit ?? []) ?? middleOfLowestRow(hint.marks?.range ?? []);
         return point === undefined ? prompt : pointing(point, [...shown, ...area]);
     }
     return prompt;

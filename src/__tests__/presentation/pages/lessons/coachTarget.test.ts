@@ -58,10 +58,10 @@ describe("resolveCoachTarget", () => {
     });
 
     describe("an explanation told at once", () => {
-        it("should point Rules' first step at row 5's last cell, keeping clear of the row", () => {
+        it("should point Rules' first step at row 5's middle cell, keeping clear of the row", () => {
             const result = target(RULES.steps[0]);
 
-            expect(pointsAt(result)).toEqual(cell(4, 8));
+            expect(pointsAt(result)).toEqual(cell(4, 4));
             expect(result?.kind === "cells" ? result.avoid : []).toHaveLength(9);
         });
 
@@ -132,8 +132,23 @@ describe("resolveCoachTarget", () => {
             expect(pointsAt(target(alone, missed))).toEqual(cell(0, 0));
         });
 
-        it("should point Pointing's guided pick of two cells at the framed box's lowest cell", () => {
-            expect(pointsAt(target(practiceOf(LESSONS.pointing, "pick", "follow")))).toEqual(cell(8, 8));
+        // Pointing a bubble at a whole box or row puts its tail under the middle of it, not its right end
+        it("should point Pointing's guided pick of two cells at the middle cell of the framed box's lowest row", () => {
+            expect(pointsAt(target(practiceOf(LESSONS.pointing, "pick", "follow")))).toEqual(cell(8, 7));
+        });
+
+        it("should point a practice framing box 2 at the middle cell of the box's lowest row", () => {
+            const boxPractice = HIDDEN_SINGLE.steps[13];
+
+            expect(boxPractice.kind === "place" ? boxPractice.marks.framed : null).toHaveLength(9);
+            expect(pointsAt(target(boxPractice))).toEqual(cell(2, 4));
+        });
+
+        it("should point a practice framing row 7 at the row's middle cell", () => {
+            const rowPractice = HIDDEN_SINGLE.steps[14];
+
+            expect(rowPractice.kind === "place" ? rowPractice.marks.framed?.every(({ row }) => row === 6) : null).toBe(true);
+            expect(pointsAt(target(rowPractice))).toEqual(cell(6, 4));
         });
 
         it("should point Filling in's notes practice at the Notes control throughout", () => {
