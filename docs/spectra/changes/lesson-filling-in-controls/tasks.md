@@ -85,7 +85,7 @@
 
 ## 6. 復原跟著玩家寫的順序（owner 2026-12-05 試用後追加）
 
-- [ ] 6.1 復原拿掉玩家最後寫的那個（開發 session；design：復原拿掉的是玩家最後寫的那個） [after: 5.3]：
+- [x] 6.1 復原拿掉玩家最後寫的那個（開發 session；design：復原拿掉的是玩家最後寫的那個） [after: 5.3]：
   - 行為：筆記練習先寫 7 再寫 2 的玩家，`undo` 講解顯示 2 和 7，復原練習的題目說的是 2，按「復原」後剩 7，`hint` 與完成步驟都顯示 7；先寫 2 再寫 7 的玩家，每一步和現在相同（題目說 7，最後剩 2）。筆記練習之後的步驟，盤面在同一格帶的筆記不是那個練習 `digits` 從頭開始的幾個時，`verifyLesson` 判定失敗。
   - 驗收：
     - 規格範例「the undo practice」七列各有測試（`practice.test.ts` 用 `it.each`）；情境「Undo takes away what the player wrote last」在 `LessonScreen.test.ts` 走完第 6–11 步驗證兩種順序；情境「A later board's notes out of the practice's order fail the check」在 `verifyLesson` 的測試裡。
