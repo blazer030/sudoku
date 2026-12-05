@@ -45,7 +45,7 @@
 - [x] 5.1 實作「Skipping to the end」與「The lesson bar and the skip dialog in each style's own hand」的確認框部分（design：跳到完成先問一句，確認後算完成） [after: 4.1]：
   - 行為：標題列右邊有 `lesson-skip`（完成步驟沒有）。這一課還沒上完時按下開確認框 `lesson-skip-dialog`（新元件 `LessonSkipDialog.vue`，用 `DialogShell`，圖示 `SkipForward`）；`lesson-skip-confirm` → 完成步驟、完成卡片、`lessonStore.finish`；`lesson-skip-cancel`、點灰底、系統返回鍵 → 關掉、留在原本那一拍。已經上完的課按下直接到完成步驟。i18n 新增 `lessons.common.skip` 的 `action`、`title`、`body`、`confirm`、`cancel`，句子照 design 的表。圖示若還沒在 `components/icon` 匯出，照「Icons」的做法九種風格補上。
   - 驗收：`LessonScreen.test.ts` 新增（先失敗後通過）：沒上完的課按 `lesson-skip` 再確認 → `lessonStore.isFinished` 為真且完成卡片出現；按取消 → 還在同一拍、`isFinished` 為假；已上完的課按 `lesson-skip` 沒有確認框、直接完成；沒解完的練習上按了確認也到完成；切換語言後確認框的字不同；完成步驟沒有 `lesson-skip`。`dialogScrims.test.ts` 把新的確認框納入。九種風格各截一張確認框回報。
-- [ ] 5.2 實作「The lesson header's short name」（design：英文標題列用短標題） [after: 5.1]：
+- [x] 5.2 實作「The lesson header's short name」（design：英文標題列用短標題） [after: 5.1]：
   - 行為：i18n 加 `lessons.shortNames`，英文只有 `xyzWing: "XYZ & WXYZ-Wing"`。課程畫面的標題列有短標題就用短標題，否則用全名；課程清單和完成卡片用全名。標題在「返回」和「跳到完成」之間置中。
   - 驗收：`LessonScreen.test.ts`：英文下 `xyzWing` 的 `lesson-title` 是短標題、中文下是全名；`LessonList.test.ts` 的清單仍是全名。dev server 在 375 寬、英文量 17 課的標題列：標題和左右兩邊至少隔 8px，回報數字。
 
