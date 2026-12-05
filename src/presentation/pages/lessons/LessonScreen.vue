@@ -7,7 +7,10 @@
         data-skin="page"
         data-testid="lesson-screen"
     >
-        <div class="grid grid-cols-[1fr_auto_1fr] items-center shrink-0">
+        <div
+            class="grid grid-cols-[1fr_auto_1fr] items-center shrink-0"
+            data-testid="lesson-header"
+        >
             <button
                 class="flex items-center gap-2 cursor-pointer justify-self-start"
                 data-testid="back-button"
@@ -146,25 +149,69 @@
             @laid-out="sceneLayouts++"
         />
 
-        <!-- A beat's bubble lies on its own layer over the whole screen, outside the board and its clip (cyber's), so it
-             can stand past the board's edge -->
+        <!-- The bubble lies on its own layer over the whole screen, outside the board and its clip (cyber's), so it can
+             stand past the board's edge, or docked above the bar -->
         <div
             aria-live="polite"
             class="absolute inset-0 z-30 pointer-events-none"
             data-testid="lesson-coach-layer"
         >
             <LessonCoach
-                v-if="session.currentBeat.value !== null"
+                v-if="!isDone"
                 :key="`${session.stepIndex.value}-${session.beats.current.value}`"
                 :animated="session.beats.forwards.value && motionAllowed()"
-                :count="session.beats.count.value"
-                :data-cell="'points' in session.currentBeat.value ? `${session.currentBeat.value.points.row}-${session.currentBeat.value.points.column}` : undefined"
-                :number="session.beats.current.value"
+                :data-cell="beatCell"
+                :dock="coachPlacement.dock.value"
+                :interactive="session.step.value.kind === 'show'"
                 :placement="coachPlacement.placement.value"
-                :text="t(session.currentBeat.value.textKey)"
                 :width="coachPlacement.width.value"
                 @advance="advanceFromBubble"
-            />
+            >
+                <template v-if="promptText !== null">
+                    <span data-testid="lesson-prompt">{{ promptText }}</span>
+                    <span
+                        v-if="session.message.value.kind === 'wrong'"
+                        class="lesson-coach-line text-error"
+                        data-testid="lesson-wrong"
+                        role="alert"
+                    >
+                        <CircleAlert
+                            :size="15"
+                            class="lesson-coach-icon"
+                        />
+                        <span>{{ messageText }}<span
+                            v-if="nudgeText !== null"
+                            class="ms-1 text-foreground"
+                            data-testid="lesson-nudge"
+                        >{{ nudgeText }}</span></span>
+                    </span>
+                    <span
+                        v-else-if="session.message.value.kind === 'hint'"
+                        class="lesson-coach-line text-primary"
+                        data-testid="lesson-hint"
+                    >
+                        <Lightbulb
+                            :size="15"
+                            class="lesson-coach-icon"
+                        />
+                        <span>{{ messageText }}</span>
+                    </span>
+                    <span
+                        v-else-if="nudgeText !== null"
+                        class="lesson-coach-line lesson-coach-nudge"
+                        data-testid="lesson-nudge"
+                    >
+                        <Lightbulb
+                            :size="15"
+                            class="lesson-coach-icon"
+                        />
+                        <span>{{ nudgeText }}</span>
+                    </span>
+                </template>
+                <template v-else>
+                    {{ messageText }}
+                </template>
+            </LessonCoach>
         </div>
 
         <LessonCompleteDialog
@@ -191,7 +238,7 @@ import BoardFrame from "@/presentation/components/board-frame/BoardFrame.vue";
 import Cell from "@/presentation/components/board-cell/Cell.vue";
 import SudokuBoard from "@/presentation/components/sudoku-board/SudokuBoard.vue";
 import FloatingDigitPad from "@/presentation/components/floating-digit-pad/FloatingDigitPad.vue";
-import { ChevronLeft } from "@/presentation/components/icon";
+import { ChevronLeft, CircleAlert, Lightbulb } from "@/presentation/components/icon";
 import StepLinkOverlay from "@/presentation/components/step-presentation/StepLinkOverlay.vue";
 import { useMotionAllowed } from "@/presentation/composables/useMotionAllowed";
 import { useDifficultyLabel } from "@/presentation/i18n/difficultyLabels";
@@ -265,14 +312,15 @@ const beatSentences = computed((): { text: string; now: boolean }[] | null => {
 const screen = useTemplateRef<HTMLElement>("screen");
 const bubbleElement = () => screen.value?.querySelector<HTMLElement>("[data-testid='lesson-coach']") ?? null;
 
-// Each beat brings a bubble of its own, so a keyboard's focus on the bubble goes on to the next beat's, and to Next
-// once the step's beats are told
+// Each beat brings a bubble of its own, so a keyboard's focus on the bubble goes on to the next beat's or the next
+// explanation's, and to Next where a practice comes, whose bubble takes no focus
 const advanceFromBubble = async () => {
     const hadFocus = document.activeElement !== null && document.activeElement === bubbleElement();
     session.next();
     if (!hadFocus) return;
     await nextTick();
-    (bubbleElement() ?? screen.value?.querySelector<HTMLElement>("[data-testid='lesson-primary']"))?.focus();
+    const bubble = bubbleElement();
+    (bubble?.tagName === "BUTTON" ? bubble : screen.value?.querySelector<HTMLElement>("[data-testid='lesson-primary']"))?.focus();
 };
 const settingsStore = useSettingsStore();
 const boardPlace = useBoardPlace(screen, () => session.settingsScene.value !== null);
@@ -292,7 +340,11 @@ const coachPlacement = useCoachPlacement({
     target: coachTarget,
     cellViews: session.cellViews,
     links,
-    alsoWatch: [locale, () => settingsStore.style, sceneLayouts, controlLayouts],
+    alsoWatch: [locale, () => settingsStore.style, sceneLayouts, controlLayouts, session.padCell],
+});
+const beatCell = computed(() => {
+    const beat = session.currentBeat.value;
+    return beat !== null && "points" in beat ? `${beat.points.row}-${beat.points.column}` : undefined;
 });
 
 const frameTarget = computed((): CellReference | null =>
@@ -316,6 +368,13 @@ const messageText = computed(() => {
     if (message.kind === "wrong") return feedbackText(message.feedback);
     if (message.kind === "hint") return t(message.hint.textKey, message.hint.params ?? {});
     return t(message.key, message.params ?? {});
+});
+
+// An unsolved practice's prompt, which its bubble keeps above whatever else it says; null elsewhere
+const promptText = computed((): string | null => {
+    const prompt = session.prompt.value;
+    if (prompt === null || session.practice.value.solved) return null;
+    return t(prompt.key, prompt.params ?? {});
 });
 
 const stuck = useStuckNudge(session);
@@ -388,6 +447,21 @@ const handleSecondary = () => { session.requestHint(); };
 </script>
 
 <style scoped>
+.lesson-coach-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.lesson-coach-icon {
+    flex: none;
+    margin-top: 3px;
+}
+
+.lesson-coach-nudge {
+    color: var(--lesson-nudge, var(--color-foreground));
+}
+
 /* A step told on the Settings screen hides the board, its style's frame too, in its place */
 [data-scene="settings"] :deep(:is([data-testid="board-frame"], [data-skin~="board"])) {
     visibility: hidden;

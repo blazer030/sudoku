@@ -714,6 +714,94 @@ describe("LessonScreen", () => {
         expect(explanation(wrapper)).not.toBe(before);
     });
 
+    describe("the bubble tells every sentence", () => {
+        const bubble = (wrapper: Screen) => wrapper.get("[data-testid='lesson-coach']");
+        const solveHere = async (wrapper: Screen) => { await tap(wrapper, 2, 4); };
+
+        it("should tell an explanation told at once, once", () => {
+            const wrapper = mountScreen(LESSONS.rules);
+
+            expect(wrapper.findAll("[data-testid='lesson-coach']")).toHaveLength(1);
+            expect(bubble(wrapper).text()).toBe(i18n.global.t("lessons.content.rules.row"));
+            expect(bubble(wrapper).element.tagName).toBe("BUTTON");
+        });
+
+        it("should keep a practice's prompt, with the reason for a wrong tap under it", async () => {
+            const wrapper = mountScreen();
+            await toPractice(wrapper);
+
+            await tap(wrapper, 0, 5);
+
+            expect(bubble(wrapper).get("[data-testid='lesson-prompt']").text()).toBe(nameOf("pointing"));
+            expect(bubble(wrapper).get("[data-testid='lesson-wrong']").attributes("role")).toBe("alert");
+        });
+
+        it("should show a hint under the prompt in place of the reason", async () => {
+            const wrapper = mountScreen();
+            await toPractice(wrapper);
+            await tap(wrapper, 0, 5);
+
+            await secondary(wrapper).trigger("click");
+            await flushPromises();
+
+            expect(bubble(wrapper).get("[data-testid='lesson-prompt']").text()).toBe(nameOf("pointing"));
+            expect(bubble(wrapper).get("[data-testid='lesson-hint']").text()).toBe(nameOf("nakedPair"));
+            expect(bubble(wrapper).find("[data-testid='lesson-wrong']").exists()).toBe(false);
+        });
+
+        it("should hold only the closing sentence once the practice is solved", async () => {
+            const wrapper = mountScreen();
+            await toPractice(wrapper);
+
+            await solveHere(wrapper);
+
+            expect(bubble(wrapper).text()).toBe(nameOf("claiming"));
+            expect(bubble(wrapper).find("[data-testid='lesson-prompt']").exists()).toBe(false);
+        });
+
+        it("should not be a button on a practice, nor take focus", async () => {
+            const wrapper = mountScreen();
+            await toPractice(wrapper);
+
+            expect(bubble(wrapper).element.tagName).not.toBe("BUTTON");
+            expect(bubble(wrapper).attributes("tabindex")).toBeUndefined();
+        });
+
+        it("should show no count of beats on X-Wing's caseOne", async () => {
+            const wrapper = mountScreen(LESSONS.xWing);
+            const steps = LESSONS.xWing.steps;
+            const caseOne = steps.findIndex(step => showStepName(step) === "lessons.content.xWing.caseOne");
+            const presses = steps.slice(0, caseOne).reduce((sum, step) => sum + (step.kind === "show" ? step.beats?.length ?? 1 : 1), 0);
+            for (let press = 0; press < presses; press++) {
+                await primary(wrapper).trigger("click");
+                await flushPromises();
+            }
+
+            expect(bubble(wrapper).text()).toBe(i18n.global.t("lessons.content.xWing.caseOneBeat1"));
+            expect(bubble(wrapper).text()).not.toContain("1/2");
+        });
+
+        it("should switch language", async () => {
+            const wrapper = mountScreen(LESSONS.rules);
+            const before = bubble(wrapper).text();
+
+            i18n.global.locale.value = "zh-Hant";
+            await flushPromises();
+
+            expect(bubble(wrapper).text()).not.toBe(before);
+        });
+
+        it("should stand docked above the bar on Hidden Single's independent practice", async () => {
+            const alone = LESSONS.hiddenSingle.steps.find(step => step.kind === "place" && step.stage === "alone");
+            if (alone === undefined) throw new Error("Hidden Single has an independent practice");
+            const wrapper = mountScreen({ id: "hiddenSingle", steps: [alone] });
+            await flushPromises();
+
+            expect(bubble(wrapper).attributes("data-place")).toBe("docked");
+            expect(bubble(wrapper).find(".lesson-coach-tail").exists()).toBe(false);
+        });
+    });
+
     describe("a practice that offers no hint", () => {
         it.each([1, 3, 5, 7])("should show no hint button on Filling in's step %i, counted from 0", async (step) => {
             const wrapper = mountScreen(LESSONS.fillingIn);
@@ -1057,11 +1145,10 @@ describe("LessonScreen", () => {
             expect(replay(wrapper).exists()).toBe(false);
         });
 
-        it("should tell the beat beside its cell in a bubble, with its count", () => {
+        it("should tell the beat beside its cell in a bubble, with no count", () => {
             const wrapper = mountScreen(BEATS_LESSON);
 
-            expect(bubble(wrapper).text()).toContain(nameOf("nakedPair"));
-            expect(bubble(wrapper).text()).toContain("1/2");
+            expect(bubble(wrapper).text()).toBe(nameOf("nakedPair"));
             expect(bubble(wrapper).attributes("data-skin")?.split(" ")).toContain("coach");
         });
 
@@ -1071,14 +1158,12 @@ describe("LessonScreen", () => {
             await press(wrapper, "lesson-coach");
 
             expect(variantOf(wrapper, 1)).toBe("answer");
-            expect(bubble(wrapper).text()).toContain(nameOf("hiddenPair"));
-            expect(bubble(wrapper).text()).toContain("2/2");
+            expect(bubble(wrapper).text()).toBe(nameOf("hiddenPair"));
         });
 
-        // Each beat brings a bubble of its own, so a keyboard's focus is handed on, to Next once the beats are told
-        it("should keep the keyboard's focus on the bubble beat after beat, then hand it to Next", async () => {
-            // A step after the one past the beats, so its Next is not disabled
-            const lesson: Lesson = { ...BEATS_LESSON, steps: [...BEATS_LESSON.steps, BEATS_LESSON.steps[1]] };
+        // Each beat brings a bubble of its own, so a keyboard's focus is handed on, to the next explanation's bubble too
+        it("should keep the keyboard's focus on the bubble beat after beat and step after step", async () => {
+            const lesson: Lesson = { ...BEATS_LESSON, steps: [...BEATS_LESSON.steps, BEATS_LESSON.steps[0]] };
             const wrapper = mount(LessonScreen, { props: { lesson }, attachTo: document.body });
             try {
                 (bubble(wrapper).element as HTMLElement).focus();
@@ -1087,7 +1172,12 @@ describe("LessonScreen", () => {
                 expect(document.activeElement).toBe(bubble(wrapper).element);
 
                 await press(wrapper, "lesson-coach");
-                expect(document.activeElement).toBe(primary(wrapper).element);
+                expect(bubble(wrapper).text()).toBe(nameOf("fillingIn"));
+                expect(document.activeElement).toBe(bubble(wrapper).element);
+
+                await press(wrapper, "lesson-coach");
+                expect(bubble(wrapper).text()).toBe(nameOf("nakedPair"));
+                expect(document.activeElement).toBe(bubble(wrapper).element);
             } finally {
                 wrapper.unmount();
             }
@@ -1111,7 +1201,7 @@ describe("LessonScreen", () => {
             expect(variantOf(wrapper, 1)).toBe("answer");
 
             await tap(wrapper, 4, 4);
-            expect(bubble(wrapper).exists()).toBe(false);
+            expect(bubble(wrapper).text()).toBe(nameOf("fillingIn"));
             expect(replay(wrapper).exists()).toBe(false);
         });
 
@@ -1134,11 +1224,6 @@ describe("LessonScreen", () => {
             } finally {
                 vi.unstubAllGlobals();
             }
-        });
-
-        it("should have no bubble on a step without beats or on practice", () => {
-            expect(bubble(mountScreen()).exists()).toBe(false);
-            expect(bubble(mountScreen(PICK_LESSON)).exists()).toBe(false);
         });
 
         it("should tell the beat in the player's language", async () => {
@@ -1255,12 +1340,11 @@ describe("LessonScreen", () => {
             expect(framed(wrapper)).toEqual(["autoNotesAtStart", "autoRemoveNotes"]);
         });
 
-        it("should tell the beat in a bubble, with its count", () => {
+        it("should tell the beat in a bubble, with no count", () => {
             const wrapper = mountScreen(SETTINGS_LESSON);
             const bubble = wrapper.get("[data-testid='lesson-coach']");
 
-            expect(bubble.text()).toContain(nameOf("nakedPair"));
-            expect(bubble.text()).toContain("1/2");
+            expect(bubble.text()).toBe(nameOf("nakedPair"));
         });
 
         it("should go on a beat when a toggle is tapped, leaving the setting as it was", async () => {
@@ -1640,7 +1724,7 @@ describe("LessonScreen", () => {
                 expect(controlFrame(wrapper).attributes("data-skin")).toBe("step-frame");
                 expect(controlFrame(wrapper).attributes("data-control")).toBe("notes");
                 expect(wrapper.findAll("[data-testid='lesson-frames'] [data-skin~='step-frame']")).toHaveLength(0);
-                expect(wrapper.get("[data-testid='lesson-coach']").text()).toContain("2/2");
+                expect(wrapper.get("[data-testid='lesson-coach']").text()).toBe(i18n.global.t("lessons.content.fillingIn.notesBeat2"));
                 const sentences = wrapper.findAll("[data-beat-sentence]").map(sentence => sentence.attributes("data-beat-sentence"));
                 expect(sentences).toEqual(["told", "now"]);
             });

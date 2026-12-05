@@ -148,6 +148,14 @@ export const useLessonSession = (lesson: Lesson) => {
         return cells;
     });
 
+    // A practice's prompt, which its bubble keeps for as long as it is unsolved; null on any other step
+    const prompt = computed((): { key: string; params?: Record<string, number> } | null => {
+        const current = step.value;
+        if (!isPracticeStep(current)) return null;
+        if (current.kind === "undo") return { key: current.promptKey, params: { digit: noteToUndo(current, practice.value, noteOrders.value) ?? 0 } };
+        return { key: current.promptKey };
+    });
+
     const message = computed((): LessonMessage => {
         const current = step.value;
         if (current.kind === "show") return { kind: "plain", key: current.beats === undefined ? current.textKey : current.beats[Math.max(0, beats.current.value - 1)].textKey };
@@ -156,8 +164,7 @@ export const useLessonSession = (lesson: Lesson) => {
         if (state.solved) return { kind: "plain", key: current.successKey };
         if (state.feedback !== null) return { kind: "wrong", feedback: state.feedback };
         if (hint.value !== null) return { kind: "hint", hint: hint.value };
-        if (current.kind === "undo") return { kind: "plain", key: current.promptKey, params: { digit: noteToUndo(current, state, noteOrders.value) ?? 0 } };
-        return { kind: "plain", key: current.promptKey };
+        return { kind: "plain", ...(prompt.value ?? { key: current.promptKey }) };
     });
 
     // A digit is only ever typed where the step leaves it to the player
@@ -236,6 +243,7 @@ export const useLessonSession = (lesson: Lesson) => {
         controlTap,
         puzzleCells,
         message,
+        prompt,
         padCell,
         canGoNext,
         hint,

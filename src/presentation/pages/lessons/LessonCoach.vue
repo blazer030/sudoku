@@ -1,23 +1,23 @@
 <template>
-    <button
+    <!-- An explanation's bubble is a button that goes on a beat; a practice's only tells, and takes neither taps nor focus -->
+    <component
+        :is="interactive ? 'button' : 'div'"
         :class="[
             'lesson-coach',
-            placement === null ? 'invisible' : placement.side,
+            visible ? '' : 'invisible',
+            placement !== null && dock === null ? placement.side : '',
             animated ? 'lesson-coach-enter' : '',
         ]"
+        :data-place="dock === null ? 'board' : 'docked'"
         :style="bubbleStyle"
+        :type="interactive ? 'button' : undefined"
         data-skin="coach"
         data-testid="lesson-coach"
-        type="button"
-        @click="emit('advance')"
+        @click="interactive && emit('advance')"
     >
-        <span class="lesson-coach-text">{{ text }}</span>
+        <slot />
         <span
-            v-if="count > 1"
-            aria-hidden="true"
-            class="lesson-coach-count"
-        >{{ number }}/{{ count }}</span>
-        <span
+            v-if="dock === null"
             aria-hidden="true"
             class="lesson-coach-tail"
             :style="tailStyle"
@@ -61,7 +61,7 @@
                 </template>
             </svg>
         </span>
-    </button>
+    </component>
 </template>
 
 <script lang="ts" setup>
@@ -70,13 +70,14 @@ import type { CoachPlacement } from "@/presentation/pages/lessons/coachPlacement
 import { drawTail, useCoachTail } from "@/presentation/pages/lessons/coachTails";
 
 const props = defineProps<{
-    text: string;
-    /** The beat's place among the step's, from 1. */
-    number: number;
-    count: number;
+    /** Its width while it points at the board; one standing docked takes the bar's. */
     width: number;
-    /** Where it goes; null until it is measured, when it waits unseen. */
+    /** Where it stands pointing at the board; null until it is measured, when it waits unseen. */
     placement: CoachPlacement | null;
+    /** Where it stands docked above the bar, without a tail; null while it points at the board. */
+    dock: { left: number; top: number; width: number } | null;
+    /** An explanation's, which a tap goes on from; a practice's is not. */
+    interactive: boolean;
     /** Comes in with a short rise, only while motion is allowed. */
     animated: boolean;
 }>();
@@ -86,12 +87,17 @@ const emit = defineEmits<{ advance: [] }>();
 const tailSpec = useCoachTail();
 const tail = computed(() => drawTail(tailSpec.value));
 
-const bubbleStyle = computed(() => ({
-    "--coach-b": `${tailSpec.value.border}px`,
-    width: `${props.width}px`,
-    left: `${props.placement?.left ?? 0}px`,
-    top: `${props.placement?.top ?? 0}px`,
-}));
+const visible = computed(() => props.dock !== null || props.placement !== null);
+
+const bubbleStyle = computed(() => {
+    const box = props.dock ?? { left: props.placement?.left ?? 0, top: props.placement?.top ?? 0, width: props.width };
+    return {
+        "--coach-b": `${tailSpec.value.border}px`,
+        width: `${box.width}px`,
+        left: `${box.left}px`,
+        top: `${box.top}px`,
+    };
+});
 
 // The tail sits in the bubble's padding box, its tip over the cell's middle
 const tailStyle = computed(() => ({
@@ -104,8 +110,8 @@ const tailStyle = computed(() => ({
 .lesson-coach {
     position: absolute;
     display: flex;
-    align-items: flex-end;
-    gap: 8px;
+    flex-direction: column;
+    gap: 6px;
     margin: 0;
     padding: var(--coach-padding, 9px 12px);
     border: var(--coach-b) solid var(--coach-line);
@@ -116,21 +122,10 @@ const tailStyle = computed(() => ({
     line-height: 20px;
     text-align: left;
     pointer-events: auto;
+}
+
+button.lesson-coach {
     cursor: pointer;
-}
-
-.lesson-coach-text {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.lesson-coach-count {
-    flex: none;
-    font-size: 12px;
-    line-height: 20px;
-    font-weight: 600;
-    color: var(--color-foreground-secondary);
-    font-variant-numeric: tabular-nums;
 }
 
 .lesson-coach-tail {
