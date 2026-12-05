@@ -6,7 +6,7 @@
 
 ## 2. 課程的資料與流程
 
-- [ ] 2.1 答錯時記下玩家剛點的格子（design：對話框指著盤面，還是固定在底部列上方） [after: 1.1]：
+- [x] 2.1 答錯時記下玩家剛點的格子（design：對話框指著盤面，還是固定在底部列上方） [after: 1.1]：
   - 行為：`PracticeState` 多 `missed: CellReference | null`。點格子而產生答錯訊息時是那一格；下一個動作（不論對錯）先清掉；填錯數字時不設（那時用現有的 `wrong.cell`）。
   - 驗收：`src/__tests__/domain/lessons/practice.test.ts` 新增（先失敗後通過）：點錯一格後 `missed` 是那一格；再點對的格子後是 `null`；要求提示後是 `null`。`npx vitest run` 全綠。
 - [ ] 2.2 實作「Layered hints」：填數字與筆記的練習沒有課程提示（design：填數字與筆記的練習沒有課程提示） [after: 2.1]：
