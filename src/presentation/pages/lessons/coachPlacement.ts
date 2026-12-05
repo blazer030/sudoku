@@ -49,7 +49,8 @@ export interface CoachPlacement {
 
 const BOARD_SIZE = 9;
 const GAP = 13;
-const SCREEN_MARGIN = 12;
+// Between a bubble and the ends of the room across: the screen's edges on a phone, the page's column on a wider window
+const EDGE_MARGIN = 12;
 // Between a bubble in the fixed place and the bar under it
 const DOCK_MARGIN = 12;
 const TAIL_FRACTION = 1 / 5;
@@ -83,7 +84,7 @@ interface BesideInput {
 
 /**
  * A bubble beside a box: across, at the given end, a side tail a fifth of the width in from that end, or as far in as
- * a 12px margin from the screen's edge allows, the tip over the box's middle. Up and down: above or below the box, on a
+ * a 12px margin inside the room across allows, the tip over the box's middle. Up and down: above or below the box, on a
  * side it fits on within the bounds, the one covering less; a tie goes above, and with no side fitting, the one it
  * overflows less.
  */
@@ -92,8 +93,8 @@ const placeBeside = ({ across, target, align, bounds, size, covers }: BesideInpu
     const tail = align === "center"
         ? size.width / 2
         : align === "left"
-            ? Math.min(TAIL_FRACTION * size.width, centre - across.left - SCREEN_MARGIN)
-            : size.width - Math.min(TAIL_FRACTION * size.width, across.right - SCREEN_MARGIN - centre);
+            ? Math.min(TAIL_FRACTION * size.width, centre - across.left - EDGE_MARGIN)
+            : size.width - Math.min(TAIL_FRACTION * size.width, across.right - EDGE_MARGIN - centre);
     const left = centre - tail;
 
     const option = (side: "above" | "below") => {
@@ -175,8 +176,8 @@ export interface ControlPlacementInput {
 
 /**
  * Where a beat on a control puts its bubble: always above it, or above the hint menu shown over it, as below lies the
- * panel; across, at the left, the centre or the right as the control's (or the menu's) middle lies in the screen's
- * left, middle or right third, the tail's tip over that middle, and never nearer than 12px to the screen's edge.
+ * panel; across, at the left, the centre or the right as the control's (or the menu's) middle lies in the left, middle
+ * or right third of the room across, the tail's tip over that middle, and never nearer than 12px to its ends.
  */
 export const placeCoachByControl = ({ across, control, standOn, size }: ControlPlacementInput): CoachPlacement => {
     const target = standOn ?? control;
@@ -184,7 +185,7 @@ export const placeCoachByControl = ({ across, control, standOn, size }: ControlP
     const share = (centre - across.left) / (across.right - across.left);
     const align: Align = share < 1 / 3 ? "left" : share > 2 / 3 ? "right" : "center";
     const beside = placeBeside({ across, target, align, bounds: target, size, covers: () => 0 });
-    const left = Math.max(across.left + SCREEN_MARGIN, Math.min(beside.left, across.right - SCREEN_MARGIN - size.width));
+    const left = Math.max(across.left + EDGE_MARGIN, Math.min(beside.left, across.right - EDGE_MARGIN - size.width));
     return { align, side: "above", left, top: target.top - GAP - size.height, tail: centre - left };
 };
 
@@ -207,14 +208,14 @@ export interface BoardCoachInput {
  * Where the bubble of an explanation told at once or of a practice goes, as it points at a cell: below all it must keep
  * clear of, its tail pointing up, where it fits above the floor; otherwise above all of that, its tail pointing down,
  * where it fits below the header; otherwise in the fixed place above the bar ("docked"). Across, centred on its cell,
- * 12px from the screen's edges at least, the tail's tip over the cell's middle.
+ * 12px inside the room across at least, the tail's tip over the cell's middle.
  */
 export const placeCoachOnBoard = ({ across, target, avoid, size, ceiling, floor, floorMargin }: BoardCoachInput): CoachPlacement | "docked" => {
     const boxes = [target, ...avoid];
     const top = Math.min(...boxes.map(box => box.top));
     const bottom = Math.max(...boxes.map(box => box.top + box.height));
     const centre = target.left + target.width / 2;
-    const left = Math.max(across.left + SCREEN_MARGIN, Math.min(centre - size.width / 2, across.right - SCREEN_MARGIN - size.width));
+    const left = Math.max(across.left + EDGE_MARGIN, Math.min(centre - size.width / 2, across.right - EDGE_MARGIN - size.width));
     const placed = (side: CoachPlacement["side"], at: number): CoachPlacement => ({ align: "center", side, left, top: at, tail: centre - left });
 
     const below = bottom + GAP;

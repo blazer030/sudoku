@@ -968,6 +968,71 @@ describe("LessonScreen", () => {
         });
     });
 
+    // On a window wider than the page, the lesson screen is the page's column, which clips what runs past it: a bubble
+    // pointing at a cell at the board's edge stays inside the column, its tail still over the cell
+    describe("the bubble on a window wider than the page", () => {
+        // A 768px window, the page's column 64–704; the grid 576px wide from 84, 64px cells, the header on top and
+        // the bar at 950
+        const COLUMN = { left: 64, width: 640 };
+        const GRID_LEFT = 84;
+        const GRID_TOP = 150;
+        const CELL = 64;
+        const EDGE_LESSON: Lesson = {
+            id: "hiddenSingle",
+            steps: [
+                { kind: "show", stage: "explain", board: BOARD, marks: { lit: [cell(4, 0)] }, textKey: "lessons.names.rules" },
+                { kind: "show", stage: "explain", board: BOARD, marks: { lit: [cell(4, 8)] }, textKey: "lessons.names.fillingIn" },
+                { kind: "done", stage: "done", board: BOARD, marks: {}, takeawayKey: "lessons.names.xyWing" },
+            ],
+        };
+
+        const box = (left: number, top: number, width: number, height: number) =>
+            ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+
+        beforeEach(() => {
+            vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (this: Element) {
+                return this === document.documentElement ? 768 : 0;
+            });
+            vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+                const testId = this.getAttribute("data-testid") ?? "";
+                const at = /^lesson-cell-(\d)-(\d)$/.exec(testId);
+                if (at !== null) return box(GRID_LEFT + Number(at[2]) * CELL, GRID_TOP + Number(at[1]) * CELL, CELL, CELL);
+                if (testId === "lesson-screen") return box(COLUMN.left, 0, COLUMN.width, 1024);
+                if (testId === "lesson-header") return box(COLUMN.left + 20, 20, 600, 40);
+                if (testId === "lesson-bar") return box(COLUMN.left + 20, 950, 600, 56);
+                return box(0, 0, 0, 0);
+            });
+        });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        const bubbleAcross = async (wrapper: Screen) => {
+            await flushPromises();
+            const style = (wrapper.get("[data-testid='lesson-coach']").element as HTMLElement).style;
+            const left = Number.parseFloat(style.left);
+            return { left, right: left + Number.parseFloat(style.width) };
+        };
+
+        it("should keep a bubble pointing at the board's first column inside the page's column", async () => {
+            const wrapper = mountScreen(EDGE_LESSON);
+
+            const { left } = await bubbleAcross(wrapper);
+
+            expect(left).toBeGreaterThanOrEqual(12);
+        });
+
+        it("should keep a bubble pointing at the board's last column inside the page's column", async () => {
+            const wrapper = mountScreen(EDGE_LESSON);
+            await primary(wrapper).trigger("click");
+
+            const { right } = await bubbleAcross(wrapper);
+
+            expect(right).toBeLessThanOrEqual(COLUMN.width - 12);
+        });
+    });
+
     describe("the bubble tells every sentence", () => {
         const bubble = (wrapper: Screen) => wrapper.get("[data-testid='lesson-coach']");
         const solveHere = async (wrapper: Screen) => { await tap(wrapper, 2, 4); };

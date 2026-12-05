@@ -23,8 +23,25 @@ const relativeBox = (element: Element, to: DOMRect): Box => {
     return { left: rect.left - to.left, top: rect.top - to.top, width: rect.width, height: rect.height };
 };
 
-// The screen across, in the container's px
-const screenAcross = (rootRect: DOMRect): Across => ({ left: -rootRect.left, right: document.documentElement.clientWidth - rootRect.left });
+const CLIPPING_OVERFLOWS = new Set(["hidden", "clip", "auto", "scroll"]);
+
+/**
+ * The part of the screen across where the lesson screen's bubble shows, in the lesson screen's px: its own box, as it
+ * clips the bubble's layer (on a window wider than the page, the page's column), cut by every ancestor that clips and by
+ * the window. On a phone, the whole screen.
+ */
+export const visibleAcross = (container: HTMLElement): Across => {
+    const own = container.getBoundingClientRect();
+    let left = Math.max(own.left, 0);
+    let right = Math.min(own.left + own.width, document.documentElement.clientWidth);
+    for (let ancestor = container.parentElement; ancestor !== null; ancestor = ancestor.parentElement) {
+        if (!CLIPPING_OVERFLOWS.has(getComputedStyle(ancestor).overflowX)) continue;
+        const clip = ancestor.getBoundingClientRect();
+        left = Math.max(left, clip.left);
+        right = Math.min(right, clip.left + clip.width);
+    }
+    return { left: left - own.left, right: right - own.left };
+};
 
 const barOf = (root: HTMLElement): Element | null => root.querySelector("[data-testid='lesson-bar']");
 
@@ -88,7 +105,7 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         const size = await sizeBubble(sceneBox.width);
         if (size === null) return;
         placement.value = placeCoachByFrame({
-            across: screenAcross(rootRect),
+            across: visibleAcross(root),
             scene: sceneBox,
             frame: relativeBox(frame, rootRect),
             bounds: { ...sceneBox, height: bottom - sceneBox.top },
@@ -133,7 +150,7 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
             : { floor: relativeBox(controls, rootRect).top, floorMargin: CONTROLS_MARGIN };
         const header = relativeBox(headerElement, rootRect);
         const placed = placeCoachOnBoard({
-            across: screenAcross(rootRect),
+            across: visibleAcross(root),
             target: cellBox(point),
             avoid: [...avoid.map(cellBox), ...(pad === null ? [] : [relativeBox(pad, rootRect)])],
             size,
@@ -156,7 +173,7 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         const size = await sizeBubble(last.getBoundingClientRect().right - first.getBoundingClientRect().left);
         if (size === null) return;
         placement.value = placeCoachByControl({
-            across: screenAcross(rootRect),
+            across: visibleAcross(root),
             control: relativeBox(frame, rootRect),
             ...(menu === null ? {} : { standOn: relativeBox(menu, rootRect) }),
             size,
@@ -195,7 +212,7 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         const size = await sizeBubble(grid.width);
         if (size === null) return;
         placement.value = placeCoach({
-            across: screenAcross(rootRect),
+            across: visibleAcross(root),
             grid,
             board: relativeBox(board, rootRect),
             cell,
