@@ -115,6 +115,28 @@ describe("verifyLessonStep", () => {
             expect(verifyLessonStep(show([{ cell: { row: 0, column: 3 }, digits: [2] }]))).not.toEqual([]);
         });
 
+        // The board's notes there stand for the first ones the player wrote, so they follow the practice's order
+        it("should report a later board whose notes in a note practice's cell are not its digits from the first", () => {
+            const practice: LessonStep = {
+                kind: "note",
+                stage: "follow",
+                board,
+                marks: {},
+                cell: { row: 2, column: 2 },
+                digits: [2, 7],
+                promptKey: "prompt",
+                successKey: "success",
+                hints: [],
+            };
+            const later = (digits: number[]) => show([{ cell: { row: 2, column: 2 }, digits }]);
+
+            expect(verifyLessonStep(later([2, 7]), [practice])).toEqual([]);
+            expect(verifyLessonStep(later([2]), [practice])).toEqual([]);
+            expect(verifyLessonStep(later([7]), [practice])).not.toEqual([]);
+            expect(verifyLessonStep(later([7, 2]), [practice])).not.toEqual([]);
+            expect(verifyLessonStep(later([7]))).toEqual([]);
+        });
+
         it("should report an undo practice whose cell comes with no note", () => {
             expect(verifyLessonStep(undo([{ cell: { row: 2, column: 2 }, digits: [2, 7] }]))).toEqual([]);
             expect(verifyLessonStep(undo(undefined))).not.toEqual([]);

@@ -160,7 +160,7 @@ describe.each(lessons.map(lesson => [lesson.id, lesson] as const))("lesson %s", 
     });
 
     it("should only claim what the board and the solver back up", () => {
-        for (const step of lesson.steps) expect(verifyLessonStep(step)).toEqual([]);
+        lesson.steps.forEach((step, index) => { expect(verifyLessonStep(step, lesson.steps.slice(0, index))).toEqual([]); });
     });
 
     it("should have every word in both languages", () => {

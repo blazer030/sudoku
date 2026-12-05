@@ -1,6 +1,6 @@
 import { HIDDEN_SINGLE, RULES } from "@/domain/lessons/content/basicsAndEasy";
 import type { FillStep, Lesson, LessonBoard, LessonStep, LightStep, NoteStep, PickStep, PlaceStep, RemoveStep, UndoStep } from "@/domain/lessons/Lesson";
-import { freshPracticeState, hintsFor, practiceReducer, writtenNotes, type PracticeState } from "@/domain/lessons/practice";
+import { freshPracticeState, hintsFor, noteToUndo, playerNoteOrders, practiceReducer, writtenNotes, type PracticeState } from "@/domain/lessons/practice";
 import type { CellReference } from "@/domain/solver/SolveStep";
 
 /*
@@ -617,6 +617,85 @@ describe("practiceReducer", () => {
 
         it("should have one hint", () => {
             expect(hintsFor(step, freshPracticeState())).toHaveLength(1);
+        });
+    });
+
+    // The spec's example: the undo practice, for either order the notes practice was written in
+    describe("undoing the note the player wrote last", () => {
+        const step: UndoStep = {
+            kind: "undo",
+            stage: "follow",
+            board: { ...EASY_BOARD, notes: [{ cell: cell(2, 2), digits: [2, 7] }] },
+            marks: {},
+            cell: cell(2, 2),
+            promptKey: "prompt",
+            successKey: "success",
+            hints: [{ textKey: "hint" }],
+        };
+        const undo = { kind: "pressControl", control: "undo" } as const;
+        const stateAfter = (moves: "entering" | "tapping any cell" | "one press of Undo" | "another press of Undo"): PracticeState => {
+            const fresh = freshPracticeState();
+            if (moves === "entering") return fresh;
+            if (moves === "tapping any cell") return practiceReducer(step, fresh, tap(0, 0));
+            const once = practiceReducer(step, fresh, undo);
+            return moves === "one press of Undo" ? once : practiceReducer(step, once, undo);
+        };
+
+        it.each([
+            { written: [2, 7], moves: "entering", names: 7, notes: [2, 7], solved: false },
+            { written: [2, 7], moves: "tapping any cell", names: 7, notes: [2, 7], solved: false },
+            { written: [2, 7], moves: "one press of Undo", names: undefined, notes: [2], solved: true },
+            { written: [2, 7], moves: "another press of Undo", names: undefined, notes: [2], solved: true },
+            { written: [7, 2], moves: "entering", names: 2, notes: [7, 2], solved: false },
+            { written: [7, 2], moves: "one press of Undo", names: undefined, notes: [7], solved: true },
+            { written: [7, 2], moves: "another press of Undo", names: undefined, notes: [7], solved: true },
+        ] as const)("written $written, after $moves: the prompt names $names, the notes are $notes", ({ written, moves, names, notes, solved }) => {
+            const orders = [{ cell: cell(2, 2), digits: written }];
+            const state = stateAfter(moves);
+
+            expect(noteToUndo(step, state, orders)).toBe(names);
+            expect(writtenNotes(step, state, orders)).toEqual([{ cell: cell(2, 2), digits: notes }]);
+            expect(state.solved).toBe(solved);
+        });
+
+        it("should show the board's own notes where no order is given", () => {
+            expect(writtenNotes(step, freshPracticeState())).toEqual([{ cell: cell(2, 2), digits: [2, 7] }]);
+            expect(noteToUndo(step, freshPracticeState())).toBe(7);
+        });
+
+        it("should take as many of the player's notes as the board comes with, first written first", () => {
+            const hintStep: LessonStep = { kind: "show", stage: "explain", board: { ...EASY_BOARD, notes: [{ cell: cell(2, 2), digits: [2] }] }, marks: {}, textKey: "text" };
+
+            expect(writtenNotes(hintStep, freshPracticeState(), [{ cell: cell(2, 2), digits: [7, 2] }])).toEqual([{ cell: cell(2, 2), digits: [7] }]);
+        });
+    });
+
+    describe("the order a player wrote notes in", () => {
+        const noteStep: NoteStep = {
+            kind: "note",
+            stage: "follow",
+            board: EASY_BOARD,
+            marks: {},
+            cell: cell(2, 2),
+            digits: [2, 7],
+            promptKey: "prompt",
+            successKey: "success",
+            hints: [],
+        };
+        const show: LessonStep = { kind: "show", stage: "explain", board: EASY_BOARD, marks: {}, textKey: "text" };
+        const steps = [show, noteStep, show, show];
+
+        it("should be the notes of the nearest solved note practice before the step", () => {
+            const practices: Record<number, PracticeState> = { 1: { ...freshPracticeState(), notes: [7, 2], solved: true } };
+
+            expect(playerNoteOrders(steps, 3, index => practices[index] ?? freshPracticeState())).toEqual([{ cell: cell(2, 2), digits: [7, 2] }]);
+        });
+
+        it("should be none before the note practice is solved, or before it comes", () => {
+            const unsolved: Record<number, PracticeState> = { 1: { ...freshPracticeState(), notes: [7] } };
+
+            expect(playerNoteOrders(steps, 3, index => unsolved[index] ?? freshPracticeState())).toEqual([]);
+            expect(playerNoteOrders(steps, 1, () => ({ ...freshPracticeState(), solved: true }))).toEqual([]);
         });
     });
 

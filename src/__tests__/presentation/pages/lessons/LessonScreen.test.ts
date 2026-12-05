@@ -1407,19 +1407,41 @@ describe("LessonScreen", () => {
             const notesIn = (wrapper: Screen) => wrapper.get("[data-testid='lesson-cell-2-2']").text().replace(/\s/g, "");
             const undoPractice = fillingInStepAt("undo") + 1;
 
-            it.each([[[2, 7]], [[7, 2]]])("should show 2 and 7 on undo whatever order the notes practice wrote %j in", async (order) => {
+            // The spec's scenario: Undo takes away what the player wrote last, in either order
+            it.each([
+                { order: [2, 7], goes: 7, stays: "2" },
+                { order: [7, 2], goes: 2, stays: "7" },
+            ])("should take away $goes on the undo practice when $order were written, leaving $stays to the end", async ({ order, goes, stays }) => {
                 const wrapper = mountScreen(LESSONS.fillingIn);
-                const notesPractice = fillingInStepAt("notes") + 1;
-                await walkFillingIn(wrapper, notesPractice);
+                const next = async () => {
+                    await wrapper.get("[data-testid='lesson-next']").trigger("click");
+                    await flushPromises();
+                };
+                await walkFillingIn(wrapper, fillingInStepAt("notes") + 1);
                 await turnNotesOn(wrapper);
                 await tap(wrapper, 2, 2);
                 for (const digit of order) await pressDigit(wrapper, digit);
-                await wrapper.get("[data-testid='lesson-next']").trigger("click");
-                await flushPromises();
+                await next();
 
                 expect(wrapper.get("[data-testid='lesson-step-counter']").text()).toContain(String(fillingInStepAt("undo") + 1));
                 expect(notesIn(wrapper)).toBe("27");
                 expect(wrapper.get("[data-testid='note-button']").attributes("aria-pressed")).toBe("false");
+
+                await next();
+                const prompt = explanation(wrapper);
+                expect(prompt).toContain(String(goes));
+                expect(prompt).toBe(i18n.global.t("lessons.content.fillingIn.undoPrompt", { digit: goes }));
+                await wrapper.get("[data-testid='undo-button']").trigger("click");
+                await flushPromises();
+                expect(notesIn(wrapper)).toBe(stays);
+
+                await next();
+                expect(wrapper.find("[data-testid='hint-menu']").exists()).toBe(true);
+                expect(notesIn(wrapper)).toBe(stays);
+
+                for (let beat = 0; beat < 4; beat++) await next();
+                expect(wrapper.find("[data-testid='lesson-complete']").exists()).toBe(true);
+                expect(notesIn(wrapper)).toBe(stays);
             });
 
             it("should frame Undo on undo, and on its practice, where the rings show it until it is pressed", async () => {

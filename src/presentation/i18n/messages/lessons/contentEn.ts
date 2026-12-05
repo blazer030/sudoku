@@ -20,7 +20,7 @@ export const lessonContentEn = {
         noteHintToggle: "Tap Notes first, so digits go in small.",
         noteHintCell: "Then tap the marked cell, and tap 2 and 7.",
         undoBeat1: "Made a mistake? Tap Undo to go back one move.",
-        undoPrompt: "Tap Undo once, and the 7 you just wrote disappears.",
+        undoPrompt: "Tap Undo once, and the {digit} you just wrote disappears.",
         undoHint: "Tap Undo, on the left under the board.",
         undoSuccess: "Each tap goes back one more move.",
         hintBeat1: "Stuck? Tap Hint to check for conflicts, or to reveal a cell.",

@@ -22,7 +22,7 @@ export const lessonContentZhHant: typeof lessonContentEn = {
         noteHintToggle: "先按「筆記」，數字才會寫成小字。",
         noteHintCell: "再點標出來的這一格，按 2 和 7。",
         undoBeat1: "寫錯了就按「復原」，回到上一步。",
-        undoPrompt: "按一次「復原」，剛才寫的 7 會消失。",
+        undoPrompt: "按一次「復原」，剛才寫的 {digit} 會消失。",
         undoHint: "按盤面下方左邊的「復原」。",
         undoSuccess: "每按一次，就往回退一步。",
         hintBeat1: "卡住時按「提示」，可以檢查有沒有重複的數字，或直接揭示一格。",

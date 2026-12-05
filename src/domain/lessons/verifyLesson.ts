@@ -104,21 +104,32 @@ const verifyContradiction = (state: BoardState, { digit, range }: Contradiction)
         .map(cell => `Row ${cell.row}, column ${cell.column} can still hold ${digit}, so there is no contradiction`);
 };
 
-// The notes a board comes with are candidates of their cells, and an undo practice has a note to take away
-const verifyNotes = (step: LessonStep): string[] => {
+// The notes a board comes with are candidates of their cells, and an undo practice has a note to take away. In a cell
+// an earlier note practice wrote, they stand for the first ones the player wrote, so they are its digits from the first
+const verifyNotes = (step: LessonStep, earlier: readonly LessonStep[]): string[] => {
     const notes = step.board.notes ?? [];
     const state = boardState(step.board);
     const problems = notes.flatMap(({ cell, digits }) => digits
         .filter(digit => !state.candidatesOf(cell.row, cell.column).includes(digit))
         .map(digit => `Row ${cell.row}, column ${cell.column} is noted ${digit}, not one of its candidates`));
+    for (const { cell, digits } of notes) {
+        const practice = [...earlier].reverse().find(candidate => candidate.kind === "note" && sameCell(candidate.cell, cell));
+        if (practice?.kind !== "note") continue;
+        if (digits.some((digit, index) => practice.digits[index] !== digit)) {
+            problems.push(`Row ${cell.row}, column ${cell.column} is noted ${digits.join(", ")}, not the note practice's ${practice.digits.join(", ")} from the first`);
+        }
+    }
     if (step.kind === "undo" && !notes.some(({ cell, digits }) => sameCell(cell, step.cell) && digits.length > 0)) {
         problems.push(`The undo practice's cell, row ${step.cell.row}, column ${step.cell.column}, comes with no note`);
     }
     return problems;
 };
 
-/** What is wrong with a step's content, with every beat shown: an impossible board, or a claim the solver does not make. */
-export const verifyLessonStep = (step: LessonStep): string[] => {
+/**
+ * What is wrong with a step's content, given the lesson's steps before it, with every beat shown: an impossible board,
+ * or a claim the solver does not make.
+ */
+export const verifyLessonStep = (step: LessonStep, earlier: readonly LessonStep[] = []): string[] => {
     const { problems, answer } = verifyBoard(step.board);
     if (answer === null) return problems;
     const marks = fullMarks(step);
@@ -144,6 +155,6 @@ export const verifyLessonStep = (step: LessonStep): string[] => {
     (marks.answers ?? [])
         .filter(({ cell, digit }) => answer[cell.row][cell.column] !== digit)
         .forEach(({ cell, digit }) => problems.push(`Row ${cell.row}, column ${cell.column} is shown as ${digit}, not its answer`));
-    problems.push(...verifyNotes(step));
+    problems.push(...verifyNotes(step, earlier));
     return problems;
 };

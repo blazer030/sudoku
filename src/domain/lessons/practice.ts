@@ -1,7 +1,7 @@
 import { BOARD_SIZE } from "@/domain/board/constants";
 import { SudokuSolver } from "@/domain/generator/SudokuSolver";
 import { boardGrid, boardState } from "@/domain/lessons/lessonBoard";
-import type { FillStep, LessonBoard, LessonControlId, LessonHint, LessonStep, LightStep, NoteStep, PickStep, PlaceStep, PracticeStep, RemoveStep, WrittenNotes } from "@/domain/lessons/Lesson";
+import type { FillStep, LessonBoard, LessonControlId, LessonHint, LessonStep, LightStep, NoteStep, PickStep, PlaceStep, PracticeStep, RemoveStep, UndoStep, WrittenNotes } from "@/domain/lessons/Lesson";
 import { sameCell } from "@/domain/solver/cellRelations";
 import type { Assignment, CellReference, Elimination } from "@/domain/solver/SolveStep";
 import { boxIndexOf, type HouseKind } from "@/domain/board/geometry";
@@ -54,10 +54,14 @@ const pressControl = (step: PracticeStep, state: PracticeState, cleared: Practic
 
 /**
  * The notes written on a step's board as the practice stands: the board's own, with those a note practice writes
- * added in its cell, and on an undo practice once solved, its cell's last note taken away.
+ * added in its cell, and on an undo practice once solved, its cell's last note taken away. Given the order a player
+ * wrote a cell's notes in (`orders`), a board's notes in that cell are the first as many of them as it comes with.
  */
-export const writtenNotes = (step: LessonStep, state: PracticeState): readonly WrittenNotes[] => {
-    const notes = [...(step.board.notes ?? [])];
+export const writtenNotes = (step: LessonStep, state: PracticeState, orders: readonly WrittenNotes[] = []): readonly WrittenNotes[] => {
+    const notes = (step.board.notes ?? []).map((written): WrittenNotes => {
+        const order = orders.find(candidate => sameCell(candidate.cell, written.cell));
+        return order === undefined ? written : { cell: written.cell, digits: order.digits.slice(0, written.digits.length) };
+    });
     const inCell = (cell: CellReference, change: (digits: readonly number[]) => readonly number[]) => {
         const index = notes.findIndex(written => sameCell(written.cell, cell));
         const digits = change(index === -1 ? [] : notes[index].digits);
@@ -67,6 +71,32 @@ export const writtenNotes = (step: LessonStep, state: PracticeState): readonly W
     if (step.kind === "note") inCell(step.cell, digits => [...digits, ...state.notes.filter(digit => !digits.includes(digit))]);
     if (step.kind === "undo" && state.solved) inCell(step.cell, digits => digits.slice(0, -1));
     return notes;
+};
+
+/** The note an undo practice's press of Undo will take away, the last in its cell; none once it is solved. */
+export const noteToUndo = (step: UndoStep, state: PracticeState, orders: readonly WrittenNotes[] = []): number | undefined => {
+    if (state.solved) return undefined;
+    const digits = writtenNotes(step, state, orders).find(written => sameCell(written.cell, step.cell))?.digits ?? [];
+    return digits.length === 0 ? undefined : digits[digits.length - 1];
+};
+
+/**
+ * The order the player wrote each cell's notes in, as the step at `index` sees it: for each cell, the notes of the
+ * nearest note practice before the step that writes it and is solved.
+ */
+export const playerNoteOrders = (
+    steps: readonly LessonStep[],
+    index: number,
+    practiceAt: (index: number) => PracticeState,
+): readonly WrittenNotes[] => {
+    const orders: WrittenNotes[] = [];
+    for (let earlier = index - 1; earlier >= 0; earlier--) {
+        const step = steps[earlier];
+        if (step.kind !== "note" || orders.some(order => sameCell(order.cell, step.cell))) continue;
+        const state = practiceAt(earlier);
+        if (state.solved) orders.push({ cell: step.cell, digits: state.notes });
+    }
+    return orders;
 };
 
 export const freshPracticeState = (): PracticeState => ({

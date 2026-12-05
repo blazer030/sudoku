@@ -314,7 +314,7 @@ const messageText = computed(() => {
     const message = session.message.value;
     if (message.kind === "wrong") return feedbackText(message.feedback);
     if (message.kind === "hint") return t(message.hint.textKey, message.hint.params ?? {});
-    return t(message.key);
+    return t(message.key, message.params ?? {});
 });
 
 const stuck = useStuckNudge(session);

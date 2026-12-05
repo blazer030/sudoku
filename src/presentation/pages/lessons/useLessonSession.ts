@@ -2,7 +2,7 @@ import { computed, ref } from "vue";
 import { PuzzleCell } from "@/domain/board/PuzzleCell";
 import { isPracticeStep, type ControlBeat, type Lesson, type LessonBeat, type LessonControlId, type LessonHint, type LessonSettingsGroup, type LessonToggleId, type SettingsBeat, type StepMarks } from "@/domain/lessons/Lesson";
 import { boardGrid } from "@/domain/lessons/lessonBoard";
-import { controlOfPractice, freshPracticeState, hintsFor, practiceReducer, writtenNotes, type PracticeAction, type PracticeFeedback, type PracticeState } from "@/domain/lessons/practice";
+import { controlOfPractice, freshPracticeState, hintsFor, noteToUndo, playerNoteOrders, practiceReducer, writtenNotes, type PracticeAction, type PracticeFeedback, type PracticeState } from "@/domain/lessons/practice";
 import { marksWithBeats as stepMarksWithBeats, mergeMarks } from "@/domain/lessons/stepMarks";
 import { sameCell } from "@/domain/solver/cellRelations";
 import type { CellReference } from "@/domain/solver/SolveStep";
@@ -10,7 +10,7 @@ import { framedByThemselves, lessonCellViews } from "@/presentation/pages/lesson
 import { useLessonBeats } from "@/presentation/pages/lessons/useLessonBeats";
 
 export type LessonMessage =
-    | { kind: "plain"; key: string }
+    | { kind: "plain"; key: string; params?: Record<string, number> }
     | { kind: "hint"; hint: LessonHint }
     | { kind: "wrong"; feedback: PracticeFeedback };
 
@@ -132,6 +132,9 @@ export const useLessonSession = (lesson: Lesson) => {
         return (marks.value.tapHere ?? []).filter(cell => selected === null || !sameCell(cell, selected));
     });
 
+    // The order the player wrote notes in on the lesson's note practices, which later boards' notes follow
+    const noteOrders = computed(() => playerNoteOrders(lesson.steps, shownIndex.value, practiceAt));
+
     const puzzleCells = computed((): PuzzleCell[][] => {
         const state = practice.value;
         const cells = boardGrid(shownStep.value.board).map(row => row.map(digit => new PuzzleCell(digit)));
@@ -139,7 +142,7 @@ export const useLessonSession = (lesson: Lesson) => {
         (marks.value.supposed ?? []).forEach(({ cell, digit }) => { cells[cell.row][cell.column].entry = digit; });
         state.placed.forEach(({ cell, digit }) => { cells[cell.row][cell.column].entry = digit; });
         if (state.wrong !== null) cells[state.wrong.cell.row][state.wrong.cell.column].entry = state.wrong.digit;
-        writtenNotes(shownStep.value, state).forEach(({ cell, digits }) => {
+        writtenNotes(shownStep.value, state, noteOrders.value).forEach(({ cell, digits }) => {
             digits.forEach(digit => { cells[cell.row][cell.column].toggleNote(digit); });
         });
         return cells;
@@ -153,6 +156,7 @@ export const useLessonSession = (lesson: Lesson) => {
         if (state.solved) return { kind: "plain", key: current.successKey };
         if (state.feedback !== null) return { kind: "wrong", feedback: state.feedback };
         if (hint.value !== null) return { kind: "hint", hint: hint.value };
+        if (current.kind === "undo") return { kind: "plain", key: current.promptKey, params: { digit: noteToUndo(current, state, noteOrders.value) ?? 0 } };
         return { kind: "plain", key: current.promptKey };
     });
 
