@@ -15,22 +15,24 @@
 
 ## Design Source
 
-- 來源：設計畫布「課程逐步分解」（https://claude.ai/artifact/AayidBfjE7dXC3wf3ehwu1）的畫板 `LessonPanelRedesign.dc.html` 第 3 版，畫布版本 1796449490-56be，2026-12-05 取得。
+- 來源：設計畫布「課程逐步分解」（https://claude.ai/artifact/AayidBfjE7dXC3wf3ehwu1）的畫板 `LessonPanelRedesign.dc.html` 第 3 版，畫布版本 1796449490-56be，2026-12-05 取得。底部列的三層排法和隱藏對話框的按鈕照同一張畫板的第 5 版（畫布版本 1796475182-692c，2026-12-05 取得，快取已換成這一版；第 3、4 版仍在畫板下方）。
 - 快取：`.spectra/design-cache/lesson-panel-redesign/LessonPanelRedesign.dc.html`
 - 畫板用 minimal 風格的淺色主題畫；其他風格照各自的卡片、按鈕、標籤語言做，不照抄顏色。
 - 畫板上的 y 值是照 `index.css` 算的，沒有在手機上量過；以下數值以元件自己的尺寸為準，位置由版面算出。
 
 | 項目 | 390×844 | 375×667（視窗高低於 720） |
 | --- | --- | --- |
-| 底部列外框 | 左右各離畫面 20px（頁面的 `px-5`），高 80px，卡片樣子（圓角 16px） | 同左，高 70px |
-| 底部列內距 | 上 10、左右 14、下 12 | 上 8、左右 14、下 10 |
-| 進度條 | 高 4px，每步一段、段距 3px、圓角 2px，在底部列最上面，下方留 10px | 下方留 8px |
+| 底部列外框 | 左右各離畫面 20px（頁面的 `px-5`），高 118px，卡片樣子（圓角 16px） | 同左，高 95px |
+| 底部列由上到下 | 上留白 10、標題列 30、間隔 8、進度條 4、間隔 10、按鈕列 44、下留白 12；左右內距 14 | 上留白 6、標題列 30、間隔 5、進度條 4、間隔 6、按鈕列 36、下留白 8；左右內距 14 |
+| 標題列 | 高 30px：階段標籤、重播鈕靠左，隱藏鈕靠右端 | 同左 |
+| 隱藏鈕 | 30×30 圓形，和重播鈕同一種安靜的圓鈕；顯示中圖示 `EyeOff`，隱藏中圖示 `Eye` 並亮起（minimal：主色底、主色圖示、一圈主色細框，像遊戲裡打開的「筆記」；各風格用自己「打開中」的畫法） | 同左 |
+| 進度條 | 高 4px，每步一段、段距 3px、圓角 2px，在標題列和按鈕列之間 | 同左 |
 | 進度條顏色（minimal） | 現在這步 `#176037`（primary）、走過的 `#9DC3AB`、還沒到的 `#E1DFD9` | 同左 |
-| 按鈕那一排 | 高 44px，間距 6px | 高 40px |
-| 「上一步」圖示鈕 | 44×44，圓角 14px，底色前景色 5%，圖示 `ChevronLeft`；不能按時不透明度 0.3 | 40×40 |
-| 階段標籤 | 現有的 `StepTag`（13px 粗體、圓角膠囊、內距 4px 10px），緊跟在圖示鈕後 | 同左 |
-| 重播鈕 | 30×30 圓形，圖示 `RotateCcw`，緊跟標籤 | 同左 |
-| 課程「提示」鈕 | 高 36px，內距 0 12px，圓角 12px，底色前景色 6%，14px／600；卡住時亮起：底 `#E3EFE7`、字 `#176037`、外圈 4px 的 primary 18%、內框 1.5px primary | 同左 |
+| 按鈕列 | 高 44px，間距 6px；只有「上一步」、提示、主按鈕 | 高 36px |
+| 「上一步」圖示鈕 | 44×44，圓角 14px，底色前景色 5%，圖示 `ChevronLeft`；不能按時不透明度 0.3 | 36×36 |
+| 階段標籤 | 現有的 `StepTag`（13px 粗體、圓角膠囊、內距 4px 10px），在標題列最左邊 | 同左 |
+| 重播鈕 | 30×30 圓形，圖示 `RotateCcw`，緊跟標籤，間距 6px | 同左 |
+| 課程「提示」鈕 | 高 36px，內距 0 12px，圓角 12px，底色前景色 6%，14px／600；卡住時亮起：底 `#E3EFE7`、字 `#176037`、外圈 4px 的 primary 18%、內框 1.5px primary | 高 32px，其餘同左 |
 | 主按鈕 | 和那一排同高，內距 0 14px，左邊多 4px，圓角 14px，primary 底、15px／600；不能按時不透明度 0.4 | 同左 |
 | 「跳到完成」 | 標題列右邊，14px／500，灰字 `#6B6862`（foreground-secondary），不換行 | 同左 |
 | 對話框（共用） | 內距 9px 12px、14px／行高 20px、邊框 1.5px（各風格照現有的 coach） | 同左 |
@@ -113,20 +115,45 @@ owner 的規則：「只要有要看盤面的部份就可以指著盤面，單�
 
 ### 底部列是一個新元件
 
-新檔 `src/presentation/pages/lessons/LessonBar.vue`，取代說明欄。由左到右：
+新檔 `src/presentation/pages/lessons/LessonBar.vue`，取代說明欄。一張卡片，由上到下三層（owner 2026-12-05 看了畫板第 5 版後選的做法 (a)，矮螢幕用 (c) 的尺寸；原話：「我想吧這個部份放到上面一點，就是進度條的上面，變成像一個 Title 的部份」「主要是我覺得都塞在下面會有點亂」）。這個決定取代原本「標籤和重播在按鈕那一排、進度條在上緣」的排法。
 
-- 「上一步」圖示鈕（`aria-label` 用新的 i18n 鍵 `lessons.common.actions.previous`）：第一步的第一拍不能按；其他時候等於現在的 `session.previous()`（分拍先回上一拍，從第一拍回到上一步的最後一拍）。
+標題列（由左到右）：
+
 - 階段標籤：現有的 `StepTag`，帶進度（例如「跟著做 1／2」）。
 - 重播鈕：只有超過一拍的步驟才有，回到第一拍。
+- 彈性空白。
+- 隱藏鈕：見「暫時隱藏對話框」。
+
+進度條在標題列和按鈕列之間。
+
+按鈕列（由左到右）：
+
+- 「上一步」圖示鈕（`aria-label` 用新的 i18n 鍵 `lessons.common.actions.previous`）：第一步的第一拍不能按；其他時候等於現在的 `session.previous()`（分拍先回上一拍，從第一拍回到上一步的最後一拍）。
 - 彈性空白。
 - 課程「提示」鈕：只在練習步驟、而且這個練習有提示時出現；提示用完或解完後停用。卡住時帶 `data-nudge`（`flash` 或 `still`），樣子照現有規則。
 - 主按鈕：`data-testid="lesson-primary"` 保留。字是「下一步」，下一步是練習且這一步的拍都講完時是「換你試試」；練習沒解完時停用。
 
-底部列上緣是進度條：每步一段，走過的、現在這步、還沒到的三種樣子；`role="progressbar"`，`aria-valuenow`／`aria-valuemax` 是第幾步／總步數，`aria-label` 用階段標籤那句以外的新鍵 `lessons.common.stepOf`（「第 {step} 步，共 {total} 步」）。進度條不能點（原本的圓點可以點著跳步，這次拿掉；回看靠「上一步」）。
+高度：118px；視窗高低於 720px 時 95px（按鈕列 36px、提示鈕 32px）。比原本的 80／70 高 38／25px，多出來的高度全部從盤面和底部列之間的空間拿，盤面不動。
 
-新的 `data-skin`：底部列 `card lesson-bar`、進度條的段 `lesson-progress`（帶 `data-state`：`past`、`now`、`rest`）、上一步 `lesson-back`、提示 `button lesson-hint`、主按鈕 `button`。九種風格的 `skin.css` 各自畫，並加進 `styleCoverage.test.ts` 的 `REQUIRED_SELECTORS`；`CLAUDE.md` 的「Skin hooks」補上這幾個。
+進度條：每步一段，走過的、現在這步、還沒到的三種樣子；`role="progressbar"`，`aria-valuenow`／`aria-valuemax` 是第幾步／總步數，`aria-label` 用階段標籤那句以外的新鍵 `lessons.common.stepOf`（「第 {step} 步，共 {total} 步」）。進度條不能點（原本的圓點可以點著跳步，這次拿掉；回看靠「上一步」）。
+
+新的 `data-skin`：底部列 `card lesson-bar`、隱藏鈕 `lesson-hide`（隱藏中帶 `aria-pressed="true"`）、進度條的段 `lesson-progress`（帶 `data-state`：`past`、`now`、`rest`）、上一步 `lesson-back`、提示 `button lesson-hint`、主按鈕 `button`。九種風格的 `skin.css` 各自畫，並加進 `styleCoverage.test.ts` 的 `REQUIRED_SELECTORS`；`CLAUDE.md` 的「Skin hooks」補上這幾個。
 
 為什麼不沿用 `StepNavigator`：它是箭頭加圓點，解題演示和遊戲回顧還在用；課程的排法不同，共用只會多出分支。
+
+### 暫時隱藏對話框
+
+owner 2026-12-05 試用後提出：「有些教學雖然是有指定格子，不過同時可能也還要看一下盤面，所以我在想最好可以加一個功能是可以暫時隱藏教學框」；他選了「底部列加按鈕」，位置選標題列的右端，圖示選眼睛，規則照畫板第 4 版的建議。
+
+- 按鈕 `data-testid="lesson-hide"`，在標題列右端，位置不隨標籤寬度或重播鈕有無而變。放右端而不是緊跟在重播後面，是因為跟在後面時重播一出現按鈕就會往右跳 36px。
+- 按下：對話框和尾巴不見；盤面的框與標示、懸浮數字鍵、按鈕列、底部列都不變。再按一次：對話框回到原位。
+- 隱藏只管眼前這一句。句子一換就自動回來：換下一拍、回上一拍、重播、換步驟、答錯、提示、卡住的提醒句接上去、解完。換語言、換風格、視窗大小改變不會讓它回來。
+- 固定在底部列上方的對話框一樣能隱藏。
+- 隱藏中練習照常作答；講解靠主按鈕往前（對話框不在，點不到它）。
+- 顯示提示選單的那一步和完成卡片沒有這顆按鈕（不是變灰，是不出現）。隱藏不跨步驟、不存檔，下次進課從顯示開始。
+- 無障礙：`aria-pressed` 表示開關；名稱是新的 i18n 鍵 `lessons.common.actions.hideTip`／`showTip`（中：隱藏說明／顯示說明；英：Hide tip／Show tip）。
+- 圖示：顯示中 `EyeOff`、隱藏中 `Eye`，九種風格都已經有自己的畫法，不新畫。已知的代價：遊戲提示選單的「揭示一格」也用 `Eye`；owner 知道並選了眼睛。
+- 實作：隱藏是 `LessonScreen` 的畫面狀態，不進 `useLessonSession` 和 domain；用「對話框現在說的內容」當鍵，內容一變就清掉。
 
 ### 跳到完成先問一句，確認後算完成
 
@@ -189,7 +216,8 @@ i18n 加可選的 `lessons.shortNames`（只有 `xyzWing`：英文「XYZ & WXYZ-
 - 對話框帶 `data-place`：`board`（帶尾巴）或 `docked`（固定、沒有尾巴元素）。
 - 練習的對話框裡，題目是 `data-testid="lesson-prompt"`；第二行是 `lesson-wrong`（`role="alert"`）、`lesson-hint` 或 `lesson-nudge`，同一時間最多一行（答錯加提醒時提醒句在 `lesson-wrong` 那一行裡，照舊）。
 - 對話框所在的層維持 `aria-live="polite"`；語言切換時句子跟著換。
-- 底部列 `data-testid="lesson-bar"`，內含 `lesson-back`、`lesson-tag`、`lesson-replay`（多拍才有）、`lesson-hint-button`（有提示的練習才有）、`lesson-primary`、`lesson-progress`（`role="progressbar"`）。
+- 底部列 `data-testid="lesson-bar"`，由上到下是標題列 `lesson-bar-title`（內含 `lesson-tag`、多拍才有的 `lesson-replay`、右端的 `lesson-hide`）、`lesson-progress`（`role="progressbar"`）、按鈕列 `lesson-bar-actions`（內含 `lesson-back`、有提示的練習才有的 `lesson-hint-button`、`lesson-primary`）。
+- `lesson-hide` 帶 `aria-pressed`；隱藏中畫面上沒有看得見的 `lesson-coach`，句子一換就回來。顯示提示選單的步驟沒有 `lesson-hide`。
 - `lesson-skip` 在標題列；確認框 `lesson-skip-dialog`，按鈕 `lesson-skip-confirm`、`lesson-skip-cancel`。
 - 顯示提示選單的步驟：`lesson-hint-menu` 這一層蓋住整個畫面，裡面有灰底（`data-skin="dialog-scrim"`）、`HintMenuCard`、`lesson-tap-to-continue`。
 
@@ -205,7 +233,7 @@ i18n 加可選的 `lessons.shortNames`（只有 `xyzWing`：英文「XYZ & WXYZ-
 
 - 量不到盤面或底部列（元件還沒掛上）時，對話框先不顯示（現有的 `invisible`），量到再放；不丟錯。
 - 兩邊都放不下一律退回固定位置，不縮小字、不截斷句子。
-- 固定位置的對話框高度超過盤面下緣到底部列之間的空間時，往上蓋到盤面下緣（不捲動）；375×667 上四行以內不會發生（畫板算的：對話框最高 107px，空間 165px；有按鈕列的課不走固定位置）。
+- 固定位置的對話框高度超過盤面下緣到底部列之間的空間時，往上蓋到盤面下緣（不縮字、不捲動、不截斷）。底部列加高後，375×667 上會發生（畫板第 5 版量的與算的，45 句停在固定位置的話、九種風格）：英文每種風格有 0 到 4 句壓進盤面最後一列格子，最多 11.4px（pixel），都是 W-Wing、XY 鏈、XYZ-Wing「自己找」答錯後的長句；中文沒有任何一句壓到格子，部分風格有 5 到 8 句碰到盤面外框。390×844 都放得下。owner 2026-12-05 接受，理由是隱藏鈕就在對話框正下方。有按鈕列的課不走固定位置。
 
 **驗收**：
 
@@ -221,6 +249,9 @@ i18n 加可選的 `lessons.shortNames`（只有 `xyzWing`：英文「XYZ & WXYZ-
 
 ## Risks / Trade-offs
 
+- [底部列加高 38／25px，375×667 英文少數長句的固定位置對話框壓到盤面最後一列約三分之一格] → owner 接受；隱藏鈕可以收起它。走查腳本會把這些報成「蓋到格子」，驗收時對照畫板第 5 版的清單，清單以外的才算問題。
+- [隱藏鈕和「揭示一格」同一個眼睛圖示] → owner 選的；兩者不會同時在畫面上（提示選單那一步沒有隱藏鈕）。
+- [矮螢幕的按鈕列只有 36px 高，比一般 44px 的點擊目標小] → owner 選了 (c) 的尺寸；主按鈕和「上一步」寬度不變。
 - [對話框一下在盤面上、一下在底部列上方，同一課裡會換位置] → owner 知道並接受（定案第 2 點）；位置只在換句子時變，同一句不會動。
 - [拿掉說明欄後，回看前面的句子只能倒回] → owner 定案。
 - [拿掉圓點後不能直接跳到某一步] → 有「上一步」「下一步」和「跳到完成」；這是底部列第 1 種的代價，owner 選的。

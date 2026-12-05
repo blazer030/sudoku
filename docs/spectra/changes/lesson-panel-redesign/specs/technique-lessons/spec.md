@@ -28,7 +28,7 @@ On every step of a lesson but its closing step, the lesson screen SHALL show exa
 - **THEN** the prompt and the hint in the bubble switch language
 
 ### Requirement: The bubble points at the board or stands above the bar
-Where what the bubble says has something to look at, the bubble SHALL point at it with its tail; where it has nothing to look at, the bubble SHALL stand in a fixed place right above the lesson bar, as wide as the bar, without a tail, growing upward with its words. What it points at SHALL be: a beat's own cell, control or Settings frame, as before this change; the hint menu on a step that shows it; on an explanation told at once, the lowest cell of the step's pattern, the rightmost of that row, or else the cell that stands for its framed cells, answers, lit cells, target digits or range, in that order: for answers, lit cells and target digits the lowest cell, the rightmost of that row, and for a frame or a range the middle cell of its lowest row (of an even number of cells, the one right of the middle), so that a bubble pointing at a whole box or row has its tail under the middle of it; on a practice done with one of the game's controls, that control throughout; on any other practice, the first cell the practice asks to be tapped, or else the middle cell of the lowest row of its frame or range; while a reason for a wrong answer is shown, the cell the player just tapped; while a hint with marks is shown, the lowest, rightmost cell the hint lights, or else the middle cell of the lowest row of the hint's range; once the practice is solved, the cell answered last. An explanation told at once that marks nothing, and a practice prompt with no cell to tap, no frame and no range, SHALL have nothing to look at.
+Where what the bubble says has something to look at, the bubble SHALL point at it with its tail; where it has nothing to look at, the bubble SHALL stand in a fixed place right above the lesson bar, as wide as the bar, without a tail, growing upward with its words; where its words need more room than there is between the board and the bar, as the longest reasons do on a 375 by 667 window, it SHALL reach up over the board's lower edge rather than shrink, scroll or cut its words. What it points at SHALL be: a beat's own cell, control or Settings frame, as before this change; the hint menu on a step that shows it; on an explanation told at once, the lowest cell of the step's pattern, the rightmost of that row, or else the cell that stands for its framed cells, answers, lit cells, target digits or range, in that order: for answers, lit cells and target digits the lowest cell, the rightmost of that row, and for a frame or a range the middle cell of its lowest row (of an even number of cells, the one right of the middle), so that a bubble pointing at a whole box or row has its tail under the middle of it; on a practice done with one of the game's controls, that control throughout; on any other practice, the first cell the practice asks to be tapped, or else the middle cell of the lowest row of its frame or range; while a reason for a wrong answer is shown, the cell the player just tapped; while a hint with marks is shown, the lowest, rightmost cell the hint lights, or else the middle cell of the lowest row of the hint's range; once the practice is solved, the cell answered last. An explanation told at once that marks nothing, and a practice prompt with no cell to tap, no frame and no range, SHALL have nothing to look at.
 
 A bubble that points at a cell on an explanation told at once or on a practice SHALL stand below everything the step asks the player to look at (its range, pattern, frame, answers and links on an explanation; the practice's frame, range and cells to tap, the cell or range it points at, the chosen cell and the floating digit pad while it is open on a practice), its tail pointing up at its cell, where it fits above the bar; otherwise above all of that, its tail pointing down, where it fits below the header; otherwise it SHALL stand in the fixed place, without a tail. It SHALL be centred on its cell where it can be, and keep 12px inside the left and right ends of what shows of the page (the screen's edges on a phone, and on a window wider than the page, the page's column, which cuts off what runs past it), its tail's tip still over its cell's middle. It SHALL NOT cover the floating digit pad or a cell the step asks the player to look at. The check of the lesson content SHALL fail when a step that shows the game's controls row has nothing to point at.
 
@@ -71,11 +71,11 @@ A bubble that points at a cell on an explanation told at once or on a practice S
 | any practice, solved | the closing sentence | points at the cell answered last |
 
 ### Requirement: The lesson bar
-Every step of a lesson but its closing step SHALL show a bar at the bottom of the screen, in the style's card look, in place of the panel. From the left it SHALL hold a previous button, the stage tag with the step's progress where the step fills several cells, and, on a step of more than one beat, the replay button; on the right the main action, and on a practice that offers hints the hint action to its left. Along the bar's top edge a progress strip SHALL show one segment per step of the lesson, those passed, the current one and those to come each told apart without relying on colour alone being announced: the strip SHALL be a progress bar to assistive technology, naming the step's number and the lesson's count of steps. The bar SHALL hold no step arrows beside the tag, no step dots and no action to skip to practice, and the progress strip SHALL NOT respond to taps. The previous button SHALL go back one beat, and from a step's first beat to the step before, at its last beat when it has beats; on the first beat of the first step it SHALL be disabled. The main action SHALL go on one beat and, from a step's last beat, to the next step; it SHALL be disabled on an unsolved practice, and SHALL offer the practice by name of a turn where the next step is a practice and the step's beats are all told. The bar SHALL be 80px tall, and 70px on a window less than 720px tall, and its place SHALL be the same on every step.
+Every step of a lesson but its closing step SHALL show a bar at the bottom of the screen, in the style's card look, in place of the panel. The bar SHALL be one card of three parts, from the top: a title row, a progress strip and an action row. The title row SHALL hold, from the left, the stage tag with the step's progress where the step fills several cells and, on a step of more than one beat, the replay button; at its right end it SHALL hold the button that hides the bubble. The action row SHALL hold the previous button at its left, the main action at its right and, on a practice that offers hints, the hint action to the left of the main action; it SHALL hold nothing else. Between the two rows the progress strip SHALL show one segment per step of the lesson, those passed, the current one and those to come each told apart without relying on colour alone being announced: the strip SHALL be a progress bar to assistive technology, naming the step's number and the lesson's count of steps. The bar SHALL hold no step arrows beside the tag, no step dots and no action to skip to practice, and the progress strip SHALL NOT respond to taps. The previous button SHALL go back one beat, and from a step's first beat to the step before, at its last beat when it has beats; on the first beat of the first step it SHALL be disabled. The main action SHALL go on one beat and, from a step's last beat, to the next step; it SHALL be disabled on an unsolved practice, and SHALL offer the practice by name of a turn where the next step is a practice and the step's beats are all told. The bar SHALL be 118px tall, and 95px on a window less than 720px tall, and its place SHALL be the same on every step. The stage tag SHALL show its words whole at 375px wide in both languages and in each of the nine styles.
 
 #### Scenario: The first step
 - **WHEN** the player opens a lesson
-- **THEN** the bar shows the previous button disabled, the stage tag, the main action, and a progress strip whose first segment is the current one
+- **THEN** the bar shows the stage tag in its title row, the previous button disabled and the main action in its action row, and between them a progress strip whose first segment is the current one
 
 #### Scenario: Going back through beats
 - **WHEN** the player presses the previous button on the first beat of a step that follows a step of three beats
@@ -83,7 +83,15 @@ Every step of a lesson but its closing step SHALL show a bar at the bottom of th
 
 #### Scenario: A practice
 - **WHEN** the player reaches Hidden Single's first practice
-- **THEN** the bar shows the hint action to the left of the main action, and the main action is disabled until the practice is solved
+- **THEN** the action row shows the hint action to the left of the main action, and the main action is disabled until the practice is solved
+
+#### Scenario: The tag and replay stand above the strip
+- **WHEN** the last beat of a step of several beats is shown
+- **THEN** the stage tag and the replay button are in the title row above the progress strip, and the action row below the strip holds only the previous button and the main action
+
+#### Scenario: A short window
+- **WHEN** a lesson is shown on a 375 by 667 window
+- **THEN** the bar is 95px tall, and on a 390 by 844 window it is 118px tall
 
 #### Scenario: No way to jump by dots
 - **WHEN** any step of any lesson is shown
@@ -91,7 +99,38 @@ Every step of a lesson but its closing step SHALL show a bar at the bottom of th
 
 #### Scenario: The bar follows the language
 - **WHEN** the player switches the language on a practice step
-- **THEN** the stage tag, the hint action, the main action and the accessible names of the previous button and the progress strip switch language
+- **THEN** the stage tag, the hint action, the main action and the accessible names of the previous button, the progress strip and the button that hides the bubble switch language
+
+### Requirement: The bubble can be hidden for a sentence
+The title row of the lesson bar SHALL hold, at its right end, a button that hides the bubble, so the player can look at the whole board. Pressing it SHALL take the bubble and its tail off the screen and leave everything else as it is: the board's frames and marks, the floating digit pad, the controls row and the bar; pressing it again SHALL show the bubble where it stood. The button SHALL stay in the same place whatever else the title row holds. While the bubble is hidden the button SHALL show as switched on, with an icon different from the one it shows otherwise, and it SHALL be a toggle to assistive technology whose name says what a press does and follows the language. Hiding SHALL last only for the sentence on screen: the bubble SHALL come back as soon as what it says changes, which is on going on or back a beat, on replay, on a change of step, on a reason for a wrong answer, on a hint, on the sentence a nudge adds, and on the practice being solved. A change of language, of style or of the window's size SHALL NOT bring it back. A bubble that stands in the fixed place above the bar SHALL be hidden the same way as one that points at the board. While the bubble is hidden a practice SHALL be answered as usual, and an explanation SHALL go on by the main action. The button SHALL NOT be shown on a step that shows the hint menu, nor with the lesson's completion card; hiding SHALL NOT be kept from one step to the next, nor saved.
+
+#### Scenario: Hiding and showing
+- **WHEN** the player presses the hide button on the first step of Rules and then presses it again
+- **THEN** after the first press no bubble is on screen while row 5 stays lit, and after the second the bubble shows the same sentence in the same place
+
+#### Scenario: The next sentence brings it back
+- **WHEN** the bubble is hidden on a beat and the player presses the main action
+- **THEN** the next beat's sentence is shown in the bubble and the hide button is no longer switched on
+
+#### Scenario: A wrong answer brings it back
+- **WHEN** the bubble is hidden on a practice and the player taps a wrong cell
+- **THEN** the bubble shows the prompt and the reason
+
+#### Scenario: A bubble above the bar
+- **WHEN** the player presses the hide button on Hidden Single's independent practice, whose prompt stands above the bar
+- **THEN** no bubble is on screen and the board's last row shows whole
+
+#### Scenario: The button keeps its place
+- **WHEN** the player goes from a step's first beat, which has no replay button, to its second, which has one
+- **THEN** the hide button is where it was
+
+#### Scenario: No button on the hint menu
+- **WHEN** Filling in's step that shows the hint menu is shown
+- **THEN** there is no hide button
+
+#### Scenario: The button follows the language
+- **WHEN** the player switches the language while the bubble is hidden
+- **THEN** the button's accessible name switches language and the bubble stays hidden
 
 ### Requirement: Skipping to the end
 The lesson's header SHALL show, to the right of the lesson's name, an action to skip to the end, on every step but the closing step. In a lesson not yet finished, the action SHALL first open a dialog, in the look of the app's other dialogs, that says the remaining steps will be skipped and the lesson will count as finished, with a main action to skip and a second action to keep going. Skipping SHALL go straight to the closing step, whether or not the practices between are solved, record the lesson as finished and open the completion dialog as finishing the lesson does. Keeping going, tapping outside the dialog or pressing the system Back key SHALL close the dialog and leave the player on the beat they were on. In a lesson already finished the action SHALL go straight to the closing step without asking. The action to skip to practice SHALL NOT exist.
