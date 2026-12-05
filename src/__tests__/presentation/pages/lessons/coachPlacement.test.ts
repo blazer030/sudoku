@@ -1,4 +1,4 @@
-import { coachWidth, markedWeights, placeCoach, placeCoachByControl, placeCoachByFrame, type CoachPlacementInput, type FramePlacementInput } from "@/presentation/pages/lessons/coachPlacement";
+import { coachWidth, dockCoach, markedWeights, placeCoach, placeCoachByControl, placeCoachByFrame, placeCoachOnBoard, type BoardCoachInput, type CoachPlacementInput, type FramePlacementInput } from "@/presentation/pages/lessons/coachPlacement";
 import type { StepCellView } from "@/presentation/components/step-presentation/stepCellView";
 
 // The 390 × 844 phone of design D: the grid 352px wide, 19px from the screen's left, laid out from the container's
@@ -230,3 +230,95 @@ describe("placeCoachByControl", () => {
     });
 });
 
+
+describe("placeCoachOnBoard", () => {
+    // The 390 × 844 phone of the design canvas: the grid as above, the header's bottom at 44, the bar's top at 740
+    const CELL = 352 / 9;
+    const cellBox = (row: number, column: number) => ({ left: 19 + column * CELL, top: 167 + row * CELL, width: CELL, height: CELL });
+    const span = (fromRow: number, fromColumn: number, toRow: number, toColumn: number) => {
+        const first = cellBox(fromRow, fromColumn);
+        const last = cellBox(toRow, toColumn);
+        return { left: first.left, top: first.top, width: last.left + last.width - first.left, height: last.top + last.height - first.top };
+    };
+    const onBoard = (row: number, column: number, overrides: Partial<BoardCoachInput> = {}): BoardCoachInput => ({
+        viewportWidth: 390,
+        containerLeft: 0,
+        target: cellBox(row, column),
+        avoid: [cellBox(row, column)],
+        size: { width: 255, height: 61 },
+        ceiling: 44,
+        floor: 740,
+        floorMargin: 12,
+        ...overrides,
+    });
+    const bottomOf = (box: { top: number; height: number }) => box.top + box.height;
+
+    it("should stand below what the step asks to look at where it fits, its tail pointing up", () => {
+        const placed = placeCoachOnBoard(onBoard(4, 4));
+
+        expect(placed).not.toBe("docked");
+        if (placed === "docked") return;
+        expect(placed.side).toBe("below");
+        expect(placed.top).toBeCloseTo(bottomOf(cellBox(4, 4)) + 13, 5);
+    });
+
+    it("should stand above it when below would come within 12px of the bar", () => {
+        const placed = placeCoachOnBoard(onBoard(8, 4, { floor: bottomOf(cellBox(8, 4)) + 60 }));
+
+        expect(placed).not.toBe("docked");
+        if (placed === "docked") return;
+        expect(placed.side).toBe("above");
+        expect(placed.top + 61).toBeCloseTo(cellBox(8, 4).top - 13, 5);
+    });
+
+    it("should stand in the fixed place when it fits neither below nor above", () => {
+        const placed = placeCoachOnBoard(onBoard(4, 4, { avoid: [span(0, 0, 8, 8)], ceiling: 120, floor: 600 }));
+
+        expect(placed).toBe("docked");
+    });
+
+    it.each([0, 8])("should keep 12px from the screen's edges for a cell in column %i, its tail over the cell", (column) => {
+        const placed = placeCoachOnBoard(onBoard(4, column));
+        if (placed === "docked") throw new Error("It fits below");
+
+        expect(placed.left).toBeGreaterThanOrEqual(12);
+        expect(placed.left + 255).toBeLessThanOrEqual(390 - 12);
+        expect(placed.left + placed.tail).toBeCloseTo(19 + (column + 0.5) * CELL, 5);
+    });
+
+    it("should never cover the floating digit pad open under its cell", () => {
+        const pad = { left: 120, top: bottomOf(cellBox(2, 3)) + 4, width: 150, height: 142 };
+        const placed = placeCoachOnBoard(onBoard(2, 3, { avoid: [cellBox(2, 3), pad] }));
+        if (placed === "docked") throw new Error("It fits below the pad");
+
+        const overlaps = placed.top < pad.top + pad.height && placed.top + 61 > pad.top;
+        expect(overlaps).toBe(false);
+    });
+
+    it("should stand under X-Chain's third step, below row 5, column 8, clear of its marks", () => {
+        const marks = span(0, 5, 4, 8);
+        const placed = placeCoachOnBoard(onBoard(4, 7, { avoid: [marks], size: { width: 255, height: 81 } }));
+        if (placed === "docked") throw new Error("It fits below the marks");
+
+        expect(placed.side).toBe("below");
+        expect(placed.top).toBeCloseTo(bottomOf(marks) + 13, 5);
+        expect(placed.left + placed.tail).toBeCloseTo(19 + 7.5 * CELL, 5);
+        expect(placed.left + 255).toBeCloseTo(378, 5);
+    });
+
+    it("should keep 8px from the controls row's top, as the caller asks", () => {
+        // 13 below the cell, 61 tall and 8 above the row: 82 in all
+        const row = bottomOf(cellBox(8, 4)) + 82;
+        const placed = placeCoachOnBoard(onBoard(8, 4, { floor: row, floorMargin: 8 }));
+        if (placed === "docked") throw new Error("It fits below");
+
+        expect(placed.side).toBe("below");
+        expect(placed.top + 61).toBeLessThanOrEqual(row - 8);
+    });
+});
+
+describe("dockCoach", () => {
+    it("should stand as wide as the bar, 12px above it, growing upward", () => {
+        expect(dockCoach({ left: 20, top: 740, width: 350, height: 80 }, 61)).toEqual({ left: 20, top: 667, width: 350 });
+    });
+});

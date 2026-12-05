@@ -46,6 +46,8 @@ export interface CoachPlacement {
 const BOARD_SIZE = 9;
 const GAP = 13;
 const SCREEN_MARGIN = 12;
+// Between a bubble in the fixed place and the bar under it
+const DOCK_MARGIN = 12;
 const TAIL_FRACTION = 1 / 5;
 // Design D's bubble: 255px on a 390 phone's 352px grid, 205px on a 320 phone's 282px one
 const WIDTH_SHARE = 0.727;
@@ -185,6 +187,47 @@ export const placeCoachByControl = ({ viewportWidth, containerLeft, control, sta
     const left = Math.max(SCREEN_MARGIN - containerLeft, Math.min(beside.left, viewportWidth - SCREEN_MARGIN - containerLeft - size.width));
     return { align, side: "above", left, top: target.top - GAP - size.height, tail: centre - left };
 };
+
+export interface BoardCoachInput {
+    viewportWidth: number;
+    containerLeft: number;
+    /** The cell the bubble points at. */
+    target: Box;
+    /** All the step asks the player to look at, and the floating digit pad while it is open: the bubble stays clear of them. */
+    avoid: readonly Box[];
+    size: { width: number; height: number };
+    /** The header's bottom: the bubble stands no higher. */
+    ceiling: number;
+    /** The top of the bar, or of the controls row where the step shows it. */
+    floor: number;
+    /** The room the bubble keeps above `floor`: 12px above the bar, 8px above the controls row. */
+    floorMargin: number;
+}
+
+/**
+ * Where the bubble of an explanation told at once or of a practice goes, as it points at a cell: below all it must keep
+ * clear of, its tail pointing up, where it fits above the floor; otherwise above all of that, its tail pointing down,
+ * where it fits below the header; otherwise in the fixed place above the bar ("docked"). Across, centred on its cell,
+ * 12px from the screen's edges at least, the tail's tip over the cell's middle.
+ */
+export const placeCoachOnBoard = ({ viewportWidth, containerLeft, target, avoid, size, ceiling, floor, floorMargin }: BoardCoachInput): CoachPlacement | "docked" => {
+    const boxes = [target, ...avoid];
+    const top = Math.min(...boxes.map(box => box.top));
+    const bottom = Math.max(...boxes.map(box => box.top + box.height));
+    const centre = target.left + target.width / 2;
+    const left = Math.max(SCREEN_MARGIN - containerLeft, Math.min(centre - size.width / 2, viewportWidth - SCREEN_MARGIN - containerLeft - size.width));
+    const placed = (side: CoachPlacement["side"], at: number): CoachPlacement => ({ align: "center", side, left, top: at, tail: centre - left });
+
+    const below = bottom + GAP;
+    if (below + size.height <= floor - floorMargin) return placed("below", below);
+    const above = top - GAP - size.height;
+    if (above >= ceiling) return placed("above", above);
+    return "docked";
+};
+
+/** The fixed place above the bar: as wide as the bar, its bottom 12px above the bar's top, growing upward. */
+export const dockCoach = (bar: Box, height: number): { left: number; top: number; width: number } =>
+    ({ left: bar.left, top: bar.top - DOCK_MARGIN - height, width: bar.width });
 
 const HIGHLIGHT_WEIGHTS: Record<StepCellView["highlight"], number> = { pattern: 1, answer: 1, target: 1, wrong: 1, scope: 0.25, none: 0 };
 const ELIMINATED_WEIGHT = 2;
