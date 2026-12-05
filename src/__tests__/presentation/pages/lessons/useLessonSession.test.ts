@@ -130,3 +130,18 @@ describe("useLessonSession moving through beats", () => {
     });
 });
 
+
+describe("useLessonSession skipping to the end", () => {
+    it("should go straight to the closing step, past practices left unsolved", () => {
+        const scope = effectScope();
+        const session = scope.run(() => useLessonSession(HIDDEN_SINGLE));
+        if (session === undefined) throw new Error("The scope did not run");
+        session.goTo(1);
+
+        session.skipToEnd();
+
+        expect(session.step.value.kind).toBe("done");
+        expect(session.stepIndex.value).toBe(HIDDEN_SINGLE.steps.length - 1);
+        scope.stop();
+    });
+});

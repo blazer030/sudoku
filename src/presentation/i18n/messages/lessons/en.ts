@@ -24,7 +24,6 @@ export const lessonsEn = {
         actions: {
             next: "Next",
             tryIt: "Your turn",
-            skipToPractice: "Skip to practice",
             hint: "Hint",
             backToLessons: "All lessons",
             nextLesson: "Next: {name}",

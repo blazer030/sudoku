@@ -199,11 +199,11 @@ export const useLessonSession = (lesson: Lesson) => {
         if (stepIndex.value !== from) beats.showLast();
     };
 
-    // Only explanations lie between here and the next practice, so nothing unsolved is passed on the way
-    const nextPracticeIndex = computed(() => lesson.steps.findIndex((candidate, index) => index > stepIndex.value && isPracticeStep(candidate)));
-    // Only where explanation lies between here and the practice; otherwise Next is the way there
-    const canSkipToPractice = computed(() => nextPracticeIndex.value > stepIndex.value + 1);
-    const skipToPractice = () => { goTo(nextPracticeIndex.value); };
+    // Straight to the closing step, whether or not the practices on the way are solved
+    const skipToEnd = () => {
+        forgetMisses(stepIndex.value);
+        stepIndex.value = lesson.steps.length - 1;
+    };
 
     // Every tap and key, whether or not it changes the practice
     const actions = ref(0);
@@ -240,11 +240,10 @@ export const useLessonSession = (lesson: Lesson) => {
         canGoNext,
         hintsLeft,
         actions,
-        canSkipToPractice,
         goTo,
         next,
         previous,
-        skipToPractice,
+        skipToEnd,
         tapCell: (row: number, column: number) => { dispatch({ kind: "tapCell", row, column }); },
         pressDigit: (digit: number) => { dispatch({ kind: "pressDigit", digit }); },
         pressControl: (control: LessonControlId) => { dispatch({ kind: "pressControl", control }); },

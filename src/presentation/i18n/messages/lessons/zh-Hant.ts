@@ -25,7 +25,6 @@ export const lessonsZhHant: typeof lessonsEn = {
         actions: {
             next: "下一步",
             tryIt: "換你試試",
-            skipToPractice: "跳到練習",
             hint: "提示",
             backToLessons: "回課程清單",
             nextLesson: "下一課：{name}",

@@ -373,17 +373,13 @@ const finishAction = () => {
 const primaryLabel = computed(() => t(nextIsPractice.value ? "lessons.common.actions.tryIt" : "lessons.common.actions.next"));
 const primaryDisabled = computed(() => !session.canGoNext.value);
 
-// Null where there is no second way on: past the last practice, and on a practice that offers no hint
+// The hint, on a practice that offers one; null elsewhere
 const secondaryLabel = computed((): string | null => {
     const current = session.step.value;
-    if (isPracticeStep(current)) return current.noHint === true ? null : t("lessons.common.actions.hint");
-    return session.canSkipToPractice.value ? t("lessons.common.actions.skipToPractice") : null;
+    return isPracticeStep(current) && current.noHint !== true ? t("lessons.common.actions.hint") : null;
 });
-const secondaryDisabled = computed(() => session.step.value.kind !== "show" && !session.hintsLeft.value);
-const handleSecondary = () => {
-    if (session.step.value.kind === "show") session.skipToPractice();
-    else session.requestHint();
-};
+const secondaryDisabled = computed(() => !session.hintsLeft.value);
+const handleSecondary = () => { session.requestHint(); };
 </script>
 
 <style scoped>

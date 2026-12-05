@@ -177,9 +177,12 @@ describe("LessonScreen", () => {
         localStorage.clear();
     });
 
+    // Goes on to the next practice: Next until it is disabled, as it is on an unsolved practice
     const toPractice = async (wrapper: Screen) => {
-        await secondary(wrapper).trigger("click");
-        await flushPromises();
+        for (let press = 0; press < 40 && primary(wrapper).attributes("disabled") === undefined; press++) {
+            await primary(wrapper).trigger("click");
+            await flushPromises();
+        }
     };
 
     it("should begin with the explanation's first step", () => {
@@ -239,25 +242,26 @@ describe("LessonScreen", () => {
             await flushPromises();
         };
 
-        it("should skip forward to the practice after this explanation, never back to an earlier one", async () => {
-            const wrapper = mountScreen(ALTERNATING);
-            await toPractice(wrapper);
-            await solveAndGoOn(wrapper);
-            expect(explanation(wrapper)).toContain(nameOf("fillingIn"));
-
-            await toPractice(wrapper);
-
-            expect(explanation(wrapper)).toContain(nameOf("xWing"));
-        });
-
-        it("should offer the practice as the next step, not also as a skip", async () => {
+        it("should offer the practice as the next step", async () => {
             const wrapper = mountScreen(ALTERNATING);
             await primary(wrapper).trigger("click");
             await flushPromises();
 
             expect(explanation(wrapper)).toContain(nameOf("hiddenSingle"));
             expect(primary(wrapper).text()).toBe(action("tryIt"));
-            expect(wrapper.find("[data-testid='lesson-secondary']").exists()).toBe(false);
+        });
+
+        it("should offer no skip to practice on any explanation", async () => {
+            const wrapper = mountScreen(ALTERNATING);
+            const explanations: string[] = [];
+            for (let index = 0; index < ALTERNATING.steps.length - 1; index++) {
+                if (ALTERNATING.steps[index].kind === "show") explanations.push(wrapper.find("[data-testid='lesson-secondary']").exists() ? "skip" : "none");
+                else await tap(wrapper, 2, 4);
+                await primary(wrapper).trigger("click");
+                await flushPromises();
+            }
+
+            expect(explanations).toEqual(["none", "none", "none", "none", "none"]);
         });
 
         // Next only moves a beat on until the last: the practice is what the last beat's Next opens
@@ -286,7 +290,7 @@ describe("LessonScreen", () => {
             expect(primary(wrapper).text()).toBe(action("tryIt"));
         });
 
-        it("should not offer to skip when no practice is left", async () => {
+        it("should go on with Next when no practice is left", async () => {
             const wrapper = mountScreen(ALTERNATING);
             await toPractice(wrapper);
             await solveAndGoOn(wrapper);
@@ -294,7 +298,6 @@ describe("LessonScreen", () => {
             await solveAndGoOn(wrapper);
 
             expect(explanation(wrapper)).toContain(nameOf("nakedPair"));
-            expect(wrapper.find("[data-testid='lesson-secondary']").exists()).toBe(false);
             expect(primary(wrapper).attributes("disabled")).toBeUndefined();
             expect(primary(wrapper).text()).toBe(action("next"));
         });
