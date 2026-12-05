@@ -36,6 +36,7 @@ export const lessonsEn = {
             previous: "Previous step",
         },
         stepOf: "Step {step} of {total}",
+        tapToContinue: "Tap anywhere to continue",
         skip: {
             action: "Skip to end",
             title: "Skip to the end?",

@@ -104,9 +104,8 @@
                     v-if="showsControls"
                     :answering="answeringControl"
                     :asks-tap="session.controlTap.value"
-                    :hint-menu="session.step.value.kind === 'show' && session.step.value.hintMenu === true"
                     :frame-key="session.controlFrame.value?.key ?? ''"
-                    :framed="session.controlFrame.value?.control ?? null"
+                    :framed="showsHintMenu ? null : session.controlFrame.value?.control ?? null"
                     :joining="(session.controlFrame.value?.joining ?? false) && motionAllowed()"
                     :note-active="session.practice.value.noteMode"
                     :practising="isPractising"
@@ -117,6 +116,7 @@
             </div>
             <LessonBar
                 v-if="!isDone"
+                :inert="showsHintMenu || undefined"
                 :can-go-back="session.stepIndex.value > 0 || session.beats.current.value > 1"
                 :hint="hintAction"
                 :primary-disabled="primaryDisabled"
@@ -143,6 +143,16 @@
             :place="boardPlace"
             @advance="session.next"
             @laid-out="sceneLayouts++"
+        />
+
+        <!-- The step that shows the hint menu lays it over the whole screen, the bar too, as the game does; the frame goes
+             round its card, and the bubble stands above it on the layer over this one -->
+        <LessonHintMenu
+            v-if="showsHintMenu"
+            :frame-key="session.controlFrame.value?.key ?? ''"
+            :framed="session.controlFrame.value !== null"
+            :joining="(session.controlFrame.value?.joining ?? false) && motionAllowed()"
+            @advance="session.next"
         />
 
         <!-- The bubble lies on its own layer over the whole screen, outside the board and its clip (cyber's), so it can
@@ -245,6 +255,7 @@ import LessonCoach from "@/presentation/pages/lessons/LessonCoach.vue";
 import LessonCompleteDialog from "@/presentation/pages/lessons/LessonCompleteDialog.vue";
 import LessonControls from "@/presentation/pages/lessons/LessonControls.vue";
 import LessonFrames from "@/presentation/pages/lessons/LessonFrames.vue";
+import LessonHintMenu from "@/presentation/pages/lessons/LessonHintMenu.vue";
 import LessonTaps from "@/presentation/pages/lessons/LessonTaps.vue";
 import LessonSettingsScene from "@/presentation/pages/lessons/LessonSettingsScene.vue";
 import LessonSkipDialog from "@/presentation/pages/lessons/LessonSkipDialog.vue";
@@ -395,6 +406,8 @@ const nextIsPractice = computed(() => {
 });
 
 const isDone = computed(() => session.step.value.kind === "done");
+
+const showsHintMenu = computed(() => session.step.value.kind === "show" && session.step.value.hintMenu === true);
 
 // The header takes the short name where the player's language has one; the list and the completion keep the full one
 const title = computed(() => {

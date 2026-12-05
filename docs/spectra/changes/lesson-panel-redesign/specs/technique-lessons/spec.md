@@ -368,7 +368,7 @@ A beat of an explanation step about one of the game's controls SHALL carry its s
 - **THEN** the frame round the hint menu's card is shown at once, without a light-up
 
 ### Requirement: A lesson can show the hint menu
-An explanation step marked to show the hint menu SHALL show the game's hint menu as the game shows it: its card (its title, Check Conflicts with its description, and Reveal Cell), drawn by the same component as the game's, over the game's scrim, in the game's place near the bottom of the screen, centred, covering the lesson bar. Under the card a line SHALL say that a tap anywhere goes on. The menu SHALL be for show: the card SHALL NOT respond to taps or take keyboard focus and SHALL be hidden from assistive technology, and a tap anywhere on the screen (the scrim, the card or the bubble) SHALL go on a beat. While the menu is shown the bar SHALL NOT take keyboard focus, and the bubble SHALL, so that a keyboard can go on. The game's own hint menu SHALL look and behave as it did before this change.
+An explanation step marked to show the hint menu SHALL show the game's hint menu as the game shows it: its card (its title, Check Conflicts with its description, and Reveal Cell), drawn by the same component as the game's, over the game's scrim, 24px above the bottom of the screen (above the safe area), centred, covering the lesson bar. Under the card a line SHALL say that a tap anywhere goes on. The menu SHALL be for show: the card SHALL NOT respond to taps or take keyboard focus and SHALL be hidden from assistive technology, and a tap anywhere on the screen (the scrim, the card or the bubble) SHALL go on a beat. While the menu is shown the bar SHALL NOT take keyboard focus, and the bubble SHALL, so that a keyboard can go on. The game's own hint menu SHALL look and behave as it did before this change.
 
 #### Scenario: The menu cannot be used from the lesson
 - **WHEN** the player taps Reveal Cell on the card shown on Filling in's `hint`
@@ -380,7 +380,7 @@ An explanation step marked to show the hint menu SHALL show the game's hint menu
 
 #### Scenario: The menu rises as in the game
 - **WHEN** Filling in's `hint` is shown on a 390 by 844 window
-- **THEN** the card stands over a scrim at the distance from the bottom of the screen that the game's menu keeps, the bar is covered, the bubble stands right above the card, and a line under the card says a tap anywhere goes on
+- **THEN** the card stands over a scrim 24px above the bottom of the screen, the bar is covered, the bubble stands right above the card, and a line under the card says a tap anywhere goes on
 
 #### Scenario: The card follows the language
 - **WHEN** the player switches the language on Filling in's `hint`

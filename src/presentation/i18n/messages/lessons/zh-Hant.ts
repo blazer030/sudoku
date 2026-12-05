@@ -33,6 +33,7 @@ export const lessonsZhHant: typeof lessonsEn = {
             previous: "上一步",
         },
         stepOf: "第 {step} 步，共 {total} 步",
+        tapToContinue: "點任一處繼續",
         skip: {
             action: "跳到完成",
             title: "跳過剩下的步驟？",

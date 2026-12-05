@@ -114,6 +114,11 @@
   bottom: calc(6rem + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
 }
 
+/* A lesson's hint menu has no digit keys under it, so its card sits low, 1.5rem above the bottom inset */
+@utility bottom-safe-6 {
+  bottom: calc(1.5rem + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)));
+}
+
 /* A dialog's scrim runs under the system bars. It keeps its card clear of both by the larger inset on
    each side, so a centred card stays exactly where it was and one taller than that room scrolls instead. */
 @utility py-safe-larger {

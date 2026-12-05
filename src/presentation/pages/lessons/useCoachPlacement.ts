@@ -143,12 +143,12 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         else placement.value = placed;
     };
 
-    // Above the frame round the control, or the control itself where the step frames nothing, or the hint menu shown
-    // over it, as wide as a bubble on the board
+    // Above the frame round the control, or the control itself where the step frames nothing, or the hint menu's card
+    // (its frame) where the step shows the menu, as wide as a bubble on the board
     const measureControl = async (root: HTMLElement, rootRect: DOMRect, control: LessonControlId) => {
         const frame = root.querySelector("[data-testid='lesson-control-frame']")
             ?? root.querySelector(`[data-testid='${CONTROL_BUTTONS[control]}'] [data-testid='control-tile']`);
-        const menu = root.querySelector("[data-testid='lesson-hint-menu']");
+        const menu = root.querySelector("[data-testid='lesson-hint-menu-frame']") ?? root.querySelector("[data-testid='lesson-hint-menu-card']");
         const first = root.querySelector("[data-testid='lesson-cell-0-0']");
         const last = root.querySelector("[data-testid='lesson-cell-8-8']");
         if (frame === null || first === null || last === null) return;

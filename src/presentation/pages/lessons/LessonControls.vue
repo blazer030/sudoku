@@ -20,19 +20,6 @@
                     @undo="press('undo')"
                 />
             </div>
-            <!-- The game's hint menu card, for show. The card is inert, but not this layer round it: a browser sends a tap
-                 on an inert element to whatever lies under it on the screen, not to the row, so the layer takes the tap
-                 and it goes on a beat, as a tap on the row does -->
-            <div
-                v-if="hintMenu"
-                aria-hidden="true"
-                class="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 z-20"
-                data-testid="lesson-hint-menu"
-            >
-                <div inert>
-                    <HintMenuCard />
-                </div>
-            </div>
             <div
                 v-if="asksTap !== null"
                 :data-control="asksTap"
@@ -69,7 +56,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import { useI18n } from "vue-i18n";
 import type { LessonControlId } from "@/domain/lessons/Lesson";
 import GameControls from "@/presentation/components/game-controls/GameControls.vue";
-import HintMenuCard from "@/presentation/components/hint-menu/HintMenuCard.vue";
 import type { Box } from "@/presentation/pages/lessons/coachPlacement";
 
 /**
@@ -90,8 +76,6 @@ const props = defineProps<{
     joining: boolean;
     /** The control a practice asks to be pressed, shown by the same rings as a cell to tap; null for none. */
     asksTap: LessonControlId | null;
-    /** Shows the game's hint menu card above the row, centred, without its scrim; nothing on it can be chosen. */
-    hintMenu: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -148,7 +132,7 @@ const layOut = async () => {
     emit("laidOut");
 };
 
-watch(() => [props.framed, props.asksTap, props.noteActive, props.hintMenu, locale.value], () => { void layOut(); });
+watch(() => [props.framed, props.asksTap, props.noteActive, locale.value], () => { void layOut(); });
 
 const resizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { void layOut(); });
 onMounted(() => {

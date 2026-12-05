@@ -1,3 +1,4 @@
+import { readFileSync } from "fs";
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import type { Lesson, LessonBoard } from "@/domain/lessons/Lesson";
@@ -1816,15 +1817,49 @@ describe("LessonScreen", () => {
         describe("the hint menu", () => {
             const menu = (wrapper: Screen) => wrapper.find("[data-testid='hint-menu']");
 
-            it("should show the game's hint menu card on hint, framing Hint, with no scrim", async () => {
+            it("should lay the game's hint menu card over a scrim on hint, framing the card, not Hint", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, "hint");
+                const layer = wrapper.get("[data-testid='lesson-hint-menu']");
+
+                expect(menu(wrapper).exists()).toBe(true);
+                expect(layer.find("[data-skin='dialog-scrim']").exists()).toBe(true);
+                expect(layer.find("[data-testid='lesson-tap-to-continue']").exists()).toBe(true);
+                expect(layer.find("[data-testid='lesson-hint-menu-frame']").attributes("data-skin")).toBe("step-frame");
+                expect(wrapper.find("[data-testid='lesson-control-frame']").exists()).toBe(false);
+                expect(wrapper.get("[data-testid='lesson-cell-2-2']").text().replace(/\s/g, "")).toBe("2");
+                expect(layer.attributes("aria-hidden")).toBe("true");
+            });
+
+            // The game's card stands 6rem up, clear of its digit keys; a lesson has none there, so its card sits low,
+            // over the bottom bar, 24px above the bottom inset
+            it("should set the card 24px above the bottom inset, lower than the game's", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, "hint");
+                const css = readFileSync("src/style/index.css", "utf8");
+                const rule = /@utility bottom-safe-6\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+
+                expect(wrapper.get("[data-testid='lesson-hint-menu-card']").classes()).toContain("bottom-safe-6");
+                expect(rule).toContain("bottom: calc(1.5rem + var(--safe-area-inset-bottom, env(safe-area-inset-bottom)))");
+            });
+
+            it("should keep the covered bar out of keyboard reach, the bubble still a button", async () => {
                 const wrapper = mountScreen(LESSONS.fillingIn);
                 await walkFillingIn(wrapper, "hint");
 
-                expect(menu(wrapper).exists()).toBe(true);
-                expect(wrapper.find("[data-testid='hint-overlay']").exists()).toBe(false);
-                expect(wrapper.get("[data-testid='lesson-control-frame']").attributes("data-control")).toBe("hint");
-                expect(wrapper.get("[data-testid='lesson-cell-2-2']").text().replace(/\s/g, "")).toBe("2");
-                expect(wrapper.get("[data-testid='lesson-hint-menu']").attributes("aria-hidden")).toBe("true");
+                expect(wrapper.get("[data-testid='lesson-bar']").attributes("inert")).toBeDefined();
+                expect(wrapper.get("[data-testid='lesson-coach']").element.tagName).toBe("BUTTON");
+            });
+
+            it("should go on when the scrim is tapped", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, "hint");
+
+                await wrapper.get("[data-testid='lesson-hint-menu-scrim']").trigger("click");
+                await flushPromises();
+
+                expect(wrapper.get("[data-testid='lesson-progress']").attributes("aria-valuenow")).toBe(String(fillingInStepAt("hint") + 2));
+                expect(wrapper.get("[data-testid='lesson-bar']").attributes("inert")).toBeUndefined();
             });
 
             // A browser sends no tap to an inert element, nor through it to the row: the card inside is inert, the
@@ -1862,12 +1897,14 @@ describe("LessonScreen", () => {
                 await walkFillingIn(wrapper, "hint");
                 const english = wrapper.get("[data-testid='hint-title']").text();
                 const englishReveal = wrapper.get("[data-testid='hint-reveal-cell']").text();
+                const englishLine = wrapper.get("[data-testid='lesson-tap-to-continue']").text();
 
                 i18n.global.locale.value = "zh-Hant";
                 await flushPromises();
 
                 expect(wrapper.get("[data-testid='hint-title']").text()).not.toBe(english);
                 expect(wrapper.get("[data-testid='hint-reveal-cell']").text()).not.toBe(englishReveal);
+                expect(wrapper.get("[data-testid='lesson-tap-to-continue']").text()).not.toBe(englishLine);
             });
 
             it("should show no hint menu on any other step of Filling in", async () => {
@@ -1877,6 +1914,7 @@ describe("LessonScreen", () => {
                     await walkFillingIn(wrapper, index);
 
                     expect(menu(wrapper).exists(), `step ${index}`).toBe(false);
+                    expect(wrapper.find("[data-testid='lesson-hint-menu']").exists(), `step ${index}`).toBe(false);
                     wrapper.unmount();
                 }
             });
@@ -1934,13 +1972,21 @@ describe("LessonScreen", () => {
                 expect(wrapper.get("[data-testid='lesson-coach']").text()).toBe(i18n.global.t("lessons.content.fillingIn.notesBeat2"));
             });
 
-            it("should show hint's frame at once, without its light-up, with motion off", async () => {
+            it("should show the hint menu's frame at once, without its light-up, with motion off", async () => {
                 useSettingsStore().motionEffects = false;
                 const wrapper = mountScreen(LESSONS.fillingIn);
                 await walkFillingIn(wrapper, "hint");
+                const menuFrame = wrapper.get("[data-testid='lesson-hint-menu-frame']");
 
-                expect(controlFrame(wrapper).attributes("data-control")).toBe("hint");
-                expect(controlFrame(wrapper).attributes("data-frame-joining")).toBeUndefined();
+                expect(controlFrame(wrapper).exists()).toBe(false);
+                expect(menuFrame.attributes("data-frame-joining")).toBeUndefined();
+            });
+
+            it("should light the hint menu's frame up with motion allowed", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, "hint");
+
+                expect(wrapper.get("[data-testid='lesson-hint-menu-frame']").attributes("data-frame-joining")).toBe("");
             });
 
             it("should light the control's frame up going forward, and not going back or with motion off", async () => {
