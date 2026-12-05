@@ -449,7 +449,7 @@ tests:
 
 ---
 ### Requirement: Explanation steps
-An explanation SHALL show one idea per step on a board, with the digits and candidates unrelated to that step dimmed. The Filling in lesson is the exception: it teaches the controls, not a pattern on the board, and its explanations SHALL dim nothing, because working out what a cell can hold takes the digits around it. A step about the whole board rather than a pattern on it, such as Hidden Single's tip on lighting digits or the step that opens the Medium group, SHALL dim nothing either.
+An explanation SHALL show one idea per step on a board, with the digits and candidates unrelated to that step dimmed. The Filling in lesson is the exception: it teaches the controls, not a pattern on the board, and its explanations SHALL dim nothing, because working out what a cell can hold takes the digits around it.
 
 #### Scenario: Unrelated digits are dimmed
 - **WHEN** an explanation step about digit 7 in box 1 is shown
@@ -459,52 +459,57 @@ An explanation SHALL show one idea per step on a board, with the digits and cand
 - **WHEN** an explanation step of the Filling in lesson is shown
 - **THEN** no digit or candidate carries the dimmed state
 
-#### Scenario: A step about the whole board dims nothing
-- **WHEN** the step that opens Pointing is shown
-- **THEN** no digit or candidate carries the dimmed state
-
 
 <!-- @trace
-source: lesson-refinement
-updated: 2026-11-12
+source: lesson-filling-in-controls
+updated: 2026-12-05
 code:
-  - src/assets/fonts/noto-serif-tc.woff2
-  - src/assets/fonts/noto-sans-tc.woff2
-  - src/domain/lessons/practice.ts
-  - src/presentation/i18n/messages/lessons/en.ts
-  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
-  - src/domain/lessons/verifyLesson.ts
-  - src/presentation/pages/lessons/LessonPanel.vue
-  - src/presentation/i18n/messages/lessons/contentHardZhHant.ts
-  - src/style/index.css
-  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/style/styles/blueprint/skin.css
   - src/domain/lessons/content/basicsAndEasy.ts
-  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
-  - src/assets/fonts/cubic-11.woff2
-  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
-  - src/presentation/pages/settings/changelogData.ts
-  - src/presentation/pages/lessons/useLessonSession.ts
-  - src/presentation/i18n/messages/lessons/contentZhHant.ts
-  - src/presentation/pages/lessons/LessonScreen.vue
-  - src/assets/fonts/cubic-11-characters.txt
-  - src/presentation/pages/lessons/lessonCellView.ts
-  - src/domain/lessons/content/hard.ts
-  - src/presentation/pages/lessons/useStuckNudge.ts
-  - src/domain/lessons/Lesson.ts
   - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/assets/fonts/noto-serif-tc.woff2
+  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/styles/chalkboard/skin.css
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/presentation/components/game-controls/GameControls.vue
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/presentation/pages/game/components/HintMenuPopup.vue
+  - src/presentation/pages/game/GameScreen.vue
   - src/domain/lessons/content/medium.ts
-  - src/presentation/i18n/messages/lessons/zh-Hant.ts
+  - src/domain/lessons/Lesson.ts
+  - CLAUDE.md
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/game-controls/ControlButton.vue
+  - src/style/styles/aurora/skin.css
+  - src/style/styles/pixel/skin.css
+  - src/assets/fonts/cubic-11-characters.txt
+  - src/assets/fonts/noto-sans-tc.woff2
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/presentation/pages/game/components/GameControls.vue
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/style/styles/cyber/skin.css
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - src/domain/lessons/verifyLesson.ts
+  - src/domain/lessons/stepMarks.ts
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/components/hint-menu/HintMenuCard.vue
+  - src/style/styles/ink/skin.css
+  - src/domain/lessons/practice.ts
+  - src/presentation/pages/lessons/LessonControls.vue
   - src/presentation/i18n/messages/lessons/contentEn.ts
-  - src/presentation/i18n/messages/lessons/contentHardEn.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/presentation/pages/game/components/ControlButton.vue
 tests:
-  - src/__tests__/presentation/pages/lessons/lessonCellView.test.ts
+  - src/__tests__/domain/lessons/practice.test.ts
   - src/__tests__/domain/lessons/verifyLesson.test.ts
-  - src/__tests__/domain/lessons/practiceReducer.test.ts
+  - src/__tests__/style/skinHooks.test.ts
   - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
-  - src/__tests__/presentation/pages/lessons/useStuckNudge.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
   - src/__tests__/domain/lessons/content/lessonContent.test.ts
-  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
-  - src/__tests__/style/reducedMotion.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
 -->
 
 ---
@@ -663,137 +668,69 @@ tests:
 ---
 ### Requirement: Notes in lessons
 
-Practice boards in the Basics and Easy groups SHALL show no notes, except where the Filling in lesson teaches them. Practice boards in the Medium and Hard groups SHALL show every candidate. Players SHALL NOT write notes during practice outside the Filling in lesson.
+Practice boards in the Basics and Easy groups SHALL show no notes, except where the Filling in lesson teaches them. Practice boards in the Medium and Hard groups SHALL show every candidate. Players SHALL NOT write notes during practice outside the Filling in lesson, where they are written with the Notes control of the game's controls row; the lesson panel SHALL have no notes button of its own.
 
 #### Scenario: Medium boards come with candidates
 
 - **WHEN** a Naked Pair practice step opens
 - **THEN** every empty cell shows its candidates without the player doing anything
 
-#### Scenario: The notes toggle shows it is on
+#### Scenario: The Notes control shows it is on
 
-- **WHEN** the player turns on the notes toggle of the Filling in lesson, in any style, theme or mode
-- **THEN** the toggle looks different from when it is off in more than its words, using that style's own look for a chosen control
+- **WHEN** the player turns on Notes in the controls row of the Filling in lesson, in any style, theme or mode
+- **THEN** the control looks as the game's Notes control does when it is on: different from when it is off in more than its words, in that style's own look for a chosen control
 
 
 <!-- @trace
-source: technique-lessons
-updated: 2026-11-08
+source: lesson-filling-in-controls
+updated: 2026-12-05
 code:
-  - src/assets/fonts/yuji-boku-characters.txt
-  - src/presentation/components/page-header/PageHeader.vue
-  - src/style/styles/cyber/skin.css
-  - src/application/analytics/AnalyticsService.ts
-  - src/style/styles/tactile/skin.css
-  - src/assets/fonts/noto-serif-tc.woff2
-  - src/presentation/i18n/messages/en.ts
-  - src/presentation/pages/game/GameScreen.vue
-  - README.md
-  - src/presentation/pages/home/HomeHero.vue
-  - deploy/nas/nginx.conf
-  - deploy/nas/compose.yaml
-  - src/domain/lessons/content/hard.ts
-  - src/presentation/components/new-game-dialog/useNewGameDialog.ts
-  - src/presentation/components/step-presentation/StepTag.vue
-  - src/presentation/composables/useNewGameFlow.ts
-  - src/presentation/pages/game/useGameSession.ts
-  - src/presentation/pages/lessons/useLessonNotice.ts
-  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
-  - src/presentation/pages/lessons/useLessonSession.ts
-  - src/style/styles/pixel/skin.css
-  - scripts/deploy-nas.sh
-  - src/main.ts
-  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
   - src/style/styles/blueprint/skin.css
-  - src/infrastructure/lessons/LocalStorageLessonProgressRepository.ts
-  - src/presentation/i18n/messages/zh-Hant.ts
-  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
-  - src/style/themes.generated.css
-  - src/presentation/components/segmented-control/SegmentedControl.vue
-  - src/style/iconSet.ts
-  - src/assets/fonts/noto-sans-tc.woff2
-  - src/style/styles/aurora/skin.css
-  - src/presentation/pages/lessons/LessonPage.vue
   - src/domain/lessons/content/basicsAndEasy.ts
-  - src/assets/fonts/cubic-11-characters.txt
-  - src/presentation/i18n/messages/lessons/en.ts
-  - src/presentation/pages/home/Home.vue
-  - src/domain/lessons/curriculum.ts
-  - src/presentation/analytics/screenTracking.ts
-  - src/presentation/pages/lessons/LessonScreen.vue
-  - src/style/styles/blueprint/icons.ts
-  - src/style/styles/ink/brushTitles.ts
-  - src/presentation/i18n/messages/lessons/contentHardZhHant.ts
-  - src/style/styles/chalkboard/skin.css
-  - src/stores/settingsStore.ts
-  - src/application/lessons/LessonProgressRepository.ts
-  - src/presentation/pages/lessons/LessonCompleteDialog.vue
-  - src/style/styles/chalkboard/icons.ts
-  - src/style/styles/pixel/palette.ts
-  - deploy/nas/README.md
-  - src/presentation/components/icon/index.ts
-  - src/application/settings/SettingsStorage.ts
-  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
-  - src/presentation/i18n/messages/lessons/contentHardEn.ts
-  - src/domain/lessons/content/helpers.ts
-  - src/style/index.css
-  - src/style/styles/pixel/icons.ts
-  - src/presentation/pages/solver-walkthrough/SolverWalkthrough.vue
-  - src/presentation/pages/settings/changelogData.ts
-  - src/domain/lessons/content/medium.ts
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/assets/fonts/noto-serif-tc.woff2
+  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
   - src/presentation/i18n/messages/lessons/contentZhHant.ts
-  - src/presentation/pages/lessons/LessonPanel.vue
-  - src/style/styles/tactile/icons.ts
-  - src/assets/fonts/yuji-boku.woff2
-  - src/style/styles/paper/skin.css
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/styles/chalkboard/skin.css
   - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
-  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/components/game-controls/GameControls.vue
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/presentation/pages/game/components/HintMenuPopup.vue
+  - src/presentation/pages/game/GameScreen.vue
+  - src/domain/lessons/content/medium.ts
   - src/domain/lessons/Lesson.ts
   - CLAUDE.md
-  - src/presentation/components/new-game-dialog/NewGameDialog.vue
-  - src/presentation/components/step-presentation/StepNavigator.vue
-  - src/router.ts
-  - package.json
-  - src/presentation/pages/lessons/LessonList.vue
-  - src/style/styles/ink/icons.ts
-  - src/domain/lessons/practice.ts
-  - src/style/styles/aurora/icons.ts
-  - src/stores/lessonStore.ts
-  - src/presentation/components/board-cell/BoardCell.vue
-  - src/presentation/pages/lessons/LessonNoticeDialog.vue
-  - src/domain/lessons/content/index.ts
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/game-controls/ControlButton.vue
+  - src/style/styles/aurora/skin.css
+  - src/style/styles/pixel/skin.css
+  - src/assets/fonts/cubic-11-characters.txt
+  - src/assets/fonts/noto-sans-tc.woff2
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/presentation/pages/game/components/GameControls.vue
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/style/styles/cyber/skin.css
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - src/domain/lessons/verifyLesson.ts
+  - src/domain/lessons/stepMarks.ts
   - src/assets/fonts/cubic-11.woff2
-  - src/style/styles/paper/icons.ts
-  - src/presentation/i18n/messages/lessons/zh-Hant.ts
-  - src/presentation/pages/lessons/lessonCellView.ts
-  - src/style/styles/cyber/icons.ts
+  - src/presentation/components/hint-menu/HintMenuCard.vue
   - src/style/styles/ink/skin.css
+  - src/domain/lessons/practice.ts
+  - src/presentation/pages/lessons/LessonControls.vue
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/presentation/pages/game/components/ControlButton.vue
 tests:
-  - src/__tests__/application/settings/SettingsStorage.test.ts
-  - src/__tests__/router/lessonRoute.test.ts
-  - src/__tests__/theme/paletteContrast.test.ts
-  - src/__tests__/presentation/pages/home/Home.test.ts
-  - src/__tests__/presentation/pages/game/GameCompleteActions.test.ts
-  - src/__tests__/presentation/pages/lessons/LessonList.test.ts
-  - src/__tests__/presentation/pages/solver-walkthrough/SolverWalkthrough.test.ts
-  - src/__tests__/domain/lessons/practiceReducer.test.ts
-  - src/__tests__/domain/lessons/content/lessonContent.test.ts
-  - src/__tests__/style/reducedMotion.test.ts
-  - src/__tests__/fixtures/multiStepPuzzle.ts
-  - src/__tests__/infrastructure/lessons/LocalStorageLessonProgressRepository.test.ts
-  - src/__tests__/presentation/pages/lessons/LessonPage.test.ts
-  - src/__tests__/presentation/components/icon/icon.test.ts
-  - src/__tests__/style/styleCoverage.test.ts
-  - src/__tests__/presentation/analytics/screenTracking.test.ts
-  - src/__tests__/domain/lessons/curriculum.test.ts
+  - src/__tests__/domain/lessons/practice.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/style/skinHooks.test.ts
   - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
-  - src/__tests__/stores/lessonStore.test.ts
-  - src/__tests__/presentation/pages/game/hint-mode/HintPanel.test.ts
-  - src/__tests__/presentation/components/segmented-control/SegmentedControl.test.ts
-  - src/__tests__/style/styles/pixel/pixelSkin.test.ts
-  - src/__tests__/presentation/pages/lessons/lessonCellView.test.ts
-  - src/__tests__/theme/palettes.test.ts
-  - src/__tests__/presentation/pages/game/Game.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
 -->
 
 ---
@@ -2280,58 +2217,6 @@ tests:
 -->
 
 ---
-### Requirement: From placing digits to removing candidates
-The first lesson of the Medium group, Pointing, SHALL open with two explanation steps: the first says that from here on most techniques remove candidates rather than place digits and that lesson boards show every candidate; the second says that Auto Notes in Settings fills them in a game. Both steps are about the whole board and SHALL dim nothing.
-
-#### Scenario: Opening Pointing
-- **WHEN** the player opens Pointing
-- **THEN** the first two steps show the board with every candidate and nothing dimmed; the first explains the move to removing candidates and the second where to find Auto Notes
-
-
-<!-- @trace
-source: lesson-refinement
-updated: 2026-11-12
-code:
-  - src/assets/fonts/noto-serif-tc.woff2
-  - src/assets/fonts/noto-sans-tc.woff2
-  - src/domain/lessons/practice.ts
-  - src/presentation/i18n/messages/lessons/en.ts
-  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
-  - src/domain/lessons/verifyLesson.ts
-  - src/presentation/pages/lessons/LessonPanel.vue
-  - src/presentation/i18n/messages/lessons/contentHardZhHant.ts
-  - src/style/index.css
-  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
-  - src/domain/lessons/content/basicsAndEasy.ts
-  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
-  - src/assets/fonts/cubic-11.woff2
-  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
-  - src/presentation/pages/settings/changelogData.ts
-  - src/presentation/pages/lessons/useLessonSession.ts
-  - src/presentation/i18n/messages/lessons/contentZhHant.ts
-  - src/presentation/pages/lessons/LessonScreen.vue
-  - src/assets/fonts/cubic-11-characters.txt
-  - src/presentation/pages/lessons/lessonCellView.ts
-  - src/domain/lessons/content/hard.ts
-  - src/presentation/pages/lessons/useStuckNudge.ts
-  - src/domain/lessons/Lesson.ts
-  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
-  - src/domain/lessons/content/medium.ts
-  - src/presentation/i18n/messages/lessons/zh-Hant.ts
-  - src/presentation/i18n/messages/lessons/contentEn.ts
-  - src/presentation/i18n/messages/lessons/contentHardEn.ts
-tests:
-  - src/__tests__/presentation/pages/lessons/lessonCellView.test.ts
-  - src/__tests__/domain/lessons/verifyLesson.test.ts
-  - src/__tests__/domain/lessons/practiceReducer.test.ts
-  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
-  - src/__tests__/presentation/pages/lessons/useStuckNudge.test.ts
-  - src/__tests__/domain/lessons/content/lessonContent.test.ts
-  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
-  - src/__tests__/style/reducedMotion.test.ts
--->
-
----
 ### Requirement: Counter-examples and search tips
 Explanations SHALL show where a pattern does not hold and how to look for it, as explanation steps only, leaving the practice steps unchanged:
 
@@ -2637,7 +2522,7 @@ tests:
 
 ---
 ### Requirement: Arguments light up a beat at a time, each told beside its cell
-An explanation step whose text names cells that the step newly marks (the digit that rules a cell out, the crossed cells, a pattern's cells, the answer, a removal) SHALL show its marks in beats; steps that only frame a house, restate the whole marked pattern or state a rule or a name SHALL keep one sentence. Each beat SHALL carry its own short sentence and the cell it is about (a beat told on the Settings screen carries the toggles it frames instead); a beat that adds no marks SHALL go on about the cell of the beat before it. Entering the step SHALL show its first beat: the step's base marks with the first beat added. A bubble SHALL then stand beside that beat's cell, its tail pointing at the cell's middle, holding the beat's sentence and, when the step has more than one beat, its count (such as "1/2"). The step SHALL move forward one beat when the player taps the bubble, taps the board, presses the panel's Next button or the step navigator's next arrow; moving forward from the last beat SHALL go to the next step. The navigator's previous arrow SHALL go back one beat, and from the first beat to the previous step, at its last beat when it has beats. Going back SHALL NOT play a light-up effect. The replay button beside the step's stage tag SHALL return to the first beat; a step of one beat SHALL have no replay button. Steps reached by the step dots SHALL start at their first beat. Nothing SHALL advance on a timer. After the last beat the board SHALL show the same full marks the step showed before this change, except in Hidden Single, Naked Single, Pointing and Claiming, which the owner laid out again step by step. The steps with beats SHALL be: Hidden Single `lookAtBox`, `firstRow`, `secondRow`, `onlyCell`, `lookAtRow`, `rowColumn`, `rowBox`, `rowOnly`, `supposeFits`, `supposeFollows` and `supposeFails`; Naked Single `lookAtCell`, `houses` and `onlyDigit`; Pointing `toCandidates`, `autoNotes`, `lookAtBox`, `lineTaken` and `notOneLine`; Claiming `lookAtLine`, `boxTaken` and `notOneBox`; Naked Pair `sameTwo` and `remove`; Hidden Pair `remove`; Naked Subset `threeCells`, `remove`, `quad` and `quadRemove`; Hidden Subset `threeDigits`, `remove`, `complement`, `quad` and `quadRemove`; X-Wing `rowOne`, `rowTwo`, `caseOne`, `caseTwo` and `remove`; Fish `threeRows`, `caseOne`, `caseTwo`, `remove` and `jellyfishRemove`; XY-Wing `pivot`, `ends`, `caseOne`, `caseTwo`, `remove` and `nothingToRemove`; W-Wing `pair`, `linkRow`, `caseOne`, `caseTwo` and `remove`; XYZ-Wing `pivot`, `ends`, `caseFive`, `caseNine`, `casePivot`, `remove`, `wxyz` and `wxyzRemove`; X-Chain `strongRow`, `strongColumn`, `follow`, `ends` and `remove`; and XY-Chain `cells`, `start`, `middle`, `last`, `ends` and `remove`. Rules and Filling in SHALL keep whole sentences. Practice steps, hints, the game's hint mode, the Walkthrough and Game Review SHALL have neither beats nor a bubble.
+An explanation step whose text names cells that the step newly marks (the digit that rules a cell out, the crossed cells, a pattern's cells, the answer, a removal) SHALL show its marks in beats; steps that only frame a house, restate the whole marked pattern or state a rule or a name SHALL keep one sentence. Each beat SHALL carry its own short sentence and the cell it is about (a beat told on the Settings screen carries the toggles it frames instead, and a beat about one of the game's controls carries that control); a beat that adds no marks SHALL go on about the cell of the beat before it. Entering the step SHALL show its first beat: the step's base marks with the first beat added. A bubble SHALL then stand beside that beat's cell, its tail pointing at the cell's middle, holding the beat's sentence and, when the step has more than one beat, its count (such as "1/2"). The step SHALL move forward one beat when the player taps the bubble, taps the board, presses the panel's Next button or the step navigator's next arrow; moving forward from the last beat SHALL go to the next step. The navigator's previous arrow SHALL go back one beat, and from the first beat to the previous step, at its last beat when it has beats. Going back SHALL NOT play a light-up effect. The replay button beside the step's stage tag SHALL return to the first beat; a step of one beat SHALL have no replay button. Steps reached by the step dots SHALL start at their first beat. Nothing SHALL advance on a timer. After the last beat the board SHALL show the same full marks the step showed before this change, except in Filling in, Hidden Single, Naked Single, Pointing and Claiming, which the owner laid out again step by step. The steps with beats SHALL be: Filling in `notes`, `undo`, `hint` and `autoNotes`; Hidden Single `lookAtBox`, `firstRow`, `secondRow`, `onlyCell`, `lookAtRow`, `rowColumn`, `rowBox`, `rowOnly`, `supposeFits`, `supposeFollows` and `supposeFails`; Naked Single `lookAtCell`, `houses` and `onlyDigit`; Pointing `lookAtBox`, `lineTaken` and `notOneLine`; Claiming `lookAtLine`, `boxTaken` and `notOneBox`; Naked Pair `sameTwo` and `remove`; Hidden Pair `remove`; Naked Subset `threeCells`, `remove`, `quad` and `quadRemove`; Hidden Subset `threeDigits`, `remove`, `complement`, `quad` and `quadRemove`; X-Wing `rowOne`, `rowTwo`, `caseOne`, `caseTwo` and `remove`; Fish `threeRows`, `caseOne`, `caseTwo`, `remove` and `jellyfishRemove`; XY-Wing `pivot`, `ends`, `caseOne`, `caseTwo`, `remove` and `nothingToRemove`; W-Wing `pair`, `linkRow`, `caseOne`, `caseTwo` and `remove`; XYZ-Wing `pivot`, `ends`, `caseFive`, `caseNine`, `casePivot`, `remove`, `wxyz` and `wxyzRemove`; X-Chain `strongRow`, `strongColumn`, `follow`, `ends` and `remove`; and XY-Chain `cells`, `start`, `middle`, `last`, `ends` and `remove`. Rules, and Filling in's `fill` and `tapToLight`, SHALL keep whole sentences. Practice steps, hints, the game's hint mode, the Walkthrough and Game Review SHALL have neither beats nor a bubble.
 
 #### Scenario: Entering a step shows its first beat
 - **WHEN** the player moves to X-Wing's `caseOne`
@@ -2678,15 +2563,55 @@ An explanation step whose text names cells that the step newly marks (the digit 
 
 
 <!-- @trace
-source: lesson-frames-claiming
-updated: 2026-12-04
+source: lesson-filling-in-controls
+updated: 2026-12-05
 code:
-  - src/domain/lessons/content/medium.ts
+  - src/style/styles/blueprint/skin.css
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/assets/fonts/noto-serif-tc.woff2
   - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/styles/chalkboard/skin.css
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/presentation/components/game-controls/GameControls.vue
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/presentation/pages/game/components/HintMenuPopup.vue
+  - src/presentation/pages/game/GameScreen.vue
+  - src/domain/lessons/content/medium.ts
+  - src/domain/lessons/Lesson.ts
+  - CLAUDE.md
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/game-controls/ControlButton.vue
+  - src/style/styles/aurora/skin.css
+  - src/style/styles/pixel/skin.css
+  - src/assets/fonts/cubic-11-characters.txt
+  - src/assets/fonts/noto-sans-tc.woff2
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/presentation/pages/game/components/GameControls.vue
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/style/styles/cyber/skin.css
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - src/domain/lessons/verifyLesson.ts
+  - src/domain/lessons/stepMarks.ts
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/components/hint-menu/HintMenuCard.vue
+  - src/style/styles/ink/skin.css
+  - src/domain/lessons/practice.ts
+  - src/presentation/pages/lessons/LessonControls.vue
+  - src/presentation/i18n/messages/lessons/contentEn.ts
   - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/presentation/pages/game/components/ControlButton.vue
 tests:
+  - src/__tests__/domain/lessons/practice.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/style/skinHooks.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
   - src/__tests__/domain/lessons/content/lessonContent.test.ts
-  - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
+  - src/__tests__/fixtures/lessonSteps.ts
 -->
 
 ---
@@ -3260,182 +3185,63 @@ tests:
 
 ---
 ### Requirement: Filling in teaches lighting a digit
-Filling in SHALL have 8 steps: filling a digit, its practice, the tip that tapping a digit on the board lights every matching digit (each 7 on the board lit and framed), a practice lighting any 3, notes, their practice, Auto Notes, and the closing step, whose takeaway names lighting a digit too. The tip SHALL NOT name Hidden Single, as the basics can be taken in any order. Every practice in Filling in SHALL show where to tap with the tap ripple; the lighting practice SHALL have no hints.
+Filling in SHALL open with four steps: filling a digit, its practice, the tip that tapping a digit on the board lights every matching digit (each 7 on the board lit and framed), and a practice lighting any 3; the steps after them are laid out in "Filling in teaches the game's controls". The closing step's takeaway SHALL name lighting a digit too. The tip SHALL NOT name Hidden Single, as the basics can be taken in any order. Every practice in Filling in SHALL show where to tap with the tap ripple; the lighting practice SHALL have no hints.
 
 #### Scenario: Lighting before notes
 - **WHEN** the player finishes Filling in's first practice
 - **THEN** the next step is the tip on lighting digits, with each 7 on the board framed, followed by a practice lighting any 3
 
+
 <!-- @trace
-source: lesson-sequential-highlight
-updated: 2026-11-17
+source: lesson-filling-in-controls
+updated: 2026-12-05
 code:
-  - docs/style-research/project/PickerA.dc.html
-  - docs/style-research/generator/glyphs.py
-  - docs/style-research/project/MomentsChalk.dc.html
-  - src/presentation/components/step-presentation/StepNavigator.vue
-  - docs/style-research/project/IconsAll.dc.html
-  - docs/style-research/generator/round1/Pixel.dc.html
-  - docs/style-research/generator/stepcoach/board-xWing.json
-  - src/presentation/i18n/messages/lessons/contentHardEn.ts
-  - src/style/styles/pixel/skin.css
-  - docs/style-research/project/PadMinimal.dc.html
-  - docs/style-research/project/StrokeWriting.dc.html
-  - docs/style-research/project/Blueprint.dc.html
-  - src/presentation/pages/lessons/useLessonSession.ts
-  - src/style/index.css
-  - docs/style-research/project/PadChalk.dc.html
-  - docs/style-research/project/PadTactile.dc.html
-  - src/presentation/pages/lessons/LessonPanel.vue
-  - docs/style-research/generator/pixelicon.py
-  - docs/style-research/generator/round1/canvas.json
-  - src/domain/lessons/verifyLesson.ts
-  - src/presentation/i18n/messages/lessons/contentHardZhHant.ts
-  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
-  - src/theme/paletteBuilder.ts
-  - src/style/styles/cyber/skin.css
-  - docs/style-research/project/GroupMinimal.dc.html
-  - docs/style-research/project/MomentsMinimal.dc.html
-  - docs/style-research/project/PadPaper.dc.html
-  - docs/style-research/generator/markup.py
-  - src/assets/fonts/noto-serif-tc.woff2
-  - docs/style-research/generator/lucide_icons.json
-  - docs/style-research/project/GroupChalk.dc.html
-  - docs/style-research/generator/stepjoin.py
-  - docs/style-research/generator/stepcoach/board-blueprint-xWing.json
-  - docs/style-research/project/canvas.json
-  - src/presentation/pages/lessons/coachPlacement.ts
-  - docs/style-research/project/PickerB.dc.html
-  - docs/style-research/project/MomentsInk.dc.html
-  - docs/style-research/generator/padboards.py
-  - docs/style-research/generator/appcss.py
-  - docs/style-research/generator/stepcoach/grid-boxes.json
-  - src/domain/lessons/stepMarks.ts
-  - docs/style-research/generator/stepcoach/board-hiddenSubset.json
-  - docs/style-research/project/GroupPixel.dc.html
-  - docs/style-research/project/StepCoach320.dc.html
-  - src/presentation/i18n/messages/lessons/en.ts
-  - src/presentation/pages/lessons/LessonTaps.vue
-  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
-  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
-  - src/presentation/pages/lessons/frameRuns.ts
-  - src/domain/lessons/content/hard.ts
-  - docs/style-research/generator/stepcoach/stage-boxes.json
-  - docs/style-research/project/StepJoin.dc.html
-  - docs/style-research/generator/stepjoin/board-blueprint.html
-  - docs/style-research/generator/stepcoach_capture.py
-  - src/style/styles/aurora/skin.css
-  - src/presentation/components/board-cell/Cell.vue
-  - docs/style-research/generator/picker.py
-  - docs/style-research/project/PadPixel.dc.html
-  - docs/style-research/generator/iconstyles.py
-  - docs/style-research/project/IconsDirection.dc.html
-  - src/presentation/pages/lessons/LessonFrames.vue
   - src/style/styles/blueprint/skin.css
-  - docs/style-research/project/GroupInk.dc.html
-  - docs/style-research/generator/solve.py
-  - docs/style-research/generator/iconset.py
-  - docs/style-research/generator/stepjoin/roots.json
-  - docs/style-research/generator/extract.py
-  - docs/style-research/generator/logic.js
-  - src/presentation/i18n/messages/lessons/zh-Hant.ts
-  - docs/style-research/project/GroupPaper.dc.html
-  - docs/style-research/project/Chalk.dc.html
-  - docs/style-research/project/IconsMinimal.dc.html
-  - docs/style-research/project/Main.dc.html
-  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
-  - src/style/styles/tactile/skin.css
-  - docs/style-research/project/Cyber.dc.html
-  - docs/style-research/project/PadInk.dc.html
-  - src/presentation/pages/lessons/lessonCellView.ts
-  - docs/style-research/generator/stepcoach/board-blueprint-xyChain.json
-  - docs/style-research/project/GroupBlueprint.dc.html
-  - docs/style-research/generator/gen.py
-  - docs/style-research/generator/round1/Cyber.dc.html
-  - docs/style-research/project/GroupAurora.dc.html
-  - docs/style-research/project/Ink.dc.html
-  - docs/style-research/generator/stepjoin/board-default.html
-  - docs/style-research/project/MomentsPixel.dc.html
-  - docs/style-research/project/GroupCyber.dc.html
-  - docs/style-research/project/PadAurora.dc.html
-  - docs/style-research/project/PadCyber.dc.html
-  - src/assets/fonts/noto-sans-tc.woff2
-  - docs/style-research/generator/iconinventory.py
-  - docs/style-research/generator/icons.py
-  - src/style/styles/paper/skin.css
-  - src/assets/fonts/cubic-11.woff2
-  - src/presentation/pages/lessons/useLessonBeats.ts
-  - docs/style-research/project/MomentsAurora.dc.html
-  - docs/style-research/project/Pixel.dc.html
-  - src/presentation/pages/lessons/LessonCoach.vue
-  - docs/style-research/generator/round1/Ink.dc.html
-  - docs/style-research/project/MomentsTactile.dc.html
-  - docs/style-research/generator/stepcoach/board-blueprint-hiddenSubset.json
-  - src/domain/lessons/content/medium.ts
-  - src/presentation/i18n/messages/lessons/contentEn.ts
-  - src/presentation/pages/lessons/useCoachPlacement.ts
-  - src/style/styles/chalkboard/skin.css
-  - docs/style-research/generator/round1/Main.dc.html
-  - src/style/styles/ink/skin.css
-  - docs/style-research/project/StepCoach390.dc.html
-  - src/presentation/i18n/messages/lessons/contentZhHant.ts
-  - docs/style-research/project/Aurora.dc.html
   - src/domain/lessons/content/basicsAndEasy.ts
-  - src/domain/lessons/Lesson.ts
-  - src/domain/lessons/content/helpers.ts
-  - docs/style-research/generator/export_icons.py
-  - docs/style-research/generator/round1/Aurora.dc.html
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/assets/fonts/noto-serif-tc.woff2
+  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/styles/chalkboard/skin.css
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/presentation/components/game-controls/GameControls.vue
   - src/presentation/pages/lessons/LessonScreen.vue
-  - src/presentation/pages/lessons/coachTails.ts
-  - docs/style-research/project/PickerC.dc.html
-  - src/presentation/components/step-presentation/StepExplanation.vue
-  - docs/style-research/project/PickerFlow.dc.html
-  - docs/style-research/generator/stepcoach.py
-  - docs/style-research/generator/round1/Blueprint.dc.html
-  - docs/style-research/generator/flow.py
-  - docs/style-research/project/MomentsCyber.dc.html
-  - docs/style-research/generator/main.py
-  - docs/style-research/generator/skins.py
-  - docs/style-research/generator/stepcoach/bubble-heights.json
-  - docs/style-research/project/MomentsPaper.dc.html
-  - src/assets/fonts/cubic-11-characters.txt
-  - docs/style-research/generator/stepcoach/board-xyChain.json
-  - src/style/themes.generated.css
-  - docs/style-research/project/MomentsBlueprint.dc.html
-  - docs/style-research/generator/round1/Chalk.dc.html
-  - docs/style-research/generator/sharedcss.py
-  - docs/style-research/generator/stepjoin/assets.json
-  - docs/style-research/generator/stepcoach/screens.json
-  - docs/style-research/project/PadBlueprint.dc.html
-  - src/style/styles/minimal/skin.css
-  - docs/style-research/project/GroupTactile.dc.html
-  - src/presentation/components/board-cell/BoardCell.vue
-  - docs/style-research/generator/solveorder.json
-  - docs/style-research/generator/parts.json
+  - src/presentation/pages/game/components/HintMenuPopup.vue
+  - src/presentation/pages/game/GameScreen.vue
+  - src/domain/lessons/content/medium.ts
+  - src/domain/lessons/Lesson.ts
+  - CLAUDE.md
   - src/assets/fonts/lxgw-wenkai-tc-characters.txt
-  - src/presentation/components/step-presentation/stepCellView.ts
+  - src/presentation/components/game-controls/ControlButton.vue
+  - src/style/styles/aurora/skin.css
+  - src/style/styles/pixel/skin.css
+  - src/assets/fonts/cubic-11-characters.txt
+  - src/assets/fonts/noto-sans-tc.woff2
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/presentation/pages/game/components/GameControls.vue
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/style/styles/cyber/skin.css
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - src/domain/lessons/verifyLesson.ts
+  - src/domain/lessons/stepMarks.ts
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/components/hint-menu/HintMenuCard.vue
+  - src/style/styles/ink/skin.css
+  - src/domain/lessons/practice.ts
+  - src/presentation/pages/lessons/LessonControls.vue
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/presentation/pages/game/components/ControlButton.vue
 tests:
-  - src/__tests__/presentation/components/board-cell/BoardCell.test.ts
-  - src/__tests__/presentation/pages/lessons/frameRuns.test.ts
-  - src/__tests__/fixtures/lessonSteps.ts
-  - src/__tests__/domain/lessons/content/lessonContent.test.ts
-  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
-  - src/__tests__/presentation/pages/lessons/lessonCellView.test.ts
+  - src/__tests__/domain/lessons/practice.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/style/skinHooks.test.ts
   - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
-  - src/__tests__/presentation/pages/lessons/useStuckNudge.test.ts
-  - src/__tests__/style/reducedMotion.test.ts
-  - src/__tests__/presentation/pages/lessons/useLessonBeats.test.ts
-  - src/__tests__/style/styles/ink/inkSkin.test.ts
-  - src/__tests__/presentation/components/board-cell/Cell.test.ts
-  - src/__tests__/style/styles/chalkboard/chalkboardSkin.test.ts
-  - src/__tests__/style/styles/paper/board.test.ts
-  - src/__tests__/domain/lessons/stepMarks.test.ts
-  - src/__tests__/presentation/components/step-presentation/StepNavigator.test.ts
   - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
   - src/__tests__/style/styleCoverage.test.ts
-  - src/__tests__/domain/lessons/verifyLesson.test.ts
-  - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
-  - src/__tests__/presentation/components/step-presentation/StepExplanation.test.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
 -->
 
 ---
@@ -3507,15 +3313,11 @@ tests:
 
 ---
 ### Requirement: Pointing is told as the owner laid it out
-Pointing SHALL have 10 steps, in this order, as the owner laid them out on the design canvas 「課程逐步分解」 (`Pointing.dc.html`: version 1, and version 2 for its first two steps, both 2026-12-04): `toCandidates`, `autoNotes`, `lookAtBox`, `lineTaken`, `notOneLine`, the guided practice tapping box 9's two cells for 1, the guided practice removing 1 from column 9, the practice on their own tapping box 8's cells for 3, the practice on their own removing 3 from column 4, and the closing step. `toCandidates` SHALL be three beats: the first colours and frames row 1, column 2 and says its small digits are its candidates; the second colours and frames row 1 in its place and says row 1 already has 4 to 9, so the cell can only be 1, 2 or 3; the third colours nothing, frames the whole board and says most techniques from here on remove candidates. `autoNotes` SHALL be told on the Settings screen's input group, in place of the board, in three beats: the first frames Auto Notes at Start and says candidates are written as notes in a game; the second frames Auto-Clear Notes; the third frames both and says both are on by default, while the candidates a technique removes are still the player's to find. The settings SHALL be named as the Settings screen names them. `lookAtBox` SHALL be three beats, whose sentences gather in the panel, with box 3 coloured and only the candidate 2s undimmed: the first frames box 3, the second marks row 1, column 8 as the pattern and frames it, the third adds row 1, column 9 and frames both. `lineTaken` SHALL be three beats with row 1 coloured in place of box 3, the two pattern cells kept and only the candidate 2s undimmed: the first frames row 1, the second removes 2 from row 1, column 2 and frames that cell, the third names the technique and frames the two pattern cells; the name SHALL come after the removal. `notOneLine` SHALL be two beats about the candidate 3s in box 3: the first frames row 1, columns 8 and 9 together, the second frames row 3, column 9. Each of the four practices SHALL frame the box or column its prompt names and SHALL NOT show the tap ripple, as where to tap is found by reasoning first; their hints SHALL stay as they were, the last giving the answer.
+Pointing SHALL have 8 steps, in this order, as the owner laid them out on the design canvas 「課程逐步分解」 (`Pointing.dc.html`, version 3, 2026-12-05, which drops the two opening steps of versions 1 and 2): `lookAtBox`, `lineTaken`, `notOneLine`, the guided practice tapping box 9's two cells for 1, the guided practice removing 1 from column 9, the practice on their own tapping box 8's cells for 3, the practice on their own removing 3 from column 4, and the closing step. Pointing SHALL NOT open by explaining candidates or the Auto Notes settings: lessons can be taken in any order, and those settings are told in Filling in. `lookAtBox` SHALL be three beats, whose sentences gather in the panel, with box 3 coloured and only the candidate 2s undimmed: the first frames box 3, the second marks row 1, column 8 as the pattern and frames it, the third adds row 1, column 9 and frames both. `lineTaken` SHALL be three beats with row 1 coloured in place of box 3, the two pattern cells kept and only the candidate 2s undimmed: the first frames row 1, the second removes 2 from row 1, column 2 and frames that cell, the third names the technique and frames the two pattern cells; the name SHALL come after the removal. `notOneLine` SHALL be two beats about the candidate 3s in box 3: the first frames row 1, columns 8 and 9 together, the second frames row 3, column 9. Each of the four practices SHALL frame the box or column its prompt names and SHALL NOT show the tap ripple, as where to tap is found by reasoning first; their hints SHALL stay as they were, the last giving the answer.
 
-#### Scenario: A candidate is shown before it is used
+#### Scenario: Pointing opens on its example
 - **WHEN** the player opens Pointing
-- **THEN** row 1, column 2 is coloured and framed alone, and the bubble beside it says its small digits are its candidates; the next beat colours and frames row 1 in its place
-
-#### Scenario: The settings are shown where the board was
-- **WHEN** the player moves on from `toCandidates`'s last beat
-- **THEN** the board is hidden in its place, the Settings screen's input group is shown there with its four toggles on, Auto Notes at Start is framed, and the panel stays where it was
+- **THEN** the first step is `lookAtBox`: box 3 is coloured and framed, only the candidate 2s are undimmed, and the step count reads 1 of 8
 
 #### Scenario: Row 1 takes box 3's place
 - **WHEN** the player moves from `lookAtBox`'s last beat to `lineTaken`'s first
@@ -3532,12 +3334,6 @@ Pointing SHALL have 10 steps, in this order, as the owner laid them out on the d
 ##### Example: Pointing's beats
 | Step | Beat | Range | Pattern | Removed | Framed |
 | ---- | ---- | ----- | ------- | ------- | ------ |
-| `toCandidates` | 1 | row 1, column 2 | none | none | row 1, column 2 |
-| `toCandidates` | 2 | row 1 | none | none | row 1 |
-| `toCandidates` | 3 | none | none | none | the whole board |
-| `autoNotes` | 1 | — | — | — | Auto Notes at Start |
-| `autoNotes` | 2 | — | — | — | Auto-Clear Notes |
-| `autoNotes` | 3 | — | — | — | Auto Notes at Start and Auto-Clear Notes |
 | `lookAtBox` | 1 | box 3 | none | none | box 3 |
 | `lookAtBox` | 2 | box 3 | row 1, column 8 | none | row 1, column 8 |
 | `lookAtBox` | 3 | box 3 | row 1, columns 8 and 9 | none | row 1, columns 8 and 9 |
@@ -3557,32 +3353,55 @@ Pointing SHALL have 10 steps, in this order, as the owner laid them out on the d
 
 
 <!-- @trace
-source: lesson-frames-pointing
-updated: 2026-12-04
+source: lesson-filling-in-controls
+updated: 2026-12-05
 code:
-  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
-  - src/domain/lessons/content/medium.ts
-  - src/domain/lessons/stepMarks.ts
+  - src/style/styles/blueprint/skin.css
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/assets/fonts/noto-serif-tc.woff2
   - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
-  - src/presentation/pages/lessons/useBoardPlace.ts
-  - src/domain/lessons/Lesson.ts
-  - src/presentation/pages/lessons/LessonSettingsScene.vue
-  - src/presentation/pages/lessons/useCoachPlacement.ts
-  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
   - src/presentation/pages/lessons/useLessonSession.ts
-  - src/presentation/pages/lessons/settingsSceneLayout.ts
-  - src/presentation/pages/settings/Settings.vue
-  - src/domain/lessons/content/helpers.ts
+  - src/style/styles/chalkboard/skin.css
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/presentation/components/game-controls/GameControls.vue
   - src/presentation/pages/lessons/LessonScreen.vue
-  - src/presentation/pages/settings/settingsToggles.ts
+  - src/presentation/pages/game/components/HintMenuPopup.vue
+  - src/presentation/pages/game/GameScreen.vue
+  - src/domain/lessons/content/medium.ts
+  - src/domain/lessons/Lesson.ts
+  - CLAUDE.md
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/game-controls/ControlButton.vue
+  - src/style/styles/aurora/skin.css
+  - src/style/styles/pixel/skin.css
+  - src/assets/fonts/cubic-11-characters.txt
+  - src/assets/fonts/noto-sans-tc.woff2
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/presentation/pages/game/components/GameControls.vue
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/style/styles/cyber/skin.css
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - src/domain/lessons/verifyLesson.ts
+  - src/domain/lessons/stepMarks.ts
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/components/hint-menu/HintMenuCard.vue
+  - src/style/styles/ink/skin.css
+  - src/domain/lessons/practice.ts
+  - src/presentation/pages/lessons/LessonControls.vue
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/presentation/pages/game/components/ControlButton.vue
 tests:
-  - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
-  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
-  - src/__tests__/presentation/pages/lessons/settingsSceneLayout.test.ts
+  - src/__tests__/domain/lessons/practice.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/style/skinHooks.test.ts
   - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
-  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
-  - src/__tests__/fixtures/lessonSteps.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
   - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
 -->
 
 ---
@@ -3590,44 +3409,68 @@ tests:
 An explanation step told on a group of the Settings screen, in place of the board, SHALL show that group as the Settings screen shows it, its heading, icon, card and toggles drawn by the same components and read from the same list of toggles, every toggle shown on. The board SHALL be hidden in its place, so nothing else on the lesson screen moves when the step comes or goes; the group SHALL take the board's place and size, and SHALL be scaled down, never cut off, when it is taller than that place. Each beat SHALL frame the toggles it names with the style's lesson frame and play the frame's light-up as a board's frame does (only going forward, with motion allowed), and its bubble SHALL stand above or below the frame, its tail pointing at the frame's middle, on the side it fits on between the group's top and the panel, covering less of the framed toggles. The toggles SHALL NOT respond to taps or take keyboard focus, and SHALL NOT change the player's settings; tapping the group SHALL go on a beat, as tapping the board does. The group SHALL be hidden from assistive technology, the bubble and the panel telling what it shows.
 
 #### Scenario: The toggles cannot be changed from the lesson
-- **WHEN** the player taps Auto Notes at Start on Pointing's `autoNotes` step
+- **WHEN** the player taps Auto Notes at Start on Filling in's `autoNotes` step
 - **THEN** the step moves on a beat, and the setting is unchanged
 
 #### Scenario: The group follows the language
-- **WHEN** the player switches the language on Pointing's `autoNotes` step
+- **WHEN** the player switches the language on Filling in's `autoNotes` step
 - **THEN** the group's heading, the toggles' names and descriptions, the bubble and the panel switch language
 
 #### Scenario: A short window
-- **WHEN** Pointing's `autoNotes` step is shown on a 320 by 568 window
+- **WHEN** Filling in's `autoNotes` step is shown on a 375 by 667 window
 - **THEN** the whole group is shown within the board's place, scaled down, and the panel is not covered
 
+
 <!-- @trace
-source: lesson-frames-pointing
-updated: 2026-12-04
+source: lesson-filling-in-controls
+updated: 2026-12-05
 code:
-  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
-  - src/domain/lessons/content/medium.ts
-  - src/domain/lessons/stepMarks.ts
+  - src/style/styles/blueprint/skin.css
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/assets/fonts/noto-serif-tc.woff2
   - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
-  - src/presentation/pages/lessons/useBoardPlace.ts
-  - src/domain/lessons/Lesson.ts
-  - src/presentation/pages/lessons/LessonSettingsScene.vue
-  - src/presentation/pages/lessons/useCoachPlacement.ts
-  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
   - src/presentation/pages/lessons/useLessonSession.ts
-  - src/presentation/pages/lessons/settingsSceneLayout.ts
-  - src/presentation/pages/settings/Settings.vue
-  - src/domain/lessons/content/helpers.ts
+  - src/style/styles/chalkboard/skin.css
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/presentation/components/game-controls/GameControls.vue
   - src/presentation/pages/lessons/LessonScreen.vue
-  - src/presentation/pages/settings/settingsToggles.ts
+  - src/presentation/pages/game/components/HintMenuPopup.vue
+  - src/presentation/pages/game/GameScreen.vue
+  - src/domain/lessons/content/medium.ts
+  - src/domain/lessons/Lesson.ts
+  - CLAUDE.md
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/game-controls/ControlButton.vue
+  - src/style/styles/aurora/skin.css
+  - src/style/styles/pixel/skin.css
+  - src/assets/fonts/cubic-11-characters.txt
+  - src/assets/fonts/noto-sans-tc.woff2
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/presentation/pages/game/components/GameControls.vue
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/style/styles/cyber/skin.css
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - src/domain/lessons/verifyLesson.ts
+  - src/domain/lessons/stepMarks.ts
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/components/hint-menu/HintMenuCard.vue
+  - src/style/styles/ink/skin.css
+  - src/domain/lessons/practice.ts
+  - src/presentation/pages/lessons/LessonControls.vue
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/presentation/pages/game/components/ControlButton.vue
 tests:
-  - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
-  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
-  - src/__tests__/presentation/pages/lessons/settingsSceneLayout.test.ts
+  - src/__tests__/domain/lessons/practice.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/style/skinHooks.test.ts
   - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
-  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
-  - src/__tests__/fixtures/lessonSteps.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
   - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
 -->
 
 ---
@@ -3684,4 +3527,393 @@ code:
 tests:
   - src/__tests__/domain/lessons/content/lessonContent.test.ts
   - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
+-->
+
+---
+### Requirement: A lesson can show the game's controls
+A step marked to show the game's controls SHALL show, between the board and the panel, the row of controls the game shows under its board (Undo, Notes and Hint), drawn by the same component as the game's, so that each style's look for them applies unchanged. A lesson with any such step SHALL keep the row's place, with the game's section gap above and below it, on every one of its steps, empty on a step that is not marked, so that the board stays in one place through the lesson on a window with room for the row and the panel's full height. On a window without that room, a step that does not show the row SHALL give the row's place to the panel. A lesson with no such step SHALL keep no place for the row and SHALL be laid out exactly as before. On an explanation step and on the closing step the row SHALL NOT respond to taps or take keyboard focus and SHALL be hidden from assistive technology, the bubble and the panel telling what it shows; a tap on it SHALL go on a beat, as a tap on the board does. On a practice step only the control the practice is done with SHALL respond; each other control SHALL change nothing, bring no message, not count as a wrong answer, and carry `aria-disabled="true"`. The Hint control SHALL NOT open the game's hint menu from a lesson.
+
+#### Scenario: The row appears when it is first told
+- **WHEN** the player moves from Filling in's fourth step to its fifth on a 390 by 844 window
+- **THEN** Undo, Notes and Hint appear under the board, looking as they do in the game, and the board is where it was on the fourth step
+
+#### Scenario: A lesson without controls is unchanged
+- **WHEN** Hidden Single is opened
+- **THEN** there is no controls row and no place kept for one, and the board and the panel are where they were before this change
+
+#### Scenario: A control the practice is not done with
+- **WHEN** the player taps Hint, then Undo, on Filling in's notes practice
+- **THEN** nothing on the board or the panel changes, no message is shown, and the count of wrong answers in a row stays as it was
+
+#### Scenario: A tap on the row goes on a beat
+- **WHEN** the player taps the Notes control on the first beat of Filling in's `notes`
+- **THEN** the second beat is shown, and notes are not turned on
+
+#### Scenario: A short window gives the place back
+- **WHEN** Filling in's first step is shown on a 375 by 667 window
+- **THEN** no empty place is kept between the board and the panel, and the panel shows as much of its message as it did before this change
+
+#### Scenario: The row follows the language
+- **WHEN** the player switches the language on a step that shows the row
+- **THEN** the three controls' words switch language
+
+
+<!-- @trace
+source: lesson-filling-in-controls
+updated: 2026-12-05
+code:
+  - src/style/styles/blueprint/skin.css
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/assets/fonts/noto-serif-tc.woff2
+  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/styles/chalkboard/skin.css
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/presentation/components/game-controls/GameControls.vue
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/presentation/pages/game/components/HintMenuPopup.vue
+  - src/presentation/pages/game/GameScreen.vue
+  - src/domain/lessons/content/medium.ts
+  - src/domain/lessons/Lesson.ts
+  - CLAUDE.md
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/game-controls/ControlButton.vue
+  - src/style/styles/aurora/skin.css
+  - src/style/styles/pixel/skin.css
+  - src/assets/fonts/cubic-11-characters.txt
+  - src/assets/fonts/noto-sans-tc.woff2
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/presentation/pages/game/components/GameControls.vue
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/style/styles/cyber/skin.css
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - src/domain/lessons/verifyLesson.ts
+  - src/domain/lessons/stepMarks.ts
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/components/hint-menu/HintMenuCard.vue
+  - src/style/styles/ink/skin.css
+  - src/domain/lessons/practice.ts
+  - src/presentation/pages/lessons/LessonControls.vue
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/presentation/pages/game/components/ControlButton.vue
+tests:
+  - src/__tests__/domain/lessons/practice.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/style/skinHooks.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
+-->
+
+---
+### Requirement: A beat can frame one of the game's controls
+A beat of an explanation step about one of the game's controls SHALL carry its sentence and that control, and no marks on the board: while it is shown, the board SHALL carry no frame and no digit lit by an earlier beat. The control SHALL be framed by the style's lesson frame, a little out from it, and the frame SHALL play its light-up as a board's frame does: only on the beat that brings it, reached going forward, with motion allowed. The beat's bubble SHALL stand above the control, never below it, its tail pointing down at the control's middle, and SHALL stay within the screen's width; on a step that shows the hint menu the bubble SHALL stand above the menu instead, its tail pointing down at the menu's middle. The panel SHALL gather the step's sentences as on any step told in beats. One step SHALL be able to hold beats on the board and beats on a control.
+
+#### Scenario: The frame moves from the cell to the control
+- **WHEN** the player goes on from the first beat of Filling in's `notes`
+- **THEN** row 3, column 3 is no longer framed or lit, the Notes control is framed, the bubble stands above it with the count "2/2", and the panel holds both sentences with the second marked
+
+#### Scenario: Going back plays no light-up
+- **WHEN** the player presses the previous arrow on the undo practice, with motion allowed
+- **THEN** `undo`'s beat is shown with the Undo control framed, and the frame does not play its light-up
+
+#### Scenario: Motion off
+- **WHEN** motion effects are off and the player reaches `hint`
+- **THEN** the Hint control's frame is shown at once, without a light-up
+
+
+<!-- @trace
+source: lesson-filling-in-controls
+updated: 2026-12-05
+code:
+  - src/style/styles/blueprint/skin.css
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/assets/fonts/noto-serif-tc.woff2
+  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/styles/chalkboard/skin.css
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/presentation/components/game-controls/GameControls.vue
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/presentation/pages/game/components/HintMenuPopup.vue
+  - src/presentation/pages/game/GameScreen.vue
+  - src/domain/lessons/content/medium.ts
+  - src/domain/lessons/Lesson.ts
+  - CLAUDE.md
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/game-controls/ControlButton.vue
+  - src/style/styles/aurora/skin.css
+  - src/style/styles/pixel/skin.css
+  - src/assets/fonts/cubic-11-characters.txt
+  - src/assets/fonts/noto-sans-tc.woff2
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/presentation/pages/game/components/GameControls.vue
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/style/styles/cyber/skin.css
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - src/domain/lessons/verifyLesson.ts
+  - src/domain/lessons/stepMarks.ts
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/components/hint-menu/HintMenuCard.vue
+  - src/style/styles/ink/skin.css
+  - src/domain/lessons/practice.ts
+  - src/presentation/pages/lessons/LessonControls.vue
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/presentation/pages/game/components/ControlButton.vue
+tests:
+  - src/__tests__/domain/lessons/practice.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/style/skinHooks.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
+-->
+
+---
+### Requirement: A lesson can show the hint menu
+An explanation step marked to show the hint menu SHALL show the game's hint menu card (its title, Check Conflicts with its description, and Reveal Cell), drawn by the same component as the game's, above the controls row and centred on the screen, without the game's scrim. The card SHALL NOT respond to taps or take keyboard focus and SHALL be hidden from assistive technology; a tap on it SHALL go on a beat. The game's own hint menu SHALL look and behave as it did before this change.
+
+#### Scenario: The menu cannot be used from the lesson
+- **WHEN** the player taps Reveal Cell on the card shown on Filling in's `hint`
+- **THEN** the lesson moves on to the next step, and no cell is revealed
+
+#### Scenario: The card follows the language
+- **WHEN** the player switches the language on Filling in's `hint`
+- **THEN** the card's title and its two options switch language
+
+#### Scenario: The game's menu is unchanged
+- **WHEN** the player taps Hint in a game
+- **THEN** the hint menu rises over its scrim as before, and Check Conflicts and Reveal Cell work as before
+
+
+<!-- @trace
+source: lesson-filling-in-controls
+updated: 2026-12-05
+code:
+  - src/style/styles/blueprint/skin.css
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/assets/fonts/noto-serif-tc.woff2
+  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/styles/chalkboard/skin.css
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/presentation/components/game-controls/GameControls.vue
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/presentation/pages/game/components/HintMenuPopup.vue
+  - src/presentation/pages/game/GameScreen.vue
+  - src/domain/lessons/content/medium.ts
+  - src/domain/lessons/Lesson.ts
+  - CLAUDE.md
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/game-controls/ControlButton.vue
+  - src/style/styles/aurora/skin.css
+  - src/style/styles/pixel/skin.css
+  - src/assets/fonts/cubic-11-characters.txt
+  - src/assets/fonts/noto-sans-tc.woff2
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/presentation/pages/game/components/GameControls.vue
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/style/styles/cyber/skin.css
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - src/domain/lessons/verifyLesson.ts
+  - src/domain/lessons/stepMarks.ts
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/components/hint-menu/HintMenuCard.vue
+  - src/style/styles/ink/skin.css
+  - src/domain/lessons/practice.ts
+  - src/presentation/pages/lessons/LessonControls.vue
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/presentation/pages/game/components/ControlButton.vue
+tests:
+  - src/__tests__/domain/lessons/practice.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/style/skinHooks.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
+-->
+
+---
+### Requirement: A practice can ask for undo
+An undo practice SHALL open with notes already written in its cell and SHALL be solved when the player presses the Undo control once, which removes the note written last. Tapping a cell SHALL change nothing and bring no message. Its hint SHALL have one level, as its prompt names the control. A lesson board SHALL be able to come with written notes in named cells, drawn as the game draws notes, apart from the candidates a board lists by itself. The check of the lesson content SHALL fail when such a note is not a candidate of its cell, and when an undo practice's cell comes with no note.
+
+Where a note practice earlier in the lesson wrote the cell, the notes a later board comes with there SHALL follow the order the player wrote them in: a board that comes with n notes in that cell SHALL show the first n digits the player wrote, so the undo practice removes the digit the player wrote last, and every step after it shows what is left. The undo practice's prompt SHALL name the digit that will go. The check of the lesson content SHALL fail when the notes a later board comes with in that cell are not the note practice's digits, in its order, from the first.
+
+#### Scenario: One press takes the last note away
+- **WHEN** the player wrote 2 and then 7 on the notes practice and presses Undo on Filling in's undo practice
+- **THEN** row 3, column 3 shows only the note 2, the practice is solved, and its success message is shown
+
+##### Example: the undo practice
+| Written on the notes practice | State | Prompt names | Notes in row 3, column 3 | Solved |
+| ----------------------------- | ----- | ------------ | ------------------------ | ------ |
+| 2, then 7 | on entering the step | 7 | 2 and 7 | no |
+| 2, then 7 | after tapping any cell | 7 | 2 and 7 | no |
+| 2, then 7 | after one press of Undo | — | 2 | yes |
+| 2, then 7 | after another press of Undo | — | 2 | yes |
+| 7, then 2 | on entering the step | 2 | 2 and 7 | no |
+| 7, then 2 | after one press of Undo | — | 7 | yes |
+| 7, then 2 | after another press of Undo | — | 7 | yes |
+
+#### Scenario: A later board's notes out of the practice's order fail the check
+- **WHEN** a note practice writes 2 and 7 in a cell and a later step's board comes with only the note 7 there
+- **THEN** the check of that lesson step fails
+
+#### Scenario: A note that is not a candidate fails the check
+- **WHEN** a lesson board comes with the note 8 written in a cell whose row already holds an 8
+- **THEN** the check of that lesson step fails
+
+
+<!-- @trace
+source: lesson-filling-in-controls
+updated: 2026-12-05
+code:
+  - src/style/styles/blueprint/skin.css
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/assets/fonts/noto-serif-tc.woff2
+  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/styles/chalkboard/skin.css
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/presentation/components/game-controls/GameControls.vue
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/presentation/pages/game/components/HintMenuPopup.vue
+  - src/presentation/pages/game/GameScreen.vue
+  - src/domain/lessons/content/medium.ts
+  - src/domain/lessons/Lesson.ts
+  - CLAUDE.md
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/game-controls/ControlButton.vue
+  - src/style/styles/aurora/skin.css
+  - src/style/styles/pixel/skin.css
+  - src/assets/fonts/cubic-11-characters.txt
+  - src/assets/fonts/noto-sans-tc.woff2
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/presentation/pages/game/components/GameControls.vue
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/style/styles/cyber/skin.css
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - src/domain/lessons/verifyLesson.ts
+  - src/domain/lessons/stepMarks.ts
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/components/hint-menu/HintMenuCard.vue
+  - src/style/styles/ink/skin.css
+  - src/domain/lessons/practice.ts
+  - src/presentation/pages/lessons/LessonControls.vue
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/presentation/pages/game/components/ControlButton.vue
+tests:
+  - src/__tests__/domain/lessons/practice.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/style/skinHooks.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
+-->
+
+---
+### Requirement: Filling in teaches the game's controls
+After its first four steps Filling in SHALL go on, as the owner laid it out on the design canvas 「課程逐步分解」 (`FillingInControls.dc.html`, version 1, settled 2026-12-05), with `notes`, the notes practice, `undo`, the undo practice, `hint`, `autoNotes` and the closing step, 11 steps in all. The controls row SHALL be shown on `notes`, the notes practice, `undo`, the undo practice, `hint` and the closing step, and SHALL NOT be shown on the first four steps or on `autoNotes`. `notes` SHALL be two beats: the first lights and frames row 3, column 3 and says it could be 2 or 7; the second frames the Notes control and says digits pressed with it on are written small. The notes practice SHALL be done with the row's Notes control: turning it on, choosing row 3, column 3, and writing 2 and 7; pressing a digit with Notes off SHALL say to turn Notes on first. `undo` SHALL be one beat framing the Undo control, on a board with 2 and 7 written in row 3, column 3, whatever the player did on the notes practice. The undo practice SHALL open on the same board, frame the Undo control, and leave the note 2. `hint` SHALL be one beat framing the Hint control with the hint menu shown, on a board with 2 written in row 3, column 3. `autoNotes` SHALL be told on the Settings screen's input group, in place of the board, in three beats: the first frames Auto Notes at Start, the second Auto-Clear Notes, the third both, saying both are on by default and can be turned off in Settings; the settings SHALL be named as the Settings screen names them. The takeaway SHALL name filling in, lighting a digit, notes, undo and the hint. Erasing SHALL NOT be taught.
+
+#### Scenario: Notes are written with the game's control
+- **WHEN** the player taps Notes, taps row 3, column 3, and presses 2 and 7 on the notes practice
+- **THEN** Notes shows as on, 2 and 7 are written as notes in the cell, the practice is solved, and the panel never shows a notes button of its own
+
+#### Scenario: A digit pressed with Notes off
+- **WHEN** the player taps row 3, column 3 and presses 2 on the notes practice without turning Notes on
+- **THEN** nothing is written, and the panel says to turn Notes on first
+
+#### Scenario: Undo takes away what the player wrote last
+- **WHEN** the player wrote 7 before 2 on the notes practice and moves on
+- **THEN** `undo` shows 2 and 7 in row 3, column 3, the undo practice's prompt names the 2 and its press of Undo leaves the 7, and `hint` and the closing step show the 7
+
+#### Scenario: The settings are shown where the board was
+- **WHEN** the player moves on from `hint`
+- **THEN** the board is hidden in its place, the Settings screen's input group is shown there with its four toggles on, Auto Notes at Start is framed, the controls row is not shown, and the panel stays where it was
+
+##### Example: Filling in's steps
+| Step | Kind | Controls row | Framed | Notes in row 3, column 3 |
+| ---- | ---- | ------------ | ------ | ------------------------ |
+| 1 `fill` | explanation | place kept, not shown | row 3, column 4 | none |
+| 2 | guided, fill 8 | place kept, not shown | row 3, column 4 | none |
+| 3 `tapToLight` | explanation | place kept, not shown | each 7 on the board | none |
+| 4 | guided, light a 3 | place kept, not shown | none | none |
+| 5 `notes`, beat 1 | explanation | shown | row 3, column 3 | none |
+| 5 `notes`, beat 2 | explanation | shown | the Notes control | none |
+| 6 | guided, write 2 and 7 | shown, Notes responds | row 3, column 3 | what the player writes |
+| 7 `undo` | explanation | shown | the Undo control | 2 and 7 |
+| 8 | guided, press Undo | shown, Undo responds | the Undo control | 2 and 7, then the one written first |
+| 9 `hint` | explanation | shown, hint menu above it | the Hint control | the one written first |
+| 10 `autoNotes`, beats 1 to 3 | explanation on the Settings screen | place kept, not shown | Auto Notes at Start; Auto-Clear Notes; both | — |
+| 11 | closing | shown | none | the one written first |
+
+<!-- @trace
+source: lesson-filling-in-controls
+updated: 2026-12-05
+code:
+  - src/style/styles/blueprint/skin.css
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/assets/fonts/noto-serif-tc.woff2
+  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/style/styles/chalkboard/skin.css
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/presentation/components/game-controls/GameControls.vue
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/presentation/pages/game/components/HintMenuPopup.vue
+  - src/presentation/pages/game/GameScreen.vue
+  - src/domain/lessons/content/medium.ts
+  - src/domain/lessons/Lesson.ts
+  - CLAUDE.md
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/components/game-controls/ControlButton.vue
+  - src/style/styles/aurora/skin.css
+  - src/style/styles/pixel/skin.css
+  - src/assets/fonts/cubic-11-characters.txt
+  - src/assets/fonts/noto-sans-tc.woff2
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/presentation/pages/game/components/GameControls.vue
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/style/styles/cyber/skin.css
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - src/domain/lessons/verifyLesson.ts
+  - src/domain/lessons/stepMarks.ts
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/components/hint-menu/HintMenuCard.vue
+  - src/style/styles/ink/skin.css
+  - src/domain/lessons/practice.ts
+  - src/presentation/pages/lessons/LessonControls.vue
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
+  - src/presentation/pages/game/components/ControlButton.vue
+tests:
+  - src/__tests__/domain/lessons/practice.test.ts
+  - src/__tests__/domain/lessons/verifyLesson.test.ts
+  - src/__tests__/style/skinHooks.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/fixtures/lessonSteps.ts
 -->
