@@ -22,7 +22,7 @@ export const lessonsEn = {
     start: "Start",
     playDifficulty: "Play a game: {difficulty}",
     common: {
-        stages: { explain: "Explanation", follow: "Follow along", alone: "On your own", done: "Done" },
+        stages: { explain: "Explanation", follow: "Guided", alone: "Solo", done: "Done" },
         progress: "{stage} {done} / {total}",
         nudge: "Stuck? Tap Hint.",
         actions: {
