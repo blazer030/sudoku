@@ -1336,6 +1336,12 @@
     background-image: linear-gradient(transparent 1px, color-mix(in srgb, var(--color-foreground) 30%, transparent) 1px 3px, transparent 3px);
 }
 
+/* The hide button switched on takes the vermilion wash the game's Notes takes when on */
+[data-style="ink"] [data-skin~="lesson-hide"][aria-pressed="true"] {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary-ink);
+}
+
 [data-style="ink"] [data-skin~="lesson-back"]:disabled {
     opacity: 0.35;
 }

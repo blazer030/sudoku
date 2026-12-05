@@ -34,6 +34,8 @@ export const lessonsEn = {
             playDifficulty: "Play a game: {difficulty}",
             replay: "Replay",
             previous: "Previous step",
+            hideTip: "Hide tip",
+            showTip: "Show tip",
         },
         stepOf: "Step {step} of {total}",
         tapToContinue: "Tap anywhere to continue",

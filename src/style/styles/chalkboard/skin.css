@@ -1750,6 +1750,14 @@
     box-shadow: inset 0 0 0 1px var(--color-border);
 }
 
+/* The hide button switched on is ringed in the chalk loop of an active control */
+[data-style="chalkboard"] [data-skin~="lesson-hide"][aria-pressed="true"] {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2px var(--color-primary);
+    border-radius: 45% 55% 50% 50% / 55% 45% 55% 45%;
+    color: var(--color-primary);
+}
+
 [data-style="chalkboard"] [data-skin~="lesson-back"]:disabled {
     opacity: 0.35;
 }

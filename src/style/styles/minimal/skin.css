@@ -312,6 +312,13 @@
     border-radius: 2px;
 }
 
+/* The hide button switched on, as the design draws it: the primary on its tint, lined in the primary */
+[data-style="minimal"] [data-skin~="lesson-hide"][aria-pressed="true"] {
+    background-color: color-mix(in srgb, var(--color-primary) 12%, var(--color-card));
+    box-shadow: inset 0 0 0 1.5px var(--color-primary);
+    color: var(--color-primary);
+}
+
 [data-style="minimal"] [data-skin~="lesson-back"]:disabled {
     opacity: 0.3;
 }

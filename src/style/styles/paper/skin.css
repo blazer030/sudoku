@@ -883,6 +883,12 @@
     background-image: linear-gradient(transparent 1.25px, color-mix(in srgb, var(--color-foreground-secondary) 45%, transparent) 1.25px 2.75px, transparent 2.75px);
 }
 
+/* The hide button switched on is the primary's solid disc, as the game's Notes is when on */
+[data-style="paper"] [data-skin~="lesson-hide"][aria-pressed="true"] {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
 [data-style="paper"] [data-skin~="lesson-back"]:disabled {
     opacity: 0.35;
 }

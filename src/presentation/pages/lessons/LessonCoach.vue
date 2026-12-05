@@ -80,6 +80,8 @@ const props = defineProps<{
     interactive: boolean;
     /** Comes in with a short rise, only while motion is allowed. */
     animated: boolean;
+    /** Taken off the screen by the player, still placed, so it shows again where it stood. */
+    hidden: boolean;
 }>();
 
 const emit = defineEmits<{ advance: [] }>();
@@ -96,6 +98,7 @@ const bubbleStyle = computed(() => {
         width: `${box.width}px`,
         left: `${box.left}px`,
         top: `${box.top}px`,
+        ...(props.hidden ? { visibility: "hidden" as const } : {}),
     };
 });
 

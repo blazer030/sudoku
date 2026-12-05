@@ -129,10 +129,13 @@
                 :stage="session.step.value.stage"
                 :step-index="session.stepIndex.value"
                 :total-steps="lesson.steps.length"
+                :hideable="!showsHintMenu"
+                :bubble-hidden="bubbleHidden"
                 @back="session.previous"
+                @hide="bubbleHidden = !bubbleHidden"
                 @hint="session.requestHint"
                 @primary="session.next"
-                @replay="session.beats.replay"
+                @replay="replay"
             />
         </div>
 
@@ -171,6 +174,7 @@
                 :animated="session.beats.forwards.value && motionAllowed()"
                 :data-cell="beatCell"
                 :dock="coachPlacement.dock.value"
+                :hidden="bubbleHidden"
                 :interactive="session.step.value.kind === 'show'"
                 :placement="coachPlacement.placement.value"
                 :width="coachPlacement.width.value"
@@ -452,6 +456,29 @@ const finishAction = () => {
 
 const primaryLabel = computed(() => t(nextIsPractice.value ? "lessons.common.actions.tryIt" : "lessons.common.actions.next"));
 const primaryDisabled = computed(() => !session.canGoNext.value);
+
+// The player can take the bubble off for the sentence on screen: it comes back once what the bubble says changes. What it
+// says is read by its keys and the practice's state, never its words, so a change of language keeps it hidden; nor does
+// a change of style or of the window's size touch these. A replay tells the first beat again, which may be the one
+// on screen, so it brings the bubble back by itself.
+const bubbleHidden = ref(false);
+const saying = computed(() => {
+    const practice = session.practice.value;
+    return JSON.stringify([
+        session.stepIndex.value,
+        session.beats.current.value,
+        session.message.value,
+        session.prompt.value,
+        practice.missed,
+        practice.wrong,
+        nudgeText.value !== null,
+    ]);
+});
+watch(saying, () => { bubbleHidden.value = false; });
+const replay = () => {
+    bubbleHidden.value = false;
+    session.beats.replay();
+};
 
 // The hint, on a practice that offers one; null elsewhere
 const hintAction = computed(() => {

@@ -1307,6 +1307,15 @@
     box-shadow: 0 0 6px var(--color-primary);
 }
 
+/* The hide button switched on is lit as the style's chosen pieces are: the deep magenta with its edge and glow */
+[data-style="cyber"] [data-skin~="lesson-hide"][aria-pressed="true"] {
+    background-color: var(--color-primary-light);
+    box-shadow:
+        inset 0 0 0 1px var(--color-primary),
+        inset 0 0 10px var(--cyber-lit-glow);
+    color: var(--color-primary-ink);
+}
+
 [data-style="cyber"] [data-skin~="lesson-back"]:disabled {
     --cyber-edge: color-mix(in srgb, var(--color-foreground-secondary) 30%, transparent);
     opacity: 0.45;

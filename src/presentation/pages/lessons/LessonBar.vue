@@ -8,7 +8,8 @@
         data-testid="lesson-bar"
         role="group"
     >
-        <!-- The title row: the stage and, on a step of several beats, the replay -->
+        <!-- The title row: the stage and, on a step of several beats, the replay; the button that hides the bubble at its
+             end -->
         <div
             class="lesson-bar-title"
             data-testid="lesson-bar-title"
@@ -30,6 +31,28 @@
                 @click="emit('replay')"
             >
                 <RotateCcw :size="18" />
+            </button>
+            <!-- At the row's right end, wherever the tag and the replay end, so a press after a new sentence finds it
+                 where it was -->
+            <button
+                v-if="hideable"
+                v-press
+                :aria-label="t(bubbleHidden ? 'lessons.common.actions.showTip' : 'lessons.common.actions.hideTip')"
+                :aria-pressed="bubbleHidden"
+                class="lesson-hide"
+                data-skin="lesson-hide"
+                data-testid="lesson-hide"
+                type="button"
+                @click="emit('hide')"
+            >
+                <Eye
+                    v-if="bubbleHidden"
+                    :size="18"
+                />
+                <EyeOff
+                    v-else
+                    :size="18"
+                />
             </button>
         </div>
         <!-- Shows where the step lies; going to a step is the arrows' and the main action's, so it takes no taps -->
@@ -98,7 +121,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { LessonStage } from "@/domain/lessons/Lesson";
-import { Check, ChevronLeft, Crosshair, Info, PencilLine, RotateCcw } from "@/presentation/components/icon";
+import { Check, ChevronLeft, Crosshair, Eye, EyeOff, Info, PencilLine, RotateCcw } from "@/presentation/components/icon";
 import StepTag from "@/presentation/components/step-presentation/StepTag.vue";
 import { vPress } from "@/presentation/directives/press";
 
@@ -117,6 +140,10 @@ const props = defineProps<{
     hint: { disabled: boolean; nudge: "flash" | "still" | null } | null;
     primaryLabel: string;
     primaryDisabled: boolean;
+    /** The bubble can be hidden: on every step but the one that shows the hint menu. */
+    hideable: boolean;
+    /** The bubble is hidden, for the sentence on screen. */
+    bubbleHidden: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -124,6 +151,7 @@ const emit = defineEmits<{
     replay: [];
     hint: [];
     primary: [];
+    hide: [];
 }>();
 
 const { t } = useI18n();
@@ -181,6 +209,12 @@ const tagLabel = computed(() => {
 
 .lesson-replay {
     @apply size-[30px] shrink-0 rounded-full flex items-center justify-center text-foreground-secondary cursor-pointer transition-all duration-200 hover:bg-foreground/5;
+}
+
+/* The quiet round button the replay is. Switched on, each style draws it as its own controls that are on, so its fill
+   and colour then are the style's alone */
+.lesson-hide {
+    @apply size-[30px] shrink-0 ml-auto rounded-full flex items-center justify-center text-foreground-secondary cursor-pointer transition-all duration-200 not-aria-pressed:hover:bg-foreground/5;
 }
 
 /* The hint and the main action keep to the right end: the first of them takes the row's free room as its margin. A style

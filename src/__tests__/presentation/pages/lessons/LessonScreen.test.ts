@@ -990,6 +990,123 @@ describe("LessonScreen", () => {
         });
     });
 
+    // The button at the title row's right end hides the bubble for the sentence on screen
+    describe("hiding the bubble", () => {
+        const hide = (wrapper: Screen) => wrapper.get("[data-testid='lesson-hide']");
+        const toggle = async (wrapper: Screen) => {
+            await hide(wrapper).trigger("click");
+            await flushPromises();
+        };
+        // jsdom keeps an element's computed style from its first reading, so the bubble's own visibility is read
+        const bubbleShows = (wrapper: Screen) => {
+            const bubble = wrapper.find<HTMLElement>("[data-testid='lesson-coach']");
+            return bubble.exists() && bubble.element.style.visibility !== "hidden";
+        };
+        const TWO_BEATS: Lesson = {
+            id: "xWing",
+            steps: [
+                {
+                    kind: "show",
+                    stage: "explain",
+                    board: BOARD,
+                    marks: {},
+                    beats: [
+                        { textKey: "lessons.names.nakedPair", points: cell(0, 6), marks: { lit: [cell(0, 6)] } },
+                        { textKey: "lessons.names.hiddenPair", points: cell(1, 6), marks: { lit: [cell(1, 6)] } },
+                    ],
+                },
+                { kind: "done", stage: "done", board: BOARD, marks: {}, takeawayKey: "lessons.names.xyWing" },
+            ],
+        };
+
+        it("should take the bubble off and leave the board as it is, then show the same sentence again", async () => {
+            const wrapper = mountScreen(LESSONS.rules);
+            const sentence = explanation(wrapper);
+            const board = wrapper.get("[data-testid='lesson-board']").html();
+            expect(hide(wrapper).attributes("aria-pressed")).toBe("false");
+
+            await toggle(wrapper);
+
+            expect(bubbleShows(wrapper)).toBe(false);
+            expect(hide(wrapper).attributes("aria-pressed")).toBe("true");
+            expect(wrapper.get("[data-testid='lesson-board']").html()).toBe(board);
+
+            await toggle(wrapper);
+
+            expect(bubbleShows(wrapper)).toBe(true);
+            expect(hide(wrapper).attributes("aria-pressed")).toBe("false");
+            expect(explanation(wrapper)).toBe(sentence);
+        });
+
+        it("should bring the bubble back with the next beat's sentence", async () => {
+            const wrapper = mountScreen(TWO_BEATS);
+            await toggle(wrapper);
+
+            await primary(wrapper).trigger("click");
+            await flushPromises();
+
+            expect(bubbleShows(wrapper)).toBe(true);
+            expect(explanation(wrapper)).toBe(nameOf("hiddenPair"));
+            expect(hide(wrapper).attributes("aria-pressed")).toBe("false");
+        });
+
+        it("should bring the bubble back with the reason for a wrong answer", async () => {
+            const wrapper = mountScreen();
+            await toPractice(wrapper);
+            await toggle(wrapper);
+
+            await tap(wrapper, 1, 3);
+
+            expect(bubbleShows(wrapper)).toBe(true);
+            expect(wrapper.find("[data-testid='lesson-prompt']").exists()).toBe(true);
+            expect(wrapper.find("[data-testid='lesson-wrong']").exists()).toBe(true);
+        });
+
+        it("should hide a bubble that stands above the bar", async () => {
+            const wrapper = mountScreen({ id: "hiddenSingle", steps: LESSONS.hiddenSingle.steps.slice(15) });
+            await flushPromises();
+            expect(wrapper.get("[data-testid='lesson-coach']").attributes("data-place")).toBe("docked");
+
+            await toggle(wrapper);
+
+            expect(bubbleShows(wrapper)).toBe(false);
+        });
+
+        // Hidden Single opens on a step of one beat, with no replay, before a step of two
+        it("should keep the button at the title row's end when the replay comes in", async () => {
+            const wrapper = mountScreen(LESSONS.hiddenSingle);
+            const last = () => wrapper.get("[data-testid='lesson-bar-title']").element.lastElementChild?.getAttribute("data-testid");
+            expect(wrapper.find("[data-testid='lesson-replay']").exists()).toBe(false);
+            expect(last()).toBe("lesson-hide");
+
+            await primary(wrapper).trigger("click");
+            await flushPromises();
+
+            expect(wrapper.find("[data-testid='lesson-replay']").exists()).toBe(true);
+            expect(last()).toBe("lesson-hide");
+        });
+
+        it("should not show the button on the step that shows the hint menu", async () => {
+            const wrapper = mountScreen(LESSONS.fillingIn);
+            await walkFillingIn(wrapper, "hint");
+
+            expect(wrapper.find("[data-testid='lesson-hide']").exists()).toBe(false);
+        });
+
+        it("should switch the button's name with the language and keep the bubble hidden", async () => {
+            const wrapper = mountScreen(LESSONS.rules);
+            await toggle(wrapper);
+            const english = hide(wrapper).attributes("aria-label");
+
+            i18n.global.locale.value = "zh-Hant";
+            await flushPromises();
+
+            expect(english).toBeTruthy();
+            expect(hide(wrapper).attributes("aria-label")).not.toBe(english);
+            expect(bubbleShows(wrapper)).toBe(false);
+        });
+    });
+
     // On a window wider than the page, the lesson screen is the page's column, which clips what runs past it: a bubble
     // pointing at a cell at the board's edge stays inside the column, its tail still over the cell
     describe("the bubble on a window wider than the page", () => {
