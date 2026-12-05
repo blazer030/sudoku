@@ -15,11 +15,11 @@ The lesson bar SHALL be drawn in each of the nine styles with that style's card,
 - **WHEN** the player is nudged toward the hint with motion effects off, in each of the nine styles
 - **THEN** the bar's hint action stays highlighted, without flashing
 
-## MODIFIED Requirements
-
 #### Scenario: The hide button switched on
 - **WHEN** the bubble is hidden in each of the nine styles and each of the style's modes
 - **THEN** the hide button is told apart from its look while the bubble shows by more than its icon alone
+
+## MODIFIED Requirements
 
 ### Requirement: The lesson bubble stands beside its cell in each style's own hand
 The bubble of a lesson SHALL be drawn in each of the nine styles with that style's card language: a solid fill, a real border and the style's own card corners, never shrunk. Its tail SHALL join the border as one continuous outline, with no gap and not laid over it; pixel's tail SHALL be a staircase of its 4px squares and blueprint's SHALL join both lines of its double frame; chalkboard's bubble SHALL have its chalk border in both of its modes. A bubble that stands in the fixed place above the lesson bar SHALL be drawn the same way without a tail, its border whole on every side. A line under a practice's prompt SHALL be told apart from the prompt in each style: a reason for a wrong answer in the style's error colour with its icon, a hint in the style's primary colour with its icon. The bubble of a beat SHALL take one of six places: left, centre or right as its cell lies in columns 1–3, 4–6 or 7–9, and above or below the cell, on a side where the whole bubble fits within the board's outer box, choosing the side that covers less of what the step marks. A left or right tail SHALL stand a fifth of the bubble's width in from that end, or as far in as a 12px margin inside what shows of the page allows; its tip SHALL stand over the cell's middle. The bubble SHALL never cover its own cell and SHALL keep 12px inside the left and right ends of what shows of the page: the screen's edges on a phone, and on a window wider than the page, the page's column, which cuts off what runs past it. It SHALL lie on a layer over the board, outside the board's clipping, so cyber's board keeps its cut corners and its clip while the bubble and its glow show whole.
