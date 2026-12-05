@@ -9,7 +9,7 @@
 - [x] 2.1 答錯時記下玩家剛點的格子（design：對話框指著盤面，還是固定在底部列上方） [after: 1.1]：
   - 行為：`PracticeState` 多 `missed: CellReference | null`。點格子而產生答錯訊息時是那一格；下一個動作（不論對錯）先清掉；填錯數字時不設（那時用現有的 `wrong.cell`）。
   - 驗收：`src/__tests__/domain/lessons/practice.test.ts` 新增（先失敗後通過）：點錯一格後 `missed` 是那一格；再點對的格子後是 `null`；要求提示後是 `null`。`npx vitest run` 全綠。
-- [ ] 2.2 實作「Layered hints」：填數字與筆記的練習沒有課程提示（design：填數字與筆記的練習沒有課程提示） [after: 2.1]：
+- [x] 2.2 實作「Layered hints」：填數字與筆記的練習沒有課程提示（design：填數字與筆記的練習沒有課程提示） [after: 2.1]：
   - 行為：`PracticeStep` 多 `noHint?: true`；有它的練習 `hintsFor` 回傳空陣列。「填數字與筆記」的四個練習都標上，刪掉它們的 `hints` 內容和中英文對應的提示鍵。這四個練習在畫面上沒有「提示」鈕，等再久也不會出現卡住的提醒。其他課的練習不變。
   - 驗收：`practice.test.ts`：標了 `noHint` 的填數字練習 `hintsFor` 是空的。`lessonContent.test.ts` 新增：`noHint` 的練習帶 `hints` 會被檢查擋下（`verifyLessonStep` 回報錯誤）。`LessonScreen.test.ts` 新增：「填數字與筆記」第 2、4、6、8 步沒有提示鈕；「隱藏唯一數」的練習有。`useStuckNudge.test.ts`：沒有提示的練習過 10 秒不提醒。`grep -rn "fillHint\|undoHint" src` 沒有結果。
 - [ ] 2.3 實作「Lesson stages」：拿掉跳到練習，session 加跳到完成的方法（design：拿掉跳到練習；跳到完成先問一句，確認後算完成） [after: 2.2]：
