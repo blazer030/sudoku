@@ -28,7 +28,7 @@ export const fitLessonTitle = ({ natural, base, room }: { natural: number; base:
 /**
  * Keeps a lesson's title clear of the header's two actions, following the window, the style's faces as they load, and
  * `changes` (the title's words, Skip to end coming and going). The style's own size is its stylesheet's; only a shrunk
- * size is set on the element, and a cut one also clips its end with an ellipsis.
+ * size is set on the element, on the style's own line height, and a cut one also clips its end with an ellipsis.
  */
 export const useLessonTitleFit = (
     header: Ref<HTMLElement | null>,
@@ -40,15 +40,20 @@ export const useLessonTitleFit = (
         const titleElement = title.value;
         if (headerElement === null || titleElement === null) return;
         const width = (testId: string) => headerElement.querySelector(`[data-testid='${testId}']`)?.getBoundingClientRect().width ?? 0;
-        for (const property of ["font-size", "max-width", "overflow", "text-overflow"]) titleElement.style.removeProperty(property);
+        for (const property of ["font-size", "line-height", "max-width", "overflow", "text-overflow"]) titleElement.style.removeProperty(property);
         delete titleElement.dataset.fit;
         // A window not laid out yet (or a test's) measures nothing
         if (headerElement.clientWidth === 0) return;
         const room = lessonTitleRoom({ header: headerElement.clientWidth, back: width("back-button"), skip: width("lesson-skip") });
-        const base = Number.parseFloat(getComputedStyle(titleElement).fontSize);
+        const style = getComputedStyle(titleElement);
+        const base = Number.parseFloat(style.fontSize);
         const { size, truncated } = fitLessonTitle({ natural: titleElement.scrollWidth, base, room });
         if (size === base && !truncated) return;
+        // The style's line is a share of its size; it is held at its own height, so the header (and the board under it)
+        // stays where it is while the words shrink
+        const line = style.lineHeight.endsWith("px") ? style.lineHeight : `${titleElement.getBoundingClientRect().height}px`;
         titleElement.style.fontSize = `${size}px`;
+        titleElement.style.lineHeight = line;
         titleElement.dataset.fit = truncated ? "truncated" : "shrunk";
         if (!truncated) return;
         titleElement.style.maxWidth = `${room}px`;
