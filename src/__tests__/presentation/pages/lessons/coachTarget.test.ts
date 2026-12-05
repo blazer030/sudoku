@@ -1,6 +1,7 @@
+import { ALL_LESSON_IDS } from "@/domain/lessons/curriculum";
 import { LESSONS } from "@/domain/lessons/content";
 import { FILLING_IN, HIDDEN_SINGLE, NAKED_SINGLE, RULES } from "@/domain/lessons/content/basicsAndEasy";
-import type { LessonStep, PracticeStep, ShowStep } from "@/domain/lessons/Lesson";
+import { isPracticeStep, type LessonStep, type PracticeStep, type ShowStep, type StepMarks } from "@/domain/lessons/Lesson";
 import { freshPracticeState, hintsFor, practiceReducer, type PracticeAction, type PracticeState } from "@/domain/lessons/practice";
 import { resolveCoachTarget, type CoachTarget } from "@/presentation/pages/lessons/coachTarget";
 
@@ -26,6 +27,14 @@ const target = (step: LessonStep, practice: PracticeState = freshPracticeState()
 };
 
 const pointsAt = (result: CoachTarget | null) => (result?.kind === "cells" ? result.point : result?.kind ?? null);
+
+const avoided = (result: CoachTarget | null) => (result?.kind === "cells" ? result.avoid : []);
+
+// What a practice itself asks the player to look at: its frame, its range and the cells it asks to be tapped
+const areaOf = (marks: StepMarks) => [...(marks.framed ?? []), ...(marks.range ?? []), ...(marks.tapHere ?? [])];
+
+const sameCell = (first: { row: number; column: number }) => (second: { row: number; column: number }) =>
+    first.row === second.row && first.column === second.column;
 
 describe("resolveCoachTarget", () => {
     describe("a beat", () => {
@@ -83,6 +92,34 @@ describe("resolveCoachTarget", () => {
 
             expect(pointsAt(target(fill, houses))).toEqual(cell(8, 3));
             expect(pointsAt(target(fill, answer))).toEqual(cell(2, 3));
+        });
+
+        // Pointing's guided pick of two cells in box 9: its second hint points at one of them, and a bubble standing
+        // clear of that cell alone would cover the other one, in the box's bottom row
+        it("should keep a hint's bubble clear of the practice's whole frame, not only the cell it points at", () => {
+            const pick = practiceOf(LESSONS.pointing, "pick", "follow");
+            const secondHint = play(pick, { kind: "requestHint" }, { kind: "requestHint" });
+            const result = target(pick, secondHint);
+
+            expect(result?.kind).toBe("cells");
+            for (const framed of pick.marks.framed ?? []) expect(avoided(result).some(sameCell(framed)), `(${framed.row}, ${framed.column})`).toBe(true);
+        });
+
+        it("should keep every hint of every practice in every lesson clear of the practice's frame, range and cells to tap", () => {
+            const misses = ALL_LESSON_IDS.flatMap(id => LESSONS[id].steps.flatMap((step, stepIndex) => {
+                if (!isPracticeStep(step)) return [];
+                const area = areaOf(step.marks);
+                const levels = hintsFor(step, freshPracticeState()).length;
+                return Array.from({ length: levels }, (_, level) => {
+                    const hinted = play(step, ...Array.from({ length: level + 1 }, (): PracticeAction => ({ kind: "requestHint" })));
+                    const result = target(step, hinted);
+                    if (result?.kind !== "cells") return null;
+                    const uncovered = area.filter(cell => !result.avoid.some(sameCell(cell)));
+                    return uncovered.length === 0 ? null : `${id} step ${stepIndex + 1} hint ${level + 1}`;
+                }).filter((miss): miss is string => miss !== null);
+            }));
+
+            expect(misses).toEqual([]);
         });
 
         it("should stand Hidden Single's independent prompt docked, and point a wrong tap at the cell tapped", () => {

@@ -45,13 +45,16 @@ const explanationTarget = (marks: StepMarks): CoachTarget => {
     return pointing(point, [...(marks.range ?? []), ...(marks.pattern ?? []), ...(marks.framed ?? []), ...answers, ...links]);
 };
 
+// What a practice asks the player to look at, whatever its bubble points at: its frame, its range, the cells it asks to
+// be tapped and the cell chosen
+const practiceArea = (marks: StepMarks, selected: CellReference | null): CellReference[] =>
+    [...(marks.framed ?? []), ...(marks.range ?? []), ...(marks.tapHere ?? []), ...(selected === null ? [] : [selected])];
+
 // A practice's prompt: the first cell it asks to be tapped, or else its frame's or range's lowest cell
-const promptTarget = (marks: StepMarks, selected: CellReference | null): CoachTarget => {
-    const chosen = selected === null ? [] : [selected];
+const promptTarget = (marks: StepMarks, area: readonly CellReference[]): CoachTarget => {
     const tapHere = marks.tapHere ?? [];
-    if (tapHere.length > 0) return pointing(tapHere[0], [tapHere[0], ...chosen]);
-    const area = marks.framed ?? marks.range ?? [];
-    return pointing(lowestRightmost(area), [...area, ...chosen]);
+    if (tapHere.length > 0) return pointing(tapHere[0], area);
+    return pointing(lowestRightmost(marks.framed ?? marks.range ?? []), area);
 };
 
 // The cell answered last: placed, picked or removed, whichever the practice does
@@ -69,20 +72,21 @@ export const resolveCoachTarget = ({ step, beat, practice, hint }: CoachTargetIn
 
     const control = controlOfPractice(step);
     if (control !== null) return { kind: "control", control };
-    const prompt = promptTarget(step.marks, practice.selected);
+    // Whatever the bubble points at, it keeps clear of the practice's own area, standing below it all or above it all
+    const area = practiceArea(step.marks, practice.selected);
+    const prompt = promptTarget(step.marks, area);
     if (practice.solved) {
         const answered = answeredLast(practice);
-        return answered === undefined ? prompt : pointing(answered, [answered]);
+        return answered === undefined ? prompt : pointing(answered, [answered, ...area]);
     }
     if (practice.feedback !== null) {
         const tapped = practice.missed ?? practice.wrong?.cell ?? null;
-        if (tapped === null) return prompt;
-        return pointing(tapped, [tapped, ...(prompt.kind === "cells" ? prompt.avoid : [])]);
+        return tapped === null ? prompt : pointing(tapped, [tapped, ...area]);
     }
     if (hint !== null) {
         const shown = [...(hint.marks?.lit ?? []), ...(hint.marks?.range ?? [])];
         const point = lowestRightmost(hint.marks?.lit ?? []) ?? lowestRightmost(hint.marks?.range ?? []);
-        return point === undefined ? prompt : pointing(point, shown);
+        return point === undefined ? prompt : pointing(point, [...shown, ...area]);
     }
     return prompt;
 };

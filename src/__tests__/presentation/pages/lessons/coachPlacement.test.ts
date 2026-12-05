@@ -286,6 +286,16 @@ describe("placeCoachOnBoard", () => {
         expect(placed.left + placed.tail).toBeCloseTo(19 + (column + 0.5) * CELL, 5);
     });
 
+    // Pointing's guided pick, second hint: it points at row 8, column 9, and box 9 holds the other cell to tap
+    it("should stand clear of a whole box it is told to avoid, its tail still over the cell it points at", () => {
+        const box = span(6, 6, 8, 8);
+        const placed = placeCoachOnBoard(onBoard(7, 8, { avoid: [cellBox(7, 8), box] }));
+        if (placed === "docked") throw new Error("It fits below the box");
+
+        expect(placed.top).toBeCloseTo(bottomOf(box) + 13, 5);
+        expect(placed.left + placed.tail).toBeCloseTo(19 + 8.5 * CELL, 5);
+    });
+
     it("should never cover the floating digit pad open under its cell", () => {
         const pad = { left: 120, top: bottomOf(cellBox(2, 3)) + 4, width: 150, height: 142 };
         const placed = placeCoachOnBoard(onBoard(2, 3, { avoid: [cellBox(2, 3), pad] }));
