@@ -29,7 +29,9 @@ export const lessonsEn = {
             nextLesson: "Next: {name}",
             playDifficulty: "Play a game: {difficulty}",
             replay: "Replay",
+            previous: "Previous step",
         },
+        stepOf: "Step {step} of {total}",
         complete: {
             title: "Lesson Complete!",
             progress: "{done} of {total} lessons finished",

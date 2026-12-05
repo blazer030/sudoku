@@ -29,11 +29,11 @@
             >{{ t(`lessons.names.${lesson.id}`) }}</span>
         </div>
 
-        <!-- The board's place depends only on the window: the panel grows up towards it, and a message too long for
-             the room scrolls inside it. The panel's area asks for the tallest panel (measured: 126.5px plus four
-             lines of 23.2px) and its gap; what a tall window has beyond that goes five parts above the board and two
-             below it, which, with the panel's usual two lines, leaves the board about midway. A window without that
-             much keeps the board right under the header. -->
+        <!-- The board's place depends only on the window, and is where it was while a panel stood under it: the bar's
+             area still asks for that panel's tallest (126.5px plus four lines of 23.2px) and its gap, and what a tall
+             window has beyond that goes five parts above the board and two below it. A window without that much keeps
+             the board right under the header. The bar stands at the bottom of its area; the room above it is the
+             docked bubble's. -->
         <div class="flex-[5_1_0px] -mb-(--game-page-gap)" />
 
         <BoardFrame
@@ -83,8 +83,8 @@
             :style="keepsControlsPlace ? PANEL_AREA_WITH_CONTROLS_STYLE : undefined"
         >
             <!-- A lesson that shows the game's controls keeps their place right under the board on every step, so the
-                 board never moves. A step that does not show them gives the place up first on a window without room
-                 for it, and the panel keeps the room it had; one that shows them holds it, and the panel gives way. -->
+                 board never moves; a step that does not show them gives the place up first on a window without room
+                 for it. -->
             <div
                 v-if="keepsControlsPlace"
                 :class="showsControls ? 'shrink-0' : 'min-h-0 overflow-hidden'"
@@ -106,33 +106,20 @@
                     @press="session.pressControl"
                 />
             </div>
-            <LessonPanel
+            <LessonBar
                 v-if="!isDone"
-                :class="{ 'shrink-0': keepsControlsPlace }"
-                :style="showsControls ? PANEL_BESIDE_CONTROLS_STYLE : undefined"
-                :can-go-next="session.canGoNext.value"
-                :message-key="messageKey"
-                :message-kind="session.message.value.kind"
-                :message-text="messageText"
-                :nudge="nudge"
-                :nudge-text="nudgeText"
+                :can-go-back="session.stepIndex.value > 0 || session.beats.current.value > 1"
+                :hint="hintAction"
                 :primary-disabled="primaryDisabled"
                 :primary-label="primaryLabel"
                 :progress="progress"
-                :secondary-disabled="secondaryDisabled"
-                :secondary-label="secondaryLabel"
                 :replayable="session.beats.count.value > 1"
-                :beat-after="session.beats.current.value < session.beats.count.value"
-                :beat-before="session.beats.current.value > 1"
-                :beat-sentences="beatSentences"
                 :stage="session.step.value.stage"
                 :step-index="session.stepIndex.value"
                 :total-steps="lesson.steps.length"
-                @go-to="session.goTo"
-                @next="session.next"
-                @previous="session.previous"
+                @back="session.previous"
+                @hint="session.requestHint"
                 @primary="session.next"
-                @secondary="handleSecondary"
                 @replay="session.beats.replay"
             />
         </div>
@@ -242,12 +229,12 @@ import { ChevronLeft, CircleAlert, Lightbulb } from "@/presentation/components/i
 import StepLinkOverlay from "@/presentation/components/step-presentation/StepLinkOverlay.vue";
 import { useMotionAllowed } from "@/presentation/composables/useMotionAllowed";
 import { useDifficultyLabel } from "@/presentation/i18n/difficultyLabels";
+import LessonBar from "@/presentation/pages/lessons/LessonBar.vue";
 import LessonCoach from "@/presentation/pages/lessons/LessonCoach.vue";
 import LessonCompleteDialog from "@/presentation/pages/lessons/LessonCompleteDialog.vue";
 import LessonControls from "@/presentation/pages/lessons/LessonControls.vue";
 import LessonFrames from "@/presentation/pages/lessons/LessonFrames.vue";
 import LessonTaps from "@/presentation/pages/lessons/LessonTaps.vue";
-import LessonPanel from "@/presentation/pages/lessons/LessonPanel.vue";
 import LessonSettingsScene from "@/presentation/pages/lessons/LessonSettingsScene.vue";
 import { useBoardPlace } from "@/presentation/pages/lessons/useBoardPlace";
 import { resolveCoachTarget } from "@/presentation/pages/lessons/coachTarget";
@@ -286,7 +273,6 @@ const CONTROLS_PLACE_STYLE = {
     "--lesson-controls-place": "calc(var(--game-control-size) + var(--game-control-label-gap) + var(--game-control-label-text) + var(--game-section-gap))",
 };
 const PANEL_AREA_WITH_CONTROLS_STYLE = { flexBasis: "calc(219px + var(--game-section-gap) + var(--lesson-controls-place))" };
-const PANEL_BESIDE_CONTROLS_STYLE = { maxHeight: "calc(100% - var(--lesson-controls-place))" };
 
 const links = computed(() => [...(session.marks.value.links ?? [])]);
 
@@ -295,19 +281,6 @@ const tapCell = (row: number, column: number) => {
     if (session.currentBeat.value !== null) session.next();
     else session.tapCell(row, column);
 };
-
-// A step told in beats grows its panel a sentence at a time, the one being told marked. A short window's panel scrolls,
-// kept to its end, rather than holding back the sentence the bubble says (the owner's call, 2026-11-16)
-const beatSentences = computed((): { text: string; now: boolean }[] | null => {
-    const current = session.step.value;
-    if (current.kind !== "show" || current.beats === undefined || session.beats.current.value === 0) return null;
-    const shown = session.beats.current.value;
-    const between = locale.value === "zh-Hant" ? "" : " ";
-    return current.beats.slice(0, shown).map((beat, index) => ({
-        text: t(beat.textKey) + (index < shown - 1 ? between : ""),
-        now: index === shown - 1,
-    }));
-});
 
 const screen = useTemplateRef<HTMLElement>("screen");
 const bubbleElement = () => screen.value?.querySelector<HTMLElement>("[data-testid='lesson-coach']") ?? null;
@@ -387,10 +360,6 @@ const nudge = computed((): "flash" | "still" | null => {
 // A hint keeps its own words; anything else gets a word on the hint after it
 const nudgeText = computed(() => (stuck.value && session.message.value.kind !== "hint" ? t("lessons.common.nudge") : null));
 
-// A new message swaps in; the same message on a new step does too
-// A step told in beats keeps its panel in place while its sentences gather
-const messageKey = computed(() => (beatSentences.value !== null ? `${session.stepIndex.value}-beats` : `${session.stepIndex.value}-${messageText.value}`));
-
 const progress = computed(() => {
     const step = session.step.value;
     const practice = session.practice.value;
@@ -438,12 +407,11 @@ const primaryLabel = computed(() => t(nextIsPractice.value ? "lessons.common.act
 const primaryDisabled = computed(() => !session.canGoNext.value);
 
 // The hint, on a practice that offers one; null elsewhere
-const secondaryLabel = computed((): string | null => {
+const hintAction = computed(() => {
     const current = session.step.value;
-    return isPracticeStep(current) && current.noHint !== true ? t("lessons.common.actions.hint") : null;
+    if (!isPracticeStep(current) || current.noHint === true) return null;
+    return { disabled: !session.hintsLeft.value, nudge: nudge.value };
 });
-const secondaryDisabled = computed(() => !session.hintsLeft.value);
-const handleSecondary = () => { session.requestHint(); };
 </script>
 
 <style scoped>

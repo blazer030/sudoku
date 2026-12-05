@@ -114,9 +114,10 @@ const FILL_LESSON: Lesson = {
 const mountScreen = (lesson: Lesson = LESSON) => mount(LessonScreen, { props: { lesson } });
 type Screen = ReturnType<typeof mountScreen>;
 
-const explanation = (wrapper: Screen) => wrapper.get("[data-testid='lesson-explanation-region']").text();
+// What the step says now: its bubble's words, or nothing on the closing step, which has none
+const explanation = (wrapper: Screen) => wrapper.find("[data-testid='lesson-coach']").text();
 const primary = (wrapper: Screen) => wrapper.get("[data-testid='lesson-primary']");
-const secondary = (wrapper: Screen) => wrapper.get("[data-testid='lesson-secondary']");
+const secondary = (wrapper: Screen) => wrapper.get("[data-testid='lesson-hint-button']");
 const tap = async (wrapper: Screen, row: number, column: number) => {
     await wrapper.get(`[data-testid='lesson-cell-${row}-${column}']`).trigger("click");
     await flushPromises();
@@ -160,7 +161,7 @@ const walkFillingIn = async (wrapper: Screen, until: string | number) => {
         }
         const beats = step.kind === "show" ? step.beats?.length ?? 1 : 1;
         for (let beat = 0; beat < beats; beat++) {
-            await wrapper.get("[data-testid='lesson-next']").trigger("click");
+            await wrapper.get("[data-testid='lesson-primary']").trigger("click");
             await flushPromises();
         }
     }
@@ -255,7 +256,7 @@ describe("LessonScreen", () => {
             const wrapper = mountScreen(ALTERNATING);
             const explanations: string[] = [];
             for (let index = 0; index < ALTERNATING.steps.length - 1; index++) {
-                if (ALTERNATING.steps[index].kind === "show") explanations.push(wrapper.find("[data-testid='lesson-secondary']").exists() ? "skip" : "none");
+                if (ALTERNATING.steps[index].kind === "show") explanations.push(wrapper.find("[data-testid='lesson-hint-button']").exists() ? "skip" : "none");
                 else await tap(wrapper, 2, 4);
                 await primary(wrapper).trigger("click");
                 await flushPromises();
@@ -308,7 +309,7 @@ describe("LessonScreen", () => {
         await toPractice(wrapper);
 
         expect(primary(wrapper).attributes("disabled")).toBeDefined();
-        expect(wrapper.get("[data-testid='lesson-next']").attributes("disabled")).toBeDefined();
+        expect(wrapper.get("[data-testid='lesson-primary']").attributes("disabled")).toBeDefined();
     });
 
     it("should let a solved practice be passed, and say so", async () => {
@@ -319,7 +320,7 @@ describe("LessonScreen", () => {
 
         expect(explanation(wrapper)).toContain(nameOf("claiming"));
         expect(primary(wrapper).attributes("disabled")).toBeUndefined();
-        expect(wrapper.get("[data-testid='lesson-next']").attributes("disabled")).toBeUndefined();
+        expect(wrapper.get("[data-testid='lesson-primary']").attributes("disabled")).toBeUndefined();
     });
 
     it("should keep what was done when going back to a step", async () => {
@@ -329,20 +330,20 @@ describe("LessonScreen", () => {
         await primary(wrapper).trigger("click");
         await flushPromises();
 
-        await wrapper.get("[data-testid='lesson-previous']").trigger("click");
+        await wrapper.get("[data-testid='lesson-back']").trigger("click");
         await flushPromises();
 
         expect(wrapper.get("[data-testid='lesson-cell-2-4'] [data-testid='cell-value']").text()).toBe("3");
     });
 
-    it("should replace the prompt with the reason for a wrong tap, until the next tap", async () => {
+    it("should add the reason for a wrong tap under the prompt, until the next tap", async () => {
         const wrapper = mountScreen();
         await toPractice(wrapper);
 
         await tap(wrapper, 1, 3);
 
         expect(wrapper.find("[data-testid='lesson-wrong']").exists()).toBe(true);
-        expect(explanation(wrapper)).not.toContain(nameOf("pointing"));
+        expect(wrapper.get("[data-testid='lesson-prompt']").text()).toBe(nameOf("pointing"));
         expect(wrapper.find("[data-testid='lesson-cell-1-3'] [data-testid='cell-value']").exists()).toBe(false);
 
         await tap(wrapper, 0, 3);
@@ -571,12 +572,13 @@ describe("LessonScreen", () => {
             expect(wrapper.find("[data-skin~='complete-title']").exists()).toBe(true);
         });
 
-        it("should take the panel away while the dialog is open, without moving the board's place", async () => {
+        it("should take the bar and the bubble away while the dialog is open", async () => {
             const wrapper = mountScreen();
 
             await finish(wrapper);
 
-            expect(wrapper.find("[data-testid='lesson-panel']").exists()).toBe(false);
+            expect(wrapper.find("[data-testid='lesson-bar']").exists()).toBe(false);
+            expect(wrapper.find("[data-testid='lesson-coach']").exists()).toBe(false);
         });
 
         it("should offer only going on and going back to the list", async () => {
@@ -714,6 +716,116 @@ describe("LessonScreen", () => {
         expect(explanation(wrapper)).not.toBe(before);
     });
 
+    describe("the lesson bar", () => {
+        const back = (wrapper: Screen) => wrapper.get("[data-testid='lesson-back']");
+        const progress = (wrapper: Screen) => wrapper.get("[data-testid='lesson-progress']");
+        const THREE_BEATS: Lesson = {
+            id: "xWing",
+            steps: [
+                {
+                    kind: "show",
+                    stage: "explain",
+                    board: BOARD,
+                    marks: {},
+                    beats: [
+                        { textKey: "lessons.names.nakedPair", points: cell(0, 6), marks: { lit: [cell(0, 6)] } },
+                        { textKey: "lessons.names.hiddenPair", points: cell(1, 6), marks: { lit: [cell(1, 6)] } },
+                        { textKey: "lessons.names.nakedSubset", points: cell(2, 6), marks: { lit: [cell(2, 6)] } },
+                    ],
+                },
+                { kind: "show", stage: "explain", board: BOARD, marks: {}, textKey: "lessons.names.fillingIn" },
+            ],
+        };
+
+        it("should start with the previous button disabled and the first segment current", () => {
+            const wrapper = mountScreen();
+
+            expect(back(wrapper).attributes("disabled")).toBeDefined();
+            expect(wrapper.find("[data-testid='lesson-tag']").exists()).toBe(true);
+            const states = wrapper.findAll("[data-skin~='lesson-progress']").map(segment => segment.attributes("data-state"));
+            expect(states).toEqual(["now", "rest", "rest", "rest", "rest"]);
+        });
+
+        it("should go back to the third beat of the step before", async () => {
+            const wrapper = mountScreen(THREE_BEATS);
+            for (let press = 0; press < 3; press++) {
+                await primary(wrapper).trigger("click");
+                await flushPromises();
+            }
+            expect(explanation(wrapper)).toBe(nameOf("fillingIn"));
+
+            await back(wrapper).trigger("click");
+            await flushPromises();
+
+            expect(explanation(wrapper)).toBe(nameOf("nakedSubset"));
+        });
+
+        it("should keep the main action disabled on an unsolved practice", async () => {
+            const wrapper = mountScreen();
+            await toPractice(wrapper);
+
+            expect(primary(wrapper).attributes("disabled")).toBeDefined();
+            expect(wrapper.find("[data-testid='lesson-hint-button']").exists()).toBe(true);
+        });
+
+        it("should follow the step on its progress strip, which taps never move", async () => {
+            const wrapper = mountScreen();
+            expect(progress(wrapper).attributes("role")).toBe("progressbar");
+            expect(progress(wrapper).attributes("aria-valuenow")).toBe("1");
+            expect(progress(wrapper).attributes("aria-valuemax")).toBe("5");
+
+            await primary(wrapper).trigger("click");
+            await flushPromises();
+            expect(progress(wrapper).attributes("aria-valuenow")).toBe("2");
+
+            for (const segment of wrapper.findAll("[data-skin~='lesson-progress']")) await segment.trigger("click");
+            await progress(wrapper).trigger("click");
+            await flushPromises();
+            expect(progress(wrapper).attributes("aria-valuenow")).toBe("2");
+            const states = wrapper.findAll("[data-skin~='lesson-progress']").map(segment => segment.attributes("data-state"));
+            expect(states).toEqual(["past", "now", "rest", "rest", "rest"]);
+        });
+
+        it("should hold no step arrows, no step dots and no panel", () => {
+            const wrapper = mountScreen();
+
+            expect(wrapper.find("[data-testid='lesson-panel']").exists()).toBe(false);
+            expect(wrapper.find("[data-testid='lesson-explanation-region']").exists()).toBe(false);
+            expect(wrapper.find("[data-testid^='lesson-dot']").exists()).toBe(false);
+            expect(wrapper.find("[data-testid='lesson-next']").exists()).toBe(false);
+            expect(wrapper.find("[data-testid='lesson-previous']").exists()).toBe(false);
+        });
+
+        it("should switch language: the tag, the hint, the main action and the names of the previous button and the strip", async () => {
+            const wrapper = mountScreen();
+            await toPractice(wrapper);
+            const read = () => [
+                wrapper.get("[data-testid='lesson-tag']").text(),
+                secondary(wrapper).text(),
+                primary(wrapper).text(),
+                back(wrapper).attributes("aria-label"),
+                progress(wrapper).attributes("aria-label"),
+            ];
+            const english = read();
+
+            i18n.global.locale.value = "zh-Hant";
+            await flushPromises();
+
+            const chinese = read();
+            english.forEach((words, index) => {
+                expect(words).toBeTruthy();
+                expect(chinese[index]).not.toBe(words);
+            });
+        });
+
+        it("should not show on the closing step", async () => {
+            const wrapper = mountScreen({ id: "rules", steps: [LESSON.steps[4]] });
+            await flushPromises();
+
+            expect(wrapper.find("[data-testid='lesson-bar']").exists()).toBe(false);
+        });
+    });
+
     describe("the bubble tells every sentence", () => {
         const bubble = (wrapper: Screen) => wrapper.get("[data-testid='lesson-coach']");
         const solveHere = async (wrapper: Screen) => { await tap(wrapper, 2, 4); };
@@ -808,7 +920,7 @@ describe("LessonScreen", () => {
             await walkFillingIn(wrapper, step);
 
             expect(primary(wrapper).attributes("disabled")).toBeDefined();
-            expect(wrapper.find("[data-testid='lesson-secondary']").exists()).toBe(false);
+            expect(wrapper.find("[data-testid='lesson-hint-button']").exists()).toBe(false);
         });
 
         it("should show the hint button on Hidden Single's practice", () => {
@@ -816,7 +928,7 @@ describe("LessonScreen", () => {
             if (place === undefined) throw new Error("Hidden Single has a place practice");
             const wrapper = mountScreen({ id: "hiddenSingle", steps: [place] });
 
-            expect(wrapper.find("[data-testid='lesson-secondary']").exists()).toBe(true);
+            expect(wrapper.find("[data-testid='lesson-hint-button']").exists()).toBe(true);
         });
     });
 
@@ -846,8 +958,8 @@ describe("LessonScreen", () => {
             await toPractice(wrapper);
             await missThreeTimes(wrapper);
 
-            await wrapper.get("[data-testid='lesson-previous']").trigger("click");
-            await wrapper.get("[data-testid='lesson-next']").trigger("click");
+            await wrapper.get("[data-testid='lesson-back']").trigger("click");
+            await wrapper.get("[data-testid='lesson-primary']").trigger("click");
             await flushPromises();
 
             expect(secondary(wrapper).attributes("data-nudge")).toBeUndefined();
@@ -961,8 +1073,8 @@ describe("LessonScreen", () => {
 
         it("should draw a frame for each cell apart from the others", async () => {
             const wrapper = mountScreen(FRAMES_LESSON);
-            await press(wrapper, "lesson-next");
-            await press(wrapper, "lesson-next");
+            await press(wrapper, "lesson-primary");
+            await press(wrapper, "lesson-primary");
 
             expect(frames(wrapper)).toHaveLength(2);
             expect(frames(wrapper).map(frame => frame.attributes("data-shape"))).toEqual(["cell", "cell"]);
@@ -972,19 +1084,19 @@ describe("LessonScreen", () => {
             const wrapper = mountScreen(FRAMES_LESSON);
             expect(frames(wrapper)[0].attributes("data-frame-joining")).toBe("");
 
-            await press(wrapper, "lesson-next");
+            await press(wrapper, "lesson-primary");
             expect(frames(wrapper)[0].attributes("data-frame-joining")).toBeUndefined();
 
-            await press(wrapper, "lesson-next");
+            await press(wrapper, "lesson-primary");
             expect(frames(wrapper).every(frame => frame.attributes("data-frame-joining") === "")).toBe(true);
         });
 
         it("should show a frame gone back to without lighting it up", async () => {
             const wrapper = mountScreen(FRAMES_LESSON);
-            await press(wrapper, "lesson-next");
-            await press(wrapper, "lesson-next");
+            await press(wrapper, "lesson-primary");
+            await press(wrapper, "lesson-primary");
 
-            await press(wrapper, "lesson-previous");
+            await press(wrapper, "lesson-back");
 
             expect(frames(wrapper)).toHaveLength(1);
             expect(frames(wrapper)[0].attributes("data-frame-joining")).toBeUndefined();
@@ -1076,8 +1188,8 @@ describe("LessonScreen", () => {
             const wrapper = mountScreen(BEATS_LESSON);
             expect(replay(wrapper).exists()).toBe(true);
 
-            await press(wrapper, "lesson-next");
-            await press(wrapper, "lesson-next");
+            await press(wrapper, "lesson-primary");
+            await press(wrapper, "lesson-primary");
             expect(replay(wrapper).exists()).toBe(false);
         });
 
@@ -1104,20 +1216,20 @@ describe("LessonScreen", () => {
 
         it("should go through the beats on the navigator's arrows, back to the step's last beat", async () => {
             const wrapper = mountScreen(BEATS_LESSON);
-            await press(wrapper, "lesson-next");
-            await press(wrapper, "lesson-next");
+            await press(wrapper, "lesson-primary");
+            await press(wrapper, "lesson-primary");
 
-            await press(wrapper, "lesson-previous");
+            await press(wrapper, "lesson-back");
             expect(variantOf(wrapper, 1)).toBe("answer");
 
-            await press(wrapper, "lesson-previous");
+            await press(wrapper, "lesson-back");
             expect(variantOf(wrapper, 0)).toBe("answer");
             expect(variantOf(wrapper, 1)).toBe("pattern");
         });
 
         it("should go back to the first beat on replay", async () => {
             const wrapper = mountScreen(BEATS_LESSON);
-            await press(wrapper, "lesson-next");
+            await press(wrapper, "lesson-primary");
 
             await press(wrapper, "lesson-replay");
 
@@ -1236,52 +1348,6 @@ describe("LessonScreen", () => {
             expect(bubble(wrapper).text()).not.toBe(english);
         });
 
-        describe("the panel's sentences", () => {
-            const told = (wrapper: Screen) => wrapper.findAll("[data-beat-sentence]").map(sentence => ({
-                text: sentence.text(),
-                now: sentence.attributes("data-beat-sentence") === "now",
-            }));
-            const region = (wrapper: Screen) => wrapper.get("[data-testid='lesson-explanation-region']");
-
-            // The owner's call (2026-11-16): a window of any height shows the same sentences, scrolling where they run out
-            // of room, rather than holding back the current one for the bubble
-            it("should grow the paragraph a sentence at a time, the current one marked", async () => {
-                const wrapper = mountScreen(BEATS_LESSON);
-                expect(told(wrapper)).toEqual([{ text: nameOf("nakedPair"), now: true }]);
-
-                await press(wrapper, "lesson-coach");
-
-                expect(told(wrapper)).toEqual([{ text: nameOf("nakedPair"), now: false }, { text: nameOf("hiddenPair"), now: true }]);
-            });
-
-            // Grown from the bottom up, a paragraph too long for the panel keeps its newest sentence in view
-            it("should keep the newest sentence in view on a step with beats only", async () => {
-                const wrapper = mountScreen(BEATS_LESSON);
-                expect(region(wrapper).classes()).toContain("flex-col-reverse");
-
-                await press(wrapper, "lesson-next");
-                await press(wrapper, "lesson-next");
-
-                expect(region(wrapper).classes()).not.toContain("flex-col-reverse");
-            });
-
-            it("should leave reading the current sentence out to the bubble", () => {
-                const wrapper = mountScreen(BEATS_LESSON);
-
-                expect(region(wrapper).attributes("aria-live")).toBeUndefined();
-                expect(wrapper.get("[data-testid='lesson-coach-layer']").attributes("aria-live")).toBe("polite");
-            });
-
-            it("should keep reading out the panel on a step without beats", async () => {
-                const wrapper = mountScreen(BEATS_LESSON);
-
-                await press(wrapper, "lesson-next");
-                await press(wrapper, "lesson-next");
-
-                expect(region(wrapper).attributes("aria-live")).toBe("polite");
-            });
-        });
-
         it("should name the replay button in the player's language", async () => {
             const wrapper = mountScreen(BEATS_LESSON);
             const english = replay(wrapper).attributes("aria-label");
@@ -1376,7 +1442,7 @@ describe("LessonScreen", () => {
             await press(wrapper, "[data-testid='lesson-primary']");
             expect(frame(wrapper).attributes("data-frame-joining")).toBe("");
 
-            await press(wrapper, "[data-testid='lesson-previous']");
+            await press(wrapper, "[data-testid='lesson-back']");
             expect(frame(wrapper).attributes("data-frame-joining")).toBeUndefined();
 
             useSettingsStore().motionEffects = false;
@@ -1519,7 +1585,7 @@ describe("LessonScreen", () => {
             ])("should take away $goes on the undo practice when $order were written, leaving $stays to the end", async ({ order, goes, stays }) => {
                 const wrapper = mountScreen(LESSONS.fillingIn);
                 const next = async () => {
-                    await wrapper.get("[data-testid='lesson-next']").trigger("click");
+                    await wrapper.get("[data-testid='lesson-primary']").trigger("click");
                     await flushPromises();
                 };
                 await walkFillingIn(wrapper, fillingInStepAt("notes") + 1);
@@ -1528,7 +1594,7 @@ describe("LessonScreen", () => {
                 for (const digit of order) await pressDigit(wrapper, digit);
                 await next();
 
-                expect(wrapper.get("[data-testid='lesson-step-counter']").text()).toContain(String(fillingInStepAt("undo") + 1));
+                expect(wrapper.get("[data-testid='lesson-progress']").attributes("aria-valuenow")).toBe(String(fillingInStepAt("undo") + 1));
                 expect(notesIn(wrapper)).toBe("27");
                 expect(wrapper.get("[data-testid='note-button']").attributes("aria-pressed")).toBe("false");
 
@@ -1554,7 +1620,7 @@ describe("LessonScreen", () => {
                 await walkFillingIn(wrapper, "undo");
                 expect(wrapper.get("[data-testid='lesson-control-frame']").attributes("data-control")).toBe("undo");
 
-                await wrapper.get("[data-testid='lesson-next']").trigger("click");
+                await wrapper.get("[data-testid='lesson-primary']").trigger("click");
                 await flushPromises();
                 expect(wrapper.get("[data-testid='lesson-control-frame']").attributes("data-control")).toBe("undo");
                 expect(wrapper.get("[data-testid='lesson-control-tap']").attributes("data-control")).toBe("undo");
@@ -1583,7 +1649,7 @@ describe("LessonScreen", () => {
                 const wrapper = mountScreen(LESSONS.fillingIn);
                 await walkFillingIn(wrapper, undoPractice);
 
-                await wrapper.get("[data-testid='lesson-previous']").trigger("click");
+                await wrapper.get("[data-testid='lesson-back']").trigger("click");
                 await flushPromises();
 
                 expect(wrapper.get("[data-testid='lesson-control-frame']").attributes("data-control")).toBe("undo");
@@ -1633,7 +1699,7 @@ describe("LessonScreen", () => {
                 await layer.trigger("click");
                 await flushPromises();
 
-                expect(wrapper.get("[data-testid='lesson-step-counter']").text()).toContain(String(fillingInStepAt("hint") + 2));
+                expect(wrapper.get("[data-testid='lesson-progress']").attributes("aria-valuenow")).toBe(String(fillingInStepAt("hint") + 2));
             });
 
             it("should go on, revealing nothing, when Reveal Cell is tapped on the card", async () => {
@@ -1645,7 +1711,7 @@ describe("LessonScreen", () => {
                 await wrapper.get("[data-testid='hint-reveal-cell']").trigger("click");
                 await flushPromises();
 
-                expect(wrapper.get("[data-testid='lesson-step-counter']").text()).toContain(String(fillingInStepAt("hint") + 2));
+                expect(wrapper.get("[data-testid='lesson-progress']").attributes("aria-valuenow")).toBe(String(fillingInStepAt("hint") + 2));
                 expect(menu(wrapper).exists()).toBe(false);
                 expect(values()).toBe(before);
             });
@@ -1708,7 +1774,7 @@ describe("LessonScreen", () => {
             const controlFrame = (wrapper: Screen) => wrapper.find("[data-testid='lesson-control-frame']");
             const toSecondBeat = async (wrapper: Screen) => {
                 await walkFillingIn(wrapper, "notes");
-                await wrapper.get("[data-testid='lesson-next']").trigger("click");
+                await wrapper.get("[data-testid='lesson-primary']").trigger("click");
                 await flushPromises();
             };
 
@@ -1718,15 +1784,13 @@ describe("LessonScreen", () => {
                 expect(controlFrame(wrapper).exists()).toBe(false);
                 expect(wrapper.findAll("[data-testid='lesson-frames'] [data-skin~='step-frame']")).toHaveLength(1);
 
-                await wrapper.get("[data-testid='lesson-next']").trigger("click");
+                await wrapper.get("[data-testid='lesson-primary']").trigger("click");
                 await flushPromises();
 
                 expect(controlFrame(wrapper).attributes("data-skin")).toBe("step-frame");
                 expect(controlFrame(wrapper).attributes("data-control")).toBe("notes");
                 expect(wrapper.findAll("[data-testid='lesson-frames'] [data-skin~='step-frame']")).toHaveLength(0);
                 expect(wrapper.get("[data-testid='lesson-coach']").text()).toBe(i18n.global.t("lessons.content.fillingIn.notesBeat2"));
-                const sentences = wrapper.findAll("[data-beat-sentence]").map(sentence => sentence.attributes("data-beat-sentence"));
-                expect(sentences).toEqual(["told", "now"]);
             });
 
             it("should show hint's frame at once, without its light-up, with motion off", async () => {
@@ -1743,15 +1807,15 @@ describe("LessonScreen", () => {
                 await toSecondBeat(wrapper);
                 expect(controlFrame(wrapper).attributes("data-frame-joining")).toBe("");
 
-                await wrapper.get("[data-testid='lesson-next']").trigger("click");
+                await wrapper.get("[data-testid='lesson-primary']").trigger("click");
                 await flushPromises();
-                await wrapper.get("[data-testid='lesson-previous']").trigger("click");
+                await wrapper.get("[data-testid='lesson-back']").trigger("click");
                 await flushPromises();
                 expect(controlFrame(wrapper).attributes("data-frame-joining")).toBeUndefined();
 
                 useSettingsStore().motionEffects = false;
                 await wrapper.get("[data-testid='lesson-replay']").trigger("click");
-                await wrapper.get("[data-testid='lesson-next']").trigger("click");
+                await wrapper.get("[data-testid='lesson-primary']").trigger("click");
                 await flushPromises();
                 expect(controlFrame(wrapper).attributes("data-frame-joining")).toBeUndefined();
             });

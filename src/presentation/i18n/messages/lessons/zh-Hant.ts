@@ -30,7 +30,9 @@ export const lessonsZhHant: typeof lessonsEn = {
             nextLesson: "下一課：{name}",
             playDifficulty: "玩一局{difficulty}",
             replay: "重播",
+            previous: "上一步",
         },
+        stepOf: "第 {step} 步，共 {total} 步",
         complete: {
             title: "完成了！",
             progress: "已完成 {done}／{total} 課",

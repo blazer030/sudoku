@@ -1,0 +1,192 @@
+<template>
+    <!-- Where to go, not what is said: back, the stage, the hint and on. Every sentence is the bubble's -->
+    <div
+        :aria-label="t('lessons.title')"
+        class="lesson-bar"
+        data-skin="card lesson-bar"
+        data-testid="lesson-bar"
+        role="group"
+    >
+        <!-- Shows where the step lies; going to a step is the arrows' and the main action's, so it takes no taps -->
+        <div
+            :aria-label="t('lessons.common.stepOf', { step: stepIndex + 1, total: totalSteps })"
+            :aria-valuemax="totalSteps"
+            aria-valuemin="1"
+            :aria-valuenow="stepIndex + 1"
+            class="lesson-progress"
+            data-testid="lesson-progress"
+            role="progressbar"
+        >
+            <span
+                v-for="segment in totalSteps"
+                :key="segment"
+                :data-state="segment - 1 < stepIndex ? 'past' : segment - 1 === stepIndex ? 'now' : 'rest'"
+                data-skin="lesson-progress"
+            />
+        </div>
+        <div class="lesson-bar-row">
+            <button
+                v-press
+                :aria-label="t('lessons.common.actions.previous')"
+                class="lesson-back"
+                data-skin="lesson-back"
+                data-testid="lesson-back"
+                :disabled="!canGoBack"
+                type="button"
+                @click="emit('back')"
+            >
+                <ChevronLeft :size="22" />
+            </button>
+            <StepTag
+                :icon="tagIcon"
+                :label="tagLabel"
+                :step-key="stepIndex"
+                :strong="stage === 'done'"
+                test-id="lesson-tag"
+            />
+            <button
+                v-if="replayable"
+                v-press
+                :aria-label="t('lessons.common.actions.replay')"
+                class="lesson-replay"
+                data-testid="lesson-replay"
+                type="button"
+                @click="emit('replay')"
+            >
+                <RotateCcw :size="18" />
+            </button>
+            <span class="flex-1" />
+            <button
+                v-if="hint !== null"
+                v-press
+                :data-nudge="hint.nudge ?? undefined"
+                :disabled="hint.disabled"
+                class="lesson-hint-action"
+                data-skin="button lesson-hint"
+                data-testid="lesson-hint-button"
+                type="button"
+                @click="emit('hint')"
+            >
+                {{ t("lessons.common.actions.hint") }}
+            </button>
+            <button
+                v-press
+                :disabled="primaryDisabled"
+                class="lesson-primary-action"
+                data-skin="button"
+                data-testid="lesson-primary"
+                type="button"
+                @click="emit('primary')"
+            >
+                {{ primaryLabel }}
+            </button>
+        </div>
+    </div>
+</template>
+
+<script lang="ts" setup>
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
+import type { LessonStage } from "@/domain/lessons/Lesson";
+import { Check, ChevronLeft, Crosshair, Info, PencilLine, RotateCcw } from "@/presentation/components/icon";
+import StepTag from "@/presentation/components/step-presentation/StepTag.vue";
+import { vPress } from "@/presentation/directives/press";
+
+const props = defineProps<{
+    stage: LessonStage;
+    stepIndex: number;
+    totalSteps: number;
+    /** Of a step that fills several cells. */
+    progress: { done: number; total: number } | null;
+    /** False only on the first beat of the first step. */
+    canGoBack: boolean;
+    /** The step lights up in beats, which the player can play again. */
+    replayable: boolean;
+    /** The hint action of a practice that offers hints: disabled once they are used or the practice is solved, and
+     *  pointed out to a stuck player, flashing or lit while motion is not allowed. Null where there is none. */
+    hint: { disabled: boolean; nudge: "flash" | "still" | null } | null;
+    primaryLabel: string;
+    primaryDisabled: boolean;
+}>();
+
+const emit = defineEmits<{
+    back: [];
+    replay: [];
+    hint: [];
+    primary: [];
+}>();
+
+const { t } = useI18n();
+
+const STAGE_ICONS = { explain: Info, follow: PencilLine, alone: Crosshair, done: Check };
+
+const tagIcon = computed(() => STAGE_ICONS[props.stage]);
+
+const tagLabel = computed(() => {
+    const stage = t(`lessons.common.stages.${props.stage}`);
+    return props.progress === null ? stage : t("lessons.common.progress", { stage, ...props.progress });
+});
+</script>
+
+<style scoped>
+@reference "../../../style/index.css";
+
+/* The design's sizes (「說明欄重新設計」, version 3): 80px tall, and 70px on a window less than 720px tall */
+.lesson-bar {
+    @apply bg-card rounded-2xl shadow-card-lg w-full shrink-0 flex flex-col h-20 pt-2.5 px-3.5 pb-3;
+}
+
+.lesson-progress {
+    @apply flex gap-[3px] h-1 shrink-0 mb-2.5;
+}
+
+.lesson-progress > span {
+    @apply flex-1 rounded-[2px] bg-border;
+}
+
+.lesson-progress > [data-state="past"] {
+    @apply bg-primary/40;
+}
+
+.lesson-progress > [data-state="now"] {
+    @apply bg-primary;
+}
+
+.lesson-bar-row {
+    @apply flex items-center gap-1.5 h-11 min-w-0;
+}
+
+.lesson-back {
+    @apply size-11 shrink-0 rounded-[14px] flex items-center justify-center bg-foreground/5 text-foreground cursor-pointer transition-all duration-200 hover:bg-foreground/10 disabled:opacity-30 disabled:cursor-default;
+}
+
+.lesson-replay {
+    @apply size-[30px] shrink-0 rounded-full flex items-center justify-center text-foreground-secondary cursor-pointer transition-all duration-200 hover:bg-foreground/5;
+}
+
+.lesson-hint-action {
+    @apply h-9 shrink-0 px-3 rounded-xl bg-foreground/6 text-foreground text-sm font-semibold whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-foreground/10 disabled:opacity-40 disabled:cursor-default;
+}
+
+.lesson-primary-action {
+    @apply h-full shrink-0 ml-1 px-3.5 rounded-[14px] bg-primary text-on-primary text-[15px] font-semibold whitespace-nowrap cursor-pointer shadow-primary transition-all duration-200 hover:bg-primary-hover disabled:opacity-40 disabled:cursor-default disabled:shadow-none;
+}
+
+@media (max-height: 719.98px) {
+    .lesson-bar {
+        @apply h-[70px] pt-2 pb-2.5;
+    }
+
+    .lesson-progress {
+        @apply mb-2;
+    }
+
+    .lesson-bar-row {
+        @apply h-10;
+    }
+
+    .lesson-back {
+        @apply size-10;
+    }
+}
+</style>

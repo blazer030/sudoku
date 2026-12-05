@@ -23,9 +23,7 @@ const relativeBox = (element: Element, to: DOMRect): Box => {
     return { left: rect.left - to.left, top: rect.top - to.top, width: rect.width, height: rect.height };
 };
 
-// The bar under the board, or while it is still the panel, the panel
-const barOf = (root: HTMLElement): Element | null =>
-    root.querySelector("[data-testid='lesson-bar']") ?? root.querySelector("[data-testid='lesson-panel']");
+const barOf = (root: HTMLElement): Element | null => root.querySelector("[data-testid='lesson-bar']");
 
 // The board's grid of cells, from its first cell to its last
 const gridBox = (root: HTMLElement, rootRect: DOMRect): Box | null => {
@@ -44,8 +42,6 @@ const CONTROLS_MARGIN = 8;
 
 const FRAMED_WEIGHT = 1;
 const OTHER_TOGGLE_WEIGHT = 0.25;
-// The room kept between a bubble below the Settings group and the panel
-const PANEL_MARGIN = 8;
 
 /**
  * Measures the board, or the Settings group shown in its place, and places a lesson beat's bubble beside its cell or
@@ -78,14 +74,14 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         return { width: width.value, height: element.offsetHeight };
     };
 
-    // Beside the frame, between the group's top and the panel's, or the group's bottom when the panel comes higher
+    // Beside the frame, between the group's top and the bar's, or the group's bottom when the bar comes higher
     const measureFrame = async (root: HTMLElement, rootRect: DOMRect) => {
         const scene = root.querySelector("[data-testid='lesson-settings-scene']");
         const frame = root.querySelector("[data-testid='lesson-settings-frame']");
         if (scene === null || frame === null) return;
         const sceneBox = relativeBox(scene, rootRect);
-        const panel = root.querySelector("[data-testid='lesson-panel']");
-        const bottom = Math.max(sceneBox.top + sceneBox.height, panel === null ? 0 : relativeBox(panel, rootRect).top - PANEL_MARGIN);
+        const bar = barOf(root);
+        const bottom = Math.max(sceneBox.top + sceneBox.height, bar === null ? 0 : relativeBox(bar, rootRect).top - BAR_MARGIN);
         const size = await sizeBubble(sceneBox.width);
         if (size === null) return;
         placement.value = placeCoachByFrame({
