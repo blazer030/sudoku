@@ -1277,6 +1277,9 @@
    ones passed filled at half strength and this step's solid; the previous button keeps its frame but loses its
    drop and fades on the first step; a nudged hint button is framed in the primary's ink */
 [data-style="pixel"] [data-skin~="lesson-bar"] {
+    /* The wide face leaves the stage label too little room at 375 across: its actions keep less round their words */
+    --lesson-hint-padding: 10px;
+    --lesson-primary-padding: 10px;
     --lesson-progress-rest: transparent;
     --lesson-progress-past: color-mix(in srgb, var(--color-foreground) 45%, transparent);
     --lesson-progress-now: var(--color-foreground);

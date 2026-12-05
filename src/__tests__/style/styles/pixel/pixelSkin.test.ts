@@ -172,6 +172,17 @@ describe("pixel skin", () => {
         expect(declarationsOf(PIXEL_CSS, skin(token)).get("border-radius")).toBe("0");
     });
 
+    // Its face runs wide: at the bar's own room the stage label would be cut at 375 across
+    it("should give the lesson bar's hint and main action less room round their words, through the bar's own properties", () => {
+        const bar = declarationsOf(PIXEL_CSS, skin("lesson-bar"));
+        const lessonBar = readFileSync("src/presentation/pages/lessons/LessonBar.vue", "utf8");
+
+        expect(bar.get("--lesson-hint-padding")).toBe("10px");
+        expect(bar.get("--lesson-primary-padding")).toBe("10px");
+        expect(lessonBar).toContain("padding-inline: var(--lesson-hint-padding, 0.75rem)");
+        expect(lessonBar).toContain("padding-inline: var(--lesson-primary-padding, 0.875rem)");
+    });
+
     it("should draw a segmented control as separate blocks, only the chosen one solid and framed, with no strip or sliding indicator", () => {
         const strip = declarationsOf(PIXEL_CSS, skin("segmented"));
         const segment = declarationsOf(PIXEL_CSS, skin("segment"));

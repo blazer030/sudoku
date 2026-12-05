@@ -166,13 +166,16 @@ const tagLabel = computed(() => {
     @apply size-[30px] shrink-0 rounded-full flex items-center justify-center text-foreground-secondary cursor-pointer transition-all duration-200 hover:bg-foreground/5;
 }
 
-/* The hint and the main action keep to the right end: the first of them takes the row's free room as its margin */
+/* The hint and the main action keep to the right end: the first of them takes the row's free room as its margin. A style
+   with a wide face gives them less room round their words through --lesson-hint-padding and --lesson-primary-padding */
 .lesson-hint-action {
-    @apply ml-auto h-9 shrink-0 px-3 rounded-xl bg-foreground/6 text-foreground text-sm font-semibold whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-foreground/10 disabled:opacity-40 disabled:cursor-default;
+    @apply ml-auto h-9 shrink-0 rounded-xl bg-foreground/6 text-foreground text-sm font-semibold whitespace-nowrap cursor-pointer transition-all duration-200 hover:bg-foreground/10 disabled:opacity-40 disabled:cursor-default;
+    padding-inline: var(--lesson-hint-padding, 0.75rem);
 }
 
 .lesson-primary-action {
-    @apply h-full shrink-0 ml-auto px-3.5 rounded-[14px] bg-primary text-on-primary text-[15px] font-semibold whitespace-nowrap cursor-pointer shadow-primary transition-all duration-200 hover:bg-primary-hover disabled:opacity-40 disabled:cursor-default disabled:shadow-none;
+    @apply h-full shrink-0 ml-auto rounded-[14px] bg-primary text-on-primary text-[15px] font-semibold whitespace-nowrap cursor-pointer shadow-primary transition-all duration-200 hover:bg-primary-hover disabled:opacity-40 disabled:cursor-default disabled:shadow-none;
+    padding-inline: var(--lesson-primary-padding, 0.875rem);
 }
 
 .lesson-hint-action + .lesson-primary-action {
