@@ -32,7 +32,6 @@ export const lessonsZhHant: typeof lessonsEn = {
             replay: "重播",
             previous: "上一步",
             hideTip: "隱藏說明",
-            showTip: "顯示說明",
         },
         stepOf: "第 {step} 步，共 {total} 步",
         tapToContinue: "點任一處繼續",

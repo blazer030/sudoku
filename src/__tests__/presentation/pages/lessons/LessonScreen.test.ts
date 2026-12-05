@@ -1023,12 +1023,14 @@ describe("LessonScreen", () => {
             const wrapper = mountScreen(LESSONS.rules);
             const sentence = explanation(wrapper);
             const board = wrapper.get("[data-testid='lesson-board']").html();
+            const name = hide(wrapper).attributes("aria-label");
             expect(hide(wrapper).attributes("aria-pressed")).toBe("false");
 
             await toggle(wrapper);
 
             expect(bubbleShows(wrapper)).toBe(false);
             expect(hide(wrapper).attributes("aria-pressed")).toBe("true");
+            expect(hide(wrapper).attributes("aria-label")).toBe(name);
             expect(wrapper.get("[data-testid='lesson-board']").html()).toBe(board);
 
             await toggle(wrapper);
@@ -1093,7 +1095,7 @@ describe("LessonScreen", () => {
             expect(wrapper.find("[data-testid='lesson-hide']").exists()).toBe(false);
         });
 
-        it("should switch the button's name with the language and keep the bubble hidden", async () => {
+        it("should switch the button's name with the language and keep the bubble hidden and the button pressed", async () => {
             const wrapper = mountScreen(LESSONS.rules);
             await toggle(wrapper);
             const english = hide(wrapper).attributes("aria-label");
@@ -1103,6 +1105,7 @@ describe("LessonScreen", () => {
 
             expect(english).toBeTruthy();
             expect(hide(wrapper).attributes("aria-label")).not.toBe(english);
+            expect(hide(wrapper).attributes("aria-pressed")).toBe("true");
             expect(bubbleShows(wrapper)).toBe(false);
         });
     });

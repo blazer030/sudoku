@@ -37,7 +37,7 @@
             <button
                 v-if="hideable"
                 v-press
-                :aria-label="t(bubbleHidden ? 'lessons.common.actions.showTip' : 'lessons.common.actions.hideTip')"
+                :aria-label="t('lessons.common.actions.hideTip')"
                 :aria-pressed="bubbleHidden"
                 class="lesson-hide"
                 data-skin="lesson-hide"
