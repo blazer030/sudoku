@@ -8,6 +8,7 @@
         data-testid="lesson-screen"
     >
         <div
+            ref="header"
             class="grid grid-cols-[1fr_auto_1fr] items-center shrink-0"
             data-testid="lesson-header"
         >
@@ -23,7 +24,9 @@
                 />
                 <span class="text-foreground text-base font-medium whitespace-nowrap">{{ t("common.back") }}</span>
             </button>
+            <!-- A title too long for the room between the actions shrinks, and past a floor is cut (lessonTitleFit) -->
             <span
+                ref="titleElement"
                 class="text-foreground text-lg [@media(max-height:719.98px)]:text-base font-semibold text-center whitespace-nowrap"
                 data-testid="lesson-title"
             >{{ title }}</span>
@@ -264,6 +267,7 @@ import { resolveCoachTarget } from "@/presentation/pages/lessons/coachTarget";
 import { useCoachPlacement } from "@/presentation/pages/lessons/useCoachPlacement";
 import { useStuckNudge } from "@/presentation/pages/lessons/useStuckNudge";
 import { useLessonSession } from "@/presentation/pages/lessons/useLessonSession";
+import { useLessonTitleFit } from "@/presentation/pages/lessons/lessonTitleFit";
 import { provideLessonSkipDialog } from "@/presentation/pages/lessons/useLessonSkip";
 import { useLessonStore } from "@/stores/lessonStore";
 import { useSettingsStore } from "@/stores/settingsStore";
@@ -407,6 +411,7 @@ const nextIsPractice = computed(() => {
 
 const isDone = computed(() => session.step.value.kind === "done");
 
+
 const showsHintMenu = computed(() => session.step.value.kind === "show" && session.step.value.hintMenu === true);
 
 // The header takes the short name where the player's language has one; the list and the completion keep the full one
@@ -414,6 +419,8 @@ const title = computed(() => {
     const shortName = `lessons.shortNames.${props.lesson.id}`;
     return i18n.te(shortName, locale.value) ? t(shortName) : t(`lessons.names.${props.lesson.id}`);
 });
+
+useLessonTitleFit(useTemplateRef<HTMLElement>("header"), useTemplateRef<HTMLElement>("titleElement"), () => [title.value, isDone.value]);
 
 // A lesson not finished yet asks first; one finished before goes straight to its end
 const skipDialog = provideLessonSkipDialog();

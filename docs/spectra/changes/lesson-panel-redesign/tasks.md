@@ -48,6 +48,9 @@
 - [x] 5.2 實作「The lesson header's short name」（design：英文標題列用短標題） [after: 5.1]：
   - 行為：i18n 加 `lessons.shortNames`，英文只有 `xyzWing: "XYZ & WXYZ-Wing"`。課程畫面的標題列有短標題就用短標題，否則用全名；課程清單和完成卡片用全名。標題在「返回」和「跳到完成」之間置中。
   - 驗收：`LessonScreen.test.ts`：英文下 `xyzWing` 的 `lesson-title` 是短標題、中文下是全名；`LessonList.test.ts` 的清單仍是全名。dev server 在 375 寬、英文量 17 課的標題列：標題和左右兩邊至少隔 8px，回報數字。
+- [x] 5.3 標題放不下時縮小字（design：英文標題列用短標題，owner 2026-12-05 決定） [after: 5.2]：
+  - 行為：課程畫面的標題放不下時自動縮小字，和「返回」、「跳到完成」各至少隔 8px；字級下限 13px，到下限還放不下才用省略號。別頁的標題不動。
+  - 驗收：`lessonTitleFit.test.ts` 測放得下、縮小、到下限才截斷；正式 build 在 Chromium 量九種風格、中英文、375 與 390 寬、17 課，標題兩邊都至少 8px，回報哪些課縮了、縮到幾 px、有沒有用到省略號。
 
 ## 6. 提示選單照遊戲
 

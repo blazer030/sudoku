@@ -111,7 +111,7 @@ The lesson's header SHALL show, to the right of the lesson's name, an action to 
 - **THEN** its title, its words and its two actions are in the new language
 
 ### Requirement: The lesson header's short name
-The header of a lesson's screen SHALL show the lesson's short name where it has one, and its full name otherwise, centred between the Back action and the action to skip to the end. XYZ-Wing and WXYZ-Wing SHALL have a short name in English; the lesson list and the completion dialog SHALL keep the full name.
+The header of a lesson's screen SHALL show the lesson's short name where it has one, and its full name otherwise, centred between the Back action and the action to skip to the end. XYZ-Wing and WXYZ-Wing SHALL have a short name in English; the lesson list and the completion dialog SHALL keep the full name. A name that does not fit SHALL keep 8px from both actions, shrinking its font down to the floor of 13px, then truncating with an ellipsis; only the lesson screen's header does this.
 
 #### Scenario: The longest English name
 - **WHEN** XYZ-Wing and WXYZ-Wing is opened in English on a 375 wide window
