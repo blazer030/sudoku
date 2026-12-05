@@ -716,6 +716,126 @@ describe("LessonScreen", () => {
         expect(explanation(wrapper)).not.toBe(before);
     });
 
+    describe("skipping to the end", () => {
+        const skip = (wrapper: Screen) => wrapper.get("[data-testid='lesson-skip']");
+        const skipDialog = (wrapper: Screen) => wrapper.find("[data-testid='lesson-skip-dialog']");
+        const completion = (wrapper: Screen) => wrapper.find("[data-testid='lesson-complete']");
+        const TWO_BEATS: Lesson = {
+            ...LESSON,
+            steps: [
+                {
+                    kind: "show",
+                    stage: "explain",
+                    board: BOARD,
+                    marks: {},
+                    beats: [
+                        { textKey: "lessons.names.nakedPair", points: cell(0, 6), marks: { lit: [cell(0, 6)] } },
+                        { textKey: "lessons.names.hiddenPair", points: cell(1, 6), marks: { lit: [cell(1, 6)] } },
+                    ],
+                },
+                ...LESSON.steps,
+            ],
+        };
+        const openDialog = async (wrapper: Screen) => {
+            await skip(wrapper).trigger("click");
+            await flushPromises();
+        };
+
+        it("should ask first, then finish the lesson and open the completion", async () => {
+            const store = useLessonStore();
+            const wrapper = mountScreen();
+            await primary(wrapper).trigger("click");
+            await flushPromises();
+
+            await openDialog(wrapper);
+            expect(skipDialog(wrapper).exists()).toBe(true);
+            expect(store.isFinished("hiddenSingle")).toBe(false);
+            await wrapper.get("[data-testid='lesson-skip-confirm']").trigger("click");
+            await flushPromises();
+
+            expect(store.isFinished("hiddenSingle")).toBe(true);
+            expect(completion(wrapper).exists()).toBe(true);
+            expect(skipDialog(wrapper).exists()).toBe(false);
+        });
+
+        it("should keep the player on the same beat when they keep going", async () => {
+            const store = useLessonStore();
+            const wrapper = mountScreen(TWO_BEATS);
+            await primary(wrapper).trigger("click");
+            await flushPromises();
+            expect(explanation(wrapper)).toBe(nameOf("hiddenPair"));
+
+            await openDialog(wrapper);
+            await wrapper.get("[data-testid='lesson-skip-cancel']").trigger("click");
+            await flushPromises();
+
+            expect(skipDialog(wrapper).exists()).toBe(false);
+            expect(explanation(wrapper)).toBe(nameOf("hiddenPair"));
+            expect(store.isFinished("hiddenSingle")).toBe(false);
+        });
+
+        it("should close on a tap outside or Back, staying where the player was", async () => {
+            const wrapper = mountScreen(TWO_BEATS);
+            await primary(wrapper).trigger("click");
+            await flushPromises();
+
+            await openDialog(wrapper);
+            await skipDialog(wrapper).trigger("click");
+            await flushPromises();
+            expect(skipDialog(wrapper).exists()).toBe(false);
+
+            await openDialog(wrapper);
+            handleBackButton(true);
+            await flushPromises();
+            expect(skipDialog(wrapper).exists()).toBe(false);
+            expect(explanation(wrapper)).toBe(nameOf("hiddenPair"));
+            expect(useLessonStore().isFinished("hiddenSingle")).toBe(false);
+        });
+
+        it("should go straight to the end of a lesson finished before", async () => {
+            useLessonStore().finish("hiddenSingle");
+            const wrapper = mountScreen();
+
+            await openDialog(wrapper);
+
+            expect(skipDialog(wrapper).exists()).toBe(false);
+            expect(completion(wrapper).exists()).toBe(true);
+        });
+
+        it("should finish from an unsolved practice", async () => {
+            const store = useLessonStore();
+            const wrapper = mountScreen();
+            await toPractice(wrapper);
+
+            await openDialog(wrapper);
+            await wrapper.get("[data-testid='lesson-skip-confirm']").trigger("click");
+            await flushPromises();
+
+            expect(completion(wrapper).exists()).toBe(true);
+            expect(store.isFinished("hiddenSingle")).toBe(true);
+        });
+
+        it("should follow the language", async () => {
+            const wrapper = mountScreen();
+            await openDialog(wrapper);
+            const before = skipDialog(wrapper).text();
+
+            i18n.global.locale.value = "zh-Hant";
+            await flushPromises();
+
+            expect(skipDialog(wrapper).text()).not.toBe(before);
+        });
+
+        it("should not offer to skip on the closing step", async () => {
+            useLessonStore().finish("hiddenSingle");
+            const wrapper = mountScreen();
+
+            await openDialog(wrapper);
+
+            expect(wrapper.find("[data-testid='lesson-skip']").exists()).toBe(false);
+        });
+    });
+
     describe("the lesson bar", () => {
         const back = (wrapper: Screen) => wrapper.get("[data-testid='lesson-back']");
         const progress = (wrapper: Screen) => wrapper.get("[data-testid='lesson-progress']");

@@ -32,6 +32,13 @@ export const lessonsEn = {
             previous: "Previous step",
         },
         stepOf: "Step {step} of {total}",
+        skip: {
+            action: "Skip to end",
+            title: "Skip to the end?",
+            body: "The remaining steps will be skipped, and this lesson will count as finished.",
+            confirm: "Skip to end",
+            cancel: "Keep going",
+        },
         complete: {
             title: "Lesson Complete!",
             progress: "{done} of {total} lessons finished",

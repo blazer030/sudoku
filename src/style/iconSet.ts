@@ -33,6 +33,7 @@ export const ICON_NAMES = [
     "ScanSearch",
     "Settings",
     "Shapes",
+    "SkipForward",
     "Smartphone",
     "Sparkles",
     "StickyNote",

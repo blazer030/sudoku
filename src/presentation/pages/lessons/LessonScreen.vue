@@ -27,6 +27,15 @@
                 class="text-foreground text-lg [@media(max-height:719.98px)]:text-base font-semibold text-center whitespace-nowrap"
                 data-testid="lesson-title"
             >{{ t(`lessons.names.${lesson.id}`) }}</span>
+            <button
+                v-if="!isDone"
+                class="justify-self-end text-foreground-secondary text-sm font-medium whitespace-nowrap cursor-pointer"
+                data-testid="lesson-skip"
+                type="button"
+                @click="skipToEnd"
+            >
+                {{ t("lessons.common.skip.action") }}
+            </button>
         </div>
 
         <!-- The board's place depends only on the window, and is where it was while a panel stood under it: the bar's
@@ -201,6 +210,8 @@
             </LessonCoach>
         </div>
 
+        <LessonSkipDialog />
+
         <LessonCompleteDialog
             :action-label="finishLabel"
             :lesson-id="lesson.id"
@@ -236,11 +247,13 @@ import LessonControls from "@/presentation/pages/lessons/LessonControls.vue";
 import LessonFrames from "@/presentation/pages/lessons/LessonFrames.vue";
 import LessonTaps from "@/presentation/pages/lessons/LessonTaps.vue";
 import LessonSettingsScene from "@/presentation/pages/lessons/LessonSettingsScene.vue";
+import LessonSkipDialog from "@/presentation/pages/lessons/LessonSkipDialog.vue";
 import { useBoardPlace } from "@/presentation/pages/lessons/useBoardPlace";
 import { resolveCoachTarget } from "@/presentation/pages/lessons/coachTarget";
 import { useCoachPlacement } from "@/presentation/pages/lessons/useCoachPlacement";
 import { useStuckNudge } from "@/presentation/pages/lessons/useStuckNudge";
 import { useLessonSession } from "@/presentation/pages/lessons/useLessonSession";
+import { provideLessonSkipDialog } from "@/presentation/pages/lessons/useLessonSkip";
 import { useLessonStore } from "@/stores/lessonStore";
 import { useSettingsStore } from "@/stores/settingsStore";
 
@@ -381,6 +394,13 @@ const nextIsPractice = computed(() => {
 });
 
 const isDone = computed(() => session.step.value.kind === "done");
+
+// A lesson not finished yet asks first; one finished before goes straight to its end
+const skipDialog = provideLessonSkipDialog();
+const skipToEnd = async () => {
+    if (!lessonStore.isFinished(props.lesson.id) && await skipDialog.open() !== "skip") return;
+    session.skipToEnd();
+};
 
 watch(isDone, (done) => {
     if (done) lessonStore.finish(props.lesson.id);

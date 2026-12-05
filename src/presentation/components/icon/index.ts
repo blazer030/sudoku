@@ -32,6 +32,7 @@ import {
     ScanSearch as LucideScanSearch,
     Settings as LucideSettings,
     Shapes as LucideShapes,
+    SkipForward as LucideSkipForward,
     Smartphone as LucideSmartphone,
     Sparkles as LucideSparkles,
     StickyNote as LucideStickyNote,
@@ -79,6 +80,7 @@ export const Save = bindIcon("Save", LucideSave);
 export const ScanSearch = bindIcon("ScanSearch", LucideScanSearch);
 export const Settings = bindIcon("Settings", LucideSettings);
 export const Shapes = bindIcon("Shapes", LucideShapes);
+export const SkipForward = bindIcon("SkipForward", LucideSkipForward);
 export const Smartphone = bindIcon("Smartphone", LucideSmartphone);
 export const Sparkles = bindIcon("Sparkles", LucideSparkles);
 export const StickyNote = bindIcon("StickyNote", LucideStickyNote);

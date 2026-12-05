@@ -47,6 +47,7 @@ export const pixelIcons: IconSet = {
         Trash2: "<path d=\"M2 0h4v1h-4zM0 1h8v1h-8zM1 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM3 3h2v1h-2zM6 3h1v1h-1zM1 4h1v1h-1zM3 4h2v1h-2zM6 4h1v1h-1zM1 5h1v1h-1zM3 5h2v1h-2zM6 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1zM2 7h4v1h-4z\"/>",
         Palette: "<path d=\"M2 0h4v1h-4zM1 1h6v1h-6zM0 2h2v1h-2zM3 2h2v1h-2zM6 2h2v1h-2zM0 3h8v1h-8zM0 4h2v1h-2zM3 4h5v1h-5zM0 5h7v1h-7zM1 6h4v1h-4zM2 7h3v1h-3z\"/>",
         Shapes: "<path d=\"M3 0h2v1h-2zM2 1h4v1h-4zM1 2h6v1h-6zM0 4h3v1h-3zM5 4h2v1h-2zM0 5h3v1h-3zM4 5h4v1h-4zM0 6h3v1h-3zM4 6h4v1h-4zM0 7h3v1h-3zM5 7h2v1h-2z\"/>",
+        SkipForward: "<path d=\"M1 0h1v1h-1zM1 1h2v1h-2zM1 2h3v1h-3zM1 3h4v1h-4zM1 4h3v1h-3zM1 5h2v1h-2zM1 6h1v1h-1zM6 0h1v7h-1z\"/>",
         SunMoon: "<path d=\"M4 0h1v1h-1zM7 0h1v1h-1zM1 1h2v1h-2zM0 2h3v1h-3zM4 2h2v1h-2zM0 3h2v1h-2zM5 3h2v1h-2zM0 4h2v1h-2zM7 4h1v1h-1zM0 5h3v1h-3zM6 5h2v1h-2zM1 6h6v1h-6zM2 7h4v1h-4z\"/>",
         Smartphone: "<path d=\"M1 0h6v1h-6zM1 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h2v1h-2zM6 6h1v1h-1zM1 7h6v1h-6z\"/>",
         Crosshair: "<path d=\"M3 0h1v1h-1zM1 1h5v1h-5zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM0 3h7v1h-7zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM1 5h5v1h-5zM3 6h1v1h-1z\"/>",

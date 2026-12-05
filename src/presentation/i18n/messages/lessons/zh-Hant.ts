@@ -33,6 +33,13 @@ export const lessonsZhHant: typeof lessonsEn = {
             previous: "上一步",
         },
         stepOf: "第 {step} 步，共 {total} 步",
+        skip: {
+            action: "跳到完成",
+            title: "跳過剩下的步驟？",
+            body: "剩下的講解和練習都會跳過，這一課會算完成。",
+            confirm: "跳到完成",
+            cancel: "繼續上課",
+        },
         complete: {
             title: "完成了！",
             progress: "已完成 {done}／{total} 課",

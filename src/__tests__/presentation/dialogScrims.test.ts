@@ -22,6 +22,14 @@ describe("dialog scrims", () => {
         ]));
     });
 
+    // The lessons' confirm dialogs have no scrim of their own: they take the confirm dialogs' above
+    it.each([
+        "src/presentation/pages/lessons/LessonNoticeDialog.vue",
+        "src/presentation/pages/lessons/LessonSkipDialog.vue",
+    ])("%s is laid on the confirm dialogs' scrim", (path) => {
+        expect(readFileSync(path, "utf8")).toContain("<DialogShell");
+    });
+
     it.each(scrimTags.filter(([, tag]) => classesOf(tag).includes("items-center") || classesOf(tag).includes("items-center-safe")))(
         "%s scrolls a card taller than the window, from its top",
         (_path, tag) => {
