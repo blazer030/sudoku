@@ -12,7 +12,7 @@
 - [x] 2.2 實作「Layered hints」：填數字與筆記的練習沒有課程提示（design：填數字與筆記的練習沒有課程提示） [after: 2.1]：
   - 行為：`PracticeStep` 多 `noHint?: true`；有它的練習 `hintsFor` 回傳空陣列。「填數字與筆記」的四個練習都標上，刪掉它們的 `hints` 內容和中英文對應的提示鍵。這四個練習在畫面上沒有「提示」鈕，等再久也不會出現卡住的提醒。其他課的練習不變。
   - 驗收：`practice.test.ts`：標了 `noHint` 的填數字練習 `hintsFor` 是空的。`lessonContent.test.ts` 新增：`noHint` 的練習帶 `hints` 會被檢查擋下（`verifyLessonStep` 回報錯誤）。`LessonScreen.test.ts` 新增：「填數字與筆記」第 2、4、6、8 步沒有提示鈕；「隱藏唯一數」的練習有。`useStuckNudge.test.ts`：沒有提示的練習過 10 秒不提醒。`grep -rn "fillHint\|undoHint" src` 沒有結果。
-- [ ] 2.3 實作「Lesson stages」：拿掉跳到練習，session 加跳到完成的方法（design：拿掉跳到練習；跳到完成先問一句，確認後算完成） [after: 2.2]：
+- [x] 2.3 實作「Lesson stages」：拿掉跳到練習，session 加跳到完成的方法（design：拿掉跳到練習；跳到完成先問一句，確認後算完成） [after: 2.2]：
   - 行為：講解步驟不再有「跳到練習」；`useLessonSession` 移除 `canSkipToPractice`、`skipToPractice`，新增 `skipToEnd()`：不管中間的練習有沒有解完，直接到最後一步（完成步驟）。這個任務還沒有按鈕會呼叫 `skipToEnd()`。
   - 驗收：`useLessonSession.test.ts`：從第 2 步（前面有沒解的練習的課）呼叫 `skipToEnd()` 後 `step.kind` 是 `done`；原本測「跳到練習」的案例刪除。`LessonScreen.test.ts`：任何講解步驟都沒有「跳到練習」的按鈕。`grep -rn "skipToPractice" src` 沒有結果。
 
