@@ -18,7 +18,7 @@
 
 ## 3. 對話框說所有的句子
 
-- [ ] 3.1 放置規則：下方、上方、退回固定（design：對話框指著盤面，還是固定在底部列上方；規格「The bubble points at the board or stands above the bar」的放法） [after: 1.1]：
+- [x] 3.1 放置規則：下方、上方、退回固定（design：對話框指著盤面，還是固定在底部列上方；規格「The bubble points at the board or stands above the bar」的放法） [after: 1.1]：
   - 行為：`coachPlacement.ts` 新增純函式，輸入目標格子、要避開的矩形（要看的格子、連線的外接矩形、懸浮數字鍵）、對話框大小、標題列下緣、底部列（或按鈕列）上緣、畫面寬；回傳「在下方、尾巴朝上」「在上方、尾巴朝下」或「固定位置」。水平以目標格子為中心，離左右邊緣至少 12px。固定位置：左右和底部列對齊、下緣離底部列上緣 12px、沒有尾巴。現有分拍用的 `placeCoach` 不改。
   - 驗收：`coachPlacement.test.ts` 新增（先失敗後通過）：下方放得下 → 下方；下方會超過底部列 → 上方；上下都放不下 → 固定；目標在第 1 欄和第 9 欄時不超出畫面；數字鍵開著且在目標下方 → 不和數字鍵重疊；X 鏈第 3 步的標示（第 1–5 列、第 6–9 欄）在 390×844 的盤面上得到「在第 5 列第 8 欄下方」。現有案例不改也通過。
 - [ ] 3.2 每一句指哪裡（規格「The bubble points at the board or stands above the bar」的目標表） [after: 2.1, 3.1]：
