@@ -203,7 +203,8 @@ import LessonTaps from "@/presentation/pages/lessons/LessonTaps.vue";
 import LessonPanel from "@/presentation/pages/lessons/LessonPanel.vue";
 import LessonSettingsScene from "@/presentation/pages/lessons/LessonSettingsScene.vue";
 import { useBoardPlace } from "@/presentation/pages/lessons/useBoardPlace";
-import { useCoachPlacement, type CoachTarget } from "@/presentation/pages/lessons/useCoachPlacement";
+import { resolveCoachTarget } from "@/presentation/pages/lessons/coachTarget";
+import { useCoachPlacement } from "@/presentation/pages/lessons/useCoachPlacement";
 import { useStuckNudge } from "@/presentation/pages/lessons/useStuckNudge";
 import { useLessonSession } from "@/presentation/pages/lessons/useLessonSession";
 import { useLessonStore } from "@/stores/lessonStore";
@@ -279,12 +280,7 @@ const boardPlace = useBoardPlace(screen, () => session.settingsScene.value !== n
 const sceneLayouts = ref(0);
 // The same for the frame round a control
 const controlLayouts = ref(0);
-const coachTarget = computed((): CoachTarget | null => {
-    const beat = session.currentBeat.value;
-    if (beat === null) return null;
-    if ("points" in beat) return { kind: "cell", cell: beat.points };
-    return "control" in beat ? { kind: "control" } : { kind: "settingsFrame" };
-});
+const coachTarget = computed(() => resolveCoachTarget({ beat: session.currentBeat.value }));
 const coachPlacement = useCoachPlacement({
     screen,
     bubble: bubbleElement,

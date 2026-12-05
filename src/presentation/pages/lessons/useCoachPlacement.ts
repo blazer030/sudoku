@@ -1,13 +1,8 @@
 import { nextTick, onScopeDispose, ref, watch, type Ref, type WatchSource } from "vue";
-import type { CellReference, ChainLink } from "@/domain/solver/SolveStep";
+import type { ChainLink } from "@/domain/solver/SolveStep";
 import type { StepCellView } from "@/presentation/components/step-presentation/stepCellView";
 import { coachWidth, markedWeights, placeCoach, placeCoachByControl, placeCoachByFrame, type Box, type CoachPlacement } from "@/presentation/pages/lessons/coachPlacement";
-
-/**
- * What a beat's bubble points at: a cell of the board, the frame round the toggles of a beat told on the Settings
- * screen, or the frame round a control under the board.
- */
-export type CoachTarget = { kind: "cell"; cell: CellReference } | { kind: "settingsFrame" } | { kind: "control" };
+import type { CoachTarget } from "@/presentation/pages/lessons/coachTarget";
 
 interface CoachPlacementSources {
     /** The lesson screen: the bubble's layer covers it, outside the board and its clip. */
