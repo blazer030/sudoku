@@ -91,6 +91,6 @@
     - 規格範例「the undo practice」七列各有測試（`practice.test.ts` 用 `it.each`）；情境「Undo takes away what the player wrote last」在 `LessonScreen.test.ts` 走完第 6–11 步驗證兩種順序；情境「A later board's notes out of the practice's order fail the check」在 `verifyLesson` 的測試裡。
     - 題目的數字用參數帶入，測試只驗題目文字包含那個數字、換順序後數字跟著換，不比對整句文案；中英文都有 `{digit}`。
     - `npx vitest run` 全過、`npx vue-tsc --noEmit` 與 `npm run lint` 無錯；行為性變更單獨 commit。
-- [ ] 6.2 瀏覽器複驗並重新部署 NAS（規劃 session） [after: 6.1]：
+- [x] 6.2 瀏覽器複驗並重新部署 NAS（規劃 session） [after: 6.1]：
   - 行為：測試站是含 6.1 的版本，develop 沒有 push。
   - 驗收：dev server 用真的指標點擊走兩種順序（先 2 後 7、先 7 後 2），第 6–11 步的筆記、題目數字符合規格範例；390×844 每一步盤面位置與 6.1 之前相同；回報 NAS 上版本的 commit 雜湊。
