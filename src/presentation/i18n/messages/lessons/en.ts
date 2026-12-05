@@ -1,6 +1,10 @@
 import { lessonContentEn } from "./contentEn";
 import { lessonContentHardEn } from "./contentHardEn";
 import { lessonContentMediumEn } from "./contentMediumEn";
+import type { LessonId } from "@/domain/lessons/Lesson";
+
+// A lesson's screen names it in its header, between Back and Skip to end, where a long name is shortened
+const shortNames: Partial<Record<LessonId, string>> = { xyzWing: "XYZ & WXYZ-Wing" };
 
 export const lessonsEn = {
     content: { ...lessonContentEn, ...lessonContentMediumEn, ...lessonContentHardEn },
@@ -82,6 +86,7 @@ export const lessonsEn = {
         xChain: "X-Chain",
         xyChain: "XY-Chain",
     },
+    shortNames,
     summaries: {
         rules: "Rows, columns, boxes: 1 to 9, once each",
         fillingIn: "Choose a cell, write notes, use Auto Notes",

@@ -26,7 +26,7 @@
             <span
                 class="text-foreground text-lg [@media(max-height:719.98px)]:text-base font-semibold text-center whitespace-nowrap"
                 data-testid="lesson-title"
-            >{{ t(`lessons.names.${lesson.id}`) }}</span>
+            >{{ title }}</span>
             <button
                 v-if="!isDone"
                 class="justify-self-end text-foreground-secondary text-sm font-medium whitespace-nowrap cursor-pointer"
@@ -267,7 +267,8 @@ const emit = defineEmits<{
 
 // No key is greyed out for having all nine on the board: that would give the answer away
 
-const { t, locale } = useI18n();
+const i18n = useI18n();
+const { t, locale } = i18n;
 const difficultyLabel = useDifficultyLabel();
 const lessonStore = useLessonStore();
 const session = useLessonSession(props.lesson);
@@ -394,6 +395,12 @@ const nextIsPractice = computed(() => {
 });
 
 const isDone = computed(() => session.step.value.kind === "done");
+
+// The header takes the short name where the player's language has one; the list and the completion keep the full one
+const title = computed(() => {
+    const shortName = `lessons.shortNames.${props.lesson.id}`;
+    return i18n.te(shortName, locale.value) ? t(shortName) : t(`lessons.names.${props.lesson.id}`);
+});
 
 // A lesson not finished yet asks first; one finished before goes straight to its end
 const skipDialog = provideLessonSkipDialog();

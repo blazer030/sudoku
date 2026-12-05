@@ -83,6 +83,7 @@ export const lessonsZhHant: typeof lessonsEn = {
         xChain: "X 鏈",
         xyChain: "XY 鏈",
     },
+    shortNames: {},
     summaries: {
         rules: "列、欄、宮，1 到 9 各一次",
         fillingIn: "選格子、寫筆記、用自動筆記",

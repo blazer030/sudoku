@@ -63,6 +63,13 @@ describe("LessonList", () => {
             .toEqual(["lesson-row-hiddenSingle", "lesson-row-nakedSingle"]);
     });
 
+    // The lesson's screen may shorten a long name in its header; the list never does
+    it("should list each lesson under its full name", async () => {
+        const { wrapper } = await mountList();
+
+        expect(wrapper.get("[data-testid='lesson-row-xyzWing']").text()).toContain(i18n.global.t("lessons.names.xyzWing"));
+    });
+
     it("should open any lesson, with none locked", async () => {
         const { wrapper, router } = await mountList();
 

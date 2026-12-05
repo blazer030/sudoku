@@ -716,6 +716,27 @@ describe("LessonScreen", () => {
         expect(explanation(wrapper)).not.toBe(before);
     });
 
+    describe("the header's name", () => {
+        const XYZ_WING: Lesson = { ...LESSON, id: "xyzWing" };
+        const title = (wrapper: Screen) => wrapper.get("[data-testid='lesson-title']").text();
+
+        it("should show the short name where the language has one", () => {
+            const wrapper = mountScreen(XYZ_WING);
+
+            expect(title(wrapper)).toBe(i18n.global.t("lessons.shortNames.xyzWing"));
+            expect(title(wrapper)).not.toBe(nameOf("xyzWing"));
+        });
+
+        it("should show the full name where it has none", async () => {
+            const wrapper = mountScreen(XYZ_WING);
+
+            i18n.global.locale.value = "zh-Hant";
+            await flushPromises();
+
+            expect(title(wrapper)).toBe(i18n.global.t("lessons.names.xyzWing"));
+        });
+    });
+
     describe("skipping to the end", () => {
         const skip = (wrapper: Screen) => wrapper.get("[data-testid='lesson-skip']");
         const skipDialog = (wrapper: Screen) => wrapper.find("[data-testid='lesson-skip-dialog']");
