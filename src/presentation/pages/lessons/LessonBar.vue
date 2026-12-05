@@ -1,5 +1,6 @@
 <template>
-    <!-- Where to go, not what is said: back, the stage, the hint and on. Every sentence is the bubble's -->
+    <!-- One card of three parts, from the top: the title row, the progress strip and the action row. Every sentence is
+         the bubble's -->
     <div
         :aria-label="t('lessons.title')"
         class="lesson-bar"
@@ -7,36 +8,11 @@
         data-testid="lesson-bar"
         role="group"
     >
-        <!-- Shows where the step lies; going to a step is the arrows' and the main action's, so it takes no taps -->
+        <!-- The title row: the stage and, on a step of several beats, the replay -->
         <div
-            :aria-label="t('lessons.common.stepOf', { step: stepIndex + 1, total: totalSteps })"
-            :aria-valuemax="totalSteps"
-            aria-valuemin="1"
-            :aria-valuenow="stepIndex + 1"
-            class="lesson-progress"
-            data-testid="lesson-progress"
-            role="progressbar"
+            class="lesson-bar-title"
+            data-testid="lesson-bar-title"
         >
-            <span
-                v-for="segment in totalSteps"
-                :key="segment"
-                :data-state="segment - 1 < stepIndex ? 'past' : segment - 1 === stepIndex ? 'now' : 'rest'"
-                data-skin="lesson-progress"
-            />
-        </div>
-        <div class="lesson-bar-row">
-            <button
-                v-press
-                :aria-label="t('lessons.common.actions.previous')"
-                class="lesson-back hint-secondary"
-                data-skin="button lesson-back"
-                data-testid="lesson-back"
-                :disabled="!canGoBack"
-                type="button"
-                @click="emit('back')"
-            >
-                <ChevronLeft :size="22" />
-            </button>
             <StepTag
                 :icon="tagIcon"
                 :label="tagLabel"
@@ -54,6 +30,41 @@
                 @click="emit('replay')"
             >
                 <RotateCcw :size="18" />
+            </button>
+        </div>
+        <!-- Shows where the step lies; going to a step is the arrows' and the main action's, so it takes no taps -->
+        <div
+            :aria-label="t('lessons.common.stepOf', { step: stepIndex + 1, total: totalSteps })"
+            :aria-valuemax="totalSteps"
+            aria-valuemin="1"
+            :aria-valuenow="stepIndex + 1"
+            class="lesson-progress"
+            data-testid="lesson-progress"
+            role="progressbar"
+        >
+            <span
+                v-for="segment in totalSteps"
+                :key="segment"
+                :data-state="segment - 1 < stepIndex ? 'past' : segment - 1 === stepIndex ? 'now' : 'rest'"
+                data-skin="lesson-progress"
+            />
+        </div>
+        <!-- The action row: back, the hint and on -->
+        <div
+            class="lesson-bar-actions"
+            data-testid="lesson-bar-actions"
+        >
+            <button
+                v-press
+                :aria-label="t('lessons.common.actions.previous')"
+                class="lesson-back hint-secondary"
+                data-skin="button lesson-back"
+                data-testid="lesson-back"
+                :disabled="!canGoBack"
+                type="button"
+                @click="emit('back')"
+            >
+                <ChevronLeft :size="22" />
             </button>
             <button
                 v-if="hint !== null"
@@ -131,9 +142,15 @@ const tagLabel = computed(() => {
 <style scoped>
 @reference "../../../style/index.css";
 
-/* The design's sizes (「說明欄重新設計」, version 3): 80px tall, and 70px on a window less than 720px tall */
+/* The design's sizes (「說明欄重新設計」, version 5): 118px tall, and 95px on a window less than 720px tall. From the
+   top: 10px, the title row 30, 8, the strip 4, 10, the action row 44 and 12px; on a short window 6, 30, 5, 4, 6, 36
+   and 8 */
 .lesson-bar {
-    @apply bg-card rounded-2xl shadow-card-lg w-full shrink-0 flex flex-col h-20 pt-2.5 px-3.5 pb-3;
+    @apply bg-card rounded-2xl shadow-card-lg w-full shrink-0 flex flex-col h-[118px] pt-2.5 px-3.5 pb-3;
+}
+
+.lesson-bar-title {
+    @apply flex items-center gap-1.5 h-[30px] shrink-0 min-w-0 mb-2;
 }
 
 .lesson-progress {
@@ -154,8 +171,8 @@ const tagLabel = computed(() => {
     background-color: var(--lesson-progress-now);
 }
 
-.lesson-bar-row {
-    @apply flex items-center gap-1.5 h-11 min-w-0;
+.lesson-bar-actions {
+    @apply flex items-center gap-1.5 h-11 shrink-0 min-w-0;
 }
 
 .lesson-back {
@@ -184,19 +201,27 @@ const tagLabel = computed(() => {
 
 @media (max-height: 719.98px) {
     .lesson-bar {
-        @apply h-[70px] pt-2 pb-2.5;
+        @apply h-[95px] pt-1.5 pb-2;
+    }
+
+    .lesson-bar-title {
+        @apply mb-[5px];
     }
 
     .lesson-progress {
-        @apply mb-2;
+        @apply mb-1.5;
     }
 
-    .lesson-bar-row {
-        @apply h-10;
+    .lesson-bar-actions {
+        @apply h-9;
     }
 
     .lesson-back {
-        @apply size-10;
+        @apply size-9;
+    }
+
+    .lesson-hint-action {
+        @apply h-8;
     }
 }
 </style>

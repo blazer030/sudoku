@@ -966,6 +966,28 @@ describe("LessonScreen", () => {
 
             expect(wrapper.find("[data-testid='lesson-bar']").exists()).toBe(false);
         });
+
+        // One card of three parts: the title row, the progress strip, the action row
+        const partsOf = (wrapper: Screen) => [...wrapper.get("[data-testid='lesson-bar']").element.children]
+            .map(child => child.getAttribute("data-testid"));
+        const testIdsIn = (wrapper: Screen, part: string) => wrapper.get(`[data-testid='${part}']`).findAll("[data-testid]")
+            .map(element => element.attributes("data-testid"));
+
+        it("should stand the tag and the replay in the title row, above the strip", async () => {
+            const wrapper = mountScreen(THREE_BEATS);
+            await primary(wrapper).trigger("click");
+            await flushPromises();
+
+            expect(partsOf(wrapper)).toEqual(["lesson-bar-title", "lesson-progress", "lesson-bar-actions"]);
+            expect(testIdsIn(wrapper, "lesson-bar-title")).toEqual(expect.arrayContaining(["lesson-tag", "lesson-replay"]));
+        });
+
+        it("should hold only the previous button, the hint and the main action in the action row", async () => {
+            const wrapper = mountScreen();
+            await toPractice(wrapper);
+
+            expect(testIdsIn(wrapper, "lesson-bar-actions")).toEqual(["lesson-back", "lesson-hint-button", "lesson-primary"]);
+        });
     });
 
     // On a window wider than the page, the lesson screen is the page's column, which clips what runs past it: a bubble

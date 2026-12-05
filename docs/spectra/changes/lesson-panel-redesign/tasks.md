@@ -43,7 +43,7 @@
   - `styleCoverage.test.ts` 的 `REQUIRED_SELECTORS` 加入新的 hook；`CLAUDE.md`「Skin hooks」補上 `lesson-bar`、`lesson-progress`、`lesson-back`、`lesson-hint`。
   - 驗收：`styleCoverage.test.ts`、`skinHooks.test.ts`、`reducedMotion.test.ts`、`paletteContrast.test.ts` 全綠；dev server 九種風格（每個風格的每個模式）各截一張第 4 步的練習（提示鈕在、進度條三種狀態都有）和一張固定位置的對話框，回報給規劃 session；動態效果關閉時提示鈕靜止亮起。
 
-- [ ] 4.3 實作「The lesson bar」的三層排法：標題列在進度條上方（design：底部列是一個新元件；owner 2026-12-05 看畫板第 5 版後決定） [after: 4.2]：
+- [x] 4.3 實作「The lesson bar」的三層排法：標題列在進度條上方（design：底部列是一個新元件；owner 2026-12-05 看畫板第 5 版後決定） [after: 4.2]：
   - 行為：`LessonBar.vue` 改成一張卡片三層。標題列 `lesson-bar-title`（高 30px）放 `lesson-tag` 和多拍才有的 `lesson-replay`；`lesson-progress` 移到標題列和按鈕列之間；按鈕列 `lesson-bar-actions` 只剩 `lesson-back`、`lesson-hint-button`、`lesson-primary`。底部列高 118px，視窗高低於 720px 時 95px，各層尺寸照 design 的 Design Source 表（矮螢幕按鈕列 36px、提示鈕 32px）。固定位置的對話框仍站在底部列上緣上方 12px。盤面的位置不變；`LessonScreen.vue` 的 flex 分配不改。這個任務還沒有隱藏鈕（4.4 才加），標題列右端先空著。
   - 驗收：`LessonScreen.test.ts`（先失敗後通過）：`lesson-tag`、`lesson-replay` 在 `lesson-bar-title` 裡；`lesson-bar-actions` 裡只有上一步、提示、主按鈕；DOM 順序是標題列、進度條、按鈕列。現有底部列的測試不改斷言就通過。正式 build 量測並回報：390×844 底部列高 118、375×667 高 95；「隱藏唯一數」和「填數字與筆記」每一步盤面的矩形在 390×844、375×667、768×1024、1280×800 和 69228020 相同；375×667 的筆記練習盤面、按鈕列、底部列互不重疊；九種風格、中英文、375 寬，階段標籤（含「Guided 0 / 6」和「Explanation」加重播）沒有被截字。
 - [ ] 4.4 實作「The bubble can be hidden for a sentence」與「The lesson bar and the skip dialog in each style's own hand」的隱藏鈕部分（design：暫時隱藏對話框） [after: 4.3]：
