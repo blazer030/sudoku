@@ -52,6 +52,10 @@ A bubble that points at a cell on an explanation told at once or on a practice S
 - **WHEN** the player turns Notes on, chooses the cell and opens the floating digit pad on Filling in's notes practice
 - **THEN** the bubble still stands above the Notes control, pointing at it
 
+#### Scenario: A window wider than the page
+- **WHEN** a practice's bubble points at a cell in column 1 on a 768 × 1024 window
+- **THEN** it stands 12px inside the page's column, none of it cut off, its tail's tip over the cell's middle
+
 ##### Example: what the bubble points at
 | Step | What is shown | The bubble |
 | ---- | ------------- | ---------- |

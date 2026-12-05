@@ -27,11 +27,11 @@ The bubble of a lesson SHALL be drawn in each of the nine styles with that style
 ##### Example: where the bubble goes by column
 | Cell's column | Bubble | Tail |
 | ------------- | ------ | ---- |
-| 1 | left, 12px from the screen's edge | as far in as that margin allows |
+| 1 | left, 12px in from the left end of what shows of the page | as far in as that margin allows |
 | 2–3 | left | a fifth of the width from the left end |
 | 4–6 | centre | the middle |
 | 7–8 | right | a fifth of the width from the right end |
-| 9 | right, 12px from the screen's edge | as far in as that margin allows |
+| 9 | right, 12px in from the right end of what shows of the page | as far in as that margin allows |
 
 #### Scenario: The side that covers less
 - **WHEN** the bubble fits both above and below its cell, and below it would cover a marked cell that above it would not
