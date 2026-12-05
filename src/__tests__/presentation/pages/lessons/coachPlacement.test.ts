@@ -3,13 +3,12 @@ import type { StepCellView } from "@/presentation/components/step-presentation/s
 
 // The 390 × 844 phone of design D: the grid 352px wide, 19px from the screen's left, laid out from the container's
 // own left edge at the screen's (so container and screen agree); its board's outer box 11px round the grid
-const PHONE_390 = { viewportWidth: 390, grid: { left: 19, top: 167, width: 352, height: 352 }, board: { left: 8, top: 156, width: 374, height: 374 } };
+const PHONE_390 = { across: { left: 0, right: 390 }, grid: { left: 19, top: 167, width: 352, height: 352 }, board: { left: 8, top: 156, width: 374, height: 374 } };
 // The 320 × 568 phone: a 282px grid
-const PHONE_320 = { viewportWidth: 320, grid: { left: 19, top: 55, width: 282, height: 282 }, board: { left: 8, top: 44, width: 304, height: 304 } };
+const PHONE_320 = { across: { left: 0, right: 320 }, grid: { left: 19, top: 55, width: 282, height: 282 }, board: { left: 8, top: 44, width: 304, height: 304 } };
 
 const input = (phone: typeof PHONE_390, row: number, column: number, overrides: Partial<CoachPlacementInput> = {}): CoachPlacementInput => ({
     ...phone,
-    containerLeft: 0,
     cell: { row, column },
     size: { width: coachWidth(phone.grid.width), height: 60 },
     marked: [],
@@ -63,7 +62,7 @@ describe("placeCoach across the columns", () => {
     it("should measure the screen's edges from the container's place on the screen", () => {
         // The same phone with the container 20px in from the screen's left: everything inside moves 20px left
         const shifted = input(PHONE_390, 4, 0, {
-            containerLeft: 20,
+            across: { left: -20, right: 370 },
             grid: { ...PHONE_390.grid, left: -1 },
             board: { ...PHONE_390.board, left: -12 },
         });
@@ -145,8 +144,7 @@ describe("placeCoachByFrame", () => {
         height: last.top + last.height - first.top + 8,
     });
     const frameInput = (frame: ReturnType<typeof around>, framed: ReturnType<typeof tile>[], overrides: Partial<FramePlacementInput> = {}): FramePlacementInput => ({
-        viewportWidth: 390,
-        containerLeft: 0,
+        across: { left: 0, right: 390 },
         scene: SCENE,
         frame,
         bounds: { ...SCENE, height: SCENE.height + 60 },
@@ -192,7 +190,7 @@ describe("placeCoachByControl", () => {
     const size = { width: 255, height: 58 };
 
     it.each([["Undo", UNDO], ["Notes", NOTES], ["Hint", HINT]] as const)("should stand above %s, its tail over the control's middle", (_, box) => {
-        const placed = placeCoachByControl({ viewportWidth: 390, containerLeft: 0, control: box, size });
+        const placed = placeCoachByControl({ across: { left: 0, right: 390 }, control: box, size });
 
         expect(placed.side).toBe("above");
         expect(placed.top).toBeCloseTo(box.top - 13 - size.height, 1);
@@ -202,8 +200,8 @@ describe("placeCoachByControl", () => {
     it("should keep 12px from the screen's edges, the tail still over the control", () => {
         const nearLeft = control(30);
         const nearRight = control(290);
-        const left = placeCoachByControl({ viewportWidth: 320, containerLeft: 0, control: nearLeft, size: { width: 205, height: 58 } });
-        const right = placeCoachByControl({ viewportWidth: 320, containerLeft: 0, control: nearRight, size: { width: 205, height: 58 } });
+        const left = placeCoachByControl({ across: { left: 0, right: 320 }, control: nearLeft, size: { width: 205, height: 58 } });
+        const right = placeCoachByControl({ across: { left: 0, right: 320 }, control: nearRight, size: { width: 205, height: 58 } });
 
         expect(left.left).toBeGreaterThanOrEqual(12);
         expect(left.left + left.tail).toBeCloseTo(30, 1);
@@ -214,7 +212,7 @@ describe("placeCoachByControl", () => {
     // FillingInControls.dc.html, step 9: the bubble stands on the hint menu, its tail over the menu's middle
     it("should stand above the hint menu when one is shown, its tail over the menu's middle", () => {
         const menu = { left: 51, top: 330, width: 288, height: 172 };
-        const placed = placeCoachByControl({ viewportWidth: 390, containerLeft: 0, control: HINT, standOn: menu, size });
+        const placed = placeCoachByControl({ across: { left: 0, right: 390 }, control: HINT, standOn: menu, size });
 
         expect(placed.side).toBe("above");
         expect(placed.top).toBeCloseTo(menu.top - 13 - size.height, 1);
@@ -223,7 +221,7 @@ describe("placeCoachByControl", () => {
     });
 
     it("should measure the screen's edges from the container's place on the screen", () => {
-        const placed = placeCoachByControl({ viewportWidth: 768, containerLeft: 200, control: control(10), size });
+        const placed = placeCoachByControl({ across: { left: -200, right: 568 }, control: control(10), size });
 
         expect(200 + placed.left).toBeGreaterThanOrEqual(12);
         expect(placed.left + placed.tail).toBeCloseTo(10, 1);
@@ -241,8 +239,7 @@ describe("placeCoachOnBoard", () => {
         return { left: first.left, top: first.top, width: last.left + last.width - first.left, height: last.top + last.height - first.top };
     };
     const onBoard = (row: number, column: number, overrides: Partial<BoardCoachInput> = {}): BoardCoachInput => ({
-        viewportWidth: 390,
-        containerLeft: 0,
+        across: { left: 0, right: 390 },
         target: cellBox(row, column),
         avoid: [cellBox(row, column)],
         size: { width: 255, height: 61 },

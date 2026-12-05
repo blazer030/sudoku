@@ -13,15 +13,19 @@ interface CellAt {
     column: number;
 }
 
+/** The room across a bubble may take, in the container's px, from its left end to its right; it keeps 12px inside both. */
+export interface Across {
+    left: number;
+    right: number;
+}
+
 /** A cell the step marks, and how much a bubble covering it would hide. */
 export interface MarkedCell extends CellAt {
     weight: number;
 }
 
 export interface CoachPlacementInput {
-    viewportWidth: number;
-    /** Where the container's left edge lies on the screen. */
-    containerLeft: number;
+    across: Across;
     /** The board's grid of cells. */
     grid: Box;
     /** The board's outer box (blueprint's: with its frame); the bubble stays within it above and below. */
@@ -66,8 +70,7 @@ const overlapFraction = (first: Box, second: Box): number => {
 type Align = CoachPlacement["align"];
 
 interface BesideInput {
-    viewportWidth: number;
-    containerLeft: number;
+    across: Across;
     /** What the bubble points at: its tail's tip is over the middle, and it stands above or below it. */
     target: Box;
     align: Align;
@@ -84,14 +87,13 @@ interface BesideInput {
  * side it fits on within the bounds, the one covering less; a tie goes above, and with no side fitting, the one it
  * overflows less.
  */
-const placeBeside = ({ viewportWidth, containerLeft, target, align, bounds, size, covers }: BesideInput): CoachPlacement => {
+const placeBeside = ({ across, target, align, bounds, size, covers }: BesideInput): CoachPlacement => {
     const centre = target.left + target.width / 2;
-    const onScreen = containerLeft + centre;
     const tail = align === "center"
         ? size.width / 2
         : align === "left"
-            ? Math.min(TAIL_FRACTION * size.width, onScreen - SCREEN_MARGIN)
-            : size.width - Math.min(TAIL_FRACTION * size.width, viewportWidth - SCREEN_MARGIN - onScreen);
+            ? Math.min(TAIL_FRACTION * size.width, centre - across.left - SCREEN_MARGIN)
+            : size.width - Math.min(TAIL_FRACTION * size.width, across.right - SCREEN_MARGIN - centre);
     const left = centre - tail;
 
     const option = (side: "above" | "below") => {
@@ -112,7 +114,7 @@ const placeBeside = ({ viewportWidth, containerLeft, target, align, bounds, size
  * 4–6 or 7–9, the tip over the cell's middle. Up and down: above or below the cell, within the board's outer box,
  * covering less of what the step marks and of the links it draws.
  */
-export const placeCoach = ({ viewportWidth, containerLeft, grid, board, cell, size, marked, links }: CoachPlacementInput): CoachPlacement => {
+export const placeCoach = ({ across, grid, board, cell, size, marked, links }: CoachPlacementInput): CoachPlacement => {
     const cellWidth = grid.width / BOARD_SIZE;
     const cellHeight = grid.height / BOARD_SIZE;
     const cellBox = (at: CellAt): Box => ({ left: grid.left + at.column * cellWidth, top: grid.top + at.row * cellHeight, width: cellWidth, height: cellHeight });
@@ -135,12 +137,11 @@ export const placeCoach = ({ viewportWidth, containerLeft, grid, board, cell, si
     };
 
     const align = cell.column <= 2 ? "left" : cell.column <= 5 ? "center" : "right";
-    return placeBeside({ viewportWidth, containerLeft, target: cellBox(cell), align, bounds: board, size, covers });
+    return placeBeside({ across, target: cellBox(cell), align, bounds: board, size, covers });
 };
 
 export interface FramePlacementInput {
-    viewportWidth: number;
-    containerLeft: number;
+    across: Across;
     /** The Settings group shown in the board's place. */
     scene: Box;
     /** The frame round the beat's toggles. */
@@ -156,16 +157,15 @@ export interface FramePlacementInput {
  * Where a beat told on the Settings screen puts its bubble: as a cell's, beside the frame round its toggles, at the
  * left, the centre or the right as the frame's middle lies in the group's left, middle or right third.
  */
-export const placeCoachByFrame = ({ viewportWidth, containerLeft, scene, frame, bounds, size, toggles }: FramePlacementInput): CoachPlacement => {
+export const placeCoachByFrame = ({ across, scene, frame, bounds, size, toggles }: FramePlacementInput): CoachPlacement => {
     const share = (frame.left + frame.width / 2 - scene.left) / scene.width;
     const align: Align = share < 1 / 3 ? "left" : share > 2 / 3 ? "right" : "center";
     const covers = (bubble: Box) => toggles.reduce((sum, toggle) => sum + toggle.weight * overlapFraction(bubble, toggle.box), 0);
-    return placeBeside({ viewportWidth, containerLeft, target: frame, align, bounds, size, covers });
+    return placeBeside({ across, target: frame, align, bounds, size, covers });
 };
 
 export interface ControlPlacementInput {
-    viewportWidth: number;
-    containerLeft: number;
+    across: Across;
     /** The control the beat frames. */
     control: Box;
     /** What the bubble stands on, when not the control itself: the hint menu shown over it. */
@@ -178,19 +178,18 @@ export interface ControlPlacementInput {
  * panel; across, at the left, the centre or the right as the control's (or the menu's) middle lies in the screen's
  * left, middle or right third, the tail's tip over that middle, and never nearer than 12px to the screen's edge.
  */
-export const placeCoachByControl = ({ viewportWidth, containerLeft, control, standOn, size }: ControlPlacementInput): CoachPlacement => {
+export const placeCoachByControl = ({ across, control, standOn, size }: ControlPlacementInput): CoachPlacement => {
     const target = standOn ?? control;
     const centre = target.left + target.width / 2;
-    const share = (containerLeft + centre) / viewportWidth;
+    const share = (centre - across.left) / (across.right - across.left);
     const align: Align = share < 1 / 3 ? "left" : share > 2 / 3 ? "right" : "center";
-    const beside = placeBeside({ viewportWidth, containerLeft, target, align, bounds: target, size, covers: () => 0 });
-    const left = Math.max(SCREEN_MARGIN - containerLeft, Math.min(beside.left, viewportWidth - SCREEN_MARGIN - containerLeft - size.width));
+    const beside = placeBeside({ across, target, align, bounds: target, size, covers: () => 0 });
+    const left = Math.max(across.left + SCREEN_MARGIN, Math.min(beside.left, across.right - SCREEN_MARGIN - size.width));
     return { align, side: "above", left, top: target.top - GAP - size.height, tail: centre - left };
 };
 
 export interface BoardCoachInput {
-    viewportWidth: number;
-    containerLeft: number;
+    across: Across;
     /** The cell the bubble points at. */
     target: Box;
     /** All the step asks the player to look at, and the floating digit pad while it is open: the bubble stays clear of them. */
@@ -210,12 +209,12 @@ export interface BoardCoachInput {
  * where it fits below the header; otherwise in the fixed place above the bar ("docked"). Across, centred on its cell,
  * 12px from the screen's edges at least, the tail's tip over the cell's middle.
  */
-export const placeCoachOnBoard = ({ viewportWidth, containerLeft, target, avoid, size, ceiling, floor, floorMargin }: BoardCoachInput): CoachPlacement | "docked" => {
+export const placeCoachOnBoard = ({ across, target, avoid, size, ceiling, floor, floorMargin }: BoardCoachInput): CoachPlacement | "docked" => {
     const boxes = [target, ...avoid];
     const top = Math.min(...boxes.map(box => box.top));
     const bottom = Math.max(...boxes.map(box => box.top + box.height));
     const centre = target.left + target.width / 2;
-    const left = Math.max(SCREEN_MARGIN - containerLeft, Math.min(centre - size.width / 2, viewportWidth - SCREEN_MARGIN - containerLeft - size.width));
+    const left = Math.max(across.left + SCREEN_MARGIN, Math.min(centre - size.width / 2, across.right - SCREEN_MARGIN - size.width));
     const placed = (side: CoachPlacement["side"], at: number): CoachPlacement => ({ align: "center", side, left, top: at, tail: centre - left });
 
     const below = bottom + GAP;

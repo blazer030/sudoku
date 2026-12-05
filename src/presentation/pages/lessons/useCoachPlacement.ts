@@ -3,7 +3,7 @@ import type { ChainLink } from "@/domain/solver/SolveStep";
 import type { StepCellView } from "@/presentation/components/step-presentation/stepCellView";
 import type { LessonControlId } from "@/domain/lessons/Lesson";
 import type { CellReference } from "@/domain/solver/SolveStep";
-import { coachWidth, dockCoach, markedWeights, placeCoach, placeCoachByControl, placeCoachByFrame, placeCoachOnBoard, type Box, type CoachPlacement } from "@/presentation/pages/lessons/coachPlacement";
+import { coachWidth, dockCoach, markedWeights, placeCoach, placeCoachByControl, placeCoachByFrame, placeCoachOnBoard, type Across, type Box, type CoachPlacement } from "@/presentation/pages/lessons/coachPlacement";
 import type { CoachTarget } from "@/presentation/pages/lessons/coachTarget";
 
 interface CoachPlacementSources {
@@ -22,6 +22,9 @@ const relativeBox = (element: Element, to: DOMRect): Box => {
     const rect = element.getBoundingClientRect();
     return { left: rect.left - to.left, top: rect.top - to.top, width: rect.width, height: rect.height };
 };
+
+// The screen across, in the container's px
+const screenAcross = (rootRect: DOMRect): Across => ({ left: -rootRect.left, right: document.documentElement.clientWidth - rootRect.left });
 
 const barOf = (root: HTMLElement): Element | null => root.querySelector("[data-testid='lesson-bar']");
 
@@ -85,8 +88,7 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         const size = await sizeBubble(sceneBox.width);
         if (size === null) return;
         placement.value = placeCoachByFrame({
-            viewportWidth: document.documentElement.clientWidth,
-            containerLeft: rootRect.left,
+            across: screenAcross(rootRect),
             scene: sceneBox,
             frame: relativeBox(frame, rootRect),
             bounds: { ...sceneBox, height: bottom - sceneBox.top },
@@ -131,8 +133,7 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
             : { floor: relativeBox(controls, rootRect).top, floorMargin: CONTROLS_MARGIN };
         const header = relativeBox(headerElement, rootRect);
         const placed = placeCoachOnBoard({
-            viewportWidth: document.documentElement.clientWidth,
-            containerLeft: rootRect.left,
+            across: screenAcross(rootRect),
             target: cellBox(point),
             avoid: [...avoid.map(cellBox), ...(pad === null ? [] : [relativeBox(pad, rootRect)])],
             size,
@@ -155,8 +156,7 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         const size = await sizeBubble(last.getBoundingClientRect().right - first.getBoundingClientRect().left);
         if (size === null) return;
         placement.value = placeCoachByControl({
-            viewportWidth: document.documentElement.clientWidth,
-            containerLeft: rootRect.left,
+            across: screenAcross(rootRect),
             control: relativeBox(frame, rootRect),
             ...(menu === null ? {} : { standOn: relativeBox(menu, rootRect) }),
             size,
@@ -195,8 +195,7 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         const size = await sizeBubble(grid.width);
         if (size === null) return;
         placement.value = placeCoach({
-            viewportWidth: document.documentElement.clientWidth,
-            containerLeft: rootRect.left,
+            across: screenAcross(rootRect),
             grid,
             board: relativeBox(board, rootRect),
             cell,
