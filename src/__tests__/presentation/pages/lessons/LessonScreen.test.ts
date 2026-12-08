@@ -1583,7 +1583,7 @@ describe("LessonScreen", () => {
             expect(replay(wrapper).exists()).toBe(false);
         });
 
-        it("should go through the beats on the navigator's arrows, back to the step's last beat", async () => {
+        it("should go back through the beats on the bar's back button, to the step's last beat", async () => {
             const wrapper = mountScreen(BEATS_LESSON);
             await press(wrapper, "lesson-primary");
             await press(wrapper, "lesson-primary");

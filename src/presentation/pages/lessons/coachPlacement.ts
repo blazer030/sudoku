@@ -147,7 +147,7 @@ export interface FramePlacementInput {
     scene: Box;
     /** The frame round the beat's toggles. */
     frame: Box;
-    /** Where the bubble may stand above and below: from the group's top down to the panel's. */
+    /** Where the bubble may stand above and below: from the group's top down to 12px above the bar, or to the group's bottom where the bar comes higher. */
     bounds: Box;
     size: { width: number; height: number };
     /** The group's toggles, weighed by how much hiding them would cost. */
@@ -176,7 +176,7 @@ export interface ControlPlacementInput {
 
 /**
  * Where a beat on a control puts its bubble: always above it, or above the hint menu shown over it, as below lies the
- * panel; across, at the left, the centre or the right as the control's (or the menu's) middle lies in the left, middle
+ * bar; across, at the left, the centre or the right as the control's (or the menu's) middle lies in the left, middle
  * or right third of the room across, the tail's tip over that middle, and never nearer than 12px to its ends.
  */
 export const placeCoachByControl = ({ across, control, standOn, size }: ControlPlacementInput): CoachPlacement => {

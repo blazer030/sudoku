@@ -164,7 +164,7 @@ describe("placeCoachByFrame", () => {
         expect(placed.left + placed.tail).toBeCloseTo(frame.left + frame.width / 2, 1);
     });
 
-    it("should stand below the second row's frame when there is room down to the panel", () => {
+    it("should stand below the second row's frame when there is room down to the bar", () => {
         const framed = tile(0, 1);
         const frame = around(framed);
         const placed = placeCoachByFrame(frameInput(frame, [framed]));

@@ -1,5 +1,5 @@
 <template>
-    <!-- Hidden from assistive technology: the bubble and the panel say what it shows. A tap anywhere on it goes on a
+    <!-- Hidden from assistive technology: the bubble says what it shows. A tap anywhere on it goes on a
          beat, as a tap on the board does; the toggles under it are inert, so a tap passes them by -->
     <div
         :class="{ invisible: place === null }"

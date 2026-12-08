@@ -55,7 +55,7 @@
                 />
             </button>
         </div>
-        <!-- Shows where the step lies; going to a step is the arrows' and the main action's, so it takes no taps -->
+        <!-- Shows where the step lies; going to a step is the back button's and the main action's, so it takes no taps -->
         <div
             :aria-label="t('lessons.common.stepOf', { step: stepIndex + 1, total: totalSteps })"
             :aria-valuemax="totalSteps"

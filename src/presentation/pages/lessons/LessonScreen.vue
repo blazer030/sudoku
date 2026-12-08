@@ -295,7 +295,7 @@ const session = useLessonSession(props.lesson);
 
 const isPractising = computed(() => isPracticeStep(session.step.value));
 
-// The game's controls row: its height as the game lays it out, and the section gap under it before the panel
+// The game's controls row: its height as the game lays it out, and the section gap under it before the bar's area
 const keepsControlsPlace = props.lesson.steps.some(step => step.controls === true);
 const showsControls = computed(() => session.step.value.controls === true);
 // Once the practice is solved its control answers no more either, so all three say so to assistive technology

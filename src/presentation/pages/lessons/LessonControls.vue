@@ -1,5 +1,5 @@
 <template>
-    <!-- On an explanation or the closing step the row tells nothing the bubble and the panel don't: it is hidden from
+    <!-- On an explanation or the closing step the row tells nothing the bubble doesn't: it is hidden from
          assistive technology, its buttons inert, and a tap on it goes on a beat, as a tap on the board does -->
     <div
         :aria-hidden="practising ? undefined : 'true'"
