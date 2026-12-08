@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Every sentence is told in the bubble
-On every step of a lesson but its closing step, the lesson screen SHALL show exactly one bubble, and the bubble SHALL hold everything the step says. There SHALL be no explanation panel. On an explanation step told in beats the bubble SHALL hold the current beat's sentence; on an explanation step told at once it SHALL hold the step's sentence. On a practice step the bubble SHALL hold the prompt for as long as the practice is unsolved, and under the prompt at most one more line: the reason a wrong answer was wrong, or else the hint asked for, or else the words that nudge a stuck player toward the hint. Once the practice is solved the bubble SHALL hold the practice's closing sentence alone. The bubble SHALL NOT show a count of beats. The bubble's sentences SHALL be announced to screen readers as they change, and the reason for a wrong answer SHALL be announced as an alert. On an explanation step the bubble SHALL be a button that goes on a beat; on a practice step it SHALL NOT respond to taps or take keyboard focus. The closing step SHALL show no bubble, as the completion dialog tells its takeaway.
+On every step of a lesson but its closing step, the lesson screen SHALL show exactly one bubble, and the bubble SHALL hold everything the step says. There SHALL be no explanation panel. On an explanation step told in beats the bubble SHALL hold the current beat's sentence; on an explanation step told at once it SHALL hold the step's sentence. On a practice step the bubble SHALL hold the prompt for as long as the practice is unsolved, and under the prompt at most one more line: the reason a wrong answer was wrong, or else the hint asked for, or else the words that nudge a stuck player toward the hint. Once the practice is solved the bubble SHALL hold the practice's closing sentence alone. The bubble SHALL NOT show a count of beats. The bubble's sentences SHALL be announced to screen readers as they change, and the reason for a wrong answer SHALL be announced as an alert. On an explanation step the bubble SHALL be a button that goes on a beat; on a practice step it SHALL NOT respond to taps or take keyboard focus. A tap on a practice's bubble SHALL reach what lies under it, so a cell the bubble covers can still be tapped. The closing step SHALL show no bubble, as the completion dialog tells its takeaway.
 
 #### Scenario: An explanation told at once
 - **WHEN** the player opens the Rules lesson
@@ -18,6 +18,10 @@ On every step of a lesson but its closing step, the lesson screen SHALL show exa
 #### Scenario: A solved practice
 - **WHEN** the player solves a practice
 - **THEN** the bubble holds the practice's closing sentence, without the prompt
+
+#### Scenario: A cell under a practice's bubble
+- **WHEN** a practice's bubble covers a cell and the player taps that cell through the bubble
+- **THEN** the practice takes the tap as a tap on that cell
 
 #### Scenario: No count of beats
 - **WHEN** the player moves to X-Wing's `caseOne`, a step of two beats
