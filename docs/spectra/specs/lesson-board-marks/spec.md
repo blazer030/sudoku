@@ -1799,7 +1799,7 @@ tests:
 
 ---
 ### Requirement: The lesson bubble stands beside its cell in each style's own hand
-The bubble of a lesson beat SHALL be drawn in each of the nine styles with that style's card language: a solid fill, a real border and the style's own card corners, never shrunk. Its tail SHALL join the border as one continuous outline, with no gap and not laid over it; pixel's tail SHALL be a staircase of its 4px squares and blueprint's SHALL join both lines of its double frame; chalkboard's bubble SHALL have its chalk border in both of its modes. The bubble SHALL take one of six places: left, centre or right as its cell lies in columns 1–3, 4–6 or 7–9, and above or below the cell, on a side where the whole bubble fits within the board's outer box, choosing the side that covers less of what the step marks. A left or right tail SHALL stand a fifth of the bubble's width in from that end, or as far in as a 12px margin from the screen's edge allows; its tip SHALL stand over the cell's middle. The bubble SHALL never cover its own cell and SHALL keep 12px from the screen's left and right edges. It SHALL lie on a layer over the board, outside the board's clipping, so cyber's board keeps its cut corners and its clip while the bubble and its glow show whole.
+The bubble of a lesson SHALL be drawn in each of the nine styles with that style's card language: a solid fill, a real border and the style's own card corners, never shrunk. Its tail SHALL join the border as one continuous outline, with no gap and not laid over it; pixel's tail SHALL be a staircase of its 4px squares and blueprint's SHALL join both lines of its double frame; chalkboard's bubble SHALL have its chalk border in both of its modes. A bubble that stands in the fixed place above the lesson bar SHALL be drawn the same way without a tail, its border whole on every side. A line under a practice's prompt SHALL be told apart from the prompt in each style: a reason for a wrong answer in the style's error colour with its icon, a hint in the style's primary colour with its icon. The bubble of a beat SHALL take one of six places: left, centre or right as its cell lies in columns 1–3, 4–6 or 7–9, and above or below the cell, on a side where the whole bubble fits within the board's outer box, choosing the side that covers less of what the step marks. A left or right tail SHALL stand a fifth of the bubble's width in from that end, or as far in as a 12px margin inside what shows of the page allows; its tip SHALL stand over the cell's middle. The bubble SHALL never cover its own cell and SHALL keep 12px inside the left and right ends of what shows of the page: the screen's edges on a phone, and on a window wider than the page, the page's column, which cuts off what runs past it. It SHALL lie on a layer over the board, outside the board's clipping, so cyber's board keeps its cut corners and its clip while the bubble and its glow show whole.
 
 #### Scenario: A cell in the first columns
 - **WHEN** a beat points at a cell in column 2 of a 390 × 844 window
@@ -1808,11 +1808,11 @@ The bubble of a lesson beat SHALL be drawn in each of the nine styles with that 
 ##### Example: where the bubble goes by column
 | Cell's column | Bubble | Tail |
 | ------------- | ------ | ---- |
-| 1 | left, 12px from the screen's edge | as far in as that margin allows |
+| 1 | left, 12px in from the left end of what shows of the page | as far in as that margin allows |
 | 2–3 | left | a fifth of the width from the left end |
 | 4–6 | centre | the middle |
 | 7–8 | right | a fifth of the width from the right end |
-| 9 | right, 12px from the screen's edge | as far in as that margin allows |
+| 9 | right, 12px in from the right end of what shows of the page | as far in as that margin allows |
 
 #### Scenario: The side that covers less
 - **WHEN** the bubble fits both above and below its cell, and below it would cover a marked cell that above it would not
@@ -1826,177 +1826,87 @@ The bubble of a lesson beat SHALL be drawn in each of the nine styles with that 
 - **WHEN** the bubble is shown in each of the nine styles, with its tail up and down
 - **THEN** the tail and the border make one continuous outline and the style's corners are whole
 
+#### Scenario: The fixed place in every style
+- **WHEN** the bubble stands above the lesson bar in each of the nine styles
+- **THEN** it has no tail, its border is whole on all four sides, and it is as wide as the bar
+
+#### Scenario: A reason and a hint are told apart
+- **WHEN** a practice's bubble shows a reason under its prompt, and then a hint, in each of the nine styles
+- **THEN** the reason is in the style's error colour with its icon and the hint in the style's primary colour with its icon, each legible on the bubble's fill
+
 
 <!-- @trace
-source: lesson-sequential-highlight
-updated: 2026-11-17
+source: lesson-panel-redesign
+updated: 2026-12-08
 code:
-  - docs/style-research/project/PickerA.dc.html
-  - docs/style-research/generator/glyphs.py
-  - docs/style-research/project/MomentsChalk.dc.html
-  - src/presentation/components/step-presentation/StepNavigator.vue
-  - docs/style-research/project/IconsAll.dc.html
-  - docs/style-research/generator/round1/Pixel.dc.html
-  - docs/style-research/generator/stepcoach/board-xWing.json
-  - src/presentation/i18n/messages/lessons/contentHardEn.ts
-  - src/style/styles/pixel/skin.css
-  - docs/style-research/project/PadMinimal.dc.html
-  - docs/style-research/project/StrokeWriting.dc.html
-  - docs/style-research/project/Blueprint.dc.html
-  - src/presentation/pages/lessons/useLessonSession.ts
-  - src/style/index.css
-  - docs/style-research/project/PadChalk.dc.html
-  - docs/style-research/project/PadTactile.dc.html
-  - src/presentation/pages/lessons/LessonPanel.vue
-  - docs/style-research/generator/pixelicon.py
-  - docs/style-research/generator/round1/canvas.json
-  - src/domain/lessons/verifyLesson.ts
-  - src/presentation/i18n/messages/lessons/contentHardZhHant.ts
-  - src/presentation/i18n/messages/lessons/contentMediumEn.ts
-  - src/theme/paletteBuilder.ts
-  - src/style/styles/cyber/skin.css
-  - docs/style-research/project/GroupMinimal.dc.html
-  - docs/style-research/project/MomentsMinimal.dc.html
-  - docs/style-research/project/PadPaper.dc.html
-  - docs/style-research/generator/markup.py
-  - src/assets/fonts/noto-serif-tc.woff2
-  - docs/style-research/generator/lucide_icons.json
-  - docs/style-research/project/GroupChalk.dc.html
-  - docs/style-research/generator/stepjoin.py
-  - docs/style-research/generator/stepcoach/board-blueprint-xWing.json
-  - docs/style-research/project/canvas.json
-  - src/presentation/pages/lessons/coachPlacement.ts
-  - docs/style-research/project/PickerB.dc.html
-  - docs/style-research/project/MomentsInk.dc.html
-  - docs/style-research/generator/padboards.py
-  - docs/style-research/generator/appcss.py
-  - docs/style-research/generator/stepcoach/grid-boxes.json
-  - src/domain/lessons/stepMarks.ts
-  - docs/style-research/generator/stepcoach/board-hiddenSubset.json
-  - docs/style-research/project/GroupPixel.dc.html
-  - docs/style-research/project/StepCoach320.dc.html
-  - src/presentation/i18n/messages/lessons/en.ts
-  - src/presentation/pages/lessons/LessonTaps.vue
-  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
-  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
-  - src/presentation/pages/lessons/frameRuns.ts
-  - src/domain/lessons/content/hard.ts
-  - docs/style-research/generator/stepcoach/stage-boxes.json
-  - docs/style-research/project/StepJoin.dc.html
-  - docs/style-research/generator/stepjoin/board-blueprint.html
-  - docs/style-research/generator/stepcoach_capture.py
-  - src/style/styles/aurora/skin.css
-  - src/presentation/components/board-cell/Cell.vue
-  - docs/style-research/generator/picker.py
-  - docs/style-research/project/PadPixel.dc.html
-  - docs/style-research/generator/iconstyles.py
-  - docs/style-research/project/IconsDirection.dc.html
-  - src/presentation/pages/lessons/LessonFrames.vue
-  - src/style/styles/blueprint/skin.css
-  - docs/style-research/project/GroupInk.dc.html
-  - docs/style-research/generator/solve.py
-  - docs/style-research/generator/iconset.py
-  - docs/style-research/generator/stepjoin/roots.json
-  - docs/style-research/generator/extract.py
-  - docs/style-research/generator/logic.js
-  - src/presentation/i18n/messages/lessons/zh-Hant.ts
-  - docs/style-research/project/GroupPaper.dc.html
-  - docs/style-research/project/Chalk.dc.html
-  - docs/style-research/project/IconsMinimal.dc.html
-  - docs/style-research/project/Main.dc.html
-  - src/presentation/i18n/messages/lessons/contentMediumZhHant.ts
-  - src/style/styles/tactile/skin.css
-  - docs/style-research/project/Cyber.dc.html
-  - docs/style-research/project/PadInk.dc.html
-  - src/presentation/pages/lessons/lessonCellView.ts
-  - docs/style-research/generator/stepcoach/board-blueprint-xyChain.json
-  - docs/style-research/project/GroupBlueprint.dc.html
-  - docs/style-research/generator/gen.py
-  - docs/style-research/generator/round1/Cyber.dc.html
-  - docs/style-research/project/GroupAurora.dc.html
-  - docs/style-research/project/Ink.dc.html
-  - docs/style-research/generator/stepjoin/board-default.html
-  - docs/style-research/project/MomentsPixel.dc.html
-  - docs/style-research/project/GroupCyber.dc.html
-  - docs/style-research/project/PadAurora.dc.html
-  - docs/style-research/project/PadCyber.dc.html
-  - src/assets/fonts/noto-sans-tc.woff2
-  - docs/style-research/generator/iconinventory.py
-  - docs/style-research/generator/icons.py
-  - src/style/styles/paper/skin.css
+  - src/style/styles/aurora/icons.ts
   - src/assets/fonts/cubic-11.woff2
-  - src/presentation/pages/lessons/useLessonBeats.ts
-  - docs/style-research/project/MomentsAurora.dc.html
-  - docs/style-research/project/Pixel.dc.html
-  - src/presentation/pages/lessons/LessonCoach.vue
-  - docs/style-research/generator/round1/Ink.dc.html
-  - docs/style-research/project/MomentsTactile.dc.html
-  - docs/style-research/generator/stepcoach/board-blueprint-hiddenSubset.json
-  - src/domain/lessons/content/medium.ts
-  - src/presentation/i18n/messages/lessons/contentEn.ts
-  - src/presentation/pages/lessons/useCoachPlacement.ts
-  - src/style/styles/chalkboard/skin.css
-  - docs/style-research/generator/round1/Main.dc.html
-  - src/style/styles/ink/skin.css
-  - docs/style-research/project/StepCoach390.dc.html
   - src/presentation/i18n/messages/lessons/contentZhHant.ts
-  - docs/style-research/project/Aurora.dc.html
-  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/style/styles/aurora/skin.css
+  - src/style/styles/pixel/skin.css
+  - src/presentation/i18n/messages/lessons/zh-Hant.ts
+  - src/style/styles/chalkboard/icons.ts
+  - src/presentation/i18n/messages/lessons/en.ts
+  - src/style/styles/paper/skin.css
+  - src/presentation/components/icon/index.ts
+  - src/style/styles/blueprint/icons.ts
+  - src/domain/lessons/practice.ts
   - src/domain/lessons/Lesson.ts
-  - src/domain/lessons/content/helpers.ts
-  - docs/style-research/generator/export_icons.py
-  - docs/style-research/generator/round1/Aurora.dc.html
+  - src/domain/lessons/verifyLesson.ts
+  - src/style/styles/ink/icons.ts
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/presentation/pages/lessons/LessonSkipDialog.vue
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/style/styles/cyber/icons.ts
+  - src/style/styles/cyber/skin.css
   - src/presentation/pages/lessons/LessonScreen.vue
-  - src/presentation/pages/lessons/coachTails.ts
-  - docs/style-research/project/PickerC.dc.html
-  - src/presentation/components/step-presentation/StepExplanation.vue
-  - docs/style-research/project/PickerFlow.dc.html
-  - docs/style-research/generator/stepcoach.py
-  - docs/style-research/generator/round1/Blueprint.dc.html
-  - docs/style-research/generator/flow.py
-  - docs/style-research/project/MomentsCyber.dc.html
-  - docs/style-research/generator/main.py
-  - docs/style-research/generator/skins.py
-  - docs/style-research/generator/stepcoach/bubble-heights.json
-  - docs/style-research/project/MomentsPaper.dc.html
-  - src/assets/fonts/cubic-11-characters.txt
-  - docs/style-research/generator/stepcoach/board-xyChain.json
-  - src/style/themes.generated.css
-  - docs/style-research/project/MomentsBlueprint.dc.html
-  - docs/style-research/generator/round1/Chalk.dc.html
-  - docs/style-research/generator/sharedcss.py
-  - docs/style-research/generator/stepjoin/assets.json
-  - docs/style-research/generator/stepcoach/screens.json
-  - docs/style-research/project/PadBlueprint.dc.html
+  - src/style/styles/pixel/icons.ts
+  - src/presentation/pages/lessons/LessonCoach.vue
+  - src/style/styles/tactile/icons.ts
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/pages/lessons/lessonTitleFit.ts
+  - src/presentation/pages/lessons/LessonBar.vue
   - src/style/styles/minimal/skin.css
-  - docs/style-research/project/GroupTactile.dc.html
-  - src/presentation/components/board-cell/BoardCell.vue
-  - docs/style-research/generator/solveorder.json
-  - docs/style-research/generator/parts.json
   - src/assets/fonts/lxgw-wenkai-tc-characters.txt
-  - src/presentation/components/step-presentation/stepCellView.ts
+  - src/presentation/pages/lessons/LessonControls.vue
+  - CLAUDE.md
+  - src/presentation/pages/lessons/LessonHintMenu.vue
+  - src/style/iconSet.ts
+  - src/style/styles/paper/icons.ts
+  - src/presentation/pages/lessons/coachTarget.ts
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/style/styles/tactile/skin.css
+  - src/assets/fonts/cubic-11-characters.txt
+  - src/assets/fonts/noto-sans-tc.woff2
+  - src/presentation/pages/lessons/LessonSettingsScene.vue
+  - src/presentation/pages/lessons/useLessonSkip.ts
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/style/styles/blueprint/skin.css
+  - src/style/index.css
+  - src/assets/fonts/noto-serif-tc.woff2
+  - src/style/styles/ink/skin.css
+  - src/style/styles/chalkboard/skin.css
 tests:
-  - src/__tests__/presentation/components/board-cell/BoardCell.test.ts
-  - src/__tests__/presentation/pages/lessons/frameRuns.test.ts
-  - src/__tests__/fixtures/lessonSteps.ts
+  - src/__tests__/style/styles/pixel/pixelSkin.test.ts
+  - src/__tests__/presentation/pages/lessons/coachTarget.test.ts
   - src/__tests__/domain/lessons/content/lessonContent.test.ts
-  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
-  - src/__tests__/presentation/pages/lessons/lessonCellView.test.ts
+  - src/__tests__/domain/lessons/practice.test.ts
   - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
-  - src/__tests__/presentation/pages/lessons/useStuckNudge.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonList.test.ts
   - src/__tests__/style/reducedMotion.test.ts
-  - src/__tests__/presentation/pages/lessons/useLessonBeats.test.ts
-  - src/__tests__/style/styles/ink/inkSkin.test.ts
-  - src/__tests__/presentation/components/board-cell/Cell.test.ts
-  - src/__tests__/style/styles/chalkboard/chalkboardSkin.test.ts
-  - src/__tests__/style/styles/paper/board.test.ts
-  - src/__tests__/domain/lessons/stepMarks.test.ts
-  - src/__tests__/presentation/components/step-presentation/StepNavigator.test.ts
-  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonCoach.test.ts
   - src/__tests__/style/styleCoverage.test.ts
-  - src/__tests__/domain/lessons/verifyLesson.test.ts
-  - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
-  - src/__tests__/presentation/components/step-presentation/StepExplanation.test.ts
+  - src/__tests__/presentation/pages/lessons/useStuckNudge.test.ts
+  - src/__tests__/presentation/pages/lessons/lessonTitleFit.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/presentation/dialogScrims.test.ts
+  - src/__tests__/presentation/pages/lessons/useCoachPlacement.test.ts
+  - src/__tests__/presentation/components/icon/icon.test.ts
+  - src/__tests__/theme/paletteContrast.test.ts
 -->
 
 ---
@@ -2262,4 +2172,98 @@ tests:
   - src/__tests__/style/styleCoverage.test.ts
   - src/__tests__/domain/lessons/content/lessonContent.test.ts
   - src/__tests__/fixtures/lessonSteps.ts
+-->
+
+---
+### Requirement: The lesson bar and the skip dialog in each style's own hand
+The lesson bar SHALL be drawn in each of the nine styles with that style's card, button and tag language, and its progress strip SHALL tell the steps passed, the current step and the steps to come apart in each style and in each of the style's modes, by more than a change of hue alone. The bar's title row SHALL be part of the bar's card, not a row standing on the page, and the button that hides the bubble SHALL be drawn as the style draws a quiet round button, and as the style draws a control that is switched on while the bubble is hidden. The bar's hint action SHALL draw attention in the style's primary colour when the player is nudged toward it. The action to skip to the end, the dialog that asks before skipping, and the line under the lesson's hint menu SHALL be legible in each style: their words SHALL meet the contrast the style's other secondary words, dialog words and words over a scrim are held to. Each new skin hook SHALL be covered by the style coverage test.
+
+#### Scenario: The strip in every style
+- **WHEN** the fourth step of a lesson is shown in each of the nine styles, in each of its modes
+- **THEN** three segments read as passed, one as current and the rest as to come
+
+#### Scenario: A style without a rule fails
+- **WHEN** a style has no rule for the lesson bar, its progress strip, its previous button, its hide button or its hint action
+- **THEN** the style coverage test fails
+
+#### Scenario: The nudge with motion off
+- **WHEN** the player is nudged toward the hint with motion effects off, in each of the nine styles
+- **THEN** the bar's hint action stays highlighted, without flashing
+
+#### Scenario: The hide button switched on
+- **WHEN** the bubble is hidden in each of the nine styles and each of the style's modes
+- **THEN** the hide button is told apart from its look while the bubble shows by more than its icon alone
+
+<!-- @trace
+source: lesson-panel-redesign
+updated: 2026-12-08
+code:
+  - src/style/styles/aurora/icons.ts
+  - src/assets/fonts/cubic-11.woff2
+  - src/presentation/i18n/messages/lessons/contentZhHant.ts
+  - src/style/styles/aurora/skin.css
+  - src/style/styles/pixel/skin.css
+  - src/presentation/i18n/messages/lessons/zh-Hant.ts
+  - src/style/styles/chalkboard/icons.ts
+  - src/presentation/i18n/messages/lessons/en.ts
+  - src/style/styles/paper/skin.css
+  - src/presentation/components/icon/index.ts
+  - src/style/styles/blueprint/icons.ts
+  - src/domain/lessons/practice.ts
+  - src/domain/lessons/Lesson.ts
+  - src/domain/lessons/verifyLesson.ts
+  - src/style/styles/ink/icons.ts
+  - src/presentation/pages/lessons/LessonPanel.vue
+  - src/presentation/pages/lessons/useLessonSession.ts
+  - src/presentation/pages/lessons/LessonSkipDialog.vue
+  - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
+  - src/style/styles/cyber/icons.ts
+  - src/style/styles/cyber/skin.css
+  - src/presentation/pages/lessons/LessonScreen.vue
+  - src/style/styles/pixel/icons.ts
+  - src/presentation/pages/lessons/LessonCoach.vue
+  - src/style/styles/tactile/icons.ts
+  - src/presentation/i18n/messages/lessons/contentEn.ts
+  - src/presentation/pages/lessons/lessonTitleFit.ts
+  - src/presentation/pages/lessons/LessonBar.vue
+  - src/style/styles/minimal/skin.css
+  - src/assets/fonts/lxgw-wenkai-tc-characters.txt
+  - src/presentation/pages/lessons/LessonControls.vue
+  - CLAUDE.md
+  - src/presentation/pages/lessons/LessonHintMenu.vue
+  - src/style/iconSet.ts
+  - src/style/styles/paper/icons.ts
+  - src/presentation/pages/lessons/coachTarget.ts
+  - src/domain/lessons/content/basicsAndEasy.ts
+  - src/presentation/pages/lessons/useCoachPlacement.ts
+  - src/style/styles/tactile/skin.css
+  - src/assets/fonts/cubic-11-characters.txt
+  - src/assets/fonts/noto-sans-tc.woff2
+  - src/presentation/pages/lessons/LessonSettingsScene.vue
+  - src/presentation/pages/lessons/useLessonSkip.ts
+  - src/presentation/pages/lessons/coachPlacement.ts
+  - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
+  - src/style/styles/blueprint/skin.css
+  - src/style/index.css
+  - src/assets/fonts/noto-serif-tc.woff2
+  - src/style/styles/ink/skin.css
+  - src/style/styles/chalkboard/skin.css
+tests:
+  - src/__tests__/style/styles/pixel/pixelSkin.test.ts
+  - src/__tests__/presentation/pages/lessons/coachTarget.test.ts
+  - src/__tests__/domain/lessons/content/lessonContent.test.ts
+  - src/__tests__/domain/lessons/practice.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonScreen.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonList.test.ts
+  - src/__tests__/style/reducedMotion.test.ts
+  - src/__tests__/presentation/pages/lessons/useLessonSession.test.ts
+  - src/__tests__/presentation/pages/lessons/LessonCoach.test.ts
+  - src/__tests__/style/styleCoverage.test.ts
+  - src/__tests__/presentation/pages/lessons/useStuckNudge.test.ts
+  - src/__tests__/presentation/pages/lessons/lessonTitleFit.test.ts
+  - src/__tests__/presentation/pages/lessons/coachPlacement.test.ts
+  - src/__tests__/presentation/dialogScrims.test.ts
+  - src/__tests__/presentation/pages/lessons/useCoachPlacement.test.ts
+  - src/__tests__/presentation/components/icon/icon.test.ts
+  - src/__tests__/theme/paletteContrast.test.ts
 -->
