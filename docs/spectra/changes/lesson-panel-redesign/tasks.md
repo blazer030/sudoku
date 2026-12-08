@@ -79,6 +79,6 @@
 - [x] 7.4 標題列與隱藏鈕的走查（規格「The lesson bar」「The bubble can be hidden for a sentence」的每個 scenario） [after: 4.4]：
   - 行為：三個引擎、390×844 與 375×667、九種風格、中英文，17 課每一步底部列三層都照 design；隱藏鈕按下、再按、換句子自動回來都對；375×667 上固定位置的對話框壓到格子的句子不超出畫板第 5 版的清單；768×1024、1280×800 沒有東西被切掉。遊戲頁、解題演示、遊戲回顧的元素矩形和 69228020 相同。
   - 驗收：走查腳本的結果；發現的問題回給開發 session 修到沒有為止。
-- [ ] 7.3 更新日誌、部署與試用 [after: 7.2, 7.4]：
+- [x] 7.3 更新日誌、部署與試用 [after: 7.2, 7.4]：
   - 行為：`UNRELEASED_CHANGES` 已有「技巧教學內容優化」那一行，這個改動併在它底下，不新增；部署到 NAS 測試站；owner 在手機上試用並確認。
   - 驗收：`npx vitest run`、`npx vue-tsc --noEmit`、`npm run lint` 全綠；`npm run deploy:nas -- --skip-tests` 成功、測試站是最新的 commit；owner 明確說試用過才勾。不 push。
