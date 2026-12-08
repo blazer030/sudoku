@@ -31,8 +31,9 @@
                 data-skin="step-frame"
                 data-testid="lesson-hint-menu-frame"
             />
+            <!-- On its own capsule of the scrim, so it reads whatever lies under the menu's lighter scrim -->
             <p
-                class="lesson-tap-to-continue absolute top-full left-1/2 -translate-x-1/2 mt-1 m-0 text-xs font-medium text-on-scrim whitespace-nowrap"
+                class="absolute top-full left-1/2 -translate-x-1/2 mt-1 m-0 px-2 py-px rounded-full bg-scrim/65 text-xs font-medium text-on-scrim whitespace-nowrap"
                 data-testid="lesson-tap-to-continue"
             >
                 {{ t("lessons.common.tapToContinue") }}
@@ -62,10 +63,5 @@ const { t } = useI18n();
 /* As far round the card as a control's frame stands round the control: 7px across, 6px up and down */
 .lesson-hint-menu-frame {
     inset: -6px -7px;
-}
-
-/* A soft shadow keeps the line legible where the page under the scrim is pale */
-.lesson-tap-to-continue {
-    text-shadow: 0 1px 2px color-mix(in srgb, var(--color-scrim) 35%, transparent);
 }
 </style>

@@ -912,6 +912,36 @@ const FLOATING_PAD_CASES = (Object.keys(FLOATING_PAD_KEY_SURFACE) as (keyof type
         ];
     })));
 
+// The tap-to-continue line under a lesson's hint menu, on its own capsule over the menu's scrim, over the page or the
+// bottom bar it covers. Its colours are read from the component, so the check follows what the line really draws.
+const LESSON_HINT_MENU = readFileSync("src/presentation/pages/lessons/LessonHintMenu.vue", "utf8");
+const PALETTE_TOKENS = new Set(Object.keys(getPalette("minimal", THEME_IDS_BY_STYLE.minimal[0], "light")));
+
+const classesOf = (testId: string): readonly string[] =>
+    (new RegExp(`class="([^"]*)"[^>]*data-testid="${testId}"`).exec(LESSON_HINT_MENU)?.[1] ?? "").split(/\s+/);
+
+// A `bg-<token>/<percent>` class: the colour laid and how much of it
+const tintOf = (classes: readonly string[]): { token: PaletteToken; alpha: number } | undefined => {
+    const match = classes.map(name => /^bg-([a-z-]+)\/(\d+)$/.exec(name)).find(found => found !== null);
+    return match ? { token: match[1] as PaletteToken, alpha: Number(match[2]) / 100 } : undefined;
+};
+
+const TAP_TO_CONTINUE = classesOf("lesson-tap-to-continue");
+const TAP_TO_CONTINUE_INK = TAP_TO_CONTINUE.map(name => name.replace(/^text-/, "")).find(token => PALETTE_TOKENS.has(token)) as PaletteToken | undefined;
+const TAP_TO_CONTINUE_CAPSULE = tintOf(TAP_TO_CONTINUE);
+const HINT_MENU_SCRIM = tintOf(classesOf("lesson-hint-menu-scrim"));
+const HINT_MENU_GROUNDS: readonly PaletteToken[] = ["background", "card"];
+
+const TAP_TO_CONTINUE_CASES = modeCases((style, themeId, mode, palette) => HINT_MENU_GROUNDS.map((ground) => {
+    const layers = [HINT_MENU_SCRIM, TAP_TO_CONTINUE_CAPSULE].filter(layer => layer !== undefined);
+    const background = layers.reduce((under, layer) => mixColors(palette[layer.token], layer.alpha, under), palette[ground]);
+    return {
+        label: `${style}/${themeId}/${mode}: the lesson's tap-to-continue line over ${ground} ≥ ${TEXT}`,
+        foreground: palette[TAP_TO_CONTINUE_INK ?? "foreground"],
+        background,
+    };
+}));
+
 describe("palette contrast", () => {
     // A lesson's dimmed digits recede on purpose, but stay readable as the digits they are
     it.each(STYLE_IDS.flatMap(style => STYLES[style].themes.flatMap(theme => STYLE_COLOR_MODES[style].map(mode => [style, theme.id, mode] as const))))(
@@ -1072,5 +1102,15 @@ describe("palette contrast", () => {
         const ratio = contrastRatio(contrastPair.foreground(palette), contrastPair.background(palette));
 
         expect(ratio).toBeGreaterThanOrEqual(contrastPair.minimum);
+    });
+
+    it("should stand the lesson's tap-to-continue line on scrim's 65%, in on-scrim, over the hint menu's scrim", () => {
+        expect(TAP_TO_CONTINUE_INK).toBe("on-scrim");
+        expect(TAP_TO_CONTINUE_CAPSULE).toEqual({ token: "scrim", alpha: 0.65 });
+        expect(HINT_MENU_SCRIM).toBeDefined();
+    });
+
+    it.each(TAP_TO_CONTINUE_CASES)("$label", ({ foreground, background }) => {
+        expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(TEXT);
     });
 });
