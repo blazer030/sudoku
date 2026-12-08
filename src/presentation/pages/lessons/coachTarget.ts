@@ -69,7 +69,7 @@ const practiceArea = (marks: StepMarks, selected: CellReference | null): CellRef
 const promptTarget = (marks: StepMarks, area: readonly CellReference[]): CoachTarget => {
     const tapHere = marks.tapHere ?? [];
     if (tapHere.length > 0) return pointing(tapHere[0], area);
-    return pointing(middleOfLowestRow(marks.framed ?? marks.range ?? []), area);
+    return pointing(middleOfLowestRow(marks.framed ?? []) ?? middleOfLowestRow(marks.range ?? []), area);
 };
 
 // The cell answered last: placed, picked or removed, whichever the practice does

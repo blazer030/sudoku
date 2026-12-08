@@ -9,6 +9,7 @@
     >
         <div
             ref="header"
+            :inert="showsHintMenu || undefined"
             class="grid grid-cols-[1fr_auto_1fr] items-center shrink-0"
             data-testid="lesson-header"
         >

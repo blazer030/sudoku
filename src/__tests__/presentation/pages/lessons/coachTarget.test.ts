@@ -80,6 +80,13 @@ describe("resolveCoachTarget", () => {
     });
 
     describe("a practice", () => {
+        it("should point a prompt whose frame is empty at the middle of its range's lowest row", () => {
+            const row = Array.from({ length: 9 }, (_, column) => cell(4, column));
+            const step = { ...practiceOf(NAKED_SINGLE, "fill", "follow"), marks: { framed: [], range: row } } as PracticeStep;
+
+            expect(pointsAt(target(step))).toEqual(cell(4, 4));
+        });
+
         it("should point Naked Single's guided fill at the cell to fill", () => {
             expect(pointsAt(target(practiceOf(NAKED_SINGLE, "fill", "follow")))).toEqual(cell(2, 3));
         });

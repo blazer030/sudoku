@@ -1132,87 +1132,6 @@
     from, to { opacity: 0; }
 }
 
-/* Reduced motion: no scaling or sliding; the press wash stays */
-@media (prefers-reduced-motion: reduce) {
-    [data-style="cyber"] [data-skin~="lesson-hint"][data-nudge="flash"] {
-        animation: none;
-    }
-
-    [data-style="cyber"] [data-skin~="step-frame"][data-frame-joining]::before,
-    [data-style="cyber"] [data-skin~="step-frame"][data-frame-joining]::after {
-        animation: none;
-    }
-
-    [data-style="cyber"] .segmented-indicator-motion {
-        transition: none;
-    }
-
-    [data-style="cyber"] body::before,
-    [data-style="cyber"] .app-safe-area::after,
-    [data-style="cyber"] [data-skin~="title"],
-    [data-style="cyber"] [data-skin~="board"] .value-arrive,
-    [data-style="cyber"] [data-skin~="board"] [data-variant].value-leave::before,
-    [data-style="cyber"] [data-skin~="board"] [data-group]:not(.animate-hint-reveal-glow),
-    [data-style="cyber"] .cyber-group-beam-forward,
-    [data-style="cyber"] .cyber-group-beam-back,
-    [data-style="cyber"] .cyber-group-frame,
-    [data-style="cyber"] .cyber-group-tag,
-    [data-style="cyber"] [data-skin~="board"]:is([data-celebration="playing"], [data-celebration="done"]) [data-variant],
-    [data-style="cyber"] [data-skin~="board"]:is([data-celebration="playing"], [data-celebration="done"]) > div::after,
-    [data-style="cyber"] [data-skin~="board"]:is([data-celebration="playing"], [data-celebration="done"])::after,
-    [data-style="cyber"] [data-skin~="card"][data-skin~="celebration"]:not([data-still]),
-    [data-style="cyber"] [data-skin~="card"][data-skin~="celebration"]:not([data-still]) [data-skin~="complete-title"],
-    [data-style="cyber"] .cyber-celebration:not([data-still]) .cyber-celebration-ring-in,
-    [data-style="cyber"] .cyber-celebration:not([data-still]) .cyber-celebration-ring,
-    [data-style="cyber"] .cyber-celebration:not([data-still]) .cyber-mission,
-    [data-style="cyber"] .cyber-loader-orbit,
-    [data-style="cyber"] .cyber-loader-arc,
-    [data-style="cyber"] .cyber-loader-square,
-    [data-style="cyber"] .cyber-loader-fill {
-        animation: none;
-    }
-
-    /* The loader holds still: its rings stand, the odd squares are lit, the log is written out and the
-       bar is part-filled */
-    [data-style="cyber"] .cyber-loader-square:nth-child(odd) {
-        background-color: var(--color-primary);
-        border-color: var(--color-primary);
-    }
-
-    [data-style="cyber"] .cyber-loader-line:nth-child(1),
-    [data-style="cyber"] .cyber-loader-line:nth-child(2),
-    [data-style="cyber"] .cyber-loader-line:nth-child(3) {
-        animation: none;
-        clip-path: none;
-    }
-
-    [data-style="cyber"] .cyber-loader-fill {
-        transform: scaleX(0.64);
-    }
-
-    /* The arriving scan holds still too */
-    [data-style="cyber"] [data-skin~="board"] [data-variant][data-arriving]::before {
-        animation: none;
-    }
-
-    /* The beam rests out of sight above the screen; the floor rests as the plain tilted grid */
-    [data-style="cyber"] body::before {
-        transform: translateY(-140px);
-    }
-
-    [data-style="cyber"] [data-pressed],
-    [data-style="cyber"] [data-press-motion],
-    [data-style="cyber"] [data-press-motion][data-pressed],
-    [data-style="cyber"] [data-press-bounce] {
-        transform: none;
-        animation: none;
-    }
-
-    [data-style="cyber"] [data-skin~="board"] [data-step-joining]::before {
-        animation: none;
-    }
-}
-
 /* An icon's neon runs from the palette's cyan to its magenta. Where its colour says something, it keeps that one
    colour: danger and errors, on a solid fill, the trophy and the marks with a colour of their own, and the quiet
    icons beside small words */
@@ -1337,5 +1256,86 @@
     50% {
         --cyber-edge: var(--color-border);
         --cyber-glow: transparent;
+    }
+}
+
+/* Reduced motion: no scaling or sliding; the press wash stays. Last, so it outweighs the rules it stops */
+@media (prefers-reduced-motion: reduce) {
+    [data-style="cyber"] [data-skin~="lesson-hint"][data-nudge="flash"] {
+        animation: none;
+    }
+
+    [data-style="cyber"] [data-skin~="step-frame"][data-frame-joining]::before,
+    [data-style="cyber"] [data-skin~="step-frame"][data-frame-joining]::after {
+        animation: none;
+    }
+
+    [data-style="cyber"] .segmented-indicator-motion {
+        transition: none;
+    }
+
+    [data-style="cyber"] body::before,
+    [data-style="cyber"] .app-safe-area::after,
+    [data-style="cyber"] [data-skin~="title"],
+    [data-style="cyber"] [data-skin~="board"] .value-arrive,
+    [data-style="cyber"] [data-skin~="board"] [data-variant].value-leave::before,
+    [data-style="cyber"] [data-skin~="board"] [data-group]:not(.animate-hint-reveal-glow),
+    [data-style="cyber"] .cyber-group-beam-forward,
+    [data-style="cyber"] .cyber-group-beam-back,
+    [data-style="cyber"] .cyber-group-frame,
+    [data-style="cyber"] .cyber-group-tag,
+    [data-style="cyber"] [data-skin~="board"]:is([data-celebration="playing"], [data-celebration="done"]) [data-variant],
+    [data-style="cyber"] [data-skin~="board"]:is([data-celebration="playing"], [data-celebration="done"]) > div::after,
+    [data-style="cyber"] [data-skin~="board"]:is([data-celebration="playing"], [data-celebration="done"])::after,
+    [data-style="cyber"] [data-skin~="card"][data-skin~="celebration"]:not([data-still]),
+    [data-style="cyber"] [data-skin~="card"][data-skin~="celebration"]:not([data-still]) [data-skin~="complete-title"],
+    [data-style="cyber"] .cyber-celebration:not([data-still]) .cyber-celebration-ring-in,
+    [data-style="cyber"] .cyber-celebration:not([data-still]) .cyber-celebration-ring,
+    [data-style="cyber"] .cyber-celebration:not([data-still]) .cyber-mission,
+    [data-style="cyber"] .cyber-loader-orbit,
+    [data-style="cyber"] .cyber-loader-arc,
+    [data-style="cyber"] .cyber-loader-square,
+    [data-style="cyber"] .cyber-loader-fill {
+        animation: none;
+    }
+
+    /* The loader holds still: its rings stand, the odd squares are lit, the log is written out and the
+       bar is part-filled */
+    [data-style="cyber"] .cyber-loader-square:nth-child(odd) {
+        background-color: var(--color-primary);
+        border-color: var(--color-primary);
+    }
+
+    [data-style="cyber"] .cyber-loader-line:nth-child(1),
+    [data-style="cyber"] .cyber-loader-line:nth-child(2),
+    [data-style="cyber"] .cyber-loader-line:nth-child(3) {
+        animation: none;
+        clip-path: none;
+    }
+
+    [data-style="cyber"] .cyber-loader-fill {
+        transform: scaleX(0.64);
+    }
+
+    /* The arriving scan holds still too */
+    [data-style="cyber"] [data-skin~="board"] [data-variant][data-arriving]::before {
+        animation: none;
+    }
+
+    /* The beam rests out of sight above the screen; the floor rests as the plain tilted grid */
+    [data-style="cyber"] body::before {
+        transform: translateY(-140px);
+    }
+
+    [data-style="cyber"] [data-pressed],
+    [data-style="cyber"] [data-press-motion],
+    [data-style="cyber"] [data-press-motion][data-pressed],
+    [data-style="cyber"] [data-press-bounce] {
+        transform: none;
+        animation: none;
+    }
+
+    [data-style="cyber"] [data-skin~="board"] [data-step-joining]::before {
+        animation: none;
     }
 }

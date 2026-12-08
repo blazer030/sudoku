@@ -110,4 +110,22 @@ describe("reduced motion", () => {
             expect(declarationsOf(css, selector).get("transform")).toBe("none");
         }
     });
+
+    // A skin that flashes the nudge in its own way stops it in its own block, which must come after its rule, as the two
+    // selectors weigh the same and the later one wins
+    it("should stop a style's own nudge flash in a block that comes after it", () => {
+        for (const style of readdirSync("src/style/styles")) {
+            const skin = readFileSync(`src/style/styles/${style}/skin.css`, "utf8");
+            const blockStart = skin.indexOf(REDUCED_MOTION_QUERY);
+            const block = reducedMotionBlocks(skin).join("\n");
+            const blockEnd = blockStart + skin.slice(blockStart).indexOf(block) + block.length;
+            const flashes = [...skin.matchAll(/([^{}]*\[data-nudge="flash"\][^{}]*)\{([^{}]*)\}/g)]
+                .filter(match => (match.index < blockStart || match.index > blockEnd) && /animation:\s*(?!none)/.test(match[2]));
+            for (const flash of flashes) {
+                const selector = flash[1].replace(/\/\*[\s\S]*?\*\//g, "").trim();
+                expect(block, `${style}: ${selector}`).toContain(selector);
+                expect(flash.index, `${style}: ${selector}`).toBeLessThan(blockStart);
+            }
+        }
+    });
 });

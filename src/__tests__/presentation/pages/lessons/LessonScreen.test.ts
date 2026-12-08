@@ -2078,6 +2078,18 @@ describe("LessonScreen", () => {
                 expect(wrapper.get("[data-testid='lesson-coach']").element.tagName).toBe("BUTTON");
             });
 
+            it("should keep the covered header out of keyboard reach while the menu shows, and give it back after", async () => {
+                const wrapper = mountScreen(LESSONS.fillingIn);
+                await walkFillingIn(wrapper, "hint");
+
+                expect(wrapper.get("[data-testid='lesson-header']").attributes("inert")).toBeDefined();
+
+                await wrapper.get("[data-testid='lesson-hint-menu-scrim']").trigger("click");
+                await flushPromises();
+
+                expect(wrapper.get("[data-testid='lesson-header']").attributes("inert")).toBeUndefined();
+            });
+
             it("should go on when the scrim is tapped", async () => {
                 const wrapper = mountScreen(LESSONS.fillingIn);
                 await walkFillingIn(wrapper, "hint");
