@@ -98,6 +98,8 @@ const bubbleStyle = computed(() => {
         width: `${box.width}px`,
         left: `${box.left}px`,
         top: `${box.top}px`,
+        // Only an explanation's bubble takes taps; a practice's lets them through to the cells it stands over
+        pointerEvents: props.interactive ? "auto" : "none",
         ...(props.hidden ? { visibility: "hidden" as const } : {}),
     };
 });
@@ -124,7 +126,6 @@ const tailStyle = computed(() => ({
     font-size: 14px;
     line-height: 20px;
     text-align: left;
-    pointer-events: auto;
 }
 
 button.lesson-coach {

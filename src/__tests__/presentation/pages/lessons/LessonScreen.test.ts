@@ -990,6 +990,26 @@ describe("LessonScreen", () => {
         });
     });
 
+    // A practice's bubble only tells, so a tap on it lands on the cell under it; an explanation's goes on a beat
+    describe("taps on the bubble", () => {
+        const pointerEventsOf = (wrapper: Screen) => wrapper.get<HTMLElement>("[data-testid='lesson-coach']").element.style.pointerEvents;
+
+        it("should let taps through a practice's bubble, with the reason for a wrong answer shown", async () => {
+            const wrapper = mountScreen();
+            await toPractice(wrapper);
+            await tap(wrapper, 1, 3);
+            expect(wrapper.find("[data-testid='lesson-wrong']").exists()).toBe(true);
+
+            expect(pointerEventsOf(wrapper)).toBe("none");
+        });
+
+        it("should take taps on an explanation's bubble", () => {
+            const wrapper = mountScreen();
+
+            expect(pointerEventsOf(wrapper)).toBe("auto");
+        });
+    });
+
     // The button at the title row's right end hides the bubble for the sentence on screen
     describe("hiding the bubble", () => {
         const hide = (wrapper: Screen) => wrapper.get("[data-testid='lesson-hide']");
