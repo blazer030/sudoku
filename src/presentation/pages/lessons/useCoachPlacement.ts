@@ -1,9 +1,8 @@
 import { nextTick, onScopeDispose, ref, watch, type Ref, type WatchSource } from "vue";
-import type { ChainLink } from "@/domain/solver/SolveStep";
+import type { CellReference, ChainLink } from "@/domain/solver/SolveStep";
 import type { StepCellView } from "@/presentation/components/step-presentation/stepCellView";
 import type { LessonControlId } from "@/domain/lessons/Lesson";
-import type { CellReference } from "@/domain/solver/SolveStep";
-import { coachWidth, dockCoach, markedWeights, placeCoach, placeCoachByControl, placeCoachByFrame, placeCoachOnBoard, type Across, type Box, type CoachPlacement } from "@/presentation/pages/lessons/coachPlacement";
+import { cellBoxIn, coachWidth, dockCoach, markedWeights, placeCoach, placeCoachByControl, placeCoachByFrame, placeCoachOnBoard, type Across, type Box, type CoachPlacement } from "@/presentation/pages/lessons/coachPlacement";
 import type { CoachTarget } from "@/presentation/pages/lessons/coachTarget";
 
 interface CoachPlacementSources {
@@ -141,9 +140,6 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         if (grid === null || headerElement === null || bar === null) return;
         const size = await sizeBubble(grid.width);
         if (size === null) return;
-        const cellWidth = grid.width / 9;
-        const cellHeight = grid.height / 9;
-        const cellBox = ({ row, column }: CellReference): Box => ({ left: grid.left + column * cellWidth, top: grid.top + row * cellHeight, width: cellWidth, height: cellHeight });
         const pad = root.querySelector("[data-testid='floating-digit-pad']");
         const floor = controls === null
             ? { floor: relativeBox(bar, rootRect).top, floorMargin: BAR_MARGIN }
@@ -151,8 +147,8 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         const header = relativeBox(headerElement, rootRect);
         const placed = placeCoachOnBoard({
             across: visibleAcross(root),
-            target: cellBox(point),
-            avoid: [...avoid.map(cellBox), ...(pad === null ? [] : [relativeBox(pad, rootRect)])],
+            target: cellBoxIn(grid, point),
+            avoid: [...avoid.map(cell => cellBoxIn(grid, cell)), ...(pad === null ? [] : [relativeBox(pad, rootRect)])],
             size,
             ceiling: header.top + header.height,
             ...floor,
@@ -167,10 +163,9 @@ export const useCoachPlacement = ({ screen, bubble, target, cellViews, links, al
         const frame = root.querySelector("[data-testid='lesson-control-frame']")
             ?? root.querySelector(`[data-testid='${CONTROL_BUTTONS[control]}'] [data-testid='control-tile']`);
         const menu = root.querySelector("[data-testid='lesson-hint-menu-frame']") ?? root.querySelector("[data-testid='lesson-hint-menu-card']");
-        const first = root.querySelector("[data-testid='lesson-cell-0-0']");
-        const last = root.querySelector("[data-testid='lesson-cell-8-8']");
-        if (frame === null || first === null || last === null) return;
-        const size = await sizeBubble(last.getBoundingClientRect().right - first.getBoundingClientRect().left);
+        const grid = gridBox(root, rootRect);
+        if (frame === null || grid === null) return;
+        const size = await sizeBubble(grid.width);
         if (size === null) return;
         placement.value = placeCoachByControl({
             across: visibleAcross(root),

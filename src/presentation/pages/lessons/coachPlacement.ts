@@ -62,6 +62,13 @@ const LINK_WEIGHT = 0.15;
 
 export const coachWidth = (gridWidth: number): number => Math.min(MAX_WIDTH, gridWidth * WIDTH_SHARE);
 
+/** A cell's box on the board's grid of cells. */
+export const cellBoxIn = (grid: Box, { row, column }: CellAt): Box => {
+    const width = grid.width / BOARD_SIZE;
+    const height = grid.height / BOARD_SIZE;
+    return { left: grid.left + column * width, top: grid.top + row * height, width, height };
+};
+
 const overlapFraction = (first: Box, second: Box): number => {
     const width = Math.max(0, Math.min(first.left + first.width, second.left + second.width) - Math.max(first.left, second.left));
     const height = Math.max(0, Math.min(first.top + first.height, second.top + second.height) - Math.max(first.top, second.top));
@@ -116,10 +123,11 @@ const placeBeside = ({ across, target, align, bounds, size, covers }: BesideInpu
  * covering less of what the step marks and of the links it draws.
  */
 export const placeCoach = ({ across, grid, board, cell, size, marked, links }: CoachPlacementInput): CoachPlacement => {
-    const cellWidth = grid.width / BOARD_SIZE;
-    const cellHeight = grid.height / BOARD_SIZE;
-    const cellBox = (at: CellAt): Box => ({ left: grid.left + at.column * cellWidth, top: grid.top + at.row * cellHeight, width: cellWidth, height: cellHeight });
-    const middleOf = (at: CellAt) => ({ x: grid.left + (at.column + 0.5) * cellWidth, y: grid.top + (at.row + 0.5) * cellHeight });
+    const cellBox = (at: CellAt): Box => cellBoxIn(grid, at);
+    const middleOf = (at: CellAt) => {
+        const box = cellBox(at);
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    };
 
     const covers = (bubble: Box): number => {
         const covered = marked.reduce((sum, mark) => sum + mark.weight * overlapFraction(bubble, cellBox(mark)), 0);
