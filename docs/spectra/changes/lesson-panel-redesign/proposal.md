@@ -48,13 +48,11 @@
     - src/presentation/pages/lessons/useLessonSession.ts
     - src/presentation/pages/lessons/useCoachPlacement.ts
     - src/presentation/pages/lessons/coachPlacement.ts
-    - src/presentation/pages/lessons/useStuckNudge.ts
     - src/domain/lessons/Lesson.ts
     - src/domain/lessons/practice.ts
     - src/domain/lessons/content/basicsAndEasy.ts
     - src/presentation/i18n/messages/lessons/zh-Hant.ts
     - src/presentation/i18n/messages/lessons/en.ts
-    - src/presentation/pages/settings/changelogData.ts
     - src/style/styles/ 底下九種風格的 skin.css
     - src/__tests__/style/styleCoverage.test.ts
     - CLAUDE.md
@@ -62,5 +60,8 @@
     - src/presentation/pages/lessons/LessonBar.vue
     - src/presentation/pages/lessons/LessonSkipDialog.vue
     - src/presentation/pages/lessons/coachTarget.ts
+    - src/presentation/pages/lessons/LessonHintMenu.vue
+    - src/presentation/pages/lessons/lessonTitleFit.ts
+    - src/presentation/pages/lessons/useLessonSkip.ts
   - Removed:
     - src/presentation/pages/lessons/LessonPanel.vue
