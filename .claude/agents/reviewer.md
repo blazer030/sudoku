@@ -25,7 +25,7 @@ commit 範圍）檢查：
    - `isClue` 格不可被 `fill` / `erase` / `toggleNote` 修改。
    - `BoardHistory` 是否在每次 `fill` / `erase` / `toggleNote` **之前**記錄快照，
      undo 後狀態是否完整還原（含 notes）。
-   - `HintTracker`：每局最多 4 次、第 1 次免費，遊戲狀態與統計是否一致。
+   - `HintTracker`：只計算這局用了幾次提示、沒有上限，遊戲狀態與統計是否一致。
    - 序列化（`GameState` / `GameStateConverter`）新增欄位時，舊存檔能否讀回。
    - 存進 IndexedDB 前是否剝除 Vue reactivity（`toRaw` / 結構化複製）。
 5. 型別是否誠實：有無 `any`、不當 `as` 斷言、非空斷言 `!`。
@@ -59,7 +59,7 @@ commit 範圍）檢查：
 **C. 變異清單**（`src/domain/` 或 `src/stores/` 的 medium 以上變更必附，其餘視情況）：
 
 挑數個「看似合理但錯誤」的實作——優先挑規則明訂、但程式碼裡看不出理由的
-地方（例如提示第 1 次免費、快照記錄時機、solver 技巧的排除條件），
+地方（例如快照記錄時機、solver 技巧的排除條件），
 那裡最容易被後人「好心修好」。每則寫：
 
 1. 編號與一句話描述

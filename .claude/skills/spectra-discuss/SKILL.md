@@ -108,7 +108,7 @@ Run this only when the topic introduces a new architectural seam:
 
 - **new module**
 - **new IPC** command or message shape
-- **cross-layer** Rust ↔ Tauri ↔ Svelte flow
+- **cross-layer** flow between `domain/`, `application/`, `infrastructure/` and `presentation/`
 - **new storage abstraction**
 
 If the topic only changes static **UI copy**, visual styling, docs wording, or other non-architectural surfaces, skip the depth check.
