@@ -1535,6 +1535,46 @@ describe("Hidden Pair's practices", () => {
     });
 });
 
+// The owner's design canvas, NakedSubset.dc.html version 2 (2026-12-23): each practice frames the whole house its prompt
+// names, as the cell to remove from lies outside the triple; where to tap is found by reasoning first, so nothing invites a tap
+describe("Naked Subset's practices", () => {
+    const practices = LESSONS.nakedSubset.steps.filter(isPractice);
+
+    it.each([
+        ["follow", "pick", { house: "column", number: 1 }],
+        ["follow", "remove", { house: "column", number: 1 }],
+        ["alone", "pick", { house: "box", number: 9 }],
+        ["alone", "remove", { house: "box", number: 9 }],
+    ] as const)("should frame the house the %s %s practice names, without showing where to tap", (stage, kind, house) => {
+        const step = practices.find(candidate => candidate.stage === stage && candidate.kind === kind);
+
+        expect(step).toBeDefined();
+        expect(sortedCells(step?.marks.framed ?? [])).toEqual(sortedCells(cellsOfHouse(house)));
+        expect(step?.marks.tapHere).toBeUndefined();
+    });
+
+    // Their three cells are what the player is asked to find, so no mark gives them away
+    it.each(["follow", "alone"] as const)("should mark none of the cells the %s practice asks for", (stage) => {
+        const pick = practices.find(step => step.stage === stage && step.kind === "pick");
+
+        expect(pick).toBeDefined();
+        expect(pick?.marks.pattern ?? []).toEqual([]);
+        expect(pick?.marks.targets ?? []).toEqual([]);
+        expect(pick?.marks.lit ?? []).toEqual([]);
+    });
+
+    it("should have 9 steps in the order the owner laid out", () => {
+        const outline = LESSONS.nakedSubset.steps.map(step => (step.kind === "show"
+            ? showStepName(step)?.replace("lessons.content.nakedSubset.", "")
+            : step.kind === "done" ? "done" : `${step.kind} ${step.stage}`));
+
+        expect(outline).toEqual([
+            "threeCells", "taken", "notThree", "quad",
+            "pick follow", "remove follow", "pick alone", "remove alone", "done",
+        ]);
+    });
+});
+
 describe("the Filling in lesson's practices", () => {
     const practices = LESSONS.fillingIn.steps.filter(isPractice);
 
