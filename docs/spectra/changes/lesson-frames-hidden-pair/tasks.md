@@ -31,6 +31,6 @@
 - [x] 3.2 瀏覽器走查（規劃 session） [after: 3.1]：
   - 行為：每一拍的框和 Design Source 表一致；每一拍的對話框都不蓋住這一拍的框，第 7 步的對話框不蓋住第 3 宮；1-1 只亮 2、1-2 只亮 9、1-3 兩個都強調；3-2 的主按鈕是「換你試試」；進度條 8 段。
   - 驗收：dev server 上走過隱性數對每一拍、每個練習的題目、答錯、每層提示、答對；中英文、動態效果開與關、390×844 與 375×667；九種風格都走一遍；Chromium、WebKit、Firefox 都走過；沒有 console 錯誤；截圖回報。有哪一拍蓋住框，就回規劃 session 決定，不自行改擺放規則。
-- [ ] 3.3 部署 NAS 測試站給 owner 試用（規劃 session） [after: 3.2]：
+- [x] 3.3 部署 NAS 測試站給 owner 試用（規劃 session） [after: 3.2]：
   - 行為：NAS 測試站是這個 change 的版本，develop 沒有 push。
   - 驗收：回報 NAS 上版本的 commit 雜湊；owner 試用確認後才勾選。
