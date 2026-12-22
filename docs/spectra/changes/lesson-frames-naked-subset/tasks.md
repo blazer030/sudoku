@@ -38,6 +38,6 @@
     - dev server 上走過這一課每一拍、每個練習的題目、答錯（點空格，並確認有出現答錯的句子）、每層提示、答對；中英文、動態效果開與關、390×844 與 375×667；九種風格都走一遍；Chromium、WebKit、Firefox 都走過；沒有 console 錯誤。
     - Android 模擬器上用 debug APK 走過整課，iOS 模擬器的 Safari 走過整課；回報寫明裝置、系統版本，以及沒測到的部分。
     - 截圖回報。有哪一拍蓋住框，就回規劃 session 決定，不自行改擺放規則。
-- [ ] 3.3 部署 NAS 測試站給 owner 試用（規劃 session） [after: 3.2]：
+- [x] 3.3 部署 NAS 測試站給 owner 試用（規劃 session） [after: 3.2]：
   - 行為：NAS 測試站是這個 change 的版本，develop 沒有 push。
   - 驗收：回報 NAS 上版本的 commit 雜湊；owner 試用確認後才勾選。
