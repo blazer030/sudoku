@@ -14,7 +14,7 @@
 
 ## 2. 練習框住題目講的範圍
 
-- [ ] 2.1 實作「Naked Pair is told as the owner laid it out」的練習部分（design：練習框住題目講的欄、宮，不放點擊提示） [after: 1.1]：
+- [x] 2.1 實作「Naked Pair is told as the owner laid it out」的練習部分（design：練習框住題目講的欄、宮，不放點擊提示） [after: 1.1]：
   - 行為：四個練習各框住題目講的範圍（第 8 欄、第 8 欄、第 2 宮、第 2 宮），沒有點擊提示；盤面、題目、提示不變；整課是 9 步。
   - 四個練習的基本標示加 `framed`，不加 `tapHere`。
   - 驗收：

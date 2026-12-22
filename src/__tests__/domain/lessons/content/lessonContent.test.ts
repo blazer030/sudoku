@@ -1313,6 +1313,46 @@ describe("Claiming's practices", () => {
     });
 });
 
+// The owner's design canvas, NakedPair.dc.html version 2 (2026-12-22): each practice frames what its prompt names, and
+// where to tap is found by reasoning first, so nothing invites a tap
+describe("Naked Pair's practices", () => {
+    const practices = LESSONS.nakedPair.steps.filter(isPractice);
+
+    it.each([
+        ["follow", "pick", { house: "column", number: 8 }],
+        ["follow", "remove", { house: "column", number: 8 }],
+        ["alone", "pick", { house: "box", number: 2 }],
+        ["alone", "remove", { house: "box", number: 2 }],
+    ] as const)("should frame the house the %s %s practice names, without showing where to tap", (stage, kind, house) => {
+        const step = practices.find(candidate => candidate.stage === stage && candidate.kind === kind);
+
+        expect(step).toBeDefined();
+        expect(sortedCells(step?.marks.framed ?? [])).toEqual(sortedCells(cellsOfHouse(house)));
+        expect(step?.marks.tapHere).toBeUndefined();
+    });
+
+    // Its two cells are what the player is asked to find, so no mark gives them away
+    it("should mark neither cell the first practice asks for", () => {
+        const pick = practices.find(step => step.stage === "follow" && step.kind === "pick");
+
+        expect(pick).toBeDefined();
+        expect(pick?.marks.pattern ?? []).toEqual([]);
+        expect(pick?.marks.targets ?? []).toEqual([]);
+        expect(pick?.marks.lit ?? []).toEqual([]);
+    });
+
+    it("should have 9 steps in the order the owner laid out", () => {
+        const outline = LESSONS.nakedPair.steps.map(step => (step.kind === "show"
+            ? showStepName(step)?.replace("lessons.content.nakedPair.", "")
+            : step.kind === "done" ? "done" : `${step.kind} ${step.stage}`));
+
+        expect(outline).toEqual([
+            "lookAtRow", "taken", "notSame", "anyHouse",
+            "pick follow", "remove follow", "pick alone", "remove alone", "done",
+        ]);
+    });
+});
+
 describe("the Filling in lesson's practices", () => {
     const practices = LESSONS.fillingIn.steps.filter(isPractice);
 
