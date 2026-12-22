@@ -402,45 +402,42 @@ const HIDDEN_PAIR: Lesson = {
             kind: "show",
             stage: "explain",
             board: HIDDEN_PAIR_SHOW_BOARD,
-            marks: { range: rowOf(9), noteDigit: 2, dimOthers: true },
-            textKey: key("hiddenPair", "firstDigit"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: HIDDEN_PAIR_SHOW_BOARD,
-            marks: { range: rowOf(9), noteDigit: 9, dimOthers: true },
-            textKey: key("hiddenPair", "secondDigit"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: HIDDEN_PAIR_SHOW_BOARD,
-            marks: { range: rowOf(9), pattern: HIDDEN_PAIR_SHOW_PATTERN, emphasized: [2, 9], dimOthers: true },
-            textKey: key("hiddenPair", "onlyPlaces"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: HIDDEN_PAIR_SHOW_BOARD,
-            marks: { range: rowOf(9), pattern: HIDDEN_PAIR_SHOW_PATTERN, emphasized: [2, 9], dimOthers: true },
-            textKey: key("hiddenPair", "noRoom"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: HIDDEN_PAIR_SHOW_BOARD,
-            marks: {
-                range: rowOf(9),
-                pattern: HIDDEN_PAIR_SHOW_PATTERN,
-                emphasized: [2, 9],
-                dimOthers: true,
-            },
+            marks: { range: rowOf(9), dimOthers: true },
             beats: [
-                beat(key("hiddenPair", "removeBeat1"), [9, 8], { eliminated: [removal(9, 8, 4)] }),
-                beat(key("hiddenPair", "removeBeat2"), [9, 8], {}),
+                beat(key("hiddenPair", "lookAtDigitBeat1"), [9, 6], { noteDigit: 2, framed: HIDDEN_PAIR_SHOW_PATTERN }),
+                beat(key("hiddenPair", "lookAtDigitBeat2"), [9, 8], { noteDigit: 9, framed: HIDDEN_PAIR_SHOW_PATTERN }),
+                // Both digits together: an undefined digit clears the 9 the beat before left undimmed
+                beat(key("hiddenPair", "lookAtDigitBeat3"), [9, 8], {
+                    noteDigit: undefined,
+                    pattern: HIDDEN_PAIR_SHOW_PATTERN,
+                    emphasized: [2, 9],
+                    framed: HIDDEN_PAIR_SHOW_PATTERN,
+                }),
+            ],
+        },
+        {
+            kind: "show",
+            stage: "explain",
+            board: HIDDEN_PAIR_SHOW_BOARD,
+            marks: { range: rowOf(9), pattern: HIDDEN_PAIR_SHOW_PATTERN, emphasized: [2, 9], dimOthers: true },
+            beats: [
+                beat(key("hiddenPair", "takenBeat1"), [9, 8], { framed: HIDDEN_PAIR_SHOW_PATTERN }),
+                beat(key("hiddenPair", "takenBeat2"), [9, 8], { eliminated: [removal(9, 8, 4)], framed: [at(9, 8)] }),
+                beat(key("hiddenPair", "takenBeat3"), [9, 8], { framed: HIDDEN_PAIR_SHOW_PATTERN }),
+                beat(key("hiddenPair", "takenBeat4"), [9, 8], { framed: HIDDEN_PAIR_SHOW_PATTERN }),
             ],
             technique: "hiddenPair",
+        },
+        // Two digits each in only two cells of row 9, but not the same two: no pattern, as they are no pair
+        {
+            kind: "show",
+            stage: "explain",
+            board: HIDDEN_PAIR_SHOW_BOARD,
+            marks: { range: rowOf(9), dimOthers: true },
+            beats: [
+                beat(key("hiddenPair", "notSameBeat1"), [9, 3], { noteDigit: 1, framed: cells([9, 3], [9, 7]) }),
+                beat(key("hiddenPair", "notSameBeat2"), [9, 2], { noteDigit: 8, framed: cells([9, 2], [9, 3]) }),
+            ],
         },
         {
             kind: "pick",

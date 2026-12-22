@@ -798,7 +798,7 @@ describe("steps that light up in beats", () => {
     };
 
     // Rules and Filling in keep whole sentences; beats are where the owner chose them, and Hidden Single, Naked Single,
-    // Pointing, Claiming and Naked Pair were laid out again beat by beat on the design canvas
+    // Pointing, Claiming, Naked Pair and Hidden Pair were laid out again beat by beat on the design canvas
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
         const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
@@ -806,6 +806,7 @@ describe("steps that light up in beats", () => {
         const POINTING = ["lookAtBox", "lineTaken", "notOneLine"];
         const CLAIMING = ["lookAtLine", "boxTaken", "notOneBox"];
         const NAKED_PAIR = ["lookAtRow", "taken", "notSame", "anyHouse"];
+        const HIDDEN_PAIR = ["lookAtDigit", "taken", "notSame"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
             .map(step => showStepName(step)?.replace("lessons.content.", "")));
@@ -818,6 +819,7 @@ describe("steps that light up in beats", () => {
             ...POINTING.map(name => `pointing.${name}`),
             ...CLAIMING.map(name => `claiming.${name}`),
             ...NAKED_PAIR.map(name => `nakedPair.${name}`),
+            ...HIDDEN_PAIR.map(name => `hiddenPair.${name}`),
         ].sort());
     });
 
@@ -879,6 +881,7 @@ describe("steps that frame where each beat looks", () => {
         pointing: ["lookAtBox", "lineTaken", "notOneLine"],
         claiming: ["lookAtLine", "boxTaken", "notOneBox"],
         nakedPair: ["lookAtRow", "taken", "notSame", "anyHouse"],
+        hiddenPair: ["lookAtDigit", "taken", "notSame"],
     } as const;
     const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
         const step = LESSONS[lessonId as keyof typeof FRAMED_STEPS].steps.find(candidate => showStepName(candidate) === `lessons.content.${lessonId}.${name}`);
@@ -1170,6 +1173,68 @@ describe("steps that frame where each beat looks", () => {
         expect(boxNumber(boxFirst)).toBe(boxNumber(boxSecond));
         expect(boxFirst.row).not.toBe(boxSecond.row);
         expect(boxFirst.column).not.toBe(boxSecond.column);
+    });
+
+    const hiddenPairStep = (name: string): ShowStep => {
+        const step = LESSONS.hiddenPair.steps.find(candidate => showStepName(candidate) === `lessons.content.hiddenPair.${name}`);
+        if (step?.kind !== "show") throw new Error(`No step ${name}`);
+        return step;
+    };
+    const HIDDEN_ROW_NINE_PAIR = row(9, [6, 8]);
+    const ROW_NINE_FOUR = { cell: { row: 8, column: 7 }, digit: 4 };
+
+    // The owner's design canvas, HiddenPair.dc.html version 2 (2026-12-23)
+    it.each([
+        ["lookAtDigit", 1, [], [], 2, [], HIDDEN_ROW_NINE_PAIR, at(9, 6), "lookAtDigitBeat1"],
+        ["lookAtDigit", 2, [], [], 9, [], HIDDEN_ROW_NINE_PAIR, at(9, 8), "lookAtDigitBeat2"],
+        ["lookAtDigit", 3, HIDDEN_ROW_NINE_PAIR, [], undefined, [2, 9], HIDDEN_ROW_NINE_PAIR, at(9, 8), "lookAtDigitBeat3"],
+        ["taken", 1, HIDDEN_ROW_NINE_PAIR, [], undefined, [2, 9], HIDDEN_ROW_NINE_PAIR, at(9, 8), "takenBeat1"],
+        ["taken", 2, HIDDEN_ROW_NINE_PAIR, [ROW_NINE_FOUR], undefined, [2, 9], at(9, 8), at(9, 8), "takenBeat2"],
+        ["taken", 3, HIDDEN_ROW_NINE_PAIR, [ROW_NINE_FOUR], undefined, [2, 9], HIDDEN_ROW_NINE_PAIR, at(9, 8), "takenBeat3"],
+        ["taken", 4, HIDDEN_ROW_NINE_PAIR, [ROW_NINE_FOUR], undefined, [2, 9], HIDDEN_ROW_NINE_PAIR, at(9, 8), "takenBeat4"],
+        ["notSame", 1, [], [], 1, [], row(9, [3, 7]), at(9, 3), "notSameBeat1"],
+        ["notSame", 2, [], [], 8, [], row(9, [2, 3]), at(9, 2), "notSameBeat2"],
+    ] as const)("should tell, colour, mark and frame Hidden Pair's %s beat %i as the canvas has it, the bubble at its cell", (name, beat, pattern, removed, noteDigit, emphasized, framed, points, textKey) => {
+        const step = hiddenPairStep(name);
+        const marks = marksWithBeats(step, beat);
+
+        expect(sorted(marks.range), "range").toEqual(row(9));
+        expect(sorted(marks.pattern), "pattern").toEqual(sorted(pattern));
+        expect(marks.eliminated ?? [], "removed").toEqual(removed);
+        expect(marks.noteDigit, "undimmed digit").toBe(noteDigit);
+        expect(sortedDigits(marks.emphasized ?? []), "emphasized").toEqual(emphasized);
+        expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
+        expect(marks.dimOthers, "dimmed").toBe(true);
+        expect(boardBeats(step)[beat - 1]?.points, "bubble").toEqual(points[0]);
+        // The beats' order, so the name cannot come before the removal; the sentences themselves are not pinned
+        expect(step.beats?.[beat - 1]?.textKey, "words").toBe(`lessons.content.hiddenPair.${textKey}`);
+    });
+
+    it.each([["lookAtDigit", 3], ["taken", 4], ["notSame", 2]] as const)("should tell Hidden Pair's %s in %i beats", (name, count) => {
+        expect(hiddenPairStep(name).beats).toHaveLength(count);
+    });
+
+    // The name comes once the removal is on the board, as in the lessons laid out before it
+    it("should name the hidden pair on the step that removes the candidate", () => {
+        expect(hiddenPairStep("taken").technique).toBe("hiddenPair");
+    });
+
+    // The counter-example: two digits each in only two cells of row 9, but not the same two
+    it.each([[1, 1], [2, 8]] as const)("should frame on Hidden Pair's notSame beat %i the two cells of row 9 where %i is a candidate", (beat, digit) => {
+        const step = hiddenPairStep("notSame");
+        const places = (candidate: number) => row(9).filter(cell => boardState(step.board).candidatesOf(cell.row, cell.column).includes(candidate));
+
+        expect(places(digit)).toHaveLength(2);
+        expect(sorted(marksWithBeats(step, beat).framed)).toEqual(places(digit));
+    });
+
+    it("should show in notSame two digits of row 9 that are no pair", () => {
+        const step = hiddenPairStep("notSame");
+        const places = (candidate: number) => row(9).filter(cell => boardState(step.board).candidatesOf(cell.row, cell.column).includes(candidate));
+
+        expect(places(1)).toHaveLength(2);
+        expect(places(8)).toHaveLength(2);
+        expect(places(1)).not.toEqual(places(8));
     });
 
     // The bubble points into the frame its beat draws

@@ -4,8 +4,8 @@ import type { StepMarks } from "@/domain/lessons/Lesson";
 /**
  * The marks of the steps that light up in beats, as each step showed them before it had beats (2026-11-13),
  * keyed `<lesson>.<step>`. A step's base marks with every beat added must show the same board. Hidden Single, Naked
- * Single, Pointing, Claiming and Naked Pair are not here: the owner laid them out again step by step, beat by beat, so
- * their pictures changed on purpose.
+ * Single, Pointing, Claiming, Naked Pair and Hidden Pair are not here: the owner laid them out again step by step, beat
+ * by beat, so their pictures changed on purpose.
  */
 export const MARKS_BEFORE_BEATS: Readonly<Record<string, StepMarks>> = {
     "nakedSubset.threeCells": {
@@ -125,13 +125,6 @@ export const MARKS_BEFORE_BEATS: Readonly<Record<string, StepMarks>> = {
         lit: cells([2, 5], [7, 1]),
         links: [link([2, 5], [2, 7], 6), link([2, 7], [3, 9], 9), link([3, 9], [5, 9], 6), link([5, 9], [7, 9], 5), link([7, 9], [7, 1], 2)],
         emphasized: [9],
-    },
-    "hiddenPair.remove": {
-        range: cells([9, 1], [9, 2], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7], [9, 8], [9, 9]),
-        pattern: cells([9, 6], [9, 8]),
-        emphasized: [2, 9],
-        eliminated: [removal(9, 8, 4)],
-        dimOthers: true,
     },
     "nakedSubset.remove": {
         range: cells([1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9]),
