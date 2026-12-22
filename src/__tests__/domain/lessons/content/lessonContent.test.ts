@@ -1110,17 +1110,17 @@ describe("steps that frame where each beat looks", () => {
 
     // The owner's design canvas, NakedPair.dc.html version 2 (2026-12-22)
     it.each([
-        ["lookAtRow", 1, row(9), [], [], [5, 6], row(9), at(9, 5)],
-        ["lookAtRow", 2, row(9), at(9, 2), [], [5, 6], at(9, 2), at(9, 2)],
-        ["lookAtRow", 3, row(9), ROW_NINE_PAIR, [], [5, 6], ROW_NINE_PAIR, at(9, 8)],
-        ["taken", 1, row(9), ROW_NINE_PAIR, [], [5, 6], row(9), at(9, 5)],
-        ["taken", 2, row(9), ROW_NINE_PAIR, [ROW_NINE_FIVE], [5, 6], at(9, 7), at(9, 7)],
-        ["taken", 3, row(9), ROW_NINE_PAIR, [ROW_NINE_FIVE], [5, 6], ROW_NINE_PAIR, at(9, 8)],
-        ["notSame", 1, row(1), at(1, 7), [], [5, 6, 7], at(1, 7), at(1, 7)],
-        ["notSame", 2, row(1), row(1, [7, 9]), [], [5, 6, 7], at(1, 9), at(1, 9)],
-        ["anyHouse", 1, column(4), COLUMN_FOUR_PAIR, [], [1, 7], COLUMN_FOUR_PAIR, at(8, 4)],
-        ["anyHouse", 2, box(1), [...COLUMN_FOUR_PAIR, ...BOX_ONE_PAIR], [], [1, 2, 5, 7], BOX_ONE_PAIR, at(3, 1)],
-    ] as const)("should colour, mark and frame Naked Pair's %s beat %i as the canvas has it, the bubble at its cell", (name, beat, range, pattern, removed, emphasized, framed, points) => {
+        ["lookAtRow", 1, row(9), [], [], [5, 6], row(9), at(9, 5), "lookAtRowBeat1"],
+        ["lookAtRow", 2, row(9), at(9, 2), [], [5, 6], at(9, 2), at(9, 2), "lookAtRowBeat2"],
+        ["lookAtRow", 3, row(9), ROW_NINE_PAIR, [], [5, 6], ROW_NINE_PAIR, at(9, 8), "lookAtRowBeat3"],
+        ["taken", 1, row(9), ROW_NINE_PAIR, [], [5, 6], row(9), at(9, 5), "takenBeat1"],
+        ["taken", 2, row(9), ROW_NINE_PAIR, [ROW_NINE_FIVE], [5, 6], at(9, 7), at(9, 7), "takenBeat2"],
+        ["taken", 3, row(9), ROW_NINE_PAIR, [ROW_NINE_FIVE], [5, 6], ROW_NINE_PAIR, at(9, 8), "takenBeat3"],
+        ["notSame", 1, row(1), at(1, 7), [], [5, 6, 7], at(1, 7), at(1, 7), "notSameBeat1"],
+        ["notSame", 2, row(1), row(1, [7, 9]), [], [5, 6, 7], at(1, 9), at(1, 9), "notSameBeat2"],
+        ["anyHouse", 1, column(4), COLUMN_FOUR_PAIR, [], [1, 7], COLUMN_FOUR_PAIR, at(8, 4), "anyHouseBeat1"],
+        ["anyHouse", 2, box(1), [...COLUMN_FOUR_PAIR, ...BOX_ONE_PAIR], [], [1, 2, 5, 7], BOX_ONE_PAIR, at(3, 1), "anyHouseBeat2"],
+    ] as const)("should tell, colour, mark and frame Naked Pair's %s beat %i as the canvas has it, the bubble at its cell", (name, beat, range, pattern, removed, emphasized, framed, points, textKey) => {
         const step = nakedPairStep(name);
         const marks = marksWithBeats(step, beat);
 
@@ -1131,6 +1131,8 @@ describe("steps that frame where each beat looks", () => {
         expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
         expect(marks.dimOthers, "dimmed").toBe(true);
         expect(boardBeats(step)[beat - 1]?.points, "bubble").toEqual(points[0]);
+        // The beats' order, so the name cannot come before the removal; the sentences themselves are not pinned
+        expect(step.beats?.[beat - 1]?.textKey, "words").toBe(`lessons.content.nakedPair.${textKey}`);
     });
 
     it.each([["lookAtRow", 3], ["taken", 3], ["notSame", 2], ["anyHouse", 2]] as const)("should tell Naked Pair's %s in %i beats", (name, count) => {
