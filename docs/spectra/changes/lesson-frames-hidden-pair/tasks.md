@@ -1,10 +1,10 @@
 ## 1. 講解照畫布重排
 
-- [ ] 1.1 釘住「一拍明寫 undefined 就清掉前一拍只亮的數字」（design：同一步裡換「只亮的數字」，用一拍的 noteDigit 取代前一拍的）：
+- [x] 1.1 釘住「一拍明寫 undefined 就清掉前一拍只亮的數字」（design：同一步裡換「只亮的數字」，用一拍的 noteDigit 取代前一拍的）：
   - 行為：`addBeat` 的現有行為有說明也有測試；App 的畫面不變。
   - src/domain/lessons/Lesson.ts 的 `StepMarks.noteDigit` 註解寫明這個用法。
   - 驗收：`stepMarks.test.ts` 新增測試：後一拍的 `noteDigit` 取代前一拍的；明寫 `undefined` 會清掉；沒寫會留著。這是釘住既有行為，測試一寫就會通過，暫時改壞 `mergeMarks` 確認抓得到再還原。單獨 commit。
-- [ ] 1.2 實作「Hidden Pair is told as the owner laid it out」的講解部分，以及「Arguments light up a beat at a time, each told beside its cell」的分拍名單（design：隱性數對和前面五課一樣，算 owner 重排過的課；例題盤面不換，反例用同一列的 1 和 8） [after: 1.1]：
+- [x] 1.2 實作「Hidden Pair is told as the owner laid it out」的講解部分，以及「Arguments light up a beat at a time, each told beside its cell」的分拍名單（design：隱性數對和前面五課一樣，算 owner 重排過的課；例題盤面不換，反例用同一列的 1 和 8） [after: 1.1]：
   - 行為：隱性數對的講解變成三步九拍（`lookAtDigit` 三拍、`taken` 四拍、`notSame` 兩拍）；每拍的圖樣、刪去、只亮或強調的數字、框、對話框指向照 design 的 Design Source 表。
   - 改 `HIDDEN_PAIR`（src/domain/lessons/content/medium.ts）：舊的 `firstDigit`、`secondDigit`、`onlyPlaces` 併成 `lookAtDigit`；舊的 `noRoom`、`remove` 併成 `taken`（`technique: "hiddenPair"` 在這一步）；新增 `notSame`。`HIDDEN_PAIR_SHOW_BOARD` 不動。
   - 中英文新增 `lookAtDigitBeat1`–`3`、`takenBeat1`–`4`、`notSameBeat1`–`2`，刪掉 `firstDigit`、`secondDigit`、`onlyPlaces`、`noRoom`、`removeBeat1`、`removeBeat2`（句子照 design 的資料形狀，中文一字不改）。
@@ -17,7 +17,7 @@
 
 ## 2. 練習的框與題目
 
-- [ ] 2.1 實作「Hidden Pair is told as the owner laid it out」的練習部分（design：練習的框：找數對框欄或宮，刪候選數看對話框會不會擋住；欄和宮在題目前各加一句，不加示範步） [after: 1.2]：
+- [x] 2.1 實作「Hidden Pair is told as the owner laid it out」的練習部分（design：練習的框：找數對框欄或宮，刪候選數看對話框會不會擋住；欄和宮在題目前各加一句，不加示範步） [after: 1.2]：
   - 行為：四個練習依序框第 7 欄、(2,7) 與 (7,7) 兩格、第 3 宮、第 3 宮，沒有點擊提示；兩個找數對的題目前各多一句；盤面、提示、答對答錯的句子不變；第 7 步的 `range` 照舊不設；整課是 8 步。
   - 驗收：
     - `lessonContent.test.ts` 新增測試：四個練習的框照規格的範例表、`tapHere` 未設定；兩個找數對的練習不標出要找的兩格；步驟順序是 `lookAtDigit`、`taken`、`notSame`、pick follow、remove follow、pick alone、remove alone、done（先失敗後通過）。
@@ -25,7 +25,7 @@
 
 ## 3. 收尾
 
-- [ ] 3.1 全部檢查（開發 session） [after: 2.1]：
+- [x] 3.1 全部檢查（開發 session） [after: 2.1]：
   - 行為：這個 change 的每個 commit 都是全綠的，develop 上沒有 push。
   - 驗收：`npx vitest run`、`npx vue-tsc --noEmit`、`npm run lint` 全綠；`spectra validate lesson-frames-hidden-pair` 通過；回報 commit 雜湊。
 - [ ] 3.2 瀏覽器走查（規劃 session） [after: 3.1]：
