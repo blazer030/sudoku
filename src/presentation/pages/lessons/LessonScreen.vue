@@ -1,7 +1,7 @@
 <template>
     <div
         ref="screen"
-        class="relative flex flex-col gap-(--game-page-gap) h-full overflow-hidden pt-(--game-page-top) pb-(--game-page-bottom) px-5 bg-background"
+        class="relative flex flex-col gap-(--game-page-gap) h-full overflow-hidden pt-(--game-page-top) pb-(--game-page-bottom) px-5 bg-background touch-manipulation"
         :data-scene="session.settingsScene.value === null ? undefined : 'settings'"
         :style="keepsControlsPlace ? CONTROLS_PLACE_STYLE : undefined"
         data-skin="page"

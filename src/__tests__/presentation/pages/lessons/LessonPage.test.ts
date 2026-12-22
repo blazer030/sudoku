@@ -97,6 +97,15 @@ describe("LessonPage", () => {
         });
     });
 
+    // Quick taps on two cells must stay two taps: Safari zooms the page on a double tap it is not told to leave alone
+    it("should hold the lesson's board where a double tap never zooms the page", async () => {
+        const { wrapper } = await mountPage(["/lessons", "/lessons/nakedSubset"]);
+
+        const cell = wrapper.get("[data-testid='lesson-cell-0-0']").element;
+
+        expect(cell.closest(".touch-manipulation")).not.toBeNull();
+    });
+
     it("should replace this entry with the next lesson, so Back from it goes to the list", async () => {
         const { wrapper, router } = await mountPage(["/lessons", "/lessons/rules"]);
 

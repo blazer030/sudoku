@@ -193,6 +193,12 @@ describe("LessonScreen", () => {
         expect(explanation(wrapper)).toContain(nameOf("rules"));
     });
 
+    it("should mark the screen so a double tap never zooms it", () => {
+        const wrapper = mountScreen();
+
+        expect(wrapper.get("[data-testid='lesson-screen']").classes()).toContain("touch-manipulation");
+    });
+
     it("should move through the explanation step by step", async () => {
         const wrapper = mountScreen();
 
