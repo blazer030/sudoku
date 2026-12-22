@@ -198,7 +198,7 @@ Where to capture:
 
 | Insight Type | Where to Capture |
 | --- | --- |
-| New requirement discovered | `docs/spectra/specs/<capability>/spec.md` |
+| New requirement discovered | `docs/spectra/changes/<name>/specs/<capability>/spec.md` |
 | Design decision made | `docs/spectra/changes/<name>/design.md` |
 | Scope changed | `docs/spectra/changes/<name>/proposal.md` |
 | New work identified | `docs/spectra/changes/<name>/tasks.md` |

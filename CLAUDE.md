@@ -68,7 +68,7 @@ IMPORTANT: Domain layer must never import from `presentation/`, `stores/`, or `a
 
 ## Specs & Plans
 
-Spectra's workflow takes the place of `~/.claude/CLAUDE.md`'s 開發方法 and of Superpowers' planning, TDD and debugging skills here.
+Spectra's workflow takes the place of `~/.claude/CLAUDE.md`'s 開發方法 and of Superpowers' brainstorming, planning, TDD and debugging skills here. Two rules of 開發方法 still hold: a defect fix comes with two tests, each failing first (one at the API level, one minimal reproduction), and structural and behavioural changes go in separate commits.
 
 ## Release
 
