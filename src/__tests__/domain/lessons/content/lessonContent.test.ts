@@ -807,7 +807,7 @@ describe("steps that light up in beats", () => {
         const CLAIMING = ["lookAtLine", "boxTaken", "notOneBox"];
         const NAKED_PAIR = ["lookAtRow", "taken", "notSame", "anyHouse"];
         const HIDDEN_PAIR = ["lookAtDigit", "taken", "notSame"];
-        const NAKED_SUBSET = ["threeCells", "taken", "notThree"];
+        const NAKED_SUBSET = ["threeCells", "taken", "notThree", "quad"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
             .map(step => showStepName(step)?.replace("lessons.content.", "")));
@@ -884,7 +884,7 @@ describe("steps that frame where each beat looks", () => {
         claiming: ["lookAtLine", "boxTaken", "notOneBox"],
         nakedPair: ["lookAtRow", "taken", "notSame", "anyHouse"],
         hiddenPair: ["lookAtDigit", "taken", "notSame"],
-        nakedSubset: ["threeCells", "taken", "notThree"],
+        nakedSubset: ["threeCells", "taken", "notThree", "quad"],
     } as const;
     const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
         const step = LESSONS[lessonId as keyof typeof FRAMED_STEPS].steps.find(candidate => showStepName(candidate) === `lessons.content.${lessonId}.${name}`);
@@ -1250,6 +1250,8 @@ describe("steps that frame where each beat looks", () => {
     const ROW_ONE_TRIPLE = row(1, [3, 4, 9]);
     const ROW_ONE_ONE = { cell: { row: 0, column: 6 }, digit: 1 };
     const ROW_TWO_THREE = row(2, [6, 7, 8]);
+    const ROW_FOUR_QUAD = row(4, [1, 2, 3, 6]);
+    const ROW_FOUR_NINE = { cell: { row: 3, column: 8 }, digit: 9 };
 
     // The owner's design canvas, NakedSubset.dc.html version 2 (2026-12-23)
     it.each([
@@ -1262,6 +1264,10 @@ describe("steps that frame where each beat looks", () => {
         ["taken", 3, row(1), ROW_ONE_TRIPLE, [ROW_ONE_ONE], [1, 7, 8], ROW_ONE_TRIPLE, at(1, 4), "takenBeat3"],
         ["notThree", 1, row(2), [], [], [], ROW_TWO_THREE, at(2, 7), "notThreeBeat1"],
         ["notThree", 2, row(2), [], [], [], ROW_TWO_THREE, at(2, 7), "notThreeBeat2"],
+        ["quad", 1, row(4), row(4, [1, 2, 3]), [], [6, 7, 8, 9], row(4, [1, 2, 3]), at(4, 2), "quadBeat1"],
+        ["quad", 2, row(4), ROW_FOUR_QUAD, [], [6, 7, 8, 9], ROW_FOUR_QUAD, at(4, 6), "quadBeat2"],
+        ["quad", 3, row(4), ROW_FOUR_QUAD, [ROW_FOUR_NINE], [6, 7, 8, 9], at(4, 9), at(4, 9), "quadBeat3"],
+        ["quad", 4, row(4), ROW_FOUR_QUAD, [ROW_FOUR_NINE], [6, 7, 8, 9], ROW_FOUR_QUAD, at(4, 2), "quadBeat4"],
     ] as const)("should tell, colour, mark and frame Naked Subset's %s beat %i as the canvas has it, the bubble at its cell", (name, beat, range, pattern, removed, emphasized, framed, points, textKey) => {
         const step = nakedSubsetStep(name);
         const marks = marksWithBeats(step, beat);
@@ -1277,19 +1283,25 @@ describe("steps that frame where each beat looks", () => {
         expect(step.beats?.[beat - 1]?.textKey, "words").toBe(`lessons.content.nakedSubset.${textKey}`);
     });
 
-    it.each([["threeCells", 4], ["taken", 3], ["notThree", 2]] as const)("should tell Naked Subset's %s in %i beats", (name, count) => {
+    it.each([["threeCells", 4], ["taken", 3], ["notThree", 2], ["quad", 4]] as const)("should tell Naked Subset's %s in %i beats", (name, count) => {
         expect(nakedSubsetStep(name).beats).toHaveLength(count);
     });
 
     // The name comes once the removal is on the board, as in the lessons laid out before it
-    it("should name the naked triple on the step that removes the candidate", () => {
-        expect(nakedSubsetStep("taken").technique).toBe("nakedTriple");
+    it.each([["taken", "nakedTriple"], ["quad", "nakedQuad"]] as const)("should name Naked Subset's technique on %s, the step that removes the candidate", (name, technique) => {
+        expect(nakedSubsetStep(name).technique).toBe(technique);
     });
 
     it("should show three cells of row 1 that hold exactly three digits between them", () => {
         const step = nakedSubsetStep("threeCells");
 
         expect(digitsIn(step, fullMarks(step).pattern ?? [])).toEqual([1, 7, 8]);
+    });
+
+    it("should show four cells of row 4 that hold exactly four digits between them", () => {
+        const step = nakedSubsetStep("quad");
+
+        expect(digitsIn(step, fullMarks(step).pattern ?? [])).toEqual([6, 7, 8, 9]);
     });
 
     // The counter-example: three cells side by side that look like a triple, but hold four digits

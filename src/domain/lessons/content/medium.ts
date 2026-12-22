@@ -567,27 +567,21 @@ const NAKED_SUBSET: Lesson = {
                 beat(key("nakedSubset", "notThreeBeat2"), [2, 7], { framed: cells([2, 6], [2, 7], [2, 8]) }),
             ],
         },
+        // A new board, which the first beat says, as the whole board and its range change at once
         {
             kind: "show",
             stage: "explain",
             board: NAKED_QUAD_SHOW_BOARD,
             marks: { range: rowOf(4), emphasized: [6, 7, 8, 9], dimOthers: true },
             beats: [
-                beat(key("nakedSubset", "quadBeat1"), [4, 2], { pattern: cells([4, 1], [4, 2], [4, 3]) }),
-                beat(key("nakedSubset", "quadBeat2"), [4, 6], { pattern: [at(4, 6)] }),
+                beat(key("nakedSubset", "quadBeat1"), [4, 2], {
+                    pattern: cells([4, 1], [4, 2], [4, 3]),
+                    framed: cells([4, 1], [4, 2], [4, 3]),
+                }),
+                beat(key("nakedSubset", "quadBeat2"), [4, 6], { pattern: [at(4, 6)], framed: NAKED_QUAD_SHOW_PATTERN }),
+                beat(key("nakedSubset", "quadBeat3"), [4, 9], { eliminated: [removal(4, 9, 9)], framed: [at(4, 9)] }),
+                beat(key("nakedSubset", "quadBeat4"), [4, 2], { framed: NAKED_QUAD_SHOW_PATTERN }),
             ],
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: NAKED_QUAD_SHOW_BOARD,
-            marks: {
-                range: rowOf(4),
-                pattern: NAKED_QUAD_SHOW_PATTERN,
-                emphasized: [6, 7, 8, 9],
-                dimOthers: true,
-            },
-            beats: [beat(key("nakedSubset", "quadRemoveBeat1"), [4, 9], { eliminated: [removal(4, 9, 9)] })],
             technique: "nakedQuad",
         },
         {
