@@ -1,6 +1,6 @@
 ## 1. 講解照畫布重排
 
-- [ ] 1.1 實作「Naked Pair is told as the owner laid it out」的講解部分，以及「Arguments light up a beat at a time, each told beside its cell」的分拍名單（design：顯性數對和前面四課一樣，算 owner 重排過的課；例題盤面不換，第 9 列的數對留在最下面；反例和「欄、宮也算」用同一個例題盤面上現成的格子；步驟的基本標示放整步共用的，拍只加這一拍新的）：
+- [x] 1.1 實作「Naked Pair is told as the owner laid it out」的講解部分，以及「Arguments light up a beat at a time, each told beside its cell」的分拍名單（design：顯性數對和前面四課一樣，算 owner 重排過的課；例題盤面不換，第 9 列的數對留在最下面；反例和「欄、宮也算」用同一個例題盤面上現成的格子；步驟的基本標示放整步共用的，拍只加這一拍新的）：
   - 行為：顯性數對的講解變成四步十拍（`lookAtRow` 三拍、`taken` 三拍、`notSame` 兩拍、`anyHouse` 兩拍）；每拍的範圍、圖樣、刪去、強調的數字、框、對話框指向照 design 的 Design Source 表；`anyHouse` 的兩拍各自換範圍（第 4 欄、第 1 宮）。
   - 改 `NAKED_PAIR`（src/domain/lessons/content/medium.ts）：舊的 `sameTwo`、`oneEach` 併成 `lookAtRow`；舊的 `othersCannot`、`remove` 併成 `taken`（`technique: "nakedPair"` 在這一步）；新增 `notSame`、`anyHouse`。`NAKED_PAIR_SHOW_BOARD` 不動。
   - 中英文新增 `lookAtRowBeat1`–`3`、`takenBeat1`–`3`、`notSameBeat1`–`2`、`anyHouseBeat1`–`2`，刪掉 `sameTwoBeat1`、`sameTwoBeat2`、`oneEach`、`othersCannot`、`removeBeat1`（句子照 design 的資料形狀，中文一字不改）。

@@ -251,6 +251,9 @@ const NAKED_PAIR_FOLLOW_BOARD = candidateBoard("89645320025391760017462859351924
 const NAKED_PAIR_ALONE_BOARD = candidateBoard("095437620037060094046900730982076340573204069461093072714328956358649217629751483");
 
 const NAKED_PAIR_SHOW_PATTERN = cells([9, 2], [9, 8]);
+// Two more pairs on the same board, for "a column or a box counts too"
+const NAKED_PAIR_COLUMN_PAIR = cells([8, 4], [9, 4]);
+const NAKED_PAIR_BOX_PAIR = cells([1, 2], [3, 1]);
 const NAKED_PAIR_FOLLOW_PATTERN = cells([1, 8], [8, 8]);
 const NAKED_PAIR_ALONE_PATTERN = cells([2, 6], [3, 6]);
 
@@ -261,38 +264,53 @@ const NAKED_PAIR: Lesson = {
             kind: "show",
             stage: "explain",
             board: NAKED_PAIR_SHOW_BOARD,
-            marks: { emphasized: [5, 6], dimOthers: true },
+            marks: { range: rowOf(9), emphasized: [5, 6], dimOthers: true },
             beats: [
-                beat(key("nakedPair", "sameTwoBeat1"), [9, 2], { pattern: [at(9, 2)] }),
-                beat(key("nakedPair", "sameTwoBeat2"), [9, 8], { pattern: [at(9, 8)] }),
+                beat(key("nakedPair", "lookAtRowBeat1"), [9, 5], { framed: rowOf(9) }),
+                beat(key("nakedPair", "lookAtRowBeat2"), [9, 2], { pattern: [at(9, 2)], framed: [at(9, 2)] }),
+                // Two frames: the cells between the pair are not what the beat is about
+                beat(key("nakedPair", "lookAtRowBeat3"), [9, 8], { pattern: [at(9, 8)], framed: NAKED_PAIR_SHOW_PATTERN }),
             ],
         },
         {
             kind: "show",
             stage: "explain",
             board: NAKED_PAIR_SHOW_BOARD,
-            marks: { pattern: NAKED_PAIR_SHOW_PATTERN, emphasized: [5, 6], dimOthers: true },
-            textKey: key("nakedPair", "oneEach"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: NAKED_PAIR_SHOW_BOARD,
             marks: { range: rowOf(9), pattern: NAKED_PAIR_SHOW_PATTERN, emphasized: [5, 6], dimOthers: true },
-            textKey: key("nakedPair", "othersCannot"),
+            beats: [
+                beat(key("nakedPair", "takenBeat1"), [9, 5], { framed: rowOf(9) }),
+                beat(key("nakedPair", "takenBeat2"), [9, 7], { eliminated: [removal(9, 7, 5)], framed: [at(9, 7)] }),
+                beat(key("nakedPair", "takenBeat3"), [9, 8], { framed: NAKED_PAIR_SHOW_PATTERN }),
+            ],
+            technique: "nakedPair",
         },
+        // Not a pair: two cells of two candidates each, but not the same two
         {
             kind: "show",
             stage: "explain",
             board: NAKED_PAIR_SHOW_BOARD,
-            marks: {
-                range: rowOf(9),
-                pattern: NAKED_PAIR_SHOW_PATTERN,
-                emphasized: [5, 6],
-                dimOthers: true,
-            },
-            beats: [beat(key("nakedPair", "removeBeat1"), [9, 7], { eliminated: [removal(9, 7, 5)] })],
-            technique: "nakedPair",
+            marks: { range: rowOf(1), emphasized: [5, 6, 7], dimOthers: true },
+            beats: [
+                beat(key("nakedPair", "notSameBeat1"), [1, 7], { pattern: [at(1, 7)], framed: [at(1, 7)] }),
+                beat(key("nakedPair", "notSameBeat2"), [1, 9], { pattern: [at(1, 9)], framed: [at(1, 9)] }),
+            ],
+        },
+        // A pair in a column, then one in a box; the column's pair keeps its colour as box 1 takes the column's place
+        {
+            kind: "show",
+            stage: "explain",
+            board: NAKED_PAIR_SHOW_BOARD,
+            marks: { dimOthers: true },
+            beats: [
+                {
+                    ...beat(key("nakedPair", "anyHouseBeat1"), [8, 4], { pattern: NAKED_PAIR_COLUMN_PAIR, emphasized: [1, 7], framed: NAKED_PAIR_COLUMN_PAIR }),
+                    range: columnOf(4),
+                },
+                {
+                    ...beat(key("nakedPair", "anyHouseBeat2"), [3, 1], { pattern: NAKED_PAIR_BOX_PAIR, emphasized: [1, 2, 5, 7], framed: NAKED_PAIR_BOX_PAIR }),
+                    range: boxOf(1),
+                },
+            ],
         },
         {
             kind: "pick",

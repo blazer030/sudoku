@@ -798,13 +798,14 @@ describe("steps that light up in beats", () => {
     };
 
     // Rules and Filling in keep whole sentences; beats are where the owner chose them, and Hidden Single, Naked Single,
-    // Pointing and Claiming were laid out again beat by beat on the design canvas
+    // Pointing, Claiming and Naked Pair were laid out again beat by beat on the design canvas
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
         const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
         const FILLING_IN = ["notes", "undo", "hint", "autoNotes"];
         const POINTING = ["lookAtBox", "lineTaken", "notOneLine"];
         const CLAIMING = ["lookAtLine", "boxTaken", "notOneBox"];
+        const NAKED_PAIR = ["lookAtRow", "taken", "notSame", "anyHouse"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
             .map(step => showStepName(step)?.replace("lessons.content.", "")));
@@ -816,6 +817,7 @@ describe("steps that light up in beats", () => {
             ...FILLING_IN.map(name => `fillingIn.${name}`),
             ...POINTING.map(name => `pointing.${name}`),
             ...CLAIMING.map(name => `claiming.${name}`),
+            ...NAKED_PAIR.map(name => `nakedPair.${name}`),
         ].sort());
     });
 
@@ -876,6 +878,7 @@ describe("steps that frame where each beat looks", () => {
         nakedSingle: ["lookAtCell", "houses", "onlyDigit"],
         pointing: ["lookAtBox", "lineTaken", "notOneLine"],
         claiming: ["lookAtLine", "boxTaken", "notOneBox"],
+        nakedPair: ["lookAtRow", "taken", "notSame", "anyHouse"],
     } as const;
     const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
         const step = LESSONS[lessonId as keyof typeof FRAMED_STEPS].steps.find(candidate => showStepName(candidate) === `lessons.content.${lessonId}.${name}`);
@@ -1093,6 +1096,78 @@ describe("steps that frame where each beat looks", () => {
     // The name comes once the removal is on the board, as in Naked Single and Pointing
     it("should name Claiming on the step that removes the candidate", () => {
         expect(claimingStep("boxTaken").technique).toBe("claiming");
+    });
+
+    const nakedPairStep = (name: string): ShowStep => {
+        const step = LESSONS.nakedPair.steps.find(candidate => showStepName(candidate) === `lessons.content.nakedPair.${name}`);
+        if (step?.kind !== "show") throw new Error(`No step ${name}`);
+        return step;
+    };
+    const ROW_NINE_PAIR = row(9, [2, 8]);
+    const ROW_NINE_FIVE = { cell: { row: 8, column: 6 }, digit: 5 };
+    const COLUMN_FOUR_PAIR = cells([8, 4], [9, 4]);
+    const BOX_ONE_PAIR = cells([1, 2], [3, 1]);
+
+    // The owner's design canvas, NakedPair.dc.html version 2 (2026-12-22)
+    it.each([
+        ["lookAtRow", 1, row(9), [], [], [5, 6], row(9), at(9, 5)],
+        ["lookAtRow", 2, row(9), at(9, 2), [], [5, 6], at(9, 2), at(9, 2)],
+        ["lookAtRow", 3, row(9), ROW_NINE_PAIR, [], [5, 6], ROW_NINE_PAIR, at(9, 8)],
+        ["taken", 1, row(9), ROW_NINE_PAIR, [], [5, 6], row(9), at(9, 5)],
+        ["taken", 2, row(9), ROW_NINE_PAIR, [ROW_NINE_FIVE], [5, 6], at(9, 7), at(9, 7)],
+        ["taken", 3, row(9), ROW_NINE_PAIR, [ROW_NINE_FIVE], [5, 6], ROW_NINE_PAIR, at(9, 8)],
+        ["notSame", 1, row(1), at(1, 7), [], [5, 6, 7], at(1, 7), at(1, 7)],
+        ["notSame", 2, row(1), row(1, [7, 9]), [], [5, 6, 7], at(1, 9), at(1, 9)],
+        ["anyHouse", 1, column(4), COLUMN_FOUR_PAIR, [], [1, 7], COLUMN_FOUR_PAIR, at(8, 4)],
+        ["anyHouse", 2, box(1), [...COLUMN_FOUR_PAIR, ...BOX_ONE_PAIR], [], [1, 2, 5, 7], BOX_ONE_PAIR, at(3, 1)],
+    ] as const)("should colour, mark and frame Naked Pair's %s beat %i as the canvas has it, the bubble at its cell", (name, beat, range, pattern, removed, emphasized, framed, points) => {
+        const step = nakedPairStep(name);
+        const marks = marksWithBeats(step, beat);
+
+        expect(sorted(marks.range), "range").toEqual(sorted(range));
+        expect(sorted(marks.pattern), "pattern").toEqual(sorted(pattern));
+        expect(marks.eliminated ?? [], "removed").toEqual(removed);
+        expect(sortedDigits(marks.emphasized ?? []), "emphasized").toEqual(emphasized);
+        expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
+        expect(marks.dimOthers, "dimmed").toBe(true);
+        expect(boardBeats(step)[beat - 1]?.points, "bubble").toEqual(points[0]);
+    });
+
+    it.each([["lookAtRow", 3], ["taken", 3], ["notSame", 2], ["anyHouse", 2]] as const)("should tell Naked Pair's %s in %i beats", (name, count) => {
+        expect(nakedPairStep(name).beats).toHaveLength(count);
+    });
+
+    // The name comes once the removal is on the board, as in the lessons laid out before it
+    it("should name the naked pair on the step that removes the candidate", () => {
+        expect(nakedPairStep("taken").technique).toBe("nakedPair");
+    });
+
+    const candidatesIn = (step: ShowStep, cell: CellReference): number[] => boardState(step.board).candidatesOf(cell.row, cell.column);
+
+    // The counter-example: two cells of two candidates each, but not the same two
+    it("should show two cells of two different candidates each when the pair is no pair", () => {
+        const step = nakedPairStep("notSame");
+        const [first, second] = sorted(marksWithBeats(step, 2).pattern);
+
+        expect(candidatesIn(step, first)).toHaveLength(2);
+        expect(candidatesIn(step, second)).toHaveLength(2);
+        expect(candidatesIn(step, first)).not.toEqual(candidatesIn(step, second));
+    });
+
+    it("should show a pair of 1 and 7 in one column, and a pair of 2 and 5 in one box on no shared row or column", () => {
+        const step = nakedPairStep("anyHouse");
+        const [columnFirst, columnSecond] = COLUMN_FOUR_PAIR;
+        const [boxFirst, boxSecond] = BOX_ONE_PAIR;
+        const boxNumber = (cell: CellReference) => Math.floor(cell.row / 3) * 3 + Math.floor(cell.column / 3);
+
+        expect(sortedDigits(candidatesIn(step, columnFirst))).toEqual([1, 7]);
+        expect(sortedDigits(candidatesIn(step, columnSecond))).toEqual([1, 7]);
+        expect(columnFirst.column).toBe(columnSecond.column);
+        expect(sortedDigits(candidatesIn(step, boxFirst))).toEqual([2, 5]);
+        expect(sortedDigits(candidatesIn(step, boxSecond))).toEqual([2, 5]);
+        expect(boxNumber(boxFirst)).toBe(boxNumber(boxSecond));
+        expect(boxFirst.row).not.toBe(boxSecond.row);
+        expect(boxFirst.column).not.toBe(boxSecond.column);
     });
 
     // The bubble points into the frame its beat draws
