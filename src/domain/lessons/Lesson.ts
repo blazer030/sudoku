@@ -54,7 +54,10 @@ export interface StepMarks {
     dimOthers?: boolean;
     /** This digit stays undimmed anywhere on the board. */
     keepDigit?: number;
-    /** Other candidates are dimmed, wherever they are. */
+    /**
+     * Other candidates are dimmed, wherever they are. A beat's digit takes the place of the one before; a beat that
+     * gives `noteDigit: undefined` clears it, and one that leaves it out keeps it.
+     */
     noteDigit?: number;
     links?: readonly ChainLink[];
     /** Digits supposed for the length of an argument, in the order it places them; never part of the board. */

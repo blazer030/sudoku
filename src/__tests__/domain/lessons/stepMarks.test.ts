@@ -78,6 +78,18 @@ describe("addBeat", () => {
         expect(marks.targets).toEqual([cell(3, 0), cell(0, 4)]);
     });
 
+    // Hidden Pair's third beat looks at 2 and 9 together after a beat on 9 alone
+    it("should put a beat's undimmed digit in place of the one before, clear it when given as undefined and keep it when left out", () => {
+        const before = { noteDigit: 2 };
+        const moved = addBeat(before, { textKey: "beat", points: cell(8, 7), marks: { noteDigit: 9 } });
+        const cleared = addBeat(before, { textKey: "beat", points: cell(8, 7), marks: { noteDigit: undefined } });
+        const kept = addBeat(before, { textKey: "beat", points: cell(8, 7), marks: { framed: [cell(8, 7)] } });
+
+        expect(moved.noteDigit).toBe(9);
+        expect(cleared.noteDigit).toBeUndefined();
+        expect(kept.noteDigit).toBe(2);
+    });
+
     it("should show a beat's own lit digits again when gone back to", () => {
         const step = {
             kind: "show" as const,
