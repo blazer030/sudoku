@@ -72,7 +72,7 @@ Run only the report core below. Return one consolidated report, then stop. Do no
 
    Run `spectra scope --change "<change-name>" --check-snapshot "<snapshot_id>" --json` with the same optional `--base`. On failure, discard the old snapshot and findings, refresh and re-check. If scope stays unstable, report the limitation and stop. A successful check reuses captured patches.
 
-   Sort findings by severity: Critical, then Warning, then Suggestion. The basis label plays no part in ordering. You MUST cap findings at 20; when exceeded, state that the output was truncated.
+   Sort findings by severity: Critical, then Warning, then Suggestion. The basis label plays no part in ordering. Report every finding that survives step 7.
 
    Recommended shape:
 

@@ -48,7 +48,7 @@ Use the active conversation language for user-visible analysis, questions, label
    - If insufficient, ask for three concrete dimensions before `spectra new change`: what changes, why, and done criteria.
 
    Strip archive-style `YYYY-MM-DD-` date prefix from active change names; strip the date prefix before running `spectra new change`.
-   **IMPORTANT**: Do NOT proceed without understanding what the user wants to build.
+   Continue once it is clear what the user wants to build; ask about whatever is still missing.
 
 2. **Classify the change type**
 
