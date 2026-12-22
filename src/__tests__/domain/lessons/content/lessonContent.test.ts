@@ -1420,6 +1420,47 @@ describe("Naked Pair's practices", () => {
     });
 });
 
+// The owner's design canvas, HiddenPair.dc.html version 2 (2026-12-23): the practices that find the pair frame the house
+// their prompt names, and those that remove from it frame what the bubble must not cover; nothing invites a tap
+describe("Hidden Pair's practices", () => {
+    const practices = LESSONS.hiddenPair.steps.filter(isPractice);
+    const pairCells = [{ row: 1, column: 6 }, { row: 6, column: 6 }];
+
+    it.each([
+        ["follow", "pick", cellsOfHouse({ house: "column", number: 7 })],
+        ["follow", "remove", pairCells],
+        ["alone", "pick", cellsOfHouse({ house: "box", number: 3 })],
+        ["alone", "remove", cellsOfHouse({ house: "box", number: 3 })],
+    ] as const)("should frame what the %s %s practice is about, without showing where to tap", (stage, kind, framed) => {
+        const step = practices.find(candidate => candidate.stage === stage && candidate.kind === kind);
+
+        expect(step).toBeDefined();
+        expect(sortedCells(step?.marks.framed ?? [])).toEqual(sortedCells(framed));
+        expect(step?.marks.tapHere).toBeUndefined();
+    });
+
+    // Their two cells are what the player is asked to find, so no mark gives them away
+    it.each(["follow", "alone"] as const)("should mark neither cell the %s practice asks for", (stage) => {
+        const pick = practices.find(step => step.stage === stage && step.kind === "pick");
+
+        expect(pick).toBeDefined();
+        expect(pick?.marks.pattern ?? []).toEqual([]);
+        expect(pick?.marks.targets ?? []).toEqual([]);
+        expect(pick?.marks.lit ?? []).toEqual([]);
+    });
+
+    it("should have 8 steps in the order the owner laid out", () => {
+        const outline = LESSONS.hiddenPair.steps.map(step => (step.kind === "show"
+            ? showStepName(step)?.replace("lessons.content.hiddenPair.", "")
+            : step.kind === "done" ? "done" : `${step.kind} ${step.stage}`));
+
+        expect(outline).toEqual([
+            "lookAtDigit", "taken", "notSame",
+            "pick follow", "remove follow", "pick alone", "remove alone", "done",
+        ]);
+    });
+});
+
 describe("the Filling in lesson's practices", () => {
     const practices = LESSONS.fillingIn.steps.filter(isPractice);
 
