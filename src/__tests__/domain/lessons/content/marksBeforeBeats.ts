@@ -4,26 +4,10 @@ import type { StepMarks } from "@/domain/lessons/Lesson";
 /**
  * The marks of the steps that light up in beats, as each step showed them before it had beats (2026-11-13),
  * keyed `<lesson>.<step>`. A step's base marks with every beat added must show the same board. Hidden Single, Naked
- * Single, Pointing, Claiming, Naked Pair, Hidden Pair, Naked Subset, Hidden Subset and X-Wing are not here: the owner laid them out again
+ * Single, Pointing, Claiming, Naked Pair, Hidden Pair, Naked Subset, Hidden Subset, X-Wing and Swordfish are not here: the owner laid them out again
  * step by step, beat by beat, so their pictures changed on purpose.
  */
 export const MARKS_BEFORE_BEATS: Readonly<Record<string, StepMarks>> = {
-    "fish.caseOne": {
-        pattern: cells([1, 1], [1, 8], [3, 4], [3, 8], [6, 1], [6, 4]),
-        noteDigit: 9,
-        emphasized: [9],
-        dimOthers: true,
-        lit: cells([1, 1], [3, 8], [6, 4]),
-        links: [link([1, 1], [1, 8], 9), link([3, 4], [3, 8], 9), link([6, 1], [6, 4], 9), link([1, 1], [6, 1], 9, "weak"), link([3, 4], [6, 4], 9, "weak"), link([1, 8], [3, 8], 9, "weak")],
-    },
-    "fish.caseTwo": {
-        pattern: cells([1, 1], [1, 8], [3, 4], [3, 8], [6, 1], [6, 4]),
-        noteDigit: 9,
-        emphasized: [9],
-        dimOthers: true,
-        lit: cells([1, 8], [3, 4], [6, 1]),
-        links: [link([1, 1], [1, 8], 9), link([3, 4], [3, 8], 9), link([6, 1], [6, 4], 9), link([1, 1], [6, 1], 9, "weak"), link([3, 4], [6, 4], 9, "weak"), link([1, 8], [3, 8], 9, "weak")],
-    },
     "xyWing.ends": {
         pattern: cells([8, 4], [8, 1], [4, 4]),
         links: [link([8, 4], [8, 1], 5), link([8, 4], [4, 4], 7)],
@@ -97,22 +81,6 @@ export const MARKS_BEFORE_BEATS: Readonly<Record<string, StepMarks>> = {
         lit: cells([2, 5], [7, 1]),
         links: [link([2, 5], [2, 7], 6), link([2, 7], [3, 9], 9), link([3, 9], [5, 9], 6), link([5, 9], [7, 9], 5), link([7, 9], [7, 1], 2)],
         emphasized: [9],
-    },
-    "fish.threeRows": {
-        pattern: cells([1, 1], [1, 8], [3, 4], [3, 8], [6, 1], [6, 4]),
-        noteDigit: 9,
-        emphasized: [9],
-        dimOthers: true,
-        range: cells([1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [3, 1], [3, 2], [3, 3], [3, 4], [3, 5], [3, 6], [3, 7], [3, 8], [3, 9], [6, 1], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6], [6, 7], [6, 8], [6, 9]),
-    },
-    "fish.remove": {
-        pattern: cells([1, 1], [1, 8], [3, 4], [3, 8], [6, 1], [6, 4]),
-        noteDigit: 9,
-        emphasized: [9],
-        dimOthers: true,
-        range: cells([1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [6, 8], [7, 8], [8, 8], [9, 8]),
-        links: [link([1, 1], [1, 8], 9), link([3, 4], [3, 8], 9), link([6, 1], [6, 4], 9), link([1, 1], [6, 1], 9, "weak"), link([3, 4], [6, 4], 9, "weak"), link([1, 8], [3, 8], 9, "weak")],
-        eliminated: [removal(2, 8, 9)],
     },
     "fish.jellyfishRemove": {
         range: cells([1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [1, 5], [2, 5], [3, 5], [4, 5], [5, 5], [6, 5], [7, 5], [8, 5], [9, 5], [1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [6, 9], [7, 9], [8, 9], [9, 9]),

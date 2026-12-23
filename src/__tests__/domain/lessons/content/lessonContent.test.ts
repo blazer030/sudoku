@@ -843,7 +843,7 @@ describe("steps that light up in beats", () => {
     };
 
     // Rules and Filling in keep whole sentences; beats are where the owner chose them, and Hidden Single, Naked Single,
-    // Pointing, Claiming, Naked Pair, Hidden Pair, Naked Subset, Hidden Subset and X-Wing were laid out again beat by beat on the design canvas
+    // Pointing, Claiming, Naked Pair, Hidden Pair, Naked Subset, Hidden Subset, X-Wing and Swordfish were laid out again beat by beat on the design canvas
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
         const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
@@ -855,6 +855,7 @@ describe("steps that light up in beats", () => {
         const NAKED_SUBSET = ["threeCells", "taken", "notThree", "quad"];
         const HIDDEN_SUBSET = ["lookAtDigit", "taken", "complement", "notThree", "quad"];
         const X_WING = ["twoRows", "caseOne", "caseTwo", "remove", "findIt", "columns"];
+        const FISH = ["threeRows", "caseOne", "caseTwo", "remove"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
             .map(step => showStepName(step)?.replace("lessons.content.", "")));
@@ -871,6 +872,7 @@ describe("steps that light up in beats", () => {
             ...NAKED_SUBSET.map(name => `nakedSubset.${name}`),
             ...HIDDEN_SUBSET.map(name => `hiddenSubset.${name}`),
             ...X_WING.map(name => `xWing.${name}`),
+            ...FISH.map(name => `fish.${name}`),
         ].sort());
     });
 
@@ -936,6 +938,7 @@ describe("steps that frame where each beat looks", () => {
         nakedSubset: ["threeCells", "taken", "notThree", "quad"],
         hiddenSubset: ["lookAtDigit", "taken", "complement", "notThree", "quad"],
         xWing: ["twoRows", "caseOne", "caseTwo", "remove", "findIt", "columns"],
+        fish: ["threeRows", "caseOne", "caseTwo", "remove"],
     } as const;
     const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
         const step = LESSONS[lessonId as keyof typeof FRAMED_STEPS].steps.find(candidate => showStepName(candidate) === `lessons.content.${lessonId}.${name}`);
@@ -1530,6 +1533,82 @@ describe("steps that frame where each beat looks", () => {
         }).filter(({ links }) => links.length > 0);
 
         expect(drawn.map(({ where }) => where)).toEqual(["lessons.content.xWing.twoRows beat 3"]);
+        expect(drawn[0].links.every(line => line.type === "weak")).toBe(true);
+    });
+
+    const fishStep = (name: string): ShowStep => {
+        const step = LESSONS.fish.steps.find(candidate => showStepName(candidate) === `lessons.content.fish.${name}`);
+        if (step?.kind !== "show") throw new Error(`No step ${name}`);
+        return step;
+    };
+    // A dashed line for a digit between two cells, counted from 1, as linkKeys writes it
+    const dashed = (digit: number, from: readonly [number, number], to: readonly [number, number]) =>
+        `${from[0] - 1},${from[1] - 1}>${to[0] - 1},${to[1] - 1}:${digit}weak`;
+    const SWORDFISH_CELLS = [...at(1, 1), ...at(1, 8), ...at(3, 4), ...at(3, 8), ...at(6, 1), ...at(6, 4)];
+    const SWORDFISH_SIDES = [
+        dashed(9, [1, 1], [1, 8]), dashed(9, [3, 4], [3, 8]), dashed(9, [6, 1], [6, 4]),
+        dashed(9, [1, 1], [6, 1]), dashed(9, [3, 4], [6, 4]), dashed(9, [1, 8], [3, 8]),
+    ];
+    const SWORDFISH_COLUMNS = [...column(1), ...column(4), ...column(8)];
+    const SWORDFISH_REMOVED = [{ cell: { row: 1, column: 7 }, digit: 9 }];
+    // Removals in board order, as a beat may remove several at once
+    const sortedRemovals = (removals: readonly { cell: CellReference; digit: number }[]) => [...removals].sort((first, second) =>
+        first.cell.row - second.cell.row || first.cell.column - second.cell.column || first.digit - second.digit);
+
+    // The owner's design canvas, Fish.dc.html version 2 (2026-12-23); the first six steps look at 9, the last two at 6
+    it.each([
+        ["threeRows", 1, 9, row(1), [], [], [], [], row(1, [1, 8]), at(1, 1), "threeRowsBeat1"],
+        ["threeRows", 2, 9, row(3), [], [], [], [], row(3, [4, 8]), at(3, 4), "threeRowsBeat2"],
+        ["threeRows", 3, 9, row(6), [], [], [], [], row(6, [1, 4]), at(6, 1), "threeRowsBeat3"],
+        ["threeRows", 4, 9, SWORDFISH_COLUMNS, SWORDFISH_CELLS, [], [], SWORDFISH_SIDES, SWORDFISH_CELLS, at(6, 1), "threeRowsBeat4"],
+        ["caseOne", 1, 9, [], SWORDFISH_CELLS, at(1, 1), [], [], at(1, 1), at(1, 1), "caseOneBeat1"],
+        ["caseOne", 2, 9, [], SWORDFISH_CELLS, [...at(1, 1), ...at(6, 4)], [], [], at(6, 4), at(6, 4), "caseOneBeat2"],
+        ["caseOne", 3, 9, [], SWORDFISH_CELLS, [...at(1, 1), ...at(6, 4), ...at(3, 8)], [], [], at(3, 8), at(3, 8), "caseOneBeat3"],
+        ["caseTwo", 1, 9, [], SWORDFISH_CELLS, at(1, 8), [], [], at(1, 8), at(1, 8), "caseTwoBeat1"],
+        ["caseTwo", 2, 9, [], SWORDFISH_CELLS, [...at(1, 8), ...at(3, 4)], [], [], at(3, 4), at(3, 4), "caseTwoBeat2"],
+        ["caseTwo", 3, 9, [], SWORDFISH_CELLS, [...at(1, 8), ...at(3, 4), ...at(6, 1)], [], [], at(6, 1), at(6, 1), "caseTwoBeat3"],
+        ["remove", 1, 9, SWORDFISH_COLUMNS, SWORDFISH_CELLS, [], [], [], SWORDFISH_CELLS, at(6, 4), "removeBeat1"],
+        ["remove", 2, 9, SWORDFISH_COLUMNS, SWORDFISH_CELLS, [], SWORDFISH_REMOVED, [], at(2, 8), at(2, 8), "removeBeat2"],
+        ["remove", 3, 9, SWORDFISH_COLUMNS, SWORDFISH_CELLS, [], SWORDFISH_REMOVED, [], SWORDFISH_CELLS, at(6, 1), "removeBeat3"],
+    ] as const)("should tell, colour, mark and frame Swordfish and Jellyfish's %s beat %i, about %i, as the canvas has it, the bubble at its cell", (name, beat, digit, range, pattern, lit, removed, lines, framed, points, textKey) => {
+        const step = fishStep(name);
+        const marks = marksWithBeats(step, beat);
+
+        expect(sorted(marks.range), "range").toEqual(sorted(range));
+        expect(sorted(marks.pattern), "pattern").toEqual(sorted(pattern));
+        expect(sorted(marks.lit), "lit").toEqual(sorted(lit));
+        expect(marks.crossed ?? [], "crossed").toEqual([]);
+        expect(sortedRemovals(marks.eliminated ?? []), "removed").toEqual(sortedRemovals(removed));
+        expect(linkKeys(marks.links), "lines").toEqual([...lines].sort());
+        expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
+        expect(marks.noteDigit, "undimmed digit").toBe(digit);
+        expect(marks.emphasized, "emphasized").toEqual([digit]);
+        expect(marks.dimOthers, "dimmed").toBe(true);
+        expect(boardBeats(step)[beat - 1]?.points, "bubble").toEqual(points[0]);
+        // The beats' order, so a name cannot come before its removal; the sentences themselves are not pinned
+        expect(step.beats?.[beat - 1]?.textKey, "words").toBe(`lessons.content.fish.${textKey}`);
+    });
+
+    it.each([["threeRows", 4], ["caseOne", 3], ["caseTwo", 3], ["remove", 3]] as const)("should tell Swordfish and Jellyfish's %s in %i beats", (name, count) => {
+        expect(fishStep(name).beats).toHaveLength(count);
+    });
+
+    it.each([["remove", "swordfish"]] as const)("should name the technique on %s, the step that removes the candidate", (name, technique) => {
+        expect(fishStep(name).technique).toBe(technique);
+    });
+
+    // As in X-Wing, the pattern's sides are drawn once it is seen, all alike, and nowhere else
+    it("should draw lines between cells on Swordfish's first four steps only on threeRows' fourth beat, six of them, all dashed", () => {
+        const drawn = ["threeRows", "caseOne", "caseTwo", "remove"].map(fishStep).flatMap((step) => {
+            const count = Math.max(step.beats?.length ?? 0, 1);
+            return Array.from({ length: count }, (_, index) => ({
+                where: `${showStepName(step)} beat ${index + 1}`,
+                links: marksWithBeats(step, index + 1).links ?? [],
+            }));
+        }).filter(({ links }) => links.length > 0);
+
+        expect(drawn.map(({ where }) => where)).toEqual(["lessons.content.fish.threeRows beat 4"]);
+        expect(drawn[0].links).toHaveLength(6);
         expect(drawn[0].links.every(line => line.type === "weak")).toBe(true);
     });
 

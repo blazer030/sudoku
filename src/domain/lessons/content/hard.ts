@@ -185,16 +185,17 @@ export const X_WING: Lesson = {
 // Swordfish: rows 1, 3 and 6 hold the 9s in columns 1, 4 and 8
 const SWORDFISH_SHOW_BOARD = candidateBoard("032570801105308702874012503703800015501703084048051237387465129256139478419287356");
 const SWORDFISH_SHOW_CELLS = cells([1, 1], [1, 8], [3, 4], [3, 8], [6, 1], [6, 4]);
-const SWORDFISH_SHOW_ROWS = [...rowOf(1), ...rowOf(3), ...rowOf(6)];
 const SWORDFISH_SHOW_COLUMNS = [...columnOf(1), ...columnOf(4), ...columnOf(8)];
-const SWORDFISH_SHOW_ROW_LINKS = [link([1, 1], [1, 8], 9), link([3, 4], [3, 8], 9), link([6, 1], [6, 4], 9)];
+// The pattern's six sides, all drawn alike, as X-Wing's are
 const SWORDFISH_SHOW_LINKS = [
-    ...SWORDFISH_SHOW_ROW_LINKS,
+    link([1, 1], [1, 8], 9, "weak"),
+    link([3, 4], [3, 8], 9, "weak"),
+    link([6, 1], [6, 4], 9, "weak"),
     link([1, 1], [6, 1], 9, "weak"),
     link([3, 4], [6, 4], 9, "weak"),
     link([1, 8], [3, 8], 9, "weak"),
 ];
-const SWORDFISH_SHOW_MARKS = { pattern: SWORDFISH_SHOW_CELLS, noteDigit: 9, emphasized: [9], dimOthers: true };
+const SWORDFISH_SHOW_MARKS = { noteDigit: 9, emphasized: [9], dimOthers: true };
 
 // Jellyfish: rows 2, 3, 6 and 7 hold the 6s in columns 1, 3, 5 and 9
 const JELLYFISH_SHOW_BOARD = candidateBoard(
@@ -215,52 +216,55 @@ const SWORDFISH_ALONE_CELLS = cells([3, 2], [3, 7], [6, 5], [6, 7], [9, 2], [9, 
 export const FISH: Lesson = {
     id: "fish",
     steps: [
+        // Each beat colours the lines it is about, in place of those before
         {
             kind: "show",
             stage: "explain",
             board: SWORDFISH_SHOW_BOARD,
-            marks: { noteDigit: 9, emphasized: [9], dimOthers: true, range: SWORDFISH_SHOW_ROWS },
+            marks: SWORDFISH_SHOW_MARKS,
             beats: [
-                beat(key("fish", "threeRowsBeat1"), [1, 1], { pattern: cells([1, 1], [1, 8]) }),
-                beat(key("fish", "threeRowsBeat2"), [3, 4], { pattern: cells([3, 4], [3, 8]) }),
-                beat(key("fish", "threeRowsBeat3"), [6, 1], { pattern: cells([6, 1], [6, 4]) }),
+                { ...beat(key("fish", "threeRowsBeat1"), [1, 1], { framed: cells([1, 1], [1, 8]) }), range: rowOf(1) },
+                { ...beat(key("fish", "threeRowsBeat2"), [3, 4], { framed: cells([3, 4], [3, 8]) }), range: rowOf(3) },
+                { ...beat(key("fish", "threeRowsBeat3"), [6, 1], { framed: cells([6, 1], [6, 4]) }), range: rowOf(6) },
+                {
+                    ...beat(key("fish", "threeRowsBeat4"), [6, 1], { pattern: SWORDFISH_SHOW_CELLS, framed: SWORDFISH_SHOW_CELLS, links: SWORDFISH_SHOW_LINKS }),
+                    range: SWORDFISH_SHOW_COLUMNS,
+                },
+            ],
+        },
+        // One supposition a step, each beat framing the cell it is about; no cross, as the sentence says why
+        {
+            kind: "show",
+            stage: "explain",
+            board: SWORDFISH_SHOW_BOARD,
+            marks: { ...SWORDFISH_SHOW_MARKS, pattern: SWORDFISH_SHOW_CELLS },
+            beats: [
+                beat(key("fish", "caseOneBeat1"), [1, 1], { lit: [at(1, 1)], framed: [at(1, 1)] }),
+                beat(key("fish", "caseOneBeat2"), [6, 4], { lit: [at(6, 4)], framed: [at(6, 4)] }),
+                beat(key("fish", "caseOneBeat3"), [3, 8], { lit: [at(3, 8)], framed: [at(3, 8)] }),
             ],
         },
         {
             kind: "show",
             stage: "explain",
             board: SWORDFISH_SHOW_BOARD,
-            marks: { ...SWORDFISH_SHOW_MARKS, range: SWORDFISH_SHOW_COLUMNS, links: SWORDFISH_SHOW_ROW_LINKS },
-            textKey: key("fish", "threeColumns"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: SWORDFISH_SHOW_BOARD,
-            marks: { ...SWORDFISH_SHOW_MARKS, links: SWORDFISH_SHOW_LINKS },
+            marks: { ...SWORDFISH_SHOW_MARKS, pattern: SWORDFISH_SHOW_CELLS },
             beats: [
-                beat(key("fish", "caseOneBeat1"), [1, 1], { lit: [at(1, 1)] }),
-                beat(key("fish", "caseOneBeat2"), [6, 4], { lit: [at(6, 4)] }),
-                beat(key("fish", "caseOneBeat3"), [3, 8], { lit: [at(3, 8)] }),
+                beat(key("fish", "caseTwoBeat1"), [1, 8], { lit: [at(1, 8)], framed: [at(1, 8)] }),
+                beat(key("fish", "caseTwoBeat2"), [3, 4], { lit: [at(3, 4)], framed: [at(3, 4)] }),
+                beat(key("fish", "caseTwoBeat3"), [6, 1], { lit: [at(6, 1)], framed: [at(6, 1)] }),
             ],
         },
         {
             kind: "show",
             stage: "explain",
             board: SWORDFISH_SHOW_BOARD,
-            marks: { ...SWORDFISH_SHOW_MARKS, links: SWORDFISH_SHOW_LINKS },
+            marks: { ...SWORDFISH_SHOW_MARKS, range: SWORDFISH_SHOW_COLUMNS, pattern: SWORDFISH_SHOW_CELLS },
             beats: [
-                beat(key("fish", "caseTwoBeat1"), [1, 8], { lit: [at(1, 8)] }),
-                beat(key("fish", "caseTwoBeat2"), [3, 4], { lit: [at(3, 4)] }),
-                beat(key("fish", "caseTwoBeat3"), [6, 1], { lit: [at(6, 1)] }),
+                beat(key("fish", "removeBeat1"), [6, 4], { framed: SWORDFISH_SHOW_CELLS }),
+                beat(key("fish", "removeBeat2"), [2, 8], { eliminated: [removal(2, 8, 9)], framed: [at(2, 8)] }),
+                beat(key("fish", "removeBeat3"), [6, 1], { framed: SWORDFISH_SHOW_CELLS }),
             ],
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: SWORDFISH_SHOW_BOARD,
-            marks: { ...SWORDFISH_SHOW_MARKS, range: SWORDFISH_SHOW_COLUMNS, links: SWORDFISH_SHOW_LINKS },
-            beats: [beat(key("fish", "removeBeat1"), [2, 8], { eliminated: [removal(2, 8, 9)] })],
             technique: "swordfish",
         },
         {
