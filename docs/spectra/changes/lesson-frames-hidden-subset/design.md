@@ -79,7 +79,7 @@ owner 決定一課一個 change。每一句都在對話框裡（lesson-panel-red
 - 其他課。
 - 框、對話框、底部列、亮起效果的外觀；對話框的擺放規則。
 - 課程畫面的程式；標示疊加的行為。
-- 練習的盤面、提示、答對答錯的句子；四數組的練習。
+- 練習的盤面、提示、答對答錯的句子（第 9 步答錯的句子除外）；四數組的練習。
 - 遊戲的提示模式、解題演示、遊戲回顧：它們不顯示課程，不受影響；這次沒有遊戲頁和解題演示共用的畫面要動。
 
 ## Decisions
@@ -144,9 +144,10 @@ owner 決定一課一個 change。每一句都在對話框裡（lesson-panel-red
 - 文字鍵在 `lessons.content.hiddenSubset.*` 底下，中英文都要：
   - 新增：`lookAtDigitBeat1`–`lookAtDigitBeat4`、`takenBeat1`–`takenBeat4`、`complementBeat3`–`complementBeat5`、`newBoard`、`notThreeBeat1`、`notThreeBeat2`。
   - 移除：`threeDigitsBeat1`–`threeDigitsBeat3`、`onlyPlaces`、`removeBeat1`、`removeBeat2`、`complementWhy`、`complementSize`、`quadRemoveBeat1`–`quadRemoveBeat4`。
-  - 改句子：`complementBeat1`、`complementBeat2`（英文不變）、`quadBeat1`–`quadBeat4`、`pickPrompt`、`alonePickPrompt`。
+  - 改句子：`complementBeat1`、`complementBeat2`（英文不變）、`quadBeat1`–`quadBeat4`、`pickPrompt`、`alonePickPrompt`、`alonePickWrong`。
   - 其他鍵不變。
 - 中文句子照 Design Source 的表，一字不改（表中括號裡的說明不是句子）。`newBoard` 是畫面 4，`notThreeBeat1`–`2` 是 5-1、5-2，`quadBeat1`–`4` 是 6-1 到 6-4。
+- `alonePickWrong`（第 9 步答錯）不在畫布上，改成和 1-3 的講法一致：`不是這格。在第 8 欄找三個數字，合起來只出現在三格。`
 - 英文：
   - `lookAtDigitBeat1`：`This time, look for three digits at once. Start with 5 in row 8: it's a candidate only in columns 2 and 8.`
   - `lookAtDigitBeat2`：`Now 8: it's only in columns 2 and 9.`
@@ -167,8 +168,9 @@ owner 決定一課一個 change。每一句都在對話框裡（lesson-panel-red
   - `quadBeat2`：`Four digits fit only these four cells, so 2, 3, 6 and 9 must take them.`
   - `quadBeat3`：`Every other candidate in these four cells can go.`
   - `quadBeat4`：`These four cells are called a hidden quad.`
-  - `pickPrompt`：`Hidden triples show up in boxes too. In box 6, 1, 4 and 9 between them are candidates in only three cells. Tap those three cells.`
+  - `pickPrompt`：`Hidden triples show up in boxes too. In box 6, the digits 1, 4 and 9 are candidates in only three cells between them. Tap those three cells.`
   - `alonePickPrompt`：`Columns work the same way. Column 8 has a hidden triple. Tap its three cells.`
+  - `alonePickWrong`：`Not this one. In column 8, look for three digits that are candidates in only three cells between them.`
 - 型別不變。
 
 **驗收**

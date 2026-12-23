@@ -208,7 +208,7 @@ export const lessonContentMediumZhHant: typeof lessonContentMediumEn = {
         removeHintExtra: "看三數組的三格，找 1、4、9 以外的候選數。",
         removeHintAnswer: "答案是第 6 列第 8 欄。",
         alonePickPrompt: "欄裡也一樣。第 8 欄有一組隱性三數組。點出這三格。",
-        alonePickWrong: "不是這格。在第 8 欄找三個只出現在同樣三格的數字。",
+        alonePickWrong: "不是這格。在第 8 欄找三個數字，合起來只出現在三格。",
         alonePickSuccess: "找到了，第 8 欄的 2、4、8 只能放在這三格。",
         alonePrompt: "這三格留給 2、4、8，其他候選數都能刪。每一格各點一下。",
         aloneKeep: "這格只有三數組的數字，沒有能刪的。",
