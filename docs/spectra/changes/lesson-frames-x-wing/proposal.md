@@ -50,6 +50,8 @@ X-Wing 照 owner 在設計畫布定案的排法重排：講解從八步改成六
     - src/assets/fonts/lxgw-wenkai-tc-bold.woff2
     - src/assets/fonts/cubic-11-characters.txt
     - src/assets/fonts/cubic-11.woff2
+    - src/assets/fonts/noto-sans-tc.woff2
+    - src/assets/fonts/noto-serif-tc.woff2
     - src/__tests__/domain/lessons/content/lessonContent.test.ts
     - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
     - src/__tests__/presentation/pages/lessons/useLessonBeats.test.ts
