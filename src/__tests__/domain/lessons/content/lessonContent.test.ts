@@ -1694,6 +1694,49 @@ describe("Naked Subset's practices", () => {
     });
 });
 
+// The owner's design canvas, HiddenSubset.dc.html version 2 (2026-12-23): the practices that find the triple frame the
+// house their prompt names, and the ones that remove from it frame only its three cells, which hold every candidate to remove;
+// where to tap is found by reasoning first, so nothing invites a tap
+describe("Hidden Subset's practices", () => {
+    const practices = LESSONS.hiddenSubset.steps.filter(isPractice);
+    const followTriple = [{ row: 3, column: 7 }, { row: 3, column: 8 }, { row: 5, column: 7 }];
+    const aloneTriple = [{ row: 0, column: 7 }, { row: 1, column: 7 }, { row: 8, column: 7 }];
+
+    it.each([
+        ["follow", "pick", cellsOfHouse({ house: "box", number: 6 })],
+        ["follow", "remove", followTriple],
+        ["alone", "pick", cellsOfHouse({ house: "column", number: 8 })],
+        ["alone", "remove", aloneTriple],
+    ] as const)("should frame what the %s %s practice is about, without showing where to tap", (stage, kind, framed) => {
+        const step = practices.find(candidate => candidate.stage === stage && candidate.kind === kind);
+
+        expect(step).toBeDefined();
+        expect(sortedCells(step?.marks.framed ?? [])).toEqual(sortedCells(framed));
+        expect(step?.marks.tapHere).toBeUndefined();
+    });
+
+    // Their three cells are what the player is asked to find, so no mark gives them away
+    it.each(["follow", "alone"] as const)("should mark none of the cells the %s practice asks for", (stage) => {
+        const pick = practices.find(step => step.stage === stage && step.kind === "pick");
+
+        expect(pick).toBeDefined();
+        expect(pick?.marks.pattern ?? []).toEqual([]);
+        expect(pick?.marks.targets ?? []).toEqual([]);
+        expect(pick?.marks.lit ?? []).toEqual([]);
+    });
+
+    it("should have 11 steps in the order the owner laid out", () => {
+        const outline = LESSONS.hiddenSubset.steps.map(step => (step.kind === "show"
+            ? showStepName(step)?.replace("lessons.content.hiddenSubset.", "")
+            : step.kind === "done" ? "done" : `${step.kind} ${step.stage}`));
+
+        expect(outline).toEqual([
+            "lookAtDigit", "taken", "complement", "newBoard", "notThree", "quad",
+            "pick follow", "remove follow", "pick alone", "remove alone", "done",
+        ]);
+    });
+});
+
 describe("the Filling in lesson's practices", () => {
     const practices = LESSONS.fillingIn.steps.filter(isPractice);
 
