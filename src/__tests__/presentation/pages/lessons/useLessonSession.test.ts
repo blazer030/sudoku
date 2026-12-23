@@ -1,6 +1,6 @@
 import { effectScope, nextTick } from "vue";
 import { HIDDEN_SINGLE } from "@/domain/lessons/content/basicsAndEasy";
-import { FISH, X_WING } from "@/domain/lessons/content/hard";
+import { X_WING, XY_WING } from "@/domain/lessons/content/hard";
 import type { Lesson } from "@/domain/lessons/Lesson";
 import { useLessonSession } from "@/presentation/pages/lessons/useLessonSession";
 import { showStepName } from "@/__tests__/fixtures/lessonSteps";
@@ -119,17 +119,17 @@ describe("useLessonSession moving through beats", () => {
         stop();
     });
 
-    // Swordfish's threeColumns is told at once, and its caseOne begins at row 1, column 1
+    // XY-Wing's findPivot is told at once, and its nothingToRemove begins at row 3, column 4
     it("should leave a step without beats as it was, going straight to the next step", () => {
         const scope = effectScope();
-        const session = scope.run(() => useLessonSession(FISH));
+        const session = scope.run(() => useLessonSession(XY_WING));
         if (session === undefined) throw new Error("The scope did not run");
-        const fishIndexOf = (name: string) => FISH.steps.findIndex(step => showStepName(step)?.endsWith(`.${name}`));
-        session.goTo(fishIndexOf("threeColumns"));
+        const xyWingIndexOf = (name: string) => XY_WING.steps.findIndex(step => showStepName(step)?.endsWith(`.${name}`));
+        session.goTo(xyWingIndexOf("findPivot"));
 
         session.next();
 
-        expect(where(session)).toEqual({ step: fishIndexOf("caseOne"), beat: 1, points: { row: 0, column: 0 } });
+        expect(where(session)).toEqual({ step: xyWingIndexOf("nothingToRemove"), beat: 1, points: { row: 2, column: 3 } });
         scope.stop();
     });
 });

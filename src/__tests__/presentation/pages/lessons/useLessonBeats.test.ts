@@ -1,12 +1,12 @@
 import { effectScope, ref } from "vue";
-import { FISH, X_WING } from "@/domain/lessons/content/hard";
+import { X_WING, XY_WING } from "@/domain/lessons/content/hard";
 import type { LessonStep } from "@/domain/lessons/Lesson";
 import { useLessonBeats } from "@/presentation/pages/lessons/useLessonBeats";
 import { showStepName } from "@/__tests__/fixtures/lessonSteps";
 
-// X-Wing's caseOne lights two corners, one beat each; Swordfish's threeColumns is told at once, with no beats
+// X-Wing's caseOne lights two corners, one beat each; XY-Wing's findPivot is told at once, with no beats
 const caseOne = X_WING.steps.find(step => showStepName(step)?.endsWith(".caseOne"));
-const toldAtOnce = FISH.steps.find(step => showStepName(step)?.endsWith(".threeColumns"));
+const toldAtOnce = XY_WING.steps.find(step => showStepName(step)?.endsWith(".findPivot"));
 const practice = X_WING.steps.find(step => step.kind !== "show" && step.kind !== "done");
 if (caseOne === undefined || toldAtOnce === undefined || practice === undefined) throw new Error("A lesson lacks a step these tests use");
 
