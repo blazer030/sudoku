@@ -46,5 +46,6 @@
     - src/presentation/i18n/messages/lessons/contentMediumEn.ts
     - src/__tests__/domain/lessons/content/lessonContent.test.ts
     - src/__tests__/domain/lessons/content/marksBeforeBeats.ts
+    - src/assets/fonts/（新句子用到的字，重產字型子集與字表）
   - New: （無）
   - Removed: （無）
