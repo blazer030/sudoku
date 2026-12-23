@@ -4,9 +4,15 @@ import type { Lesson } from "@/domain/lessons/Lesson";
 // X-Wing: rows 1 and 7 hold the 4s in columns 3 and 7
 const X_WING_SHOW_BOARD = candidateBoard("280165039061938520359472861138594276672381945945627183890716052500040600006050000");
 const X_WING_SHOW_CORNERS = cells([1, 3], [1, 7], [7, 3], [7, 7]);
-const X_WING_SHOW_ROW_LINKS = [link([1, 3], [1, 7], 4), link([7, 3], [7, 7], 4)];
-const X_WING_SHOW_LINKS = [...X_WING_SHOW_ROW_LINKS, link([1, 3], [7, 3], 4, "weak"), link([1, 7], [7, 7], 4, "weak")];
+// The rectangle's four sides, all drawn alike: X-Chain is where solid and dashed lines come to mean something
+const X_WING_SHOW_LINKS = [
+    link([1, 3], [1, 7], 4, "weak"),
+    link([7, 3], [7, 7], 4, "weak"),
+    link([1, 3], [7, 3], 4, "weak"),
+    link([1, 7], [7, 7], 4, "weak"),
+];
 const X_WING_SHOW_MARKS = { noteDigit: 4, emphasized: [4], dimOthers: true };
+const X_WING_SHOW_ROWS = [...rowOf(1), ...rowOf(7)];
 
 // Rows 3 and 6 hold the 6s in columns 2 and 7
 const X_WING_FOLLOW_BOARD = candidateBoard("804269105290175480105348092058794201419632857702851049927480510080517924541920008");
@@ -20,64 +26,52 @@ const X_WING_ALONE_CORNERS = cells([5, 3], [7, 3], [5, 4], [7, 4]);
 export const X_WING: Lesson = {
     id: "xWing",
     steps: [
+        // Each beat colours the rows it is about, in place of those before
         {
             kind: "show",
             stage: "explain",
             board: X_WING_SHOW_BOARD,
-            marks: { ...X_WING_SHOW_MARKS, range: rowOf(1) },
+            marks: X_WING_SHOW_MARKS,
             beats: [
-                beat(key("xWing", "rowOneBeat1"), [1, 3], { pattern: [at(1, 3)] }),
-                beat(key("xWing", "rowOneBeat2"), [1, 7], { pattern: [at(1, 7)], links: [X_WING_SHOW_ROW_LINKS[0]] }),
+                { ...beat(key("xWing", "twoRowsBeat1"), [1, 3], { framed: cells([1, 3], [1, 7]) }), range: rowOf(1) },
+                { ...beat(key("xWing", "twoRowsBeat2"), [7, 3], { framed: cells([7, 3], [7, 7]) }), range: rowOf(7) },
+                {
+                    ...beat(key("xWing", "twoRowsBeat3"), [7, 3], { pattern: X_WING_SHOW_CORNERS, framed: X_WING_SHOW_CORNERS, links: X_WING_SHOW_LINKS }),
+                    range: X_WING_SHOW_ROWS,
+                },
+            ],
+        },
+        // One supposition a step, each beat framing the corner it is about; no cross, as the sentence says why
+        {
+            kind: "show",
+            stage: "explain",
+            board: X_WING_SHOW_BOARD,
+            marks: { ...X_WING_SHOW_MARKS, pattern: X_WING_SHOW_CORNERS },
+            beats: [
+                beat(key("xWing", "caseOneBeat1"), [1, 3], { lit: [at(1, 3)], framed: [at(1, 3)] }),
+                beat(key("xWing", "caseOneBeat2"), [7, 7], { lit: [at(7, 7)], framed: [at(7, 7)] }),
             ],
         },
         {
             kind: "show",
             stage: "explain",
             board: X_WING_SHOW_BOARD,
-            marks: { ...X_WING_SHOW_MARKS, range: rowOf(1), pattern: cells([1, 3], [1, 7]), links: [X_WING_SHOW_ROW_LINKS[0]] },
+            marks: { ...X_WING_SHOW_MARKS, pattern: X_WING_SHOW_CORNERS },
             beats: [
-                beat(key("xWing", "rowTwoBeat1"), [7, 3], { range: rowOf(7), pattern: [at(7, 3)] }),
-                beat(key("xWing", "rowTwoBeat2"), [7, 7], { pattern: [at(7, 7)], links: [X_WING_SHOW_ROW_LINKS[1]] }),
+                beat(key("xWing", "caseTwoBeat1"), [1, 7], { lit: [at(1, 7)], framed: [at(1, 7)] }),
+                beat(key("xWing", "caseTwoBeat2"), [7, 3], { lit: [at(7, 3)], framed: [at(7, 3)] }),
             ],
         },
         {
             kind: "show",
             stage: "explain",
             board: X_WING_SHOW_BOARD,
-            marks: { ...X_WING_SHOW_MARKS, pattern: X_WING_SHOW_CORNERS, links: X_WING_SHOW_LINKS },
+            marks: { ...X_WING_SHOW_MARKS, range: [...columnOf(3), ...columnOf(7)], pattern: X_WING_SHOW_CORNERS },
             beats: [
-                beat(key("xWing", "caseOneBeat1"), [1, 3], { lit: [at(1, 3)] }),
-                beat(key("xWing", "caseOneBeat2"), [7, 7], { lit: [at(7, 7)] }),
+                beat(key("xWing", "removeBeat1"), [1, 3], { framed: X_WING_SHOW_CORNERS }),
+                beat(key("xWing", "removeBeat2"), [9, 7], { eliminated: [removal(9, 7, 4)], framed: [at(9, 7)] }),
+                beat(key("xWing", "removeBeat3"), [1, 7], { framed: X_WING_SHOW_CORNERS }),
             ],
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: X_WING_SHOW_BOARD,
-            marks: { ...X_WING_SHOW_MARKS, pattern: X_WING_SHOW_CORNERS, links: X_WING_SHOW_LINKS },
-            beats: [
-                beat(key("xWing", "caseTwoBeat1"), [1, 7], { lit: [at(1, 7)] }),
-                beat(key("xWing", "caseTwoBeat2"), [7, 3], { lit: [at(7, 3)] }),
-            ],
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: X_WING_SHOW_BOARD,
-            marks: { ...X_WING_SHOW_MARKS, range: [...columnOf(3), ...columnOf(7)], pattern: X_WING_SHOW_CORNERS, links: X_WING_SHOW_LINKS },
-            textKey: key("xWing", "bothCases"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: X_WING_SHOW_BOARD,
-            marks: {
-                ...X_WING_SHOW_MARKS,
-                range: [...columnOf(3), ...columnOf(7)],
-                pattern: X_WING_SHOW_CORNERS,
-                links: X_WING_SHOW_LINKS,
-            },
-            beats: [beat(key("xWing", "removeBeat1"), [9, 7], { eliminated: [removal(9, 7, 4)] })],
             technique: "xWing",
         },
         {

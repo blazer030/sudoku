@@ -817,7 +817,7 @@ describe("steps that light up in beats", () => {
     };
 
     // Rules and Filling in keep whole sentences; beats are where the owner chose them, and Hidden Single, Naked Single,
-    // Pointing, Claiming, Naked Pair, Hidden Pair, Naked Subset and Hidden Subset were laid out again beat by beat on the design canvas
+    // Pointing, Claiming, Naked Pair, Hidden Pair, Naked Subset, Hidden Subset and X-Wing were laid out again beat by beat on the design canvas
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
         const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
@@ -828,6 +828,7 @@ describe("steps that light up in beats", () => {
         const HIDDEN_PAIR = ["lookAtDigit", "taken", "notSame"];
         const NAKED_SUBSET = ["threeCells", "taken", "notThree", "quad"];
         const HIDDEN_SUBSET = ["lookAtDigit", "taken", "complement", "notThree", "quad"];
+        const X_WING = ["twoRows", "caseOne", "caseTwo", "remove"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
             .map(step => showStepName(step)?.replace("lessons.content.", "")));
@@ -843,6 +844,7 @@ describe("steps that light up in beats", () => {
             ...HIDDEN_PAIR.map(name => `hiddenPair.${name}`),
             ...NAKED_SUBSET.map(name => `nakedSubset.${name}`),
             ...HIDDEN_SUBSET.map(name => `hiddenSubset.${name}`),
+            ...X_WING.map(name => `xWing.${name}`),
         ].sort());
     });
 
@@ -907,6 +909,7 @@ describe("steps that frame where each beat looks", () => {
         hiddenPair: ["lookAtDigit", "taken", "notSame"],
         nakedSubset: ["threeCells", "taken", "notThree", "quad"],
         hiddenSubset: ["lookAtDigit", "taken", "complement", "notThree", "quad"],
+        xWing: ["twoRows", "caseOne", "caseTwo", "remove"],
     } as const;
     const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
         const step = LESSONS[lessonId as keyof typeof FRAMED_STEPS].steps.find(candidate => showStepName(candidate) === `lessons.content.${lessonId}.${name}`);
@@ -1428,6 +1431,72 @@ describe("steps that frame where each beat looks", () => {
 
         expect(places.length).toBeGreaterThan(0);
         expect(sorted(marks.framed)).toEqual(places);
+    });
+
+    const xWingStep = (name: string): ShowStep => {
+        const step = LESSONS.xWing.steps.find(candidate => showStepName(candidate) === `lessons.content.xWing.${name}`);
+        if (step?.kind !== "show") throw new Error(`No step ${name}`);
+        return step;
+    };
+    // A dashed line for 4 between two cells, counted from 1, as linkKeys writes it
+    const dashedFour = (from: readonly [number, number], to: readonly [number, number]) =>
+        `${from[0] - 1},${from[1] - 1}>${to[0] - 1},${to[1] - 1}:4weak`;
+    const X_WING_CORNERS = [...at(1, 3), ...at(1, 7), ...at(7, 3), ...at(7, 7)];
+    const X_WING_SIDES = [dashedFour([1, 3], [1, 7]), dashedFour([7, 3], [7, 7]), dashedFour([1, 3], [7, 3]), dashedFour([1, 7], [7, 7])];
+    const X_WING_COLUMNS = [...column(3), ...column(7)];
+    const X_WING_REMOVED = [{ cell: { row: 8, column: 6 }, digit: 4 }];
+
+    // The owner's design canvas, XWing.dc.html version 2 (2026-12-23)
+    it.each([
+        ["twoRows", 1, row(1), [], [], [], [], row(1, [3, 7]), at(1, 3), "twoRowsBeat1"],
+        ["twoRows", 2, row(7), [], [], [], [], row(7, [3, 7]), at(7, 3), "twoRowsBeat2"],
+        ["twoRows", 3, [...row(1), ...row(7)], X_WING_CORNERS, [], [], X_WING_SIDES, X_WING_CORNERS, at(7, 3), "twoRowsBeat3"],
+        ["caseOne", 1, [], X_WING_CORNERS, at(1, 3), [], [], at(1, 3), at(1, 3), "caseOneBeat1"],
+        ["caseOne", 2, [], X_WING_CORNERS, [...at(1, 3), ...at(7, 7)], [], [], at(7, 7), at(7, 7), "caseOneBeat2"],
+        ["caseTwo", 1, [], X_WING_CORNERS, at(1, 7), [], [], at(1, 7), at(1, 7), "caseTwoBeat1"],
+        ["caseTwo", 2, [], X_WING_CORNERS, [...at(1, 7), ...at(7, 3)], [], [], at(7, 3), at(7, 3), "caseTwoBeat2"],
+        ["remove", 1, X_WING_COLUMNS, X_WING_CORNERS, [], [], [], X_WING_CORNERS, at(1, 3), "removeBeat1"],
+        ["remove", 2, X_WING_COLUMNS, X_WING_CORNERS, [], X_WING_REMOVED, [], at(9, 7), at(9, 7), "removeBeat2"],
+        ["remove", 3, X_WING_COLUMNS, X_WING_CORNERS, [], X_WING_REMOVED, [], X_WING_CORNERS, at(1, 7), "removeBeat3"],
+    ] as const)("should tell, colour, mark and frame X-Wing's %s beat %i as the canvas has it, the bubble at its cell", (name, beat, range, pattern, lit, removed, lines, framed, points, textKey) => {
+        const step = xWingStep(name);
+        const marks = marksWithBeats(step, beat);
+
+        expect(sorted(marks.range), "range").toEqual(sorted(range));
+        expect(sorted(marks.pattern), "pattern").toEqual(sorted(pattern));
+        expect(sorted(marks.lit), "lit").toEqual(sorted(lit));
+        expect(marks.eliminated ?? [], "removed").toEqual(removed);
+        expect(linkKeys(marks.links), "lines").toEqual([...lines].sort());
+        expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
+        expect(marks.noteDigit, "undimmed digit").toBe(4);
+        expect(marks.emphasized, "emphasized").toEqual([4]);
+        expect(marks.dimOthers, "dimmed").toBe(true);
+        expect(boardBeats(step)[beat - 1]?.points, "bubble").toEqual(points[0]);
+        // The beats' order, so the name cannot come before the removal; the sentences themselves are not pinned
+        expect(step.beats?.[beat - 1]?.textKey, "words").toBe(`lessons.content.xWing.${textKey}`);
+    });
+
+    it.each([["twoRows", 3], ["caseOne", 2], ["caseTwo", 2], ["remove", 3]] as const)("should tell X-Wing's %s in %i beats", (name, count) => {
+        expect(xWingStep(name).beats).toHaveLength(count);
+    });
+
+    // The name comes once the removal is on the board, as in the lessons laid out before it
+    it("should name the X-Wing on the step that removes the candidate", () => {
+        expect(xWingStep("remove").technique).toBe("xWing");
+    });
+
+    // Solid and dashed lines come to mean something only in X-Chain, so the rectangle's sides are drawn once, all alike
+    it("should draw lines between cells only on X-Wing's twoRows third beat among its explanations, all of them dashed", () => {
+        const drawn = LESSONS.xWing.steps.filter(step => step.kind === "show").flatMap((step) => {
+            const count = Math.max(step.beats?.length ?? 0, 1);
+            return Array.from({ length: count }, (_, index) => ({
+                where: `${showStepName(step)} beat ${index + 1}`,
+                links: marksWithBeats(step, index + 1).links ?? [],
+            }));
+        }).filter(({ links }) => links.length > 0);
+
+        expect(drawn.map(({ where }) => where)).toEqual(["lessons.content.xWing.twoRows beat 3"]);
+        expect(drawn[0].links.every(line => line.type === "weak")).toBe(true);
     });
 
     // The bubble points into the frame its beat draws
