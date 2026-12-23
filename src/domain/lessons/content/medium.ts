@@ -708,7 +708,7 @@ const HIDDEN_SUBSET_ALONE_BOARD = candidateBoard(
 
 const HIDDEN_TRIPLE_SHOW_PATTERN = cells([8, 2], [8, 8], [8, 9]);
 const HIDDEN_TRIPLE_COMPLEMENT = cells([8, 4], [8, 5], [8, 6]);
-const HIDDEN_TRIPLE_BOTH_MARKS = { range: rowOf(8), pattern: [...HIDDEN_TRIPLE_SHOW_PATTERN, ...HIDDEN_TRIPLE_COMPLEMENT], dimOthers: true };
+const HIDDEN_TRIPLE_REMOVALS = [removal(8, 8, 1), removal(8, 9, 1)];
 const HIDDEN_QUAD_SHOW_PATTERN = cells([1, 3], [4, 3], [5, 3], [7, 3]);
 const HIDDEN_SUBSET_FOLLOW_PATTERN = cells([4, 8], [4, 9], [6, 8]);
 const HIDDEN_SUBSET_ALONE_PATTERN = cells([1, 8], [2, 8], [9, 8]);
@@ -720,11 +720,18 @@ const HIDDEN_SUBSET: Lesson = {
             kind: "show",
             stage: "explain",
             board: HIDDEN_TRIPLE_SHOW_BOARD,
-            marks: { range: rowOf(8), emphasized: [5, 7, 8], dimOthers: true },
+            marks: { range: rowOf(8), dimOthers: true },
             beats: [
-                beat(key("hiddenSubset", "threeDigitsBeat1"), [8, 2], { pattern: [at(8, 2)] }),
-                beat(key("hiddenSubset", "threeDigitsBeat2"), [8, 8], { pattern: [at(8, 8)] }),
-                beat(key("hiddenSubset", "threeDigitsBeat3"), [8, 9], { pattern: [at(8, 9)] }),
+                beat(key("hiddenSubset", "lookAtDigitBeat1"), [8, 2], { noteDigit: 5, framed: cells([8, 2], [8, 8]) }),
+                beat(key("hiddenSubset", "lookAtDigitBeat2"), [8, 9], { noteDigit: 8, framed: cells([8, 2], [8, 9]) }),
+                beat(key("hiddenSubset", "lookAtDigitBeat3"), [8, 8], { noteDigit: 7, framed: HIDDEN_TRIPLE_SHOW_PATTERN }),
+                // All three digits together: an undefined digit clears the 7 the beat before left undimmed
+                beat(key("hiddenSubset", "lookAtDigitBeat4"), [8, 8], {
+                    noteDigit: undefined,
+                    pattern: HIDDEN_TRIPLE_SHOW_PATTERN,
+                    emphasized: [5, 7, 8],
+                    framed: HIDDEN_TRIPLE_SHOW_PATTERN,
+                }),
             ],
         },
         {
@@ -732,47 +739,36 @@ const HIDDEN_SUBSET: Lesson = {
             stage: "explain",
             board: HIDDEN_TRIPLE_SHOW_BOARD,
             marks: { range: rowOf(8), pattern: HIDDEN_TRIPLE_SHOW_PATTERN, emphasized: [5, 7, 8], dimOthers: true },
-            textKey: key("hiddenSubset", "onlyPlaces"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: HIDDEN_TRIPLE_SHOW_BOARD,
-            marks: {
-                range: rowOf(8),
-                pattern: HIDDEN_TRIPLE_SHOW_PATTERN,
-                emphasized: [5, 7, 8],
-                dimOthers: true,
-            },
             beats: [
-                beat(key("hiddenSubset", "removeBeat1"), [8, 8], { eliminated: [removal(8, 8, 1)] }),
-                beat(key("hiddenSubset", "removeBeat2"), [8, 9], { eliminated: [removal(8, 9, 1)] }),
+                beat(key("hiddenSubset", "takenBeat1"), [8, 8], { framed: HIDDEN_TRIPLE_SHOW_PATTERN }),
+                beat(key("hiddenSubset", "takenBeat2"), [8, 8], { eliminated: [removal(8, 8, 1)], framed: [at(8, 8)] }),
+                beat(key("hiddenSubset", "takenBeat3"), [8, 9], { eliminated: [removal(8, 9, 1)], framed: [at(8, 9)] }),
+                beat(key("hiddenSubset", "takenBeat4"), [8, 8], { framed: HIDDEN_TRIPLE_SHOW_PATTERN }),
             ],
             technique: "hiddenTriple",
         },
+        // The house's other empty cells: a naked triple, removing the same two 1s, which stay struck through
         {
             kind: "show",
             stage: "explain",
             board: HIDDEN_TRIPLE_SHOW_BOARD,
-            marks: { range: rowOf(8), emphasized: [1, 6, 9], dimOthers: true },
+            marks: { range: rowOf(8), eliminated: HIDDEN_TRIPLE_REMOVALS, dimOthers: true },
             beats: [
-                beat(key("hiddenSubset", "complementBeat1"), [8, 5], { pattern: HIDDEN_TRIPLE_COMPLEMENT }),
-                beat(key("hiddenSubset", "complementBeat2"), [8, 5], {}),
+                beat(key("hiddenSubset", "complementBeat1"), [8, 5], { framed: HIDDEN_TRIPLE_COMPLEMENT }),
+                beat(key("hiddenSubset", "complementBeat2"), [8, 5], {
+                    pattern: HIDDEN_TRIPLE_COMPLEMENT,
+                    emphasized: [1, 6, 9],
+                    framed: HIDDEN_TRIPLE_COMPLEMENT,
+                }),
+                // Both groups: the hidden triple's cells join the naked triple's
+                beat(key("hiddenSubset", "complementBeat3"), [8, 5], {
+                    pattern: HIDDEN_TRIPLE_SHOW_PATTERN,
+                    emphasized: [1, 5, 6, 7, 8, 9],
+                    framed: rowOf(8),
+                }),
+                beat(key("hiddenSubset", "complementBeat4"), [8, 8], { framed: cells([8, 8], [8, 9]) }),
+                beat(key("hiddenSubset", "complementBeat5"), [8, 5], { framed: rowOf(8) }),
             ],
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: HIDDEN_TRIPLE_SHOW_BOARD,
-            marks: HIDDEN_TRIPLE_BOTH_MARKS,
-            textKey: key("hiddenSubset", "complementWhy"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: HIDDEN_TRIPLE_SHOW_BOARD,
-            marks: HIDDEN_TRIPLE_BOTH_MARKS,
-            textKey: key("hiddenSubset", "complementSize"),
         },
         {
             kind: "show",
