@@ -1840,6 +1840,49 @@ describe("Hidden Subset's practices", () => {
     });
 });
 
+// The owner's design canvas, XWing.dc.html version 2 (2026-12-23): each practice frames the rows or columns its prompt
+// names, and the one on their own that names no columns frames nothing; no lines give the shape away, and where to tap is
+// found by reasoning first, so nothing invites a tap
+describe("X-Wing's practices", () => {
+    const practices = LESSONS.xWing.steps.filter(isPractice);
+    const lines = (...houses: NamedHouse[]) => houses.flatMap(cellsOfHouse);
+
+    it.each([
+        ["follow", "pick", lines({ house: "row", number: 3 }, { house: "row", number: 6 })],
+        ["follow", "remove", lines({ house: "column", number: 2 }, { house: "column", number: 7 })],
+        ["alone", "pick", []],
+        ["alone", "remove", lines({ house: "row", number: 5 }, { house: "row", number: 7 })],
+    ] as const)("should frame what the %s %s practice names, with no lines and without showing where to tap", (stage, kind, framed) => {
+        const step = practices.find(candidate => candidate.stage === stage && candidate.kind === kind);
+
+        expect(step).toBeDefined();
+        expect(sortedCells(step?.marks.framed ?? [])).toEqual(sortedCells(framed));
+        expect(step?.marks.tapHere).toBeUndefined();
+        expect(step?.marks.links ?? []).toEqual([]);
+    });
+
+    // The four corners are what the player is asked to find, so no mark gives them away
+    it.each(["follow", "alone"] as const)("should mark none of the corners the %s practice asks for", (stage) => {
+        const pick = practices.find(step => step.stage === stage && step.kind === "pick");
+
+        expect(pick).toBeDefined();
+        expect(pick?.marks.pattern ?? []).toEqual([]);
+        expect(pick?.marks.targets ?? []).toEqual([]);
+        expect(pick?.marks.lit ?? []).toEqual([]);
+    });
+
+    it("should have 11 steps in the order the owner laid out", () => {
+        const outline = LESSONS.xWing.steps.map(step => (step.kind === "show"
+            ? showStepName(step)?.replace("lessons.content.xWing.", "")
+            : step.kind === "done" ? "done" : `${step.kind} ${step.stage}`));
+
+        expect(outline).toEqual([
+            "twoRows", "caseOne", "caseTwo", "remove", "findIt", "columns",
+            "pick follow", "remove follow", "pick alone", "remove alone", "done",
+        ]);
+    });
+});
+
 describe("the Filling in lesson's practices", () => {
     const practices = LESSONS.fillingIn.steps.filter(isPractice);
 

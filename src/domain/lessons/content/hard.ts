@@ -21,7 +21,6 @@ const X_WING_SHOW_COLUMN_CORNERS = cells([2, 1], [2, 9], [9, 1], [9, 9]);
 // Rows 3 and 6 hold the 6s in columns 2 and 7
 const X_WING_FOLLOW_BOARD = candidateBoard("804269105290175480105348092058794201419632857702851049927480510080517924541920008");
 const X_WING_FOLLOW_CORNERS = cells([3, 2], [3, 7], [6, 2], [6, 7]);
-const X_WING_FOLLOW_LINKS = [link([3, 2], [3, 7], 6), link([6, 2], [6, 7], 6), link([3, 2], [6, 2], 6, "weak"), link([3, 7], [6, 7], 6, "weak")];
 
 // This time columns 3 and 4 hold the 1s, in rows 5 and 7
 const X_WING_ALONE_BOARD = candidateBoard("954317286312468579867952134073094821420080097089270045230049768048726903796830402");
@@ -110,7 +109,7 @@ export const X_WING: Lesson = {
             kind: "pick",
             stage: "follow",
             board: X_WING_FOLLOW_BOARD,
-            marks: { range: [...rowOf(3), ...rowOf(6)], noteDigit: 6, emphasized: [6], dimOthers: true },
+            marks: { range: [...rowOf(3), ...rowOf(6)], noteDigit: 6, emphasized: [6], dimOthers: true, framed: [...rowOf(3), ...rowOf(6)] },
             targets: X_WING_FOLLOW_CORNERS,
             promptKey: key("xWing", "pickPrompt"),
             successKey: key("xWing", "pickSuccess"),
@@ -129,8 +128,9 @@ export const X_WING: Lesson = {
                 pattern: X_WING_FOLLOW_CORNERS,
                 noteDigit: 6,
                 emphasized: [6],
-                links: X_WING_FOLLOW_LINKS,
                 dimOthers: true,
+                // No lines: they would draw the answer's shape before the player finds it
+                framed: [...columnOf(2), ...columnOf(7)],
             },
             removals: [removal(9, 7, 6)],
             pattern: X_WING_FOLLOW_CORNERS,
@@ -149,6 +149,7 @@ export const X_WING: Lesson = {
             kind: "pick",
             stage: "alone",
             board: X_WING_ALONE_BOARD,
+            // Its prompt names no columns, so nothing is framed
             marks: { noteDigit: 1, emphasized: [1] },
             targets: X_WING_ALONE_CORNERS,
             promptKey: key("xWing", "alonePickPrompt"),
@@ -163,7 +164,7 @@ export const X_WING: Lesson = {
             kind: "remove",
             stage: "alone",
             board: X_WING_ALONE_BOARD,
-            marks: { range: [...rowOf(5), ...rowOf(7)], pattern: X_WING_ALONE_CORNERS, noteDigit: 1, emphasized: [1] },
+            marks: { range: [...rowOf(5), ...rowOf(7)], pattern: X_WING_ALONE_CORNERS, noteDigit: 1, emphasized: [1], framed: [...rowOf(5), ...rowOf(7)] },
             removals: [removal(5, 6, 1)],
             pattern: X_WING_ALONE_CORNERS,
             digits: [1],
