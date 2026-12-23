@@ -15,7 +15,7 @@ X-Wing 照 owner 在設計畫布定案的排法重排：講解從八步改成六
   - 第 5 步 `findIt` 三拍：4 只剩兩個位置的列有三列 → 第 1、2 列排不成長方形，不能刪（反例） → 第 1、7 列才是。
   - 第 6 步 `columns` 三拍（新增）：第 1 欄和第 9 欄也排成長方形，從欄找就刪那兩列的其他格，刪掉的是同一個 4。
 - 練習（第 7 到 10 步）：第 7 步框第 3、6 列，第 8 步框第 2、7 欄，第 10 步框第 5、7 列；第 9 步的題目沒有指明哪兩欄，不框。都不放點擊提示。第 8 步拿掉連線。盤面和提示的順序照舊。
-- 這一課的中文「矩形」都改成「長方形」；英文照舊用 rectangle。
+- 這一課的中文「矩形」都改成「長方形」；英文照舊用 rectangle。課程清單上 X-Wing 的一行說明和 X-Wing 的提示說明也一起改（owner 2026-12-23 說「開始，矩形也改」），玩家學完課再看提示是同一個詞。
 - 第 11 步完成。
 - 玩家看得到：這一課的講解和句子會變。歸在 `UNRELEASED_CHANGES` 已有的「技巧教學內容優化」那一行下，不加新行。
 - 視覺風格：不新增任何風格樣式，和風格無關。「站」不在霞鶩文楷和 Cubic 11 的字集裡，要重新產生字型檔，讓用到這兩個字型的風格顯示同一種字。
@@ -23,7 +23,6 @@ X-Wing 照 owner 在設計畫布定案的排法重排：講解從八步改成六
 ## Non-Goals (optional)
 
 - 其他困難組的課（之後各自開 change）。
-- 課程清單上 X-Wing 的一行說明和遊戲提示裡 X-Wing 的說明，這兩處的「矩形」：不在畫布定案的範圍。
 - 框、對話框、連線、底部列、亮起效果的外觀或動畫；對話框的擺放規則。
 - 練習和例題的盤面、練習的提示順序。
 - 課程畫面的程式與標示疊加的規則。
@@ -44,6 +43,8 @@ X-Wing 照 owner 在設計畫布定案的排法重排：講解從八步改成六
     - src/domain/lessons/content/hard.ts
     - src/presentation/i18n/messages/lessons/contentHardZhHant.ts
     - src/presentation/i18n/messages/lessons/contentHardEn.ts
+    - src/presentation/i18n/messages/lessons/zh-Hant.ts
+    - src/presentation/i18n/messages/zh-Hant.ts
     - src/assets/fonts/lxgw-wenkai-tc-characters.txt
     - src/assets/fonts/lxgw-wenkai-tc-regular.woff2
     - src/assets/fonts/lxgw-wenkai-tc-bold.woff2

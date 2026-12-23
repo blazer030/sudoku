@@ -31,14 +31,17 @@
     - `lessonContent.test.ts` 新增測試：四個練習的框照規格的範例表、`tapHere` 未設定、沒有 `links`；兩個找四個角的練習不標出要找的格子；步驟順序是 `twoRows`、`caseOne`、`caseTwo`、`remove`、`findIt`、`columns`、pick follow、remove follow、pick alone、remove alone、done（框和連線的測試先失敗後通過；步驟順序在 1.2 後就已成立，用來防止以後改壞）。
     - 用 `grep` 確認 `contentHardZhHant.ts` 的 `xWing` 底下沒有「矩形」。
     - 現有的「自己找只框題目講的範圍」、「練習靠提示解得開」都通過。
+- [ ] 2.2 課程清單的 X-Wing 一行說明和 X-Wing 的提示說明，中文也說「長方形」（design：課程清單和提示說明也用「長方形」） [after: 2.1]：
+  - 行為：兩句照 design「資料形狀」列的中文，只換這個詞；參數和英文不變。
+  - 驗收：`grep -rn` 在 `src/` 底下找不到「矩形」；`useHintExplanation.test.ts` 和 `bundledFonts.test.ts` 通過。不新增檢查句子內容的測試。
 
 ## 3. 收尾
 
-- [ ] 3.1 全部檢查（開發 session） [after: 2.1]：
+- [ ] 3.1 全部檢查（開發 session） [after: 2.2]：
   - 行為：這個 change 的每個 commit 都是全綠的，develop 上沒有 push。
   - 驗收：`npx vitest run`、`npx vue-tsc --noEmit`、`npm run lint` 全綠；`spectra validate lesson-frames-x-wing` 通過；回報 commit 雜湊。
 - [ ] 3.2 瀏覽器與模擬器走查（規劃 session） [after: 3.1]：
-  - 行為：每一拍的框和 Design Source 表一致；每一拍的對話框都不蓋住這一拍的框，練習的對話框不蓋住練習的框，也沒有壓到底部列；連線只出現在 1-3，四條都是虛線；6-3 的主按鈕是「換你試試」；進度條 11 段。
+  - 行為：課程清單和 X-Wing 提示說明的中文是「長方形」，375 寬時沒有被切掉；每一拍的框和 Design Source 表一致；每一拍的對話框都不蓋住這一拍的框，練習的對話框不蓋住練習的框，也沒有壓到底部列；連線只出現在 1-3，四條都是虛線；6-3 的主按鈕是「換你試試」；進度條 11 段。
   - 驗收：
     - dev server 上走過這一課每一拍、每個練習的題目、答錯（並確認有出現答錯的句子）、每層提示、答對；中英文、動態效果開與關、390×844 與 375×667；九種風格都走一遍；Chromium、WebKit、Firefox 都走過；沒有 console 錯誤。
     - 霞鶩文楷和 Cubic 11 的風格上，4-3 的「站」和旁邊的字是同一個字型。

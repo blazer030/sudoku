@@ -70,11 +70,11 @@ owner 決定一課一個 change。每一句都在對話框裡（lesson-panel-red
 
 **Non-Goals:**
 
-- 其他課；課程清單的一行說明；遊戲提示裡 X-Wing 的句子。
+- 其他課；課程清單與提示說明的其他用詞（只把「矩形」換成「長方形」）。
 - 框、對話框、連線、底部列、亮起效果的外觀；對話框的擺放規則。
 - 課程畫面的程式；標示疊加的行為；假設步驟的叉。
 - 練習的盤面、提示的順序與標示。
-- 遊戲的提示模式、解題演示、遊戲回顧：它們不顯示課程，不受影響；這次沒有遊戲頁和解題演示共用的畫面要動。
+- 遊戲的提示模式、解題演示、遊戲回顧：它們不顯示課程，畫面不變；只有 X-Wing 的提示說明換一個詞，文字鍵是同一個，用到它的地方一起變。
 
 ## Decisions
 
@@ -118,6 +118,11 @@ owner 決定一課一個 change。每一句都在對話框裡（lesson-panel-red
 - 第 7、8、10 步的題目都說了是哪兩列或哪兩欄，就框那兩列或那兩欄。
 - 第 9 步只說「兩欄」，沒有說哪兩欄，照「Independent practice has one target」不框。都不加 `tapHere`。
 
+### 課程清單和提示說明也用「長方形」
+
+- owner 2026-12-23 說「開始，矩形也改」。中文訊息裡還有兩處「矩形」：`src/presentation/i18n/messages/lessons/zh-Hant.ts` 的 X-Wing 一行說明，和 `src/presentation/i18n/messages/zh-Hant.ts` 的 X-Wing 提示說明。
+- 只換這個詞，句子其他部分、參數和英文都不變。
+
 ### 不分拍講解的測試改用 Swordfish 的 `threeColumns`
 
 X-Wing 每一步都分拍了，`useLessonBeats.test.ts` 和 `useLessonSession.test.ts` 的「不分拍的講解」改拿 `FISH` 的 `threeColumns`（整句，下一步是 `caseOne`）。`caseOne` 的測試不變。
@@ -148,6 +153,9 @@ X-Wing 每一步都分拍了，`useLessonBeats.test.ts` 和 `useLessonSession.te
   - `aloneWrong`：這格的 1 還不能刪。要刪的 1 在長方形的兩列上。
   - `aloneHintCorners`：第 5 列、第 7 列上的這四格排成長方形。
   - `takeaway`：一個數字在兩條線上都只剩兩個位置，又排成長方形，另外兩條線的其他格就能刪掉它。
+- 課程以外要改的中文：
+  - 課程清單的 X-Wing 一行說明：一個數字在兩條線上排成長方形
+  - X-Wing 的提示說明：{baseLines}的 {digit} 只能放在{coverLines}，剛好排成長方形，{coverLines}的 {digit} 一定在長方形的角上，所以{targets}可以刪去 {digit}。
 - 要新增或改的英文（其他不變）：
   - `twoRowsBeat1`：`Look at just one digit this time: 4. In row 1, 4 has only two places left: columns 3 and 7.`
   - `twoRowsBeat2`：`In row 7, 4 also has only two places, columns 3 and 7 again.`
@@ -177,18 +185,18 @@ X-Wing 每一步都分拍了，`useLessonBeats.test.ts` 和 `useLessonSession.te
   - 練習的框照表，沒有 `tapHere`，沒有 `links`；找四個角的練習都不標出要找的格子。
   - 步驟順序是 `twoRows`、`caseOne`、`caseTwo`、`remove`、`findIt`、`columns`、pick follow、remove follow、pick alone、remove alone、done。
 - 既有的檢查都要通過：`verifyLessonStep`（`remove`、`columns` 的刪去要是 X-Wing 在例題盤面上找得到的）、「自己找只框題目講的範圍」、「練習靠提示解得開」、每個字都有兩種語言、`bundledFonts.test.ts`。
-- 用 `grep` 確認兩個翻譯檔的 `xWing` 底下沒有舊鍵，中文的 `xWing` 底下沒有「矩形」。
+- 用 `grep` 確認兩個翻譯檔的 `xWing` 底下沒有舊鍵，`src/` 底下沒有「矩形」。
 - `npx vitest run`、`npx vue-tsc --noEmit`、`npm run lint` 全綠。
 - 瀏覽器與模擬器走查（規劃 session）：見 tasks 3.2。
 
 **範圍**
-- 範圍內：`X_WING` 的講解步驟、練習的框與連線、它的中英文文字、字型字集、相關測試、規格。
-- 範圍外：其他課、課程清單與遊戲提示的文字、課程畫面、疊加標示的行為、風格樣式、對話框擺放規則、練習的盤面與提示順序、例題盤面。
+- 範圍內：`X_WING` 的講解步驟、練習的框與連線、它的中英文文字、課程清單與提示說明的「矩形」一詞、字型字集、相關測試、規格。
+- 範圍外：其他課、課程清單與提示說明的其他用詞、課程畫面、疊加標示的行為、風格樣式、對話框擺放規則、練習的盤面與提示順序、例題盤面。
 
 ## Risks / Trade-offs
 
 - [對話框位置只在三種風格量過]：其他風格的邊框和字體不同，高度可能差一點。task 3.2 九種風格都走一遍；有哪一拍蓋住框，回到規劃 session 決定，不在開發時自行改規則。
 - [4-2 蓋住第 7 列兩個角]：玩家那一拍看不到長方形的下半邊，但前一拍剛看過，也可以隱藏對話框。owner 接受。
-- [用詞不一致]：這一課改說「長方形」，課程清單的一行說明和遊戲提示還是「矩形」。意思相同；要不要一起改由 owner 決定。
+- [提示說明長了兩個字]：「矩形」換成「長方形」兩次，提示面板多兩個字（從句子算的），可能多一行。task 3.2 在 375 寬看過 X-Wing 提示。
 - [字型檔重新產生]：`generate:fonts` 會從網路下載來源字型，也可能讓沒有變字集的字型檔產生不同的位元。只 commit 內容真的變了的檔案，並確認沒有少字（`bundledFonts.test.ts`）。
 - [文字鍵改名，舊鍵殘留]：「每個字都有兩種語言」的測試只檢查用到的鍵，抓不到沒用到的舊鍵。兩個翻譯檔都手動刪掉舊鍵，再用 `grep` 確認。
