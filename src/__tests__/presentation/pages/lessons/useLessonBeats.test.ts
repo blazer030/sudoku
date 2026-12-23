@@ -1,14 +1,14 @@
 import { effectScope, ref } from "vue";
-import { X_WING } from "@/domain/lessons/content/hard";
+import { FISH, X_WING } from "@/domain/lessons/content/hard";
 import type { LessonStep } from "@/domain/lessons/Lesson";
 import { useLessonBeats } from "@/presentation/pages/lessons/useLessonBeats";
 import { showStepName } from "@/__tests__/fixtures/lessonSteps";
 
-// X-Wing's caseOne lights two corners, one beat each; bothCases, two steps on, has no beats
+// X-Wing's caseOne lights two corners, one beat each; Swordfish's threeColumns is told at once, with no beats
 const caseOne = X_WING.steps.find(step => showStepName(step)?.endsWith(".caseOne"));
-const bothCases = X_WING.steps.find(step => showStepName(step)?.endsWith(".bothCases"));
+const toldAtOnce = FISH.steps.find(step => showStepName(step)?.endsWith(".threeColumns"));
 const practice = X_WING.steps.find(step => step.kind !== "show" && step.kind !== "done");
-if (caseOne === undefined || bothCases === undefined || practice === undefined) throw new Error("X-Wing lacks a step these tests use");
+if (caseOne === undefined || toldAtOnce === undefined || practice === undefined) throw new Error("A lesson lacks a step these tests use");
 
 const start = (first: LessonStep) => {
     const step = ref<LessonStep>(first);
@@ -79,7 +79,7 @@ describe("useLessonBeats", () => {
         const { step, beats, stop } = start(caseOne);
         beats.forward();
 
-        step.value = bothCases;
+        step.value = toldAtOnce;
         expect(beats.current.value).toBe(0);
         step.value = caseOne;
 
@@ -98,7 +98,7 @@ describe("useLessonBeats", () => {
         stop();
     });
 
-    it.each([["an explanation without beats", bothCases], ["a practice step", practice]])("should have no beats on %s", (_, without) => {
+    it.each([["an explanation without beats", toldAtOnce], ["a practice step", practice]])("should have no beats on %s", (_, without) => {
         const { beats, stop } = start(without);
 
         expect(beats.count.value).toBe(0);

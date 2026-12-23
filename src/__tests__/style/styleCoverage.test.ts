@@ -344,7 +344,7 @@ describe("style coverage", () => {
     });
 
     it("should not lift tactile's pressed cell over the lines it joins", () => {
-        // X-Wing's caseOne in tactile: row 7, column 7's links stopped at its edge after the last beat
+        // A cell pressed as it joins a beat must stay under the step's lines, or they stop at its edge
         const pressed = new Map<string, string>();
         postcss.parse(readFileSync("src/style/styles/tactile/skin.css", "utf8")).walkRules('[data-style="tactile"] [data-skin~="board"] [data-step-joining]', (rule) => {
             rule.walkDecls((declaration) => { pressed.set(declaration.prop, declaration.value); });

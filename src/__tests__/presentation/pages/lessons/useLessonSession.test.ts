@@ -1,6 +1,6 @@
 import { effectScope, nextTick } from "vue";
 import { HIDDEN_SINGLE } from "@/domain/lessons/content/basicsAndEasy";
-import { X_WING } from "@/domain/lessons/content/hard";
+import { FISH, X_WING } from "@/domain/lessons/content/hard";
 import type { Lesson } from "@/domain/lessons/Lesson";
 import { useLessonSession } from "@/presentation/pages/lessons/useLessonSession";
 import { showStepName } from "@/__tests__/fixtures/lessonSteps";
@@ -119,14 +119,18 @@ describe("useLessonSession moving through beats", () => {
         stop();
     });
 
+    // Swordfish's threeColumns is told at once, and its caseOne begins at row 1, column 1
     it("should leave a step without beats as it was, going straight to the next step", () => {
-        const { session, stop } = start();
-        session.goTo(indexOf("bothCases"));
+        const scope = effectScope();
+        const session = scope.run(() => useLessonSession(FISH));
+        if (session === undefined) throw new Error("The scope did not run");
+        const fishIndexOf = (name: string) => FISH.steps.findIndex(step => showStepName(step)?.endsWith(`.${name}`));
+        session.goTo(fishIndexOf("threeColumns"));
 
         session.next();
 
-        expect(where(session)).toEqual({ step: indexOf("remove"), beat: 1, points: { row: 8, column: 6 } });
-        stop();
+        expect(where(session)).toEqual({ step: fishIndexOf("caseOne"), beat: 1, points: { row: 0, column: 0 } });
+        scope.stop();
     });
 });
 
