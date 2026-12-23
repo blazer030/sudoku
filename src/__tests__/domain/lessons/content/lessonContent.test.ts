@@ -827,7 +827,7 @@ describe("steps that light up in beats", () => {
         const NAKED_PAIR = ["lookAtRow", "taken", "notSame", "anyHouse"];
         const HIDDEN_PAIR = ["lookAtDigit", "taken", "notSame"];
         const NAKED_SUBSET = ["threeCells", "taken", "notThree", "quad"];
-        const HIDDEN_SUBSET = ["lookAtDigit", "taken", "complement"];
+        const HIDDEN_SUBSET = ["lookAtDigit", "taken", "complement", "notThree", "quad"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
             .map(step => showStepName(step)?.replace("lessons.content.", "")));
@@ -906,7 +906,7 @@ describe("steps that frame where each beat looks", () => {
         nakedPair: ["lookAtRow", "taken", "notSame", "anyHouse"],
         hiddenPair: ["lookAtDigit", "taken", "notSame"],
         nakedSubset: ["threeCells", "taken", "notThree", "quad"],
-        hiddenSubset: ["lookAtDigit", "taken", "complement"],
+        hiddenSubset: ["lookAtDigit", "taken", "complement", "notThree", "quad"],
     } as const;
     const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
         const step = LESSONS[lessonId as keyof typeof FRAMED_STEPS].steps.find(candidate => showStepName(candidate) === `lessons.content.${lessonId}.${name}`);
@@ -1343,6 +1343,9 @@ describe("steps that frame where each beat looks", () => {
     const ROW_EIGHT_BOTH = row(8, [2, 4, 5, 6, 8, 9]);
     const ROW_EIGHT_ONES = [{ cell: { row: 7, column: 7 }, digit: 1 }, { cell: { row: 7, column: 8 }, digit: 1 }];
     const BOTH_DIGITS = [1, 5, 6, 7, 8, 9];
+    const COLUMN_THREE_QUAD = [1, 4, 5, 7].flatMap(rowNumber => at(rowNumber, 3));
+    const COLUMN_THREE_REMOVED = ([[1, 5], [1, 8], [4, 8], [5, 5], [5, 7], [7, 4], [7, 5]] as const)
+        .map(([rowNumber, digit]) => ({ cell: { row: rowNumber - 1, column: 2 }, digit }));
 
     // The owner's design canvas, HiddenSubset.dc.html version 2 (2026-12-23)
     it.each([
@@ -1359,6 +1362,12 @@ describe("steps that frame where each beat looks", () => {
         ["complement", 3, row(8), ROW_EIGHT_BOTH, ROW_EIGHT_ONES, undefined, BOTH_DIGITS, row(8), at(8, 5), "complementBeat3"],
         ["complement", 4, row(8), ROW_EIGHT_BOTH, ROW_EIGHT_ONES, undefined, BOTH_DIGITS, row(8, [8, 9]), at(8, 8), "complementBeat4"],
         ["complement", 5, row(8), ROW_EIGHT_BOTH, ROW_EIGHT_ONES, undefined, BOTH_DIGITS, row(8), at(8, 5), "complementBeat5"],
+        ["notThree", 1, column(3), COLUMN_THREE_QUAD, [], undefined, [2, 3, 6], COLUMN_THREE_QUAD, at(1, 3), "notThreeBeat1"],
+        ["notThree", 2, column(3), COLUMN_THREE_QUAD, [], undefined, [2, 3, 6], COLUMN_THREE_QUAD, at(1, 3), "notThreeBeat2"],
+        ["quad", 1, column(3), COLUMN_THREE_QUAD, [], 9, [], [...at(4, 3), ...at(5, 3)], at(4, 3), "quadBeat1"],
+        ["quad", 2, column(3), COLUMN_THREE_QUAD, [], undefined, [2, 3, 6, 9], COLUMN_THREE_QUAD, at(4, 3), "quadBeat2"],
+        ["quad", 3, column(3), COLUMN_THREE_QUAD, COLUMN_THREE_REMOVED, undefined, [2, 3, 6, 9], COLUMN_THREE_QUAD, at(4, 3), "quadBeat3"],
+        ["quad", 4, column(3), COLUMN_THREE_QUAD, COLUMN_THREE_REMOVED, undefined, [2, 3, 6, 9], COLUMN_THREE_QUAD, at(4, 3), "quadBeat4"],
     ] as const)("should tell, colour, mark and frame Hidden Subset's %s beat %i as the canvas has it, the bubble at its cell", (name, beat, range, pattern, removed, noteDigit, emphasized, framed, points, textKey) => {
         const step = hiddenSubsetStep(name);
         const marks = marksWithBeats(step, beat);
@@ -1375,13 +1384,39 @@ describe("steps that frame where each beat looks", () => {
         expect(step.beats?.[beat - 1]?.textKey, "words").toBe(`lessons.content.hiddenSubset.${textKey}`);
     });
 
-    it.each([["lookAtDigit", 4], ["taken", 4], ["complement", 5]] as const)("should tell Hidden Subset's %s in %i beats", (name, count) => {
+    it.each([["lookAtDigit", 4], ["taken", 4], ["complement", 5], ["notThree", 2], ["quad", 4]] as const)("should tell Hidden Subset's %s in %i beats", (name, count) => {
         expect(hiddenSubsetStep(name).beats).toHaveLength(count);
     });
 
     // The name comes once the removal is on the board, as in the lessons laid out before it
-    it("should name the hidden triple on the step that removes the candidates", () => {
-        expect(hiddenSubsetStep("taken").technique).toBe("hiddenTriple");
+    it.each([["taken", "hiddenTriple"], ["quad", "hiddenQuad"]] as const)("should name Hidden Subset's technique on %s, the step that removes the candidates", (name, technique) => {
+        expect(hiddenSubsetStep(name).technique).toBe(technique);
+    });
+
+    // The new board is told at once, so its bubble stands below the board, clear of the column it frames
+    it("should tell Hidden Subset's newBoard at once, framing column 3 with its 2s, 3s and 6s stressed on the quad's board", () => {
+        const step = hiddenSubsetStep("newBoard");
+
+        expect(step.beats).toBeUndefined();
+        expect(step.textKey).toBe("lessons.content.hiddenSubset.newBoard");
+        expect(sorted(step.marks.range)).toEqual(column(3));
+        expect(sorted(step.marks.framed)).toEqual(column(3));
+        expect(sorted(step.marks.pattern)).toEqual(COLUMN_THREE_QUAD);
+        expect(sortedDigits(step.marks.emphasized ?? [])).toEqual([2, 3, 6]);
+        expect(step.marks.eliminated ?? []).toEqual([]);
+        expect(step.marks.dimOthers).toBe(true);
+        expect(step.board).toBe(hiddenSubsetStep("quad").board);
+        expect(step.board).not.toBe(hiddenSubsetStep("complement").board);
+    });
+
+    // The counter-example leads to the quad: three digits spread over four cells, and a fourth that keeps to them
+    it("should spread column 3's 2, 3 and 6 over the four cells that 9 keeps to as well", () => {
+        const step = hiddenSubsetStep("notThree");
+        const placesOf = (digits: readonly number[]) => column(3).filter(cell =>
+            boardState(step.board).candidatesOf(cell.row, cell.column).some(digit => digits.includes(digit)));
+
+        expect(placesOf([2, 3, 6])).toEqual(COLUMN_THREE_QUAD);
+        expect(placesOf([2, 3, 6, 9])).toEqual(COLUMN_THREE_QUAD);
     });
 
     // Looking at one digit at a time: each beat frames every place it has in row 8

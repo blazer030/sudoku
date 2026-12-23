@@ -770,18 +770,7 @@ const HIDDEN_SUBSET: Lesson = {
                 beat(key("hiddenSubset", "complementBeat5"), [8, 5], { framed: rowOf(8) }),
             ],
         },
-        {
-            kind: "show",
-            stage: "explain",
-            board: HIDDEN_QUAD_SHOW_BOARD,
-            marks: { range: columnOf(3), emphasized: [2, 3, 6, 9], dimOthers: true },
-            // One beat for each of the quad's cells, down the column
-            beats: HIDDEN_QUAD_SHOW_PATTERN.map((cell, index) => ({
-                textKey: key("hiddenSubset", `quadBeat${index + 1}`),
-                points: cell,
-                marks: { pattern: [cell] },
-            })),
-        },
+        // A new board, told at once, so its bubble stands clear of the whole column
         {
             kind: "show",
             stage: "explain",
@@ -789,14 +778,50 @@ const HIDDEN_SUBSET: Lesson = {
             marks: {
                 range: columnOf(3),
                 pattern: HIDDEN_QUAD_SHOW_PATTERN,
-                emphasized: [2, 3, 6, 9],
+                emphasized: [2, 3, 6],
                 dimOthers: true,
+                framed: columnOf(3),
             },
+            textKey: key("hiddenSubset", "newBoard"),
+        },
+        // Not a triple: three digits spread over four cells
+        {
+            kind: "show",
+            stage: "explain",
+            board: HIDDEN_QUAD_SHOW_BOARD,
+            marks: { range: columnOf(3), pattern: HIDDEN_QUAD_SHOW_PATTERN, emphasized: [2, 3, 6], dimOthers: true },
             beats: [
-                beat(key("hiddenSubset", "quadRemoveBeat1"), [1, 3], { eliminated: [removal(1, 3, 5), removal(1, 3, 8)] }),
-                beat(key("hiddenSubset", "quadRemoveBeat2"), [4, 3], { eliminated: [removal(4, 3, 8)] }),
-                beat(key("hiddenSubset", "quadRemoveBeat3"), [5, 3], { eliminated: [removal(5, 3, 5), removal(5, 3, 7)] }),
-                beat(key("hiddenSubset", "quadRemoveBeat4"), [7, 3], { eliminated: [removal(7, 3, 4), removal(7, 3, 5)] }),
+                beat(key("hiddenSubset", "notThreeBeat1"), [1, 3], { framed: HIDDEN_QUAD_SHOW_PATTERN }),
+                beat(key("hiddenSubset", "notThreeBeat2"), [1, 3], { framed: HIDDEN_QUAD_SHOW_PATTERN }),
+            ],
+        },
+        // A fourth digit keeps to the same four cells, and every other candidate in them goes at once
+        {
+            kind: "show",
+            stage: "explain",
+            board: HIDDEN_QUAD_SHOW_BOARD,
+            marks: { range: columnOf(3), pattern: HIDDEN_QUAD_SHOW_PATTERN, dimOthers: true },
+            beats: [
+                beat(key("hiddenSubset", "quadBeat1"), [4, 3], { noteDigit: 9, framed: cells([4, 3], [5, 3]) }),
+                // All four digits together: an undefined digit clears the 9 the beat before left undimmed
+                beat(key("hiddenSubset", "quadBeat2"), [4, 3], {
+                    noteDigit: undefined,
+                    emphasized: [2, 3, 6, 9],
+                    framed: HIDDEN_QUAD_SHOW_PATTERN,
+                }),
+                beat(key("hiddenSubset", "quadBeat3"), [4, 3], {
+                    eliminated: [
+                        removal(1, 3, 5),
+                        removal(1, 3, 8),
+                        removal(4, 3, 8),
+                        removal(5, 3, 5),
+                        removal(5, 3, 7),
+                        removal(7, 3, 4),
+                        removal(7, 3, 5),
+                    ],
+                    framed: HIDDEN_QUAD_SHOW_PATTERN,
+                }),
+                beat(key("hiddenSubset", "quadBeat4"), [4, 3], { framed: HIDDEN_QUAD_SHOW_PATTERN }),
             ],
             technique: "hiddenQuad",
         },
