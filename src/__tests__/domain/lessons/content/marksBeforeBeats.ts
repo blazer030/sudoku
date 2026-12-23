@@ -62,12 +62,6 @@ export const MARKS_BEFORE_BEATS: Readonly<Record<string, StepMarks>> = {
         links: [link([2, 5], [2, 7], 6), link([2, 7], [3, 9], 9), link([3, 9], [5, 9], 6), link([5, 9], [7, 9], 5), link([7, 9], [7, 1], 2)],
         emphasized: [9],
     },
-    "xyWing.nothingToRemove": {
-        pattern: cells([8, 4], [3, 4], [8, 2]),
-        links: [link([8, 4], [3, 4], 5), link([8, 4], [8, 2], 7)],
-        emphasized: [3],
-        dimOthers: true,
-    },
     "wWing.pair": {
         pattern: cells([5, 4], [8, 7]),
         emphasized: [5],

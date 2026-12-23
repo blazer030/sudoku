@@ -452,17 +452,10 @@ const XY_WING_SHOW_CELLS = cells([8, 4], [8, 1], [4, 4]);
 const XY_WING_SHOW_ENDS = cells([8, 1], [4, 4]);
 // From the pivot to each end, on the digit the two share
 const XY_WING_SHOW_LINKS = [link([8, 4], [8, 1], 5, "weak"), link([8, 4], [4, 4], 7, "weak")];
-const XY_WING_TWO_CANDIDATE_MARKS = {
-    pattern: cells([3, 4], [3, 5], [4, 1], [4, 4], [5, 2], [5, 5], [7, 1], [7, 2], [7, 5], [8, 1], [8, 2], [8, 4]),
-    dimOthers: true,
-};
-// The same pivot with row 3, column 4 and row 8, column 2: no cell that sees both ends has their 3
-const XY_WING_NOTHING_MARKS = {
-    pattern: cells([8, 4], [3, 4], [8, 2]),
-    links: [link([8, 4], [3, 4], 5), link([8, 4], [8, 2], 7)],
-    emphasized: [3],
-    dimOthers: true,
-};
+const XY_WING_TWO_CANDIDATE_CELLS = cells([3, 4], [3, 5], [4, 1], [4, 4], [5, 2], [5, 5], [7, 1], [7, 2], [7, 5], [8, 1], [8, 2], [8, 4]);
+const XY_WING_PIVOT_HOUSES = [...rowOf(8), ...columnOf(4), ...boxOf(8)];
+// The same pivot with row 3, column 4 and row 8, column 2: the one other cell that sees both ends, row 3, column 2, is filled
+const XY_WING_NOTHING_CELLS = cells([8, 4], [3, 4], [8, 2]);
 
 // The pivot at row 4, column 2 (5, 7) hands 4 to row 4, column 9 or to row 6, column 3
 const XY_WING_FOLLOW_BOARD = candidateBoard("863002419792431586541896723906108230200603971310029860429367158600915342135284697");
@@ -528,36 +521,34 @@ export const XY_WING: Lesson = {
             ],
             technique: "xyWing",
         },
+        // How to look for one: the cells with two candidates, a pivot, then its two ends. The twelve are tinted, not framed:
+        // a frame round an L of neighbours would take in a cell with more candidates
         {
             kind: "show",
             stage: "explain",
             board: XY_WING_SHOW_BOARD,
-            marks: XY_WING_TWO_CANDIDATE_MARKS,
-            textKey: key("xyWing", "findIt"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: XY_WING_SHOW_BOARD,
-            marks: XY_WING_TWO_CANDIDATE_MARKS,
-            textKey: key("xyWing", "findPivot"),
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: XY_WING_SHOW_BOARD,
-            marks: { pattern: [at(8, 4)], emphasized: [3], dimOthers: true },
+            marks: { pattern: XY_WING_TWO_CANDIDATE_CELLS, dimOthers: true },
             beats: [
-                beat(key("xyWing", "nothingToRemoveBeat1"), [3, 4], { pattern: [at(3, 4)], links: [link([8, 4], [3, 4], 5)] }),
-                beat(key("xyWing", "nothingToRemoveBeat2"), [8, 2], { pattern: [at(8, 2)], links: [link([8, 4], [8, 2], 7)] }),
+                beat(key("xyWing", "findItBeat1"), [3, 4], {}),
+                { ...beat(key("xyWing", "findItBeat2"), [8, 4], { framed: [at(8, 4)] }), range: XY_WING_PIVOT_HOUSES },
+                beat(key("xyWing", "findItBeat3"), [8, 1], { framed: XY_WING_SHOW_ENDS }),
             ],
         },
+        // An XY-Wing with nothing to remove
         {
             kind: "show",
             stage: "explain",
             board: XY_WING_SHOW_BOARD,
-            marks: XY_WING_NOTHING_MARKS,
-            textKey: key("xyWing", "nothingWhy"),
+            marks: { pattern: XY_WING_NOTHING_CELLS, dimOthers: true },
+            beats: [
+                beat(key("xyWing", "nothingToRemoveBeat1"), [3, 4], { emphasized: [5], framed: cells([8, 4], [3, 4]) }),
+                beat(key("xyWing", "nothingToRemoveBeat2"), [8, 2], { emphasized: [7], framed: cells([8, 4], [8, 2]) }),
+                {
+                    ...beat(key("xyWing", "nothingToRemoveBeat3"), [3, 2], { emphasized: [3], framed: [at(3, 2)] }),
+                    range: [...rowOf(3), ...columnOf(2)],
+                },
+                beat(key("xyWing", "nothingToRemoveBeat4"), [3, 2], { framed: cells([8, 4], [3, 2]) }),
+            ],
         },
         {
             kind: "pick",
