@@ -34,8 +34,8 @@
 - [x] 3.1 全部檢查（開發 session） [after: 2.1]：
   - 行為：這個 change 的每個 commit 都是全綠的，develop 上沒有 push。
   - 驗收：`npx vitest run`、`npx vue-tsc --noEmit`、`npm run lint` 全綠；`spectra validate lesson-frames-hidden-subset` 通過；回報 commit 雜湊。
-- [ ] 3.2 瀏覽器與模擬器走查（規劃 session） [after: 3.1]：
-  - 行為：每一拍的框和 Design Source 表一致；每一拍的對話框都不蓋住這一拍的框，第 4 步的對話框在盤面下方、不蓋住第 3 欄，練習的對話框不蓋住練習的框，也沒有壓到底部列；第 4 步換了盤面，沒有重播鈕；6-4 的主按鈕是「換你試試」；進度條 11 段。
+- [x] 3.2 瀏覽器與模擬器走查（規劃 session） [after: 3.1]：
+  - 行為：每一拍的框和 Design Source 表一致；第 1 到 3 步每一拍的對話框都不蓋住這一拍的框（第 5、6 步在部分風格會蓋到一部分，owner 2026-12-23 決定維持；design：第 5、6 步的對話框可以蓋到框），第 4 步的對話框在盤面下方、不蓋住第 3 欄，練習的對話框不蓋住練習的框，也沒有壓到底部列；第 4 步換了盤面，沒有重播鈕；6-4 的主按鈕是「換你試試」；進度條 11 段。
   - 驗收：
     - dev server 上走過這一課每一拍、每個練習的題目、答錯（點空格，並確認有出現答錯的句子）、每層提示、答對；中英文、動態效果開與關、390×844 與 375×667；九種風格都走一遍；Chromium、WebKit、Firefox 都走過；沒有 console 錯誤。
     - Android 模擬器上用 debug APK 走過整課，iOS 模擬器的 Safari 走過整課；回報寫明裝置、系統版本，以及沒測到的部分。
