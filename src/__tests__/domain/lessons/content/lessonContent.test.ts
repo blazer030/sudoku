@@ -2285,6 +2285,13 @@ describe("XY-Wing's practices", () => {
         expect(hints[0].marks?.lit ?? []).toEqual([]);
     });
 
+    // The pick would give its answer away; the removal is about three cells already found
+    it("should mark none of the wing's cells on the pick with the lesson, and all three on its removal", () => {
+        expect(practiceOf("follow", "pick").marks.pattern ?? []).toEqual([]);
+        expect(sortedCells(practiceOf("follow", "remove").marks.pattern ?? []))
+            .toEqual(sortedCells([cellAt(4, 2), cellAt(4, 9), cellAt(6, 3)]));
+    });
+
     it("should mark none of the three cells the pick on their own asks for, and name the pivot before the ends in its hints", () => {
         const { marks, hints } = practiceOf("alone", "pick");
 
