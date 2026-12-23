@@ -13,6 +13,10 @@ const X_WING_SHOW_LINKS = [
 ];
 const X_WING_SHOW_MARKS = { noteDigit: 4, emphasized: [4], dimOthers: true };
 const X_WING_SHOW_ROWS = [...rowOf(1), ...rowOf(7)];
+// The rows where 4 has two places, and those places: rows 1, 2 and 7
+const X_WING_SHOW_ROW_PLACES = cells([1, 3], [1, 7], [2, 1], [2, 9], [7, 3], [7, 7]);
+// Columns 1 and 9 hold the 4s in rows 2 and 9, an X-Wing of their own removing the same 4
+const X_WING_SHOW_COLUMN_CORNERS = cells([2, 1], [2, 9], [9, 1], [9, 9]);
 
 // Rows 3 and 6 hold the 6s in columns 2 and 7
 const X_WING_FOLLOW_BOARD = candidateBoard("804269105290175480105348092058794201419632857702851049927480510080517924541920008");
@@ -74,23 +78,33 @@ export const X_WING: Lesson = {
             ],
             technique: "xWing",
         },
+        // How to look for one: the rows with two places, two that do not line up, then the two that do
         {
             kind: "show",
             stage: "explain",
             board: X_WING_SHOW_BOARD,
-            marks: {
-                ...X_WING_SHOW_MARKS,
-                range: [...rowOf(1), ...rowOf(2), ...rowOf(7)],
-                pattern: cells([1, 3], [1, 7], [2, 1], [2, 9], [7, 3], [7, 7]),
-            },
-            textKey: key("xWing", "findIt"),
+            marks: X_WING_SHOW_MARKS,
+            beats: [
+                { ...beat(key("xWing", "findItBeat1"), [2, 1], { framed: X_WING_SHOW_ROW_PLACES }), range: [...rowOf(1), ...rowOf(2), ...rowOf(7)] },
+                { ...beat(key("xWing", "findItBeat2"), [2, 1], { framed: cells([1, 3], [1, 7], [2, 1], [2, 9]) }), range: [...rowOf(1), ...rowOf(2)] },
+                { ...beat(key("xWing", "findItBeat3"), [7, 3], { framed: X_WING_SHOW_CORNERS }), range: X_WING_SHOW_ROWS },
+            ],
         },
+        // From columns, row 2 fits after all, and the same 4 goes
         {
             kind: "show",
             stage: "explain",
             board: X_WING_SHOW_BOARD,
-            marks: { ...X_WING_SHOW_MARKS, range: [...rowOf(1), ...rowOf(7)], pattern: cells([1, 3], [1, 7], [7, 3], [7, 7]) },
-            textKey: key("xWing", "findMatch"),
+            marks: X_WING_SHOW_MARKS,
+            beats: [
+                { ...beat(key("xWing", "columnsBeat1"), [2, 1], { framed: cells([2, 1], [9, 1]) }), range: columnOf(1) },
+                { ...beat(key("xWing", "columnsBeat2"), [2, 9], { framed: X_WING_SHOW_COLUMN_CORNERS }), range: [...columnOf(1), ...columnOf(9)] },
+                {
+                    ...beat(key("xWing", "columnsBeat3"), [9, 7], { eliminated: [removal(9, 7, 4)], framed: [at(9, 7)] }),
+                    range: [...rowOf(2), ...rowOf(9)],
+                },
+            ],
+            technique: "xWing",
         },
         {
             kind: "pick",

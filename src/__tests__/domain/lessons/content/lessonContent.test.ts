@@ -528,18 +528,60 @@ describe("search tips", () => {
         lesson.steps.find(step => showStepName(step) === `lessons.content.${lesson.id}.${name}`);
     const allCells = Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, index) => ({ row: Math.floor(index / BOARD_SIZE), column: index % BOARD_SIZE }));
 
-    it("should mark only rows where X-Wing's digit has exactly two places, and those places", () => {
+    // X-Wing's findIt, beat by beat: the rows with two places, two that do not line up, then two that do
+    const xWingSearch = () => {
         const step = showStep(LESSONS.xWing, "findIt");
-        expect(step).toBeDefined();
-        if (step === undefined) return;
-        const digit = fullMarks(step).noteDigit ?? 0;
+        if (step === undefined) throw new Error("No step findIt");
         const state = boardState(step.board);
-        const rows = [...new Set((fullMarks(step).range ?? []).map(cell => cell.row))];
-        const places = rows.map(row => allCells.filter(cell => cell.row === row && state.candidatesOf(row, cell.column).includes(digit)));
+        const digit = marksWithBeats(step, 1).noteDigit ?? 0;
+        const placesIn = (row: number) => allCells.filter(cell => cell.row === row && state.candidatesOf(row, cell.column).includes(digit));
+        const rowsOf = (cells: readonly CellReference[]) => [...new Set(cells.map(cell => cell.row))].sort((first, second) => first - second);
+        const columnsIn = (row: number) => placesIn(row).map(cell => cell.column).join();
+        return { step, digit, placesIn, rowsOf, columnsIn };
+    };
 
-        expect(rows.length).toBeGreaterThan(1);
-        for (const placesInRow of places) expect(placesInRow).toHaveLength(2);
-        expect(sortedCells(fullMarks(step).pattern ?? [])).toEqual(sortedCells(places.flat()));
+    it("should frame on X-Wing's first findIt beat every row where its digit has exactly two places, and those places", () => {
+        const { step, digit, placesIn, rowsOf } = xWingSearch();
+        const first = marksWithBeats(step, 1);
+        const rows = rowsOf(first.range ?? []);
+        const rowsWithTwo = Array.from({ length: BOARD_SIZE }, (_, row) => row).filter(row => placesIn(row).length === 2);
+
+        expect(digit).toBe(4);
+        expect(rows.length).toBeGreaterThan(2);
+        for (const row of rows) expect(placesIn(row)).toHaveLength(2);
+        expect(rows).toEqual(rowsWithTwo);
+        expect(sortedCells(first.framed ?? [])).toEqual(sortedCells(rows.flatMap(placesIn)));
+    });
+
+    // The counter-example first, removing nothing, then the two rows that make the X-Wing
+    it("should keep on X-Wing's second findIt beat two rows whose places use different columns, and on its third two that share them", () => {
+        const { step, placesIn, rowsOf, columnsIn } = xWingSearch();
+        const second = marksWithBeats(step, 2);
+        const third = marksWithBeats(step, 3);
+        const [secondFirst, secondOther, ...secondMore] = rowsOf(second.range ?? []);
+        const [thirdFirst, thirdOther, ...thirdMore] = rowsOf(third.range ?? []);
+
+        expect(secondMore).toEqual([]);
+        expect(columnsIn(secondFirst)).not.toBe(columnsIn(secondOther));
+        expect(sortedCells(second.framed ?? [])).toEqual(sortedCells([...placesIn(secondFirst), ...placesIn(secondOther)]));
+        expect(second.eliminated ?? []).toEqual([]);
+        expect(thirdMore).toEqual([]);
+        expect(columnsIn(thirdFirst)).toBe(columnsIn(thirdOther));
+        expect(sortedCells(third.framed ?? [])).toEqual(sortedCells([...placesIn(thirdFirst), ...placesIn(thirdOther)]));
+    });
+
+    // From columns: columns 1 and 9 hold their 4s in the same two rows
+    it("should frame on X-Wing's second columns beat every place of 4 in columns 1 and 9, two in each, in the same two rows", () => {
+        const step = showStep(LESSONS.xWing, "columns");
+        if (step === undefined) throw new Error("No step columns");
+        const state = boardState(step.board);
+        const placesIn = (column: number) => allCells.filter(cell => cell.column === column && state.candidatesOf(cell.row, column).includes(4));
+        const rowsIn = (column: number) => placesIn(column).map(cell => cell.row).join();
+
+        expect(placesIn(0)).toHaveLength(2);
+        expect(placesIn(8)).toHaveLength(2);
+        expect(rowsIn(0)).toBe(rowsIn(8));
+        expect(sortedCells(marksWithBeats(step, 2).framed ?? [])).toEqual(sortedCells([...placesIn(0), ...placesIn(8)]));
     });
 
     it("should mark XY-Wing's two-candidate cells, all of them and nothing else", () => {
@@ -659,21 +701,6 @@ describe("one claim per explanation step", () => {
         expect(fullMarks(removal).eliminated?.length).toBeGreaterThan(0);
     });
 
-    it("should narrow X-Wing's search from the rows with two places to the two that share columns, in the next step", () => {
-        const lesson = LESSONS.xWing;
-        const at = indexOf(lesson, "findIt");
-        const search = lesson.steps[at];
-        const match = lesson.steps[at + 1];
-        const rowsOf = (cells: readonly CellReference[]) => [...new Set(cells.map(cell => cell.row))];
-        const columnsIn = (row: number) => (fullMarks(search).pattern ?? []).filter(cell => cell.row === row).map(cell => cell.column).join();
-        const [first, ...others] = rowsOf(fullMarks(match).pattern ?? []);
-
-        expect(showStepName(match)).toBe("lessons.content.xWing.findMatch");
-        expect(others).toHaveLength(1);
-        expect(columnsIn(others[0])).toBe(columnsIn(first));
-        expect(sortedCells(fullMarks(match).pattern ?? [])).toEqual(sortedCells((fullMarks(search).pattern ?? []).filter(cell => cell.row === first || cell.row === others[0])));
-        expect(rowsOf(fullMarks(search).range ?? []).length).toBeGreaterThan(2);
-    });
 
     it.each([
         ["xyWing", "findIt", "findPivot"],
@@ -828,7 +855,7 @@ describe("steps that light up in beats", () => {
         const HIDDEN_PAIR = ["lookAtDigit", "taken", "notSame"];
         const NAKED_SUBSET = ["threeCells", "taken", "notThree", "quad"];
         const HIDDEN_SUBSET = ["lookAtDigit", "taken", "complement", "notThree", "quad"];
-        const X_WING = ["twoRows", "caseOne", "caseTwo", "remove"];
+        const X_WING = ["twoRows", "caseOne", "caseTwo", "remove", "findIt", "columns"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
             .map(step => showStepName(step)?.replace("lessons.content.", "")));
@@ -909,7 +936,7 @@ describe("steps that frame where each beat looks", () => {
         hiddenPair: ["lookAtDigit", "taken", "notSame"],
         nakedSubset: ["threeCells", "taken", "notThree", "quad"],
         hiddenSubset: ["lookAtDigit", "taken", "complement", "notThree", "quad"],
-        xWing: ["twoRows", "caseOne", "caseTwo", "remove"],
+        xWing: ["twoRows", "caseOne", "caseTwo", "remove", "findIt", "columns"],
     } as const;
     const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
         const step = LESSONS[lessonId as keyof typeof FRAMED_STEPS].steps.find(candidate => showStepName(candidate) === `lessons.content.${lessonId}.${name}`);
@@ -1458,6 +1485,12 @@ describe("steps that frame where each beat looks", () => {
         ["remove", 1, X_WING_COLUMNS, X_WING_CORNERS, [], [], [], X_WING_CORNERS, at(1, 3), "removeBeat1"],
         ["remove", 2, X_WING_COLUMNS, X_WING_CORNERS, [], X_WING_REMOVED, [], at(9, 7), at(9, 7), "removeBeat2"],
         ["remove", 3, X_WING_COLUMNS, X_WING_CORNERS, [], X_WING_REMOVED, [], X_WING_CORNERS, at(1, 7), "removeBeat3"],
+        ["findIt", 1, [...row(1), ...row(2), ...row(7)], [], [], [], [], [...row(1, [3, 7]), ...row(2, [1, 9]), ...row(7, [3, 7])], at(2, 1), "findItBeat1"],
+        ["findIt", 2, [...row(1), ...row(2)], [], [], [], [], [...row(1, [3, 7]), ...row(2, [1, 9])], at(2, 1), "findItBeat2"],
+        ["findIt", 3, [...row(1), ...row(7)], [], [], [], [], X_WING_CORNERS, at(7, 3), "findItBeat3"],
+        ["columns", 1, column(1), [], [], [], [], [...at(2, 1), ...at(9, 1)], at(2, 1), "columnsBeat1"],
+        ["columns", 2, [...column(1), ...column(9)], [], [], [], [], [...row(2, [1, 9]), ...row(9, [1, 9])], at(2, 9), "columnsBeat2"],
+        ["columns", 3, [...row(2), ...row(9)], [], [], X_WING_REMOVED, [], at(9, 7), at(9, 7), "columnsBeat3"],
     ] as const)("should tell, colour, mark and frame X-Wing's %s beat %i as the canvas has it, the bubble at its cell", (name, beat, range, pattern, lit, removed, lines, framed, points, textKey) => {
         const step = xWingStep(name);
         const marks = marksWithBeats(step, beat);
@@ -1476,13 +1509,14 @@ describe("steps that frame where each beat looks", () => {
         expect(step.beats?.[beat - 1]?.textKey, "words").toBe(`lessons.content.xWing.${textKey}`);
     });
 
-    it.each([["twoRows", 3], ["caseOne", 2], ["caseTwo", 2], ["remove", 3]] as const)("should tell X-Wing's %s in %i beats", (name, count) => {
+    it.each([["twoRows", 3], ["caseOne", 2], ["caseTwo", 2], ["remove", 3], ["findIt", 3], ["columns", 3]] as const)("should tell X-Wing's %s in %i beats", (name, count) => {
         expect(xWingStep(name).beats).toHaveLength(count);
     });
 
-    // The name comes once the removal is on the board, as in the lessons laid out before it
-    it("should name the X-Wing on the step that removes the candidate", () => {
-        expect(xWingStep("remove").technique).toBe("xWing");
+    // The name comes once the removal is on the board, as in the lessons laid out before it; columns removes the same 4,
+    // which the solver checks as an X-Wing too
+    it.each(["remove", "columns"])("should name the X-Wing on %s, a step that removes the candidate", (name) => {
+        expect(xWingStep(name).technique).toBe("xWing");
     });
 
     // Solid and dashed lines come to mean something only in X-Chain, so the rectangle's sides are drawn once, all alike
