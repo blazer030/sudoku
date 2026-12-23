@@ -2238,6 +2238,97 @@ describe("Swordfish and Jellyfish's practices", () => {
     });
 });
 
+// The owner's design canvas, XYWing.dc.html version 2 (2026-12-24): the pick with the lesson frames the pivot its prompt
+// names, the removals frame both ends, and the pick on their own, which names no place, frames nothing
+describe("XY-Wing's practices", () => {
+    const practices = LESSONS.xyWing.steps.filter(isPractice);
+    const practiceOf = (stage: "follow" | "alone", kind: "pick" | "remove") => {
+        const step = practices.find(candidate => candidate.stage === stage && candidate.kind === kind);
+        if (step === undefined) throw new Error(`No ${kind} practice in ${stage}`);
+        return step;
+    };
+    // A cell counted from 1, as the spec names it
+    const cellAt = (row: number, column: number): CellReference => ({ row: row - 1, column: column - 1 });
+    const isSameCell = (first: CellReference, second: CellReference) => first.row === second.row && first.column === second.column;
+
+    it.each([
+        ["follow", "pick", [cellAt(4, 2)]],
+        ["follow", "remove", [cellAt(4, 9), cellAt(6, 3)]],
+        ["alone", "pick", []],
+        ["alone", "remove", [cellAt(4, 3), cellAt(8, 2)]],
+    ] as const)("should frame the cells the %s %s practice starts from, with no lines, even in a hint, and without showing where to tap", (stage, kind, framed) => {
+        const { marks, hints } = practiceOf(stage, kind);
+
+        expect(sortedCells(marks.framed ?? [])).toEqual(sortedCells(framed));
+        expect(marks.tapHere).toBeUndefined();
+        expect(marks.links ?? []).toEqual([]);
+        expect(hints.flatMap(hint => hint.marks?.links ?? [])).toEqual([]);
+    });
+
+    // Row 4 and box 4 overlap, so they are coloured rather than framed
+    it("should colour row 4 and box 4 on the pick with the lesson, which its prompt names", () => {
+        const inEither = [...cellsOfHouse({ house: "row", number: 4 }), ...cellsOfHouse({ house: "box", number: 4 })];
+        const coloured = practiceOf("follow", "pick").marks.range ?? [];
+
+        expect(coloured.length).toBeGreaterThan(0);
+        expect(coloured.every(cell => inEither.some(other => isSameCell(cell, other)))).toBe(true);
+        expect(inEither.every(cell => coloured.some(other => isSameCell(cell, other)))).toBe(true);
+    });
+
+    // The houses of the two ends cross at the answer, so only a hint colours them
+    it.each(["follow", "alone"] as const)("should colour no house on the %s removal until its first hint does", (stage) => {
+        const { marks, hints } = practiceOf(stage, "remove");
+
+        expect(marks.range ?? []).toEqual([]);
+        expect(hints).toHaveLength(2);
+        expect(hints[0].marks?.range?.length ?? 0).toBeGreaterThan(0);
+        expect(hints[0].marks?.lit ?? []).toEqual([]);
+    });
+
+    it("should mark none of the three cells the pick on their own asks for, and name the pivot before the ends in its hints", () => {
+        const { marks, hints } = practiceOf("alone", "pick");
+
+        expect(marks.pattern ?? []).toEqual([]);
+        expect(marks.targets ?? []).toEqual([]);
+        expect(marks.lit ?? []).toEqual([]);
+        expect(marks.range ?? []).toEqual([]);
+        expect(hints.map(hint => hint.textKey)).toEqual(["lessons.content.xyWing.aloneHintPivot", "lessons.content.xyWing.aloneHintEnds"]);
+    });
+
+    // A player who finds another true XY-Wing, even one that removes nothing, must not be told it is wrong
+    it("should hold one XY-Wing on the board on their own, the three cells to tap", () => {
+        const step = practiceOf("alone", "pick");
+        const state = boardState(step.board);
+        const pairs = Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, index) => ({ row: Math.floor(index / BOARD_SIZE), column: index % BOARD_SIZE }))
+            .map(cell => ({ cell, digits: state.candidatesOf(cell.row, cell.column) }))
+            .filter(({ digits }) => digits.length === 2);
+        const found = pairs.flatMap((pivot) => {
+            const [firstDigit, secondDigit] = pivot.digits;
+            // An end shares just the one digit with the pivot, and keeps the other for the two ends to share
+            const endsOn = (shared: number, notShared: number) => pairs
+                .filter(({ cell, digits }) => arePeers(cell, pivot.cell) && digits.includes(shared) && !digits.includes(notShared))
+                .map(({ cell, digits }) => ({ cell, other: digits.find(digit => digit !== shared) }));
+            return endsOn(firstDigit, secondDigit).flatMap(first => endsOn(secondDigit, firstDigit)
+                .filter(second => second.other === first.other)
+                .map(second => ({ pivot: pivot.cell, ends: sortedCells([first.cell, second.cell]), shared: first.other })));
+        });
+        const [pivot, ...ends] = step.kind === "pick" ? step.targets : [];
+
+        expect(found).toEqual([{ pivot, ends: sortedCells(ends), shared: step.marks.emphasized?.[0] }]);
+    });
+
+    it("should have 11 steps in the order the owner laid out", () => {
+        const outline = LESSONS.xyWing.steps.map(step => (step.kind === "show"
+            ? showStepName(step)?.replace("lessons.content.xyWing.", "")
+            : step.kind === "done" ? "done" : `${step.kind} ${step.stage}`));
+
+        expect(outline).toEqual([
+            "threeCells", "caseOne", "caseTwo", "remove", "findIt", "nothingToRemove",
+            "pick follow", "remove follow", "pick alone", "remove alone", "done",
+        ]);
+    });
+});
+
 describe("the Filling in lesson's practices", () => {
     const practices = LESSONS.fillingIn.steps.filter(isPractice);
 

@@ -461,10 +461,10 @@ const XY_WING_NOTHING_CELLS = cells([8, 4], [3, 4], [8, 2]);
 const XY_WING_FOLLOW_BOARD = candidateBoard("863002419792431586541896723906108230200603971310029860429367158600915342135284697");
 const XY_WING_FOLLOW_CELLS = cells([4, 2], [4, 9], [6, 3]);
 
-// The pivot at row 8, column 1 (2, 5) hands 8 to row 8, column 4 or to row 7, column 2
-const XY_WING_ALONE_BOARD = candidateBoard("418539762973462815006187439842796153695341287731000694104970326067003940309604570");
-const XY_WING_ALONE_CELLS = cells([8, 1], [8, 4], [7, 2]);
-const XY_WING_ALONE_LINKS = [link([8, 1], [8, 4], 2), link([8, 1], [7, 2], 5)];
+// The pivot at row 7, column 3 (1, 2) hands 3 to row 4, column 3 or to row 8, column 2: the board's only XY-Wing, as a
+// second one would leave the player a second right answer
+const XY_WING_ALONE_BOARD = candidateBoard("675039084800060907009870365080050700597040806106987500760493058008020470054718600");
+const XY_WING_ALONE_CELLS = cells([7, 3], [4, 3], [8, 2]);
 
 export const XY_WING: Lesson = {
     id: "xyWing",
@@ -554,7 +554,8 @@ export const XY_WING: Lesson = {
             kind: "pick",
             stage: "follow",
             board: XY_WING_FOLLOW_BOARD,
-            marks: { range: [...rowOf(4), ...boxOf(4)], dimOthers: true },
+            // Row 4 and box 4 are coloured, not framed: they overlap, and one frame round both would take in rows 5 and 6
+            marks: { range: [...rowOf(4), ...boxOf(4)], dimOthers: true, framed: [at(4, 2)] },
             targets: XY_WING_FOLLOW_CELLS,
             order: { rule: "pivotFirst", key: key("xyWing", "pickOrder") },
             promptKey: key("xyWing", "pickPrompt"),
@@ -570,13 +571,8 @@ export const XY_WING: Lesson = {
             kind: "remove",
             stage: "follow",
             board: XY_WING_FOLLOW_BOARD,
-            marks: {
-                range: [...rowOf(6), ...columnOf(9)],
-                pattern: XY_WING_FOLLOW_CELLS,
-                links: [link([4, 2], [4, 9], 5), link([4, 2], [6, 3], 7)],
-                emphasized: [4],
-                dimOthers: true,
-            },
+            // No lines, and no row or column coloured before the first hint: either would lead to the answer
+            marks: { pattern: XY_WING_FOLLOW_CELLS, emphasized: [4], dimOthers: true, framed: cells([4, 9], [6, 3]) },
             removals: [removal(6, 9, 4)],
             pattern: XY_WING_FOLLOW_CELLS,
             digits: [4],
@@ -586,41 +582,42 @@ export const XY_WING: Lesson = {
             keepKey: key("xyWing", "keep"),
             wrongKey: key("xyWing", "removeWrong"),
             hints: [
-                { textKey: key("xyWing", "removeHintLines") },
-                { textKey: key("xyWing", "removeHintAnswer"), marks: { lit: [at(6, 9)] } },
+                { textKey: key("xyWing", "removeHintLines"), marks: { range: [...rowOf(6), ...columnOf(9)] } },
+                { textKey: key("xyWing", "removeHintAnswer"), marks: { range: [...rowOf(6), ...columnOf(9)], lit: [at(6, 9)] } },
             ],
         },
         {
             kind: "pick",
             stage: "alone",
             board: XY_WING_ALONE_BOARD,
-            marks: { emphasized: [8] },
+            // Its prompt names no place, so nothing is framed
+            marks: { emphasized: [3] },
             targets: XY_WING_ALONE_CELLS,
             order: { rule: "pivotFirst", key: key("xyWing", "pickOrder") },
             promptKey: key("xyWing", "alonePickPrompt"),
             wrongKey: key("xyWing", "alonePickWrong"),
             successKey: key("xyWing", "alonePickSuccess"),
             hints: [
-                { textKey: key("xyWing", "aloneHintPivot"), marks: { pattern: [at(8, 1)] } },
-                { textKey: key("xyWing", "aloneHintEnds"), marks: { pattern: XY_WING_ALONE_CELLS, links: XY_WING_ALONE_LINKS, emphasized: [8] } },
+                { textKey: key("xyWing", "aloneHintPivot"), marks: { pattern: [at(7, 3)] } },
+                { textKey: key("xyWing", "aloneHintEnds"), marks: { pattern: XY_WING_ALONE_CELLS, emphasized: [3] } },
             ],
         },
         {
             kind: "remove",
             stage: "alone",
             board: XY_WING_ALONE_BOARD,
-            marks: { pattern: XY_WING_ALONE_CELLS, links: XY_WING_ALONE_LINKS, emphasized: [8] },
-            removals: [removal(7, 6, 8)],
+            marks: { pattern: XY_WING_ALONE_CELLS, emphasized: [3], framed: cells([4, 3], [8, 2]) },
+            removals: [removal(6, 2, 3)],
             pattern: XY_WING_ALONE_CELLS,
-            digits: [8],
+            digits: [3],
             technique: "xyWing",
             promptKey: key("xyWing", "alonePrompt"),
             successKey: key("xyWing", "aloneSuccess"),
             keepKey: key("xyWing", "keep"),
             wrongKey: key("xyWing", "aloneWrong"),
             hints: [
-                { textKey: key("xyWing", "aloneHintEnds"), marks: { pattern: XY_WING_ALONE_CELLS, links: XY_WING_ALONE_LINKS, emphasized: [8] } },
-                { textKey: key("xyWing", "aloneHintAnswer"), marks: { pattern: XY_WING_ALONE_CELLS, links: XY_WING_ALONE_LINKS, emphasized: [8], lit: [at(7, 6)] } },
+                { textKey: key("xyWing", "aloneHintHouses"), marks: { range: [...boxOf(4), ...columnOf(2)] } },
+                { textKey: key("xyWing", "aloneHintAnswer"), marks: { range: [...boxOf(4), ...columnOf(2)], lit: [at(6, 2)] } },
             ],
         },
         { kind: "done", stage: "done", board: XY_WING_SHOW_BOARD, marks: {}, takeawayKey: key("xyWing", "takeaway") },
