@@ -701,7 +701,6 @@ describe("one claim per explanation step", () => {
         expect(fullMarks(removal).eliminated?.length).toBeGreaterThan(0);
     });
 
-
     it.each([
         ["xyWing", "findIt", "findPivot"],
         ["xyWing", "nothingToRemove", "nothingWhy"],
@@ -1498,6 +1497,7 @@ describe("steps that frame where each beat looks", () => {
         expect(sorted(marks.range), "range").toEqual(sorted(range));
         expect(sorted(marks.pattern), "pattern").toEqual(sorted(pattern));
         expect(sorted(marks.lit), "lit").toEqual(sorted(lit));
+        expect(marks.crossed ?? [], "crossed").toEqual([]);
         expect(marks.eliminated ?? [], "removed").toEqual(removed);
         expect(linkKeys(marks.links), "lines").toEqual([...lines].sort());
         expect(sorted(marks.framed), "frame").toEqual(sorted(framed));
