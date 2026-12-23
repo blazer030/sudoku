@@ -742,6 +742,25 @@ describe("LessonScreen", () => {
 
             expect(title(wrapper)).toBe(i18n.global.t("lessons.names.xyzWing"));
         });
+
+        // The title is resized to fit, so watching its size too would make the browser report a ResizeObserver loop
+        it("should watch the header and its actions for the title's room, not the title", () => {
+            const watched = new Set<Element>();
+            vi.stubGlobal("ResizeObserver", class {
+                observe(element: Element) { watched.add(element); }
+                unobserve(element: Element) { watched.delete(element); }
+                disconnect() { watched.clear(); }
+            });
+            try {
+                const wrapper = mountScreen(XYZ_WING);
+                const isWatched = (testId: string) => watched.has(wrapper.get(`[data-testid='${testId}']`).element);
+
+                expect(["lesson-header", "back-button", "lesson-skip"].map(isWatched)).toEqual([true, true, true]);
+                expect(isWatched("lesson-title")).toBe(false);
+            } finally {
+                vi.unstubAllGlobals();
+            }
+        });
     });
 
     describe("skipping to the end", () => {

@@ -2,9 +2,9 @@ import { mount } from "@vue/test-utils";
 import { defineComponent, h, ref } from "vue";
 import { fitLessonTitle, lessonTitleRoom, LESSON_TITLE_FLOOR_PX, useLessonTitleFit } from "@/presentation/pages/lessons/lessonTitleFit";
 
-// A header as the lesson screen lays it out: 350 across, Back 70 and Skip to end 80, a title 200 wide at the style's
+// A header as the lesson screen lays it out: 350 across, Back 70 and Skip to end 80, a title `natural` wide at the style's
 // 18px on a 28px line. jsdom lays nothing out, so the sizes are given
-const mountHeader = () => {
+const mountHeader = (natural = 200) => {
     const Header = defineComponent({
         setup() {
             const header = ref<HTMLElement | null>(null);
@@ -19,7 +19,7 @@ const mountHeader = () => {
     });
     const widths: Record<string, number> = { "back-button": 70, "lesson-skip": 80 };
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(350);
-    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(natural);
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
         return { width: widths[this.dataset.testid ?? ""] ?? 0 } as DOMRect;
     });
@@ -70,6 +70,7 @@ describe("the lesson header's title fit", () => {
     describe("on the screen", () => {
         afterEach(() => {
             vi.restoreAllMocks();
+            vi.unstubAllGlobals();
         });
 
         // The title's line sets the header's height, and the header's the board's place: shrinking the words must not
@@ -81,6 +82,43 @@ describe("the lesson header's title fit", () => {
             expect(title.dataset.fit).toBe("shrunk");
             expect(parseFloat(title.style.fontSize)).toBeLessThan(18);
             expect(title.style.lineHeight).toBe("28px");
+        });
+
+        // An observer whose callback resizes what it watches makes the browser report an undelivered ResizeObserver loop
+        it("should shrink the title once a style's wider faces load, resizing nothing it watches", () => {
+            const watched = new Set<Element>();
+            let resized: () => void = () => undefined;
+            vi.stubGlobal("ResizeObserver", class {
+                constructor(callback: () => void) { resized = callback; }
+                observe(element: Element) { watched.add(element); }
+                disconnect() { watched.clear(); }
+            });
+            const wrapper = mountHeader(150);
+            const title = wrapper.get("[data-testid='lesson-title']").element as HTMLElement;
+            expect(title.dataset.fit).toBeUndefined();
+
+            vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(200);
+            const stylesOf = (elements: Element[]) => elements.map(element => element.getAttribute("style"));
+            const before = stylesOf([...watched]);
+            resized();
+
+            expect(title.dataset.fit).toBe("shrunk");
+            expect(stylesOf([...watched])).toEqual(before);
+        });
+
+        // The style's size of the title can follow the window's height, which changes neither the header's width nor the actions'
+        it("should fit the title again when the window changes size, until the screen is left", () => {
+            const wrapper = mountHeader(150);
+            const title = wrapper.get("[data-testid='lesson-title']").element as HTMLElement;
+            const natural = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(200);
+
+            window.dispatchEvent(new Event("resize"));
+            expect(title.dataset.fit).toBe("shrunk");
+
+            wrapper.unmount();
+            natural.mockClear();
+            window.dispatchEvent(new Event("resize"));
+            expect(natural).not.toHaveBeenCalled();
         });
     });
 

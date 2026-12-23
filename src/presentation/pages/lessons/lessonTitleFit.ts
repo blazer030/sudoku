@@ -61,8 +61,9 @@ export const useLessonTitleFit = (
         titleElement.style.textOverflow = "ellipsis";
     };
 
-    // The header follows the window; Back and Skip to end widen when a style's faces load, and the title's own size
-    // follows the window's height. Setting a size re-measures to the same one, so the observer settles
+    // The header follows the window's width, and Back and Skip to end widen with the title when a style's faces load, so
+    // watching them is enough. The title itself is not watched: fit resizes it, and an observer that resizes what it
+    // watches makes the browser report a ResizeObserver loop. Its size can follow the window's height: hence `resize`
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
     // jsdom has no font faces
     const fontFaces = (document as { fonts?: FontFaceSet }).fonts;
@@ -75,12 +76,13 @@ export const useLessonTitleFit = (
             observer?.observe(header.value);
             for (const action of header.value.querySelectorAll("button")) observer?.observe(action);
         }
-        if (title.value !== null) observer?.observe(title.value);
+        window.addEventListener("resize", fit);
         fontFaces?.addEventListener("loadingdone", fit);
     });
 
     onBeforeUnmount(() => {
         observer?.disconnect();
+        window.removeEventListener("resize", fit);
         fontFaces?.removeEventListener("loadingdone", fit);
     });
 };
