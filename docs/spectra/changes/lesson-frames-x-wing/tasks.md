@@ -40,7 +40,7 @@
 - [x] 3.1 全部檢查（開發 session） [after: 2.2]：
   - 行為：這個 change 的每個 commit 都是全綠的，develop 上沒有 push。
   - 驗收：`npx vitest run`、`npx vue-tsc --noEmit`、`npm run lint` 全綠；`spectra validate lesson-frames-x-wing` 通過；回報 commit 雜湊。
-- [ ] 3.2 瀏覽器與模擬器走查（規劃 session） [after: 3.1]：
+- [x] 3.2 瀏覽器與模擬器走查（規劃 session） [after: 3.1]：
   - 行為：課程清單和 X-Wing 提示說明的中文是「長方形」，375 寬時沒有被切掉；每一拍的框和 Design Source 表一致；每一拍的對話框都不蓋住這一拍的框，練習的對話框不蓋住練習的框，也沒有壓到底部列；連線只出現在 1-3，四條都是虛線；6-3 的主按鈕是「換你試試」；進度條 11 段。
   - 驗收：
     - dev server 上走過這一課每一拍、每個練習的題目、答錯（並確認有出現答錯的句子）、每層提示、答對；中英文、動態效果開與關、390×844 與 375×667；九種風格都走一遍；Chromium、WebKit、Firefox 都走過；沒有 console 錯誤。
