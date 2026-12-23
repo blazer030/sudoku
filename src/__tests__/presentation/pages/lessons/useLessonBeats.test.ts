@@ -1,12 +1,13 @@
 import { effectScope, ref } from "vue";
-import { X_WING, XY_WING } from "@/domain/lessons/content/hard";
+import { X_WING } from "@/domain/lessons/content/hard";
+import { MEDIUM_LESSONS } from "@/domain/lessons/content/medium";
 import type { LessonStep } from "@/domain/lessons/Lesson";
 import { useLessonBeats } from "@/presentation/pages/lessons/useLessonBeats";
 import { showStepName } from "@/__tests__/fixtures/lessonSteps";
 
-// X-Wing's caseOne lights two corners, one beat each; XY-Wing's findPivot is told at once, with no beats
+// X-Wing's caseOne lights two corners, one beat each; Hidden Subset's newBoard is told at once, with no beats
 const caseOne = X_WING.steps.find(step => showStepName(step)?.endsWith(".caseOne"));
-const toldAtOnce = XY_WING.steps.find(step => showStepName(step)?.endsWith(".findPivot"));
+const toldAtOnce = MEDIUM_LESSONS.hiddenSubset.steps.find(step => showStepName(step)?.endsWith(".newBoard"));
 const practice = X_WING.steps.find(step => step.kind !== "show" && step.kind !== "done");
 if (caseOne === undefined || toldAtOnce === undefined || practice === undefined) throw new Error("A lesson lacks a step these tests use");
 

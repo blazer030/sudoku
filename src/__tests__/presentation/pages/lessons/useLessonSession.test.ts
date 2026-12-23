@@ -1,6 +1,7 @@
 import { effectScope, nextTick } from "vue";
 import { HIDDEN_SINGLE } from "@/domain/lessons/content/basicsAndEasy";
-import { X_WING, XY_WING } from "@/domain/lessons/content/hard";
+import { X_WING } from "@/domain/lessons/content/hard";
+import { MEDIUM_LESSONS } from "@/domain/lessons/content/medium";
 import type { Lesson } from "@/domain/lessons/Lesson";
 import { useLessonSession } from "@/presentation/pages/lessons/useLessonSession";
 import { showStepName } from "@/__tests__/fixtures/lessonSteps";
@@ -119,17 +120,17 @@ describe("useLessonSession moving through beats", () => {
         stop();
     });
 
-    // XY-Wing's findPivot is told at once, and its nothingToRemove begins at row 3, column 4
+    // Hidden Subset's newBoard is told at once, and its notThree begins at row 1, column 3
     it("should leave a step without beats as it was, going straight to the next step", () => {
         const scope = effectScope();
-        const session = scope.run(() => useLessonSession(XY_WING));
+        const session = scope.run(() => useLessonSession(MEDIUM_LESSONS.hiddenSubset));
         if (session === undefined) throw new Error("The scope did not run");
-        const xyWingIndexOf = (name: string) => XY_WING.steps.findIndex(step => showStepName(step)?.endsWith(`.${name}`));
-        session.goTo(xyWingIndexOf("findPivot"));
+        const hiddenSubsetIndexOf = (name: string) => MEDIUM_LESSONS.hiddenSubset.steps.findIndex(step => showStepName(step)?.endsWith(`.${name}`));
+        session.goTo(hiddenSubsetIndexOf("newBoard"));
 
         session.next();
 
-        expect(where(session)).toEqual({ step: xyWingIndexOf("nothingToRemove"), beat: 1, points: { row: 2, column: 3 } });
+        expect(where(session)).toEqual({ step: hiddenSubsetIndexOf("notThree"), beat: 1, points: { row: 0, column: 2 } });
         scope.stop();
     });
 });
