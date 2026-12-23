@@ -47,6 +47,6 @@
     - 霞鶩文楷和 Cubic 11 的風格上，4-3 的「站」和旁邊的字是同一個字型。
     - Android 模擬器上用 debug APK 走過整課，iOS 模擬器的 Safari 走過整課；回報寫明裝置、系統版本，以及沒測到的部分。
     - 截圖回報。有哪一拍蓋住框，就回規劃 session 決定，不自行改擺放規則。
-- [ ] 3.3 部署 NAS 測試站給 owner 試用（規劃 session） [after: 3.2]：
+- [x] 3.3 部署 NAS 測試站給 owner 試用（規劃 session） [after: 3.2]：
   - 行為：NAS 測試站是這個 change 的版本，develop 沒有 push。
   - 驗收：回報 NAS 上版本的 commit 雜湊；owner 試用確認後才勾選。
