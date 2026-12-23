@@ -1,6 +1,6 @@
 <template>
     <div
-        class="flex flex-col gap-(--game-page-gap) min-h-full pt-(--game-page-top) pb-(--game-page-bottom) px-5"
+        class="flex flex-col gap-(--game-page-gap) min-h-full pt-(--game-page-top) pb-(--game-page-bottom) px-5 touch-manipulation"
         data-testid="walkthrough-screen"
         @click="handleScreenTap"
     >

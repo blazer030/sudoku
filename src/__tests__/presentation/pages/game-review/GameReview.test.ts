@@ -62,6 +62,21 @@ const boldTexts = (wrapper: Awaited<ReturnType<typeof mountReview>>) =>
     wrapper.findAll(".font-semibold").map((element) => element.text());
 
 describe("GameReview", () => {
+    // Quick presses of the next arrow must each count: Safari zooms the page on a double tap it is not told to leave alone
+    it("should hold the next arrow where a double tap never zooms the page", async () => {
+        const wrapper = await mountReview({ nextClicks: 0 });
+
+        const next = wrapper.get("[data-testid='review-next']").element;
+
+        expect(next.closest(".touch-manipulation")).not.toBeNull();
+    });
+
+    it("should mark the screen so a double tap never zooms it", async () => {
+        const wrapper = await mountReview({ nextClicks: 0 });
+
+        expect(wrapper.get("[data-testid='review-scroll-area']").classes()).toContain("touch-manipulation");
+    });
+
     it("should show a game's starting notes on its first board", async () => {
         const initialBoard = emptyBoard();
         initialBoard[4][4].notes = [7, 8];

@@ -2,7 +2,7 @@
     <div
         v-if="game"
         ref="scrollArea"
-        class="review-sizes flex flex-col gap-(--review-page-gap) h-full overflow-y-auto overflow-x-hidden overscroll-y-contain bg-background px-5 pb-(--review-page-bottom)"
+        class="review-sizes flex flex-col gap-(--review-page-gap) h-full overflow-y-auto overflow-x-hidden overscroll-y-contain bg-background px-5 pb-(--review-page-bottom) touch-manipulation"
         data-skin="page"
         data-testid="review-scroll-area"
     >

@@ -316,6 +316,21 @@ describe("SolverWalkthrough", () => {
     });
 
     describe("entering a puzzle", () => {
+        // Quick taps on one digit key must stay taps: Safari zooms the page on a double tap it is not told to leave alone
+        it("should hold the digit keys where a double tap never zooms the page", async () => {
+            const { wrapper } = await mountEntering();
+
+            const key = wrapper.get("[data-testid='number-5']").element;
+
+            expect(key.closest(".touch-manipulation")).not.toBeNull();
+        });
+
+        it("should mark the screen so a double tap never zooms it", () => {
+            const { wrapper } = mountWalkthrough();
+
+            expect(wrapper.get("[data-testid='walkthrough-screen']").classes()).toContain("touch-manipulation");
+        });
+
         it("should render a 9x9 board on mount", () => {
             const { wrapper } = mountWalkthrough();
 
