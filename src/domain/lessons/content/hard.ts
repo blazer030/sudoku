@@ -449,8 +449,9 @@ export const FISH: Lesson = {
 // XY-Wing: the pivot at row 8, column 4 (5, 7) hands 3 to row 8, column 1 or to row 4, column 4
 const XY_WING_SHOW_BOARD = candidateBoard("259861437163247958748009621021005846405608712687412593006103284002084169814926375");
 const XY_WING_SHOW_CELLS = cells([8, 4], [8, 1], [4, 4]);
-const XY_WING_SHOW_LINKS = [link([8, 4], [8, 1], 5), link([8, 4], [4, 4], 7)];
-const XY_WING_SHOW_MARKS = { pattern: XY_WING_SHOW_CELLS, links: XY_WING_SHOW_LINKS, emphasized: [3], dimOthers: true };
+const XY_WING_SHOW_ENDS = cells([8, 1], [4, 4]);
+// From the pivot to each end, on the digit the two share
+const XY_WING_SHOW_LINKS = [link([8, 4], [8, 1], 5, "weak"), link([8, 4], [4, 4], 7, "weak")];
 const XY_WING_TWO_CANDIDATE_MARKS = {
     pattern: cells([3, 4], [3, 5], [4, 1], [4, 4], [5, 2], [5, 5], [7, 1], [7, 2], [7, 5], [8, 1], [8, 2], [8, 4]),
     dimOthers: true,
@@ -475,51 +476,55 @@ const XY_WING_ALONE_LINKS = [link([8, 1], [8, 4], 2), link([8, 1], [7, 2], 5)];
 export const XY_WING: Lesson = {
     id: "xyWing",
     steps: [
+        // The three cells together, then one a beat, each stressing the digit it shares with the pivot; the ends' other
+        // digit and their name follow, and the lines come last, with the digits they join
         {
             kind: "show",
             stage: "explain",
             board: XY_WING_SHOW_BOARD,
-            marks: { dimOthers: true },
-            beats: [beat(key("xyWing", "pivotBeat1"), [8, 4], { pattern: [at(8, 4)] })],
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: XY_WING_SHOW_BOARD,
-            marks: { ...XY_WING_SHOW_MARKS, pattern: [at(8, 4)], links: [] },
+            marks: { pattern: XY_WING_SHOW_CELLS, dimOthers: true },
             beats: [
-                beat(key("xyWing", "endsBeat1"), [8, 1], { pattern: [at(8, 1)], links: [link([8, 4], [8, 1], 5)] }),
-                beat(key("xyWing", "endsBeat2"), [4, 4], { pattern: [at(4, 4)], links: [link([8, 4], [4, 4], 7)] }),
+                beat(key("xyWing", "threeCellsBeat1"), [8, 4], { framed: XY_WING_SHOW_CELLS }),
+                beat(key("xyWing", "threeCellsBeat2"), [8, 4], { framed: [at(8, 4)] }),
+                { ...beat(key("xyWing", "threeCellsBeat3"), [8, 1], { emphasized: [5], framed: [at(8, 1)] }), range: rowOf(8) },
+                { ...beat(key("xyWing", "threeCellsBeat4"), [4, 4], { emphasized: [7], framed: [at(4, 4)] }), range: columnOf(4) },
+                { ...beat(key("xyWing", "threeCellsBeat5"), [4, 4], { emphasized: [3], framed: XY_WING_SHOW_ENDS }), range: [] },
+                beat(key("xyWing", "threeCellsBeat6"), [4, 4], { emphasized: [5, 7], links: XY_WING_SHOW_LINKS, framed: XY_WING_SHOW_CELLS }),
+            ],
+        },
+        // One supposition a step, marking only the pivot and the end it decides; no cross, as the sentence says why
+        {
+            kind: "show",
+            stage: "explain",
+            board: XY_WING_SHOW_BOARD,
+            marks: { pattern: cells([8, 4], [8, 1]), dimOthers: true },
+            beats: [
+                beat(key("xyWing", "caseOneBeat1"), [8, 4], { lit: [at(8, 4)], emphasized: [5], framed: [at(8, 4)] }),
+                beat(key("xyWing", "caseOneBeat2"), [8, 1], { lit: [at(8, 1)], emphasized: [3], framed: [at(8, 1)] }),
             ],
         },
         {
             kind: "show",
             stage: "explain",
             board: XY_WING_SHOW_BOARD,
-            marks: XY_WING_SHOW_MARKS,
+            marks: { pattern: cells([8, 4], [4, 4]), dimOthers: true },
             beats: [
-                beat(key("xyWing", "caseOneBeat1"), [8, 4], { lit: [at(8, 4)] }),
-                beat(key("xyWing", "caseOneBeat2"), [8, 1], { lit: [at(8, 1)] }),
+                beat(key("xyWing", "caseTwoBeat1"), [8, 4], { lit: [at(8, 4)], emphasized: [7], framed: [at(8, 4)] }),
+                beat(key("xyWing", "caseTwoBeat2"), [4, 4], { lit: [at(4, 4)], emphasized: [3], framed: [at(4, 4)] }),
             ],
         },
+        // Seeing is explained before the removal uses it, and the name comes last
         {
             kind: "show",
             stage: "explain",
             board: XY_WING_SHOW_BOARD,
-            marks: XY_WING_SHOW_MARKS,
+            marks: { pattern: XY_WING_SHOW_CELLS, emphasized: [3], dimOthers: true },
             beats: [
-                beat(key("xyWing", "caseTwoBeat1"), [8, 4], { lit: [at(8, 4)] }),
-                beat(key("xyWing", "caseTwoBeat2"), [4, 4], { lit: [at(4, 4)] }),
-            ],
-        },
-        {
-            kind: "show",
-            stage: "explain",
-            board: XY_WING_SHOW_BOARD,
-            marks: { ...XY_WING_SHOW_MARKS, range: [...rowOf(4), ...columnOf(1)] },
-            beats: [
-                beat(key("xyWing", "removeBeat1"), [4, 1], { eliminated: [removal(4, 1, 3)] }),
-                beat(key("xyWing", "removeBeat2"), [4, 1], {}),
+                beat(key("xyWing", "removeBeat1"), [8, 1], { framed: XY_WING_SHOW_ENDS }),
+                { ...beat(key("xyWing", "removeBeat2"), [4, 1], { framed: [at(4, 1)] }), range: [...rowOf(4), ...columnOf(1)] },
+                beat(key("xyWing", "removeBeat3"), [4, 1], { framed: cells([4, 1], [8, 1], [4, 4]) }),
+                beat(key("xyWing", "removeBeat4"), [4, 1], { eliminated: [removal(4, 1, 3)], framed: [at(4, 1)] }),
+                beat(key("xyWing", "removeBeat5"), [8, 4], { framed: XY_WING_SHOW_CELLS }),
             ],
             technique: "xyWing",
         },

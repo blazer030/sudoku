@@ -4,30 +4,10 @@ import type { StepMarks } from "@/domain/lessons/Lesson";
 /**
  * The marks of the steps that light up in beats, as each step showed them before it had beats (2026-11-13),
  * keyed `<lesson>.<step>`. A step's base marks with every beat added must show the same board. Hidden Single, Naked
- * Single, Pointing, Claiming, Naked Pair, Hidden Pair, Naked Subset, Hidden Subset, X-Wing, and Swordfish and Jellyfish
- * are not here: the owner laid them out again step by step, beat by beat, so their pictures changed on purpose.
+ * Single, Pointing, Claiming, Naked Pair, Hidden Pair, Naked Subset, Hidden Subset, X-Wing, Swordfish and Jellyfish, and
+ * XY-Wing are not here: the owner laid them out again step by step, beat by beat, so their pictures changed on purpose.
  */
 export const MARKS_BEFORE_BEATS: Readonly<Record<string, StepMarks>> = {
-    "xyWing.ends": {
-        pattern: cells([8, 4], [8, 1], [4, 4]),
-        links: [link([8, 4], [8, 1], 5), link([8, 4], [4, 4], 7)],
-        emphasized: [3],
-        dimOthers: true,
-    },
-    "xyWing.caseOne": {
-        pattern: cells([8, 4], [8, 1], [4, 4]),
-        links: [link([8, 4], [8, 1], 5), link([8, 4], [4, 4], 7)],
-        emphasized: [3],
-        dimOthers: true,
-        lit: cells([8, 4], [8, 1]),
-    },
-    "xyWing.caseTwo": {
-        pattern: cells([8, 4], [8, 1], [4, 4]),
-        links: [link([8, 4], [8, 1], 5), link([8, 4], [4, 4], 7)],
-        emphasized: [3],
-        dimOthers: true,
-        lit: cells([8, 4], [4, 4]),
-    },
     "wWing.caseOne": {
         pattern: cells([5, 4], [8, 7]),
         targets: cells([9, 4], [9, 7]),
@@ -81,18 +61,6 @@ export const MARKS_BEFORE_BEATS: Readonly<Record<string, StepMarks>> = {
         lit: cells([2, 5], [7, 1]),
         links: [link([2, 5], [2, 7], 6), link([2, 7], [3, 9], 9), link([3, 9], [5, 9], 6), link([5, 9], [7, 9], 5), link([7, 9], [7, 1], 2)],
         emphasized: [9],
-    },
-    "xyWing.pivot": {
-        pattern: cells([8, 4]),
-        dimOthers: true,
-    },
-    "xyWing.remove": {
-        pattern: cells([8, 4], [8, 1], [4, 4]),
-        links: [link([8, 4], [8, 1], 5), link([8, 4], [4, 4], 7)],
-        emphasized: [3],
-        dimOthers: true,
-        range: cells([4, 1], [4, 2], [4, 3], [4, 4], [4, 5], [4, 6], [4, 7], [4, 8], [4, 9], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1]),
-        eliminated: [removal(4, 1, 3)],
     },
     "xyWing.nothingToRemove": {
         pattern: cells([8, 4], [3, 4], [8, 2]),
