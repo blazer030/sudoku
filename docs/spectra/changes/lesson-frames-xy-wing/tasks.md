@@ -36,7 +36,7 @@
 - [x] 3.1 全部檢查（開發 session） [after: 2.1]：
   - 行為：這個 change 的每個 commit 都是全綠的，develop 上沒有 push。
   - 驗收：`npx vitest run`、`npx vue-tsc --noEmit`、`npm run lint` 全綠；`spectra validate lesson-frames-xy-wing` 通過；回報 commit 雜湊。
-- [ ] 3.2 瀏覽器與模擬器走查（規劃 session） [after: 3.1]：
+- [x] 3.2 瀏覽器與模擬器走查（規劃 session） [after: 3.1]：
   - 行為：每一拍的框和 Design Source 表一致；每一拍和每個練習畫面的對話框都不蓋住當下的框，也沒有壓到底部列；連線只出現在 1-6，兩條虛線，沒有被對話框蓋住；5-1 沒有框，十二格都上色；6-4 的主按鈕是「換你試試」；進度條 11 段。
   - 驗收：
     - dev server 上走過這一課每一拍、每個練習的題目、答錯（並確認有出現答錯的句子）、先點到兩端、每層提示、答對；中英文、動態效果開與關、390×844 與 375×667；九種風格都走一遍；Chromium、WebKit、Firefox 都走過；沒有 console 錯誤。
