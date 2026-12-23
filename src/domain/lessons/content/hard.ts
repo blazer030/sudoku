@@ -196,6 +196,10 @@ const SWORDFISH_SHOW_LINKS = [
     link([1, 8], [3, 8], 9, "weak"),
 ];
 const SWORDFISH_SHOW_MARKS = { noteDigit: 9, emphasized: [9], dimOthers: true };
+// Columns 2, 5 and 7 hold the 9s in rows 2, 4 and 5 (column 7 in two of them), a Swordfish of their own removing the same 9
+const SWORDFISH_SHOW_COLUMN_TWO = cells([2, 2], [4, 2], [5, 2]);
+const SWORDFISH_SHOW_COLUMN_FIVE = cells([2, 5], [4, 5], [5, 5]);
+const SWORDFISH_SHOW_COLUMN_SEVEN = cells([4, 7], [5, 7]);
 
 // Jellyfish: rows 2, 3, 6 and 7 hold the 6s in columns 1, 3, 5 and 9
 const JELLYFISH_SHOW_BOARD = candidateBoard(
@@ -204,6 +208,19 @@ const JELLYFISH_SHOW_BOARD = candidateBoard(
     removal(1, 9, 7),
     removal(8, 7, 7),
 );
+const JELLYFISH_SHOW_CELLS = cells([2, 5], [2, 9], [3, 1], [3, 3], [6, 1], [6, 5], [7, 3], [7, 9]);
+const JELLYFISH_SHOW_COLUMNS = [...columnOf(1), ...columnOf(3), ...columnOf(5), ...columnOf(9)];
+const JELLYFISH_SHOW_LINKS = [
+    link([2, 5], [2, 9], 6, "weak"),
+    link([3, 1], [3, 3], 6, "weak"),
+    link([6, 1], [6, 5], 6, "weak"),
+    link([7, 3], [7, 9], 6, "weak"),
+    link([3, 1], [6, 1], 6, "weak"),
+    link([3, 3], [7, 3], 6, "weak"),
+    link([2, 5], [6, 5], 6, "weak"),
+    link([2, 9], [7, 9], 6, "weak"),
+];
+const JELLYFISH_SHOW_MARKS = { noteDigit: 6, emphasized: [6], dimOthers: true };
 
 // Rows 3, 6 and 9 hold the 5s in columns 2, 3 and 6
 const SWORDFISH_FOLLOW_BOARD = candidateBoard("001036479379814256460970183196008347200067590700049620900601735017403962603790814", removal(6, 4, 5));
@@ -267,54 +284,80 @@ export const FISH: Lesson = {
             ],
             technique: "swordfish",
         },
+        // How to look for one, then three rows that spread over five columns
+        {
+            kind: "show",
+            stage: "explain",
+            board: SWORDFISH_SHOW_BOARD,
+            marks: SWORDFISH_SHOW_MARKS,
+            beats: [
+                { ...beat(key("fish", "findItBeat1"), [6, 1], { framed: SWORDFISH_SHOW_CELLS }), range: [...rowOf(1), ...rowOf(3), ...rowOf(6)] },
+                {
+                    ...beat(key("fish", "findItBeat2"), [3, 4], { framed: cells([1, 1], [1, 8], [2, 2], [2, 5], [2, 8], [3, 4], [3, 8]) }),
+                    range: [...rowOf(1), ...rowOf(2), ...rowOf(3)],
+                },
+            ],
+        },
+        // From columns, row 2 fits after all, and the same 9 goes; each beat marks its places too, so the bubble stands clear of them
+        {
+            kind: "show",
+            stage: "explain",
+            board: SWORDFISH_SHOW_BOARD,
+            marks: SWORDFISH_SHOW_MARKS,
+            beats: [
+                {
+                    ...beat(key("fish", "columnsBeat1"), [5, 2], { pattern: SWORDFISH_SHOW_COLUMN_TWO, framed: SWORDFISH_SHOW_COLUMN_TWO }),
+                    range: columnOf(2),
+                },
+                {
+                    ...beat(key("fish", "columnsBeat2"), [5, 5], {
+                        pattern: SWORDFISH_SHOW_COLUMN_FIVE,
+                        framed: [...SWORDFISH_SHOW_COLUMN_TWO, ...SWORDFISH_SHOW_COLUMN_FIVE],
+                    }),
+                    range: [...columnOf(2), ...columnOf(5)],
+                },
+                {
+                    ...beat(key("fish", "columnsBeat3"), [5, 7], {
+                        pattern: SWORDFISH_SHOW_COLUMN_SEVEN,
+                        framed: [...SWORDFISH_SHOW_COLUMN_TWO, ...SWORDFISH_SHOW_COLUMN_FIVE, ...SWORDFISH_SHOW_COLUMN_SEVEN],
+                    }),
+                    range: [...columnOf(2), ...columnOf(5), ...columnOf(7)],
+                },
+                {
+                    ...beat(key("fish", "columnsBeat4"), [2, 8], { eliminated: [removal(2, 8, 9)], framed: [at(2, 8)] }),
+                    range: [...rowOf(2), ...rowOf(4), ...rowOf(5)],
+                },
+            ],
+            technique: "swordfish",
+        },
+        // Four lines: the shape first, then what it removes in a step of its own
         {
             kind: "show",
             stage: "explain",
             board: JELLYFISH_SHOW_BOARD,
-            marks: {
-                range: [...columnOf(1), ...columnOf(3), ...columnOf(5), ...columnOf(9)],
-                pattern: cells([2, 5], [2, 9], [3, 1], [3, 3], [6, 1], [6, 5], [7, 3], [7, 9]),
-                noteDigit: 6,
-                emphasized: [6],
-                dimOthers: true,
-                links: [
-                    link([2, 5], [2, 9], 6),
-                    link([3, 1], [3, 3], 6),
-                    link([6, 1], [6, 5], 6),
-                    link([7, 3], [7, 9], 6),
-                    link([3, 1], [6, 1], 6, "weak"),
-                    link([3, 3], [7, 3], 6, "weak"),
-                    link([2, 5], [6, 5], 6, "weak"),
-                    link([2, 9], [7, 9], 6, "weak"),
-                ],
-            },
-            textKey: key("fish", "jellyfish"),
+            marks: JELLYFISH_SHOW_MARKS,
+            beats: [
+                { ...beat(key("fish", "fourRowsBeat1"), [3, 3], { framed: cells([2, 5], [2, 9], [3, 1], [3, 3]) }), range: [...rowOf(2), ...rowOf(3)] },
+                { ...beat(key("fish", "fourRowsBeat2"), [7, 3], { framed: cells([6, 1], [6, 5], [7, 3], [7, 9]) }), range: [...rowOf(6), ...rowOf(7)] },
+                {
+                    ...beat(key("fish", "fourRowsBeat3"), [7, 3], { pattern: JELLYFISH_SHOW_CELLS, framed: JELLYFISH_SHOW_CELLS, links: JELLYFISH_SHOW_LINKS }),
+                    range: JELLYFISH_SHOW_COLUMNS,
+                },
+            ],
         },
         {
             kind: "show",
             stage: "explain",
             board: JELLYFISH_SHOW_BOARD,
-            marks: {
-                range: [...columnOf(1), ...columnOf(3), ...columnOf(5), ...columnOf(9)],
-                pattern: cells([2, 5], [2, 9], [3, 1], [3, 3], [6, 1], [6, 5], [7, 3], [7, 9]),
-                noteDigit: 6,
-                emphasized: [6],
-                dimOthers: true,
-                links: [
-                    link([2, 5], [2, 9], 6),
-                    link([3, 1], [3, 3], 6),
-                    link([6, 1], [6, 5], 6),
-                    link([7, 3], [7, 9], 6),
-                    link([3, 1], [6, 1], 6, "weak"),
-                    link([3, 3], [7, 3], 6, "weak"),
-                    link([2, 5], [6, 5], 6, "weak"),
-                    link([2, 9], [7, 9], 6, "weak"),
-                ],
-            },
+            marks: { ...JELLYFISH_SHOW_MARKS, range: JELLYFISH_SHOW_COLUMNS, pattern: JELLYFISH_SHOW_CELLS },
             beats: [
-                beat(key("fish", "jellyfishRemoveBeat1"), [1, 9], { eliminated: [removal(1, 9, 6)] }),
-                beat(key("fish", "jellyfishRemoveBeat2"), [8, 3], { eliminated: [removal(8, 3, 6)] }),
-                beat(key("fish", "jellyfishRemoveBeat3"), [8, 9], { eliminated: [removal(8, 9, 6)] }),
+                beat(key("fish", "jellyfishRemoveBeat1"), [7, 3], { framed: JELLYFISH_SHOW_CELLS }),
+                beat(key("fish", "jellyfishRemoveBeat2"), [8, 3], {
+                    eliminated: [removal(1, 9, 6), removal(8, 3, 6), removal(8, 9, 6)],
+                    framed: cells([1, 9], [8, 3], [8, 9]),
+                }),
+                // The rule for any number of lines, about no cell in particular: the frame of the beat before is cleared
+                beat(key("fish", "jellyfishRemoveBeat3"), [7, 3], { framed: [] }),
             ],
             technique: "jellyfish",
         },

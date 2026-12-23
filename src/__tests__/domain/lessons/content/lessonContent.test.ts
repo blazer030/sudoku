@@ -584,6 +584,52 @@ describe("search tips", () => {
         expect(sortedCells(marksWithBeats(step, 2).framed ?? [])).toEqual(sortedCells([...placesIn(0), ...placesIn(8)]));
     });
 
+    // Swordfish and Jellyfish: a step's places of a digit, read from its board's candidates, and the lines they fall on
+    const fishPlaces = (name: string, digit: number) => {
+        const step = showStep(LESSONS.fish, name);
+        if (step === undefined) throw new Error(`No step ${name}`);
+        const state = boardState(step.board);
+        const places = allCells.filter(cell => state.candidatesOf(cell.row, cell.column).includes(digit));
+        const inRows = (numbers: readonly number[]) => places.filter(cell => numbers.includes(cell.row + 1));
+        const inColumns = (numbers: readonly number[]) => places.filter(cell => numbers.includes(cell.column + 1));
+        const rowsOf = (cells: readonly CellReference[]) => sortedDigits([...new Set(cells.map(cell => cell.row + 1))]);
+        const columnsOf = (cells: readonly CellReference[]) => sortedDigits([...new Set(cells.map(cell => cell.column + 1))]);
+        return { step, inRows, inColumns, rowsOf, columnsOf };
+    };
+
+    it.each([
+        [1, 3],
+        [2, 5],
+    ])("should frame on Swordfish's findIt beat %i every place of 9 in its three rows, on %i columns together, removing nothing", (beat, columnCount) => {
+        const { step, inRows, rowsOf, columnsOf } = fishPlaces("findIt", 9);
+        const marks = marksWithBeats(step, beat);
+        const rows = rowsOf(marks.range ?? []);
+        const places = inRows(rows);
+
+        expect(rows).toHaveLength(3);
+        expect(columnsOf(places)).toHaveLength(columnCount);
+        expect(sortedCells(marks.framed ?? [])).toEqual(sortedCells(places));
+        expect(marks.eliminated ?? []).toEqual([]);
+    });
+
+    // One column holds its 9 in two places only, and the three columns still make a Swordfish
+    it("should frame on Swordfish's third columns beat every place of 9 in columns 2, 5 and 7, on three rows together, one column with just two", () => {
+        const { step, inColumns, rowsOf } = fishPlaces("columns", 9);
+        const places = inColumns([2, 5, 7]);
+
+        expect(rowsOf(places)).toHaveLength(3);
+        expect(sortedDigits([2, 5, 7].map(column => inColumns([column]).length))).toEqual([2, 3, 3]);
+        expect(sortedCells(marksWithBeats(step, 3).framed ?? [])).toEqual(sortedCells(places));
+    });
+
+    it("should frame on Jellyfish's third fourRows beat every place of 6 in rows 2, 3, 6 and 7, on four columns together", () => {
+        const { step, inRows, columnsOf } = fishPlaces("fourRows", 6);
+        const places = inRows([2, 3, 6, 7]);
+
+        expect(columnsOf(places)).toHaveLength(4);
+        expect(sortedCells(marksWithBeats(step, 3).framed ?? [])).toEqual(sortedCells(places));
+    });
+
     it("should mark XY-Wing's two-candidate cells, all of them and nothing else", () => {
         const step = showStep(LESSONS.xyWing, "findIt");
         expect(step).toBeDefined();
@@ -686,7 +732,7 @@ describe("one claim per explanation step", () => {
     });
 
     it.each([
-        ["fish", "jellyfish", "jellyfishRemove", "jellyfish"],
+        ["fish", "fourRows", "jellyfishRemove", "jellyfish"],
         ["xyzWing", "wxyz", "wxyzRemove", "wxyzWing"],
     ] as const)("should show %s's %s pattern with nothing removed, then the removal in its own step", (id, patternName, removalName, technique) => {
         const lesson = LESSONS[id];
@@ -843,7 +889,8 @@ describe("steps that light up in beats", () => {
     };
 
     // Rules and Filling in keep whole sentences; beats are where the owner chose them, and Hidden Single, Naked Single,
-    // Pointing, Claiming, Naked Pair, Hidden Pair, Naked Subset, Hidden Subset, X-Wing and Swordfish were laid out again beat by beat on the design canvas
+    // Pointing, Claiming, Naked Pair, Hidden Pair, Naked Subset, Hidden Subset, X-Wing, and Swordfish and Jellyfish were
+    // laid out again beat by beat on the design canvas
     it("should tell in beats exactly the steps chosen for them", () => {
         const HIDDEN_SINGLE = ["lookAtBox", "firstRow", "secondRow", "onlyCell", "lookAtRow", "rowColumn", "rowBox", "rowOnly", "supposeFits", "supposeFollows", "supposeFails"];
         const NAKED_SINGLE = ["lookAtCell", "houses", "onlyDigit"];
@@ -855,7 +902,7 @@ describe("steps that light up in beats", () => {
         const NAKED_SUBSET = ["threeCells", "taken", "notThree", "quad"];
         const HIDDEN_SUBSET = ["lookAtDigit", "taken", "complement", "notThree", "quad"];
         const X_WING = ["twoRows", "caseOne", "caseTwo", "remove", "findIt", "columns"];
-        const FISH = ["threeRows", "caseOne", "caseTwo", "remove"];
+        const FISH = ["threeRows", "caseOne", "caseTwo", "remove", "findIt", "columns", "fourRows", "jellyfishRemove"];
         const inBeats = lessons.flatMap(lesson => lesson.steps
             .filter(step => step.kind === "show" && (step.beats?.length ?? 0) > 0)
             .map(step => showStepName(step)?.replace("lessons.content.", "")));
@@ -938,7 +985,8 @@ describe("steps that frame where each beat looks", () => {
         nakedSubset: ["threeCells", "taken", "notThree", "quad"],
         hiddenSubset: ["lookAtDigit", "taken", "complement", "notThree", "quad"],
         xWing: ["twoRows", "caseOne", "caseTwo", "remove", "findIt", "columns"],
-        fish: ["threeRows", "caseOne", "caseTwo", "remove"],
+        // jellyfishRemove is not here: its last beat clears the frame, so it has a test of its own
+        fish: ["threeRows", "caseOne", "caseTwo", "remove", "findIt", "columns", "fourRows"],
     } as const;
     const framedSteps = Object.entries(FRAMED_STEPS).flatMap(([lessonId, names]) => names.map((name) => {
         const step = LESSONS[lessonId as keyof typeof FRAMED_STEPS].steps.find(candidate => showStepName(candidate) === `lessons.content.${lessonId}.${name}`);
@@ -1551,6 +1599,18 @@ describe("steps that frame where each beat looks", () => {
     ];
     const SWORDFISH_COLUMNS = [...column(1), ...column(4), ...column(8)];
     const SWORDFISH_REMOVED = [{ cell: { row: 1, column: 7 }, digit: 9 }];
+    const COLUMN_TWO = [...at(2, 2), ...at(4, 2), ...at(5, 2)];
+    const COLUMN_FIVE = [...at(2, 5), ...at(4, 5), ...at(5, 5)];
+    const COLUMN_SEVEN = [...at(4, 7), ...at(5, 7)];
+    const COLUMN_PLACES = [...COLUMN_TWO, ...COLUMN_FIVE, ...COLUMN_SEVEN];
+    const JELLYFISH_CELLS = [...row(2, [5, 9]), ...row(3, [1, 3]), ...row(6, [1, 5]), ...row(7, [3, 9])];
+    const JELLYFISH_SIDES = [
+        dashed(6, [2, 5], [2, 9]), dashed(6, [3, 1], [3, 3]), dashed(6, [6, 1], [6, 5]), dashed(6, [7, 3], [7, 9]),
+        dashed(6, [3, 1], [6, 1]), dashed(6, [3, 3], [7, 3]), dashed(6, [2, 5], [6, 5]), dashed(6, [2, 9], [7, 9]),
+    ];
+    const JELLYFISH_COLUMNS = [...column(1), ...column(3), ...column(5), ...column(9)];
+    const JELLYFISH_REMOVED_CELLS = [...at(1, 9), ...at(8, 3), ...at(8, 9)];
+    const JELLYFISH_REMOVED = JELLYFISH_REMOVED_CELLS.map(cell => ({ cell, digit: 6 }));
     // Removals in board order, as a beat may remove several at once
     const sortedRemovals = (removals: readonly { cell: CellReference; digit: number }[]) => [...removals].sort((first, second) =>
         first.cell.row - second.cell.row || first.cell.column - second.cell.column || first.digit - second.digit);
@@ -1570,6 +1630,18 @@ describe("steps that frame where each beat looks", () => {
         ["remove", 1, 9, SWORDFISH_COLUMNS, SWORDFISH_CELLS, [], [], [], SWORDFISH_CELLS, at(6, 4), "removeBeat1"],
         ["remove", 2, 9, SWORDFISH_COLUMNS, SWORDFISH_CELLS, [], SWORDFISH_REMOVED, [], at(2, 8), at(2, 8), "removeBeat2"],
         ["remove", 3, 9, SWORDFISH_COLUMNS, SWORDFISH_CELLS, [], SWORDFISH_REMOVED, [], SWORDFISH_CELLS, at(6, 1), "removeBeat3"],
+        ["findIt", 1, 9, [...row(1), ...row(3), ...row(6)], [], [], [], [], SWORDFISH_CELLS, at(6, 1), "findItBeat1"],
+        ["findIt", 2, 9, [...row(1), ...row(2), ...row(3)], [], [], [], [], [...row(1, [1, 8]), ...row(2, [2, 5, 8]), ...row(3, [4, 8])], at(3, 4), "findItBeat2"],
+        ["columns", 1, 9, column(2), COLUMN_TWO, [], [], [], COLUMN_TWO, at(5, 2), "columnsBeat1"],
+        ["columns", 2, 9, [...column(2), ...column(5)], [...COLUMN_TWO, ...COLUMN_FIVE], [], [], [], [...COLUMN_TWO, ...COLUMN_FIVE], at(5, 5), "columnsBeat2"],
+        ["columns", 3, 9, [...column(2), ...column(5), ...column(7)], COLUMN_PLACES, [], [], [], COLUMN_PLACES, at(5, 7), "columnsBeat3"],
+        ["columns", 4, 9, [...row(2), ...row(4), ...row(5)], COLUMN_PLACES, [], SWORDFISH_REMOVED, [], at(2, 8), at(2, 8), "columnsBeat4"],
+        ["fourRows", 1, 6, [...row(2), ...row(3)], [], [], [], [], [...row(2, [5, 9]), ...row(3, [1, 3])], at(3, 3), "fourRowsBeat1"],
+        ["fourRows", 2, 6, [...row(6), ...row(7)], [], [], [], [], [...row(6, [1, 5]), ...row(7, [3, 9])], at(7, 3), "fourRowsBeat2"],
+        ["fourRows", 3, 6, JELLYFISH_COLUMNS, JELLYFISH_CELLS, [], [], JELLYFISH_SIDES, JELLYFISH_CELLS, at(7, 3), "fourRowsBeat3"],
+        ["jellyfishRemove", 1, 6, JELLYFISH_COLUMNS, JELLYFISH_CELLS, [], [], [], JELLYFISH_CELLS, at(7, 3), "jellyfishRemoveBeat1"],
+        ["jellyfishRemove", 2, 6, JELLYFISH_COLUMNS, JELLYFISH_CELLS, [], JELLYFISH_REMOVED, [], JELLYFISH_REMOVED_CELLS, at(8, 3), "jellyfishRemoveBeat2"],
+        ["jellyfishRemove", 3, 6, JELLYFISH_COLUMNS, JELLYFISH_CELLS, [], JELLYFISH_REMOVED, [], [], at(7, 3), "jellyfishRemoveBeat3"],
     ] as const)("should tell, colour, mark and frame Swordfish and Jellyfish's %s beat %i, about %i, as the canvas has it, the bubble at its cell", (name, beat, digit, range, pattern, lit, removed, lines, framed, points, textKey) => {
         const step = fishStep(name);
         const marks = marksWithBeats(step, beat);
@@ -1589,17 +1661,43 @@ describe("steps that frame where each beat looks", () => {
         expect(step.beats?.[beat - 1]?.textKey, "words").toBe(`lessons.content.fish.${textKey}`);
     });
 
-    it.each([["threeRows", 4], ["caseOne", 3], ["caseTwo", 3], ["remove", 3]] as const)("should tell Swordfish and Jellyfish's %s in %i beats", (name, count) => {
+    it.each([
+        ["threeRows", 4], ["caseOne", 3], ["caseTwo", 3], ["remove", 3],
+        ["findIt", 2], ["columns", 4], ["fourRows", 3], ["jellyfishRemove", 3],
+    ] as const)("should tell Swordfish and Jellyfish's %s in %i beats", (name, count) => {
         expect(fishStep(name).beats).toHaveLength(count);
     });
 
-    it.each([["remove", "swordfish"]] as const)("should name the technique on %s, the step that removes the candidate", (name, technique) => {
+    // columns removes the same 9 as remove, which the solver checks as a Swordfish too
+    it.each([
+        ["remove", "swordfish"],
+        ["columns", "swordfish"],
+        ["jellyfishRemove", "jellyfish"],
+    ] as const)("should name the technique on %s, a step that removes a candidate: %s", (name, technique) => {
         expect(fishStep(name).technique).toBe(technique);
     });
 
+    // Its last beat tells the rule for any number of lines, so it clears the frame and points into the pattern instead
+    it("should frame a place on jellyfishRemove's first two beats, then none, the bubble pointing into the pattern", () => {
+        const step = fishStep("jellyfishRemove");
+        const beats = boardBeats(step);
+        const lookedAt = beats.map((_, index) => {
+            const marks = marksWithBeats(step, index + 1);
+            return index < 2 ? marks.framed ?? [] : marks.pattern ?? [];
+        });
+
+        expect(beats).toHaveLength(3);
+        expect(marksWithBeats(step, 3).framed).toEqual([]);
+        for (const [index, beat] of beats.entries()) {
+            expect(lookedAt[index], `beat ${index + 1}`).toContainEqual(beat.points);
+            expect(typeof stringAt(en, beat.textKey), `beat ${index + 1} in English`).toBe("string");
+            expect(typeof stringAt(zhHant, beat.textKey), `beat ${index + 1} in Chinese`).toBe("string");
+        }
+    });
+
     // As in X-Wing, the pattern's sides are drawn once it is seen, all alike, and nowhere else
-    it("should draw lines between cells on Swordfish's first four steps only on threeRows' fourth beat, six of them, all dashed", () => {
-        const drawn = ["threeRows", "caseOne", "caseTwo", "remove"].map(fishStep).flatMap((step) => {
+    it("should draw lines between cells only on threeRows' fourth beat and fourRows' third among the lesson's explanations, all of them dashed", () => {
+        const drawn = LESSONS.fish.steps.filter(step => step.kind === "show").flatMap((step) => {
             const count = Math.max(step.beats?.length ?? 0, 1);
             return Array.from({ length: count }, (_, index) => ({
                 where: `${showStepName(step)} beat ${index + 1}`,
@@ -1607,9 +1705,11 @@ describe("steps that frame where each beat looks", () => {
             }));
         }).filter(({ links }) => links.length > 0);
 
-        expect(drawn.map(({ where }) => where)).toEqual(["lessons.content.fish.threeRows beat 4"]);
-        expect(drawn[0].links).toHaveLength(6);
-        expect(drawn[0].links.every(line => line.type === "weak")).toBe(true);
+        expect(drawn.map(({ where, links }) => [where, links.length])).toEqual([
+            ["lessons.content.fish.threeRows beat 4", 6],
+            ["lessons.content.fish.fourRows beat 3", 8],
+        ]);
+        expect(drawn.every(({ links }) => links.every(line => line.type === "weak"))).toBe(true);
     });
 
     // The bubble points into the frame its beat draws

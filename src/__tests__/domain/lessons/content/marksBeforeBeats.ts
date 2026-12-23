@@ -4,8 +4,8 @@ import type { StepMarks } from "@/domain/lessons/Lesson";
 /**
  * The marks of the steps that light up in beats, as each step showed them before it had beats (2026-11-13),
  * keyed `<lesson>.<step>`. A step's base marks with every beat added must show the same board. Hidden Single, Naked
- * Single, Pointing, Claiming, Naked Pair, Hidden Pair, Naked Subset, Hidden Subset, X-Wing and Swordfish are not here: the owner laid them out again
- * step by step, beat by beat, so their pictures changed on purpose.
+ * Single, Pointing, Claiming, Naked Pair, Hidden Pair, Naked Subset, Hidden Subset, X-Wing, and Swordfish and Jellyfish
+ * are not here: the owner laid them out again step by step, beat by beat, so their pictures changed on purpose.
  */
 export const MARKS_BEFORE_BEATS: Readonly<Record<string, StepMarks>> = {
     "xyWing.ends": {
@@ -81,15 +81,6 @@ export const MARKS_BEFORE_BEATS: Readonly<Record<string, StepMarks>> = {
         lit: cells([2, 5], [7, 1]),
         links: [link([2, 5], [2, 7], 6), link([2, 7], [3, 9], 9), link([3, 9], [5, 9], 6), link([5, 9], [7, 9], 5), link([7, 9], [7, 1], 2)],
         emphasized: [9],
-    },
-    "fish.jellyfishRemove": {
-        range: cells([1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [1, 5], [2, 5], [3, 5], [4, 5], [5, 5], [6, 5], [7, 5], [8, 5], [9, 5], [1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [6, 9], [7, 9], [8, 9], [9, 9]),
-        pattern: cells([2, 5], [2, 9], [3, 1], [3, 3], [6, 1], [6, 5], [7, 3], [7, 9]),
-        noteDigit: 6,
-        emphasized: [6],
-        dimOthers: true,
-        links: [link([2, 5], [2, 9], 6), link([3, 1], [3, 3], 6), link([6, 1], [6, 5], 6), link([7, 3], [7, 9], 6), link([3, 1], [6, 1], 6, "weak"), link([3, 3], [7, 3], 6, "weak"), link([2, 5], [6, 5], 6, "weak"), link([2, 9], [7, 9], 6, "weak")],
-        eliminated: [removal(8, 3, 6), removal(1, 9, 6), removal(8, 9, 6)],
     },
     "xyWing.pivot": {
         pattern: cells([8, 4]),
