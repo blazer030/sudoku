@@ -97,7 +97,7 @@ export const lessonsZhHant: typeof lessonsEn = {
         hiddenPair: "兩個數字只能落在同樣兩格",
         nakedSubset: "三格或四格共用幾個數字",
         hiddenSubset: "幾個數字只能落在三格或四格",
-        xWing: "一個數字在兩條線上排成矩形",
+        xWing: "一個數字在兩條線上排成長方形",
         fish: "同樣的道理，換成三條和四條線",
         xyWing: "三格雙候選數，兩端夾住目標",
         wWing: "兩格相同數對，中間靠一條線相連",

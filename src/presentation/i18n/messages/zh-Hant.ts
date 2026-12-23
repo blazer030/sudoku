@@ -343,7 +343,7 @@ export const zhHant: MessageSchema = {
             hiddenQuad: "{house}中 {hiddenDigits} 只能放在{cells}，所以這四格一定是這四個數字，其他候選數（{digits}）可以刪去。",
             pointing: "{box}的 {digit} 都在{line}上（{cells}），所以{line}的其他格可以刪去 {digit}。",
             claiming: "{line}的 {digit} 都在{box}裡（{cells}），所以{box}的其他格可以刪去 {digit}。",
-            xWing: "{baseLines}的 {digit} 只能放在{coverLines}，剛好排成矩形，{coverLines}的 {digit} 一定在矩形的角上，所以{targets}可以刪去 {digit}。",
+            xWing: "{baseLines}的 {digit} 只能放在{coverLines}，剛好排成長方形，{coverLines}的 {digit} 一定在長方形的角上，所以{targets}可以刪去 {digit}。",
             swordfish: "{baseLines}的 {digit} 只能放在{coverLines}，這三條線各需要一個 {digit}，會把{coverLines}的 {digit} 占滿，所以{targets}可以刪去 {digit}。",
             jellyfish: "{baseLines}的 {digit} 只能放在{coverLines}，這四條線各需要一個 {digit}，會把{coverLines}的 {digit} 占滿，所以{targets}可以刪去 {digit}。",
             xyWing: "不論{pivot}是 {pivotDigits}，{pincerOne}和{pincerTwo}總有一格是 {digit}。{targets}填 {digit} 會跟這兩格衝突，所以刪去 {digit}。",
