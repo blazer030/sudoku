@@ -2062,6 +2062,93 @@ describe("X-Wing's practices", () => {
     });
 });
 
+// The owner's design canvas, Fish.dc.html version 2 (2026-12-23), with the prompt of the pick on their own reworded: each
+// practice frames the lines its prompt names, and the pick on their own, which names none, frames nothing
+describe("Swordfish and Jellyfish's practices", () => {
+    const practices = LESSONS.fish.steps.filter(isPractice);
+    const lines = (house: "row" | "column", ...numbers: number[]) => numbers.flatMap(number => cellsOfHouse({ house, number }));
+    const practiceOf = (stage: "follow" | "alone", kind: "pick" | "remove") => {
+        const step = practices.find(candidate => candidate.stage === stage && candidate.kind === kind);
+        if (step === undefined) throw new Error(`No ${kind} practice in ${stage}`);
+        return step;
+    };
+
+    it.each([
+        ["follow", "pick", lines("row", 3, 6, 9)],
+        ["follow", "remove", lines("column", 2, 3, 6)],
+        ["alone", "pick", []],
+        ["alone", "remove", lines("row", 4, 6, 9)],
+    ] as const)("should frame what the %s %s practice names, with no lines and without showing where to tap", (stage, kind, framed) => {
+        const { marks } = practiceOf(stage, kind);
+
+        expect(sortedCells(marks.framed ?? [])).toEqual(sortedCells(framed));
+        expect(marks.tapHere).toBeUndefined();
+        expect(marks.links ?? []).toEqual([]);
+    });
+
+    // The six cells are what the player is asked to find, so no mark gives them away
+    it.each(["follow", "alone"] as const)("should mark none of the six cells the %s practice asks for", (stage) => {
+        const { marks } = practiceOf(stage, "pick");
+
+        expect(marks.pattern ?? []).toEqual([]);
+        expect(marks.targets ?? []).toEqual([]);
+        expect(marks.lit ?? []).toEqual([]);
+    });
+
+    // Found from columns, so the hints name the columns before the rows; the removal's last hint gives the answer
+    it("should name the columns before the rows in the hints on their own, the answer last", () => {
+        const hintsOf = (kind: "pick" | "remove") => practiceOf("alone", kind).hints.map(hint => hint.textKey.replace("lessons.content.fish.", ""));
+
+        expect(hintsOf("pick")).toEqual(["aloneHintColumns", "aloneHintRows"]);
+        expect(hintsOf("remove")).toEqual(["aloneHintRows", "aloneHintAnswer"]);
+    });
+
+    // The places of the practice's digit on the board on their own, read from its candidates; a line without any holds it already
+    const placesOnTheirOwn = () => {
+        const { board, marks } = practiceOf("alone", "pick");
+        const state = boardState(board);
+        const everyCell = Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, index) => ({ row: Math.floor(index / BOARD_SIZE), column: index % BOARD_SIZE }));
+        const places = everyCell.filter(cell => marks.noteDigit !== undefined && state.candidatesOf(cell.row, cell.column).includes(marks.noteDigit));
+        const lineNumbers = Array.from({ length: BOARD_SIZE }, (_, index) => index + 1);
+        const openRows = lineNumbers.filter(number => places.some(cell => cell.row === number - 1));
+        const openColumns = lineNumbers.filter(number => places.some(cell => cell.column === number - 1));
+        const columnsOfRows = (rows: readonly number[]) => new Set(places.filter(cell => rows.includes(cell.row + 1)).map(cell => cell.column)).size;
+        const rowsOfColumns = (columns: readonly number[]) => new Set(places.filter(cell => columns.includes(cell.column + 1)).map(cell => cell.row)).size;
+        return { places, openRows, openColumns, columnsOfRows, rowsOfColumns };
+    };
+    const threesOf = (numbers: readonly number[]) => numbers.flatMap((first, firstIndex) => numbers.slice(firstIndex + 1)
+        .flatMap((second, secondIndex) => numbers.slice(firstIndex + secondIndex + 2).map(third => [first, second, third])));
+
+    it("should ask on their own for every place of 2 in columns 1, 4 and 9, on three rows together", () => {
+        const step = practiceOf("alone", "pick");
+        const { places, rowsOfColumns } = placesOnTheirOwn();
+
+        expect(step.marks.noteDigit).toBe(2);
+        expect(rowsOfColumns([1, 4, 9])).toBe(3);
+        expect(step.kind === "pick" && sortedCells(step.targets)).toEqual(sortedCells(places.filter(cell => [1, 4, 9].includes(cell.column + 1))));
+    });
+
+    // A player who looks from rows must not find a true Swordfish and be told it is wrong, so columns 1, 4 and 9 are the only one
+    it("should hold one Swordfish of 2 on the board on their own, columns 1, 4 and 9, and none from rows", () => {
+        const { openRows, openColumns, columnsOfRows, rowsOfColumns } = placesOnTheirOwn();
+
+        expect(openRows.length).toBeGreaterThan(3);
+        expect(threesOf(openRows).filter(rows => columnsOfRows(rows) <= 3)).toEqual([]);
+        expect(threesOf(openColumns).filter(columns => rowsOfColumns(columns) <= 3)).toEqual([[1, 4, 9]]);
+    });
+
+    it("should have 13 steps in the order the owner laid out", () => {
+        const outline = LESSONS.fish.steps.map(step => (step.kind === "show"
+            ? showStepName(step)?.replace("lessons.content.fish.", "")
+            : step.kind === "done" ? "done" : `${step.kind} ${step.stage}`));
+
+        expect(outline).toEqual([
+            "threeRows", "caseOne", "caseTwo", "remove", "findIt", "columns", "fourRows", "jellyfishRemove",
+            "pick follow", "remove follow", "pick alone", "remove alone", "done",
+        ]);
+    });
+});
+
 describe("the Filling in lesson's practices", () => {
     const practices = LESSONS.fillingIn.steps.filter(isPractice);
 

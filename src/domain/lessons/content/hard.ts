@@ -226,9 +226,11 @@ const JELLYFISH_SHOW_MARKS = { noteDigit: 6, emphasized: [6], dimOthers: true };
 const SWORDFISH_FOLLOW_BOARD = candidateBoard("001036479379814256460970183196008347200067590700049620900601735017403962603790814", removal(6, 4, 5));
 const SWORDFISH_FOLLOW_CELLS = cells([3, 3], [3, 6], [6, 2], [6, 3], [9, 2], [9, 6]);
 
-// Rows 3, 6 and 9 hold the 4s in columns 2, 5 and 7
-const SWORDFISH_ALONE_BOARD = candidateBoard("010074362060002709700006018080007106174369825006008073007601084091085637608703001", removal(3, 5, 9), removal(6, 4, 4));
-const SWORDFISH_ALONE_CELLS = cells([3, 2], [3, 7], [6, 5], [6, 7], [9, 2], [9, 5]);
+// This time columns 1, 4 and 9 hold the 2s, in rows 4, 6 and 9. Seven lines still need a 2, so no three rows make a
+// Swordfish of their own, which would leave the player a second right answer
+const SWORDFISH_ALONE_BOARD = candidateBoard("940130056013506049652479831070943160436710905091065473024301600180607304360004510");
+const SWORDFISH_ALONE_CELLS = cells([4, 1], [4, 9], [6, 1], [6, 4], [9, 4], [9, 9]);
+const SWORDFISH_ALONE_ROWS = [...rowOf(4), ...rowOf(6), ...rowOf(9)];
 
 export const FISH: Lesson = {
     id: "fish",
@@ -365,7 +367,13 @@ export const FISH: Lesson = {
             kind: "pick",
             stage: "follow",
             board: SWORDFISH_FOLLOW_BOARD,
-            marks: { range: [...rowOf(3), ...rowOf(6), ...rowOf(9)], noteDigit: 5, emphasized: [5], dimOthers: true },
+            marks: {
+                range: [...rowOf(3), ...rowOf(6), ...rowOf(9)],
+                noteDigit: 5,
+                emphasized: [5],
+                dimOthers: true,
+                framed: [...rowOf(3), ...rowOf(6), ...rowOf(9)],
+            },
             targets: SWORDFISH_FOLLOW_CELLS,
             promptKey: key("fish", "pickPrompt"),
             successKey: key("fish", "pickSuccess"),
@@ -385,14 +393,8 @@ export const FISH: Lesson = {
                 noteDigit: 5,
                 emphasized: [5],
                 dimOthers: true,
-                links: [
-                    link([3, 3], [3, 6], 5),
-                    link([6, 2], [6, 3], 5),
-                    link([9, 2], [9, 6], 5),
-                    link([3, 3], [6, 3], 5, "weak"),
-                    link([6, 2], [9, 2], 5, "weak"),
-                    link([3, 6], [9, 6], 5, "weak"),
-                ],
+                // No lines: they would draw the answer's shape before the player finds it
+                framed: [...columnOf(2), ...columnOf(3), ...columnOf(6)],
             },
             removals: [removal(1, 2, 5)],
             pattern: SWORDFISH_FOLLOW_CELLS,
@@ -411,32 +413,33 @@ export const FISH: Lesson = {
             kind: "pick",
             stage: "alone",
             board: SWORDFISH_ALONE_BOARD,
-            marks: { noteDigit: 4, emphasized: [4] },
+            // Its prompt doesn't say which columns, so nothing is framed
+            marks: { noteDigit: 2, emphasized: [2] },
             targets: SWORDFISH_ALONE_CELLS,
             promptKey: key("fish", "alonePickPrompt"),
             wrongKey: key("fish", "alonePickWrong"),
             successKey: key("fish", "alonePickSuccess"),
             hints: [
-                { textKey: key("fish", "aloneHintRows"), marks: { range: [...rowOf(3), ...rowOf(6), ...rowOf(9)] } },
-                { textKey: key("fish", "aloneHintColumns"), marks: { pattern: SWORDFISH_ALONE_CELLS, emphasized: [4] } },
+                { textKey: key("fish", "aloneHintColumns"), marks: { range: [...columnOf(1), ...columnOf(4), ...columnOf(9)] } },
+                { textKey: key("fish", "aloneHintRows"), marks: { pattern: SWORDFISH_ALONE_CELLS, emphasized: [2] } },
             ],
         },
         {
             kind: "remove",
             stage: "alone",
             board: SWORDFISH_ALONE_BOARD,
-            marks: { range: [...columnOf(2), ...columnOf(5), ...columnOf(7)], pattern: SWORDFISH_ALONE_CELLS, noteDigit: 4, emphasized: [4] },
-            removals: [removal(4, 5, 4)],
+            marks: { range: SWORDFISH_ALONE_ROWS, pattern: SWORDFISH_ALONE_CELLS, noteDigit: 2, emphasized: [2], framed: SWORDFISH_ALONE_ROWS },
+            removals: [removal(9, 5, 2)],
             pattern: SWORDFISH_ALONE_CELLS,
-            digits: [4],
+            digits: [2],
             technique: "swordfish",
             promptKey: key("fish", "alonePrompt"),
             successKey: key("fish", "aloneSuccess"),
             keepKey: key("fish", "keep"),
             wrongKey: key("fish", "aloneWrong"),
             hints: [
-                { textKey: key("fish", "aloneHintColumns"), marks: { pattern: SWORDFISH_ALONE_CELLS, emphasized: [4] } },
-                { textKey: key("fish", "aloneHintAnswer"), marks: { pattern: SWORDFISH_ALONE_CELLS, emphasized: [4], lit: [at(4, 5)] } },
+                { textKey: key("fish", "aloneHintRows"), marks: { pattern: SWORDFISH_ALONE_CELLS, emphasized: [2] } },
+                { textKey: key("fish", "aloneHintAnswer"), marks: { pattern: SWORDFISH_ALONE_CELLS, emphasized: [2], lit: [at(9, 5)] } },
             ],
         },
         { kind: "done", stage: "done", board: SWORDFISH_SHOW_BOARD, marks: {}, takeawayKey: key("fish", "takeaway") },
