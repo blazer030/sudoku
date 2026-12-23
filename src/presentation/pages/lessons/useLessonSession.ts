@@ -222,6 +222,12 @@ export const useLessonSession = (lesson: Lesson) => {
         practices.value = { ...practices.value, [stepIndex.value]: practiceReducer(current, practice.value, action) };
     };
 
+    // On an explanation, told in beats or at once, a tap on the board goes on, as a tap on its bubble does
+    const tapCell = (row: number, column: number) => {
+        if (step.value.kind === "show") next();
+        else dispatch({ kind: "tapCell", row, column });
+    };
+
     const hintsLeft = computed(() => {
         const current = step.value;
         if (!isPracticeStep(current) || practice.value.solved) return false;
@@ -253,7 +259,7 @@ export const useLessonSession = (lesson: Lesson) => {
         next,
         previous,
         skipToEnd,
-        tapCell: (row: number, column: number) => { dispatch({ kind: "tapCell", row, column }); },
+        tapCell,
         pressDigit: (digit: number) => { dispatch({ kind: "pressDigit", digit }); },
         pressControl: (control: LessonControlId) => { dispatch({ kind: "pressControl", control }); },
         requestHint: () => { dispatch({ kind: "requestHint" }); },

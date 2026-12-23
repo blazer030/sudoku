@@ -69,7 +69,7 @@
                         :interactive="isPractising"
                         :puzzle-cell="puzzleCell"
                         :row="rowIndex"
-                        @click="tapCell(rowIndex, columnIndex)"
+                        @click="session.tapCell(rowIndex, columnIndex)"
                     />
                 </template>
                 <StepLinkOverlay :links="links" />
@@ -309,12 +309,6 @@ const CONTROLS_PLACE_STYLE = {
 const PANEL_AREA_WITH_CONTROLS_STYLE = { flexBasis: "calc(219px + var(--game-section-gap) + var(--lesson-controls-place))" };
 
 const links = computed(() => [...(session.marks.value.links ?? [])]);
-
-// On a step told in beats, a tap on the board goes on a beat, as a tap on its bubble does
-const tapCell = (row: number, column: number) => {
-    if (session.currentBeat.value !== null) session.next();
-    else session.tapCell(row, column);
-};
 
 const screen = useTemplateRef<HTMLElement>("screen");
 const bubbleElement = () => screen.value?.querySelector<HTMLElement>("[data-testid='lesson-coach']") ?? null;

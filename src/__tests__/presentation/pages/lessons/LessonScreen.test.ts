@@ -1232,6 +1232,14 @@ describe("LessonScreen", () => {
             expect(bubble(wrapper).element.tagName).toBe("BUTTON");
         });
 
+        it("should go on from an explanation told at once when the board is tapped, as from one told in beats", async () => {
+            const wrapper = mountScreen(LESSONS.rules);
+
+            await tap(wrapper, 8, 8);
+
+            expect(bubble(wrapper).text()).toBe(i18n.global.t("lessons.content.rules.column"));
+        });
+
         it("should keep a practice's prompt, with the reason for a wrong tap under it", async () => {
             const wrapper = mountScreen();
             await toPractice(wrapper);

@@ -133,6 +133,19 @@ describe("useLessonSession moving through beats", () => {
         expect(where(session)).toEqual({ step: hiddenSubsetIndexOf("notThree"), beat: 1, points: { row: 0, column: 2 } });
         scope.stop();
     });
+
+    it("should go on from a step without beats when a cell is tapped", () => {
+        const scope = effectScope();
+        const session = scope.run(() => useLessonSession(MEDIUM_LESSONS.hiddenSubset));
+        if (session === undefined) throw new Error("The scope did not run");
+        const newBoard = MEDIUM_LESSONS.hiddenSubset.steps.findIndex(step => showStepName(step)?.endsWith(".newBoard"));
+        session.goTo(newBoard);
+
+        session.tapCell(8, 8);
+
+        expect(session.stepIndex.value).toBe(newBoard + 1);
+        scope.stop();
+    });
 });
 
 

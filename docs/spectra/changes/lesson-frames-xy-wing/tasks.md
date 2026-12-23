@@ -45,3 +45,6 @@
 - [x] 3.3 部署 NAS 測試站給 owner 試用（規劃 session） [after: 3.2]：
   - 行為：NAS 測試站是這個 change 的版本，develop 沒有 push。
   - 驗收：回報 NAS 上版本的 commit 雜湊；owner 試用確認後才勾選。
+- [x] 3.4 修正試用時發現的缺陷：整句講完的講解步驟，點盤面會往下（規劃 session） [after: 3.3]：
+  - 行為：在沒有分拍的講解步驟點盤面，和點對話框、按「下一步」一樣到下一步；分拍的步驟和練習步驟不變。
+  - 驗收：`LessonScreen.test.ts`（規則第 1 步點盤面到第 2 步）與 `useLessonSession.test.ts`（隱性三數組與四數組的 `newBoard`）各一條測試，修正前都失敗；17 課每個講解步驟都點過盤面與對話框；全部測試、型別檢查、lint 通過。
